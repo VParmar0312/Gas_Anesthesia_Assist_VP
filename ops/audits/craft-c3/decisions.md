@@ -75,3 +75,6 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   synthetic failing case, keeps the app-lock checker honest. The Crisis pin of CaseEditorSheet has about 8 characters left: shorten
   code there, never the test. Detents that follow the text size are set from the page and proved on a simulator, else `[1]`.
 - S-882 stays in C3.7: tried there; if it is iOS's own fault it goes to C13.1 with the evidence.
+- C3.1's last ruling: **Assemble round the checklist sections of a case Capture has just built stays**, although their lines hold
+  doses: section 3.4 of the plan names it, it plays once, and no number changes while it plays. It is the one named exception
+  in `motion-kit.test.ts`. The Earlier event rows on OR, favourites and case chips that lead to Crisis are static (C3.1).

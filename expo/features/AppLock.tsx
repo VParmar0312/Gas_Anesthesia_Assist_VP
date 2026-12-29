@@ -13,6 +13,7 @@ import { useIsFocused, useRouter, useSegments } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
+import { StaticScope } from "../components/ui/StaticScope";
 import { LockSession } from "../services/lockSession";
 import { clearWhenAway, clearWhenLocked, clearWhenOff, NBSP } from "../content/sharedValues";
 import { appLockStore, preferencesStore, useStore } from "../services/data";
@@ -185,6 +186,7 @@ export function GuardedModal(props: React.ComponentProps<typeof Modal>) {
  * written out in each cover (accepted, not shared): each cover's way out differs (the root navigates, the sheet lets
  * its route go and dismisses), and the crisis tests read those buttons where they are (app-lock.test.ts,
  * crisis-chip.test.ts), which a shared button component would hide from them.
+ * C3.1: all of it is static: "Crisis protocols" stands here, and an engine that failed in the card above would take it away.
  * S-513: it scrolls, because at the largest text sizes the card and the buttons are taller than a small iPhone.
  */
 function CoverFrame({
@@ -210,7 +212,7 @@ function CoverFrame({
       }}
       contentInsetAdjustmentBehavior="never"
     >
-      {children}
+      <StaticScope>{children}</StaticScope>
     </ScrollView>
   );
 }

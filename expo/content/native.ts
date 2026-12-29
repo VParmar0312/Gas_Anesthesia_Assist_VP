@@ -20,10 +20,10 @@ export const NATIVE_KEEP_AWAKE: boolean = false; // C5.4
 export const NATIVE_BAR_ITEMS: boolean = false;
 export const NATIVE_PREVIEW_LINK: boolean = false; // C3.5 (spike S4: never on a private row)
 export const NATIVE_DATE_FIELD: boolean = false; // S-202
-export const NATIVE_IMAGE_EFFECTS: boolean = false; // C3 (replace, draw on; the kit's bounce is expo-symbols', components/ui/Symbol.ios.tsx)
+export const NATIVE_IMAGE_EFFECTS: boolean = false; // deferred: no unit of C3 draws one (replace, draw on; the kit's bounce is expo-symbols', components/ui/Symbol.ios.tsx)
 export const NATIVE_SHARING: boolean = false; // C10 (PDF export, recap image)
 export const NATIVE_STORE_REVIEW: boolean = false; // S-101
-export const NATIVE_GAS_SYSTEM: boolean = false; // C3.1 (launch readout)
+export const NATIVE_GAS_SYSTEM: boolean = true; // C3.1 (services/launchReadout.ts: tester builds only; draws nothing of its own)
 
 /**
  * A setting under which the React twin is drawn although the surface could be.

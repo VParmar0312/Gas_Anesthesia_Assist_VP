@@ -155,6 +155,11 @@ export function nativeBinary({ present, os = "ios", version = "26.2", given = {}
       const own = slots;
       return [own[i], (x: unknown) => void (own[i] = typeof x === "function" ? (x as (old: unknown) => unknown)(own[i]) : x)];
     },
+    useReducer: (next: (old: unknown, act: unknown) => unknown, v: unknown) => {
+      const i = keep(() => v);
+      const own = slots;
+      return [own[i], (act: unknown) => void (own[i] = next(own[i], act))];
+    },
     useRef: (v: unknown) => slots[keep(() => ({ current: v }))],
     useMemo: (f: () => unknown, deps: unknown[]) => {
       const i = keep(() => null);
@@ -162,6 +167,7 @@ export function nativeBinary({ present, os = "ios", version = "26.2", given = {}
       return slots[i].made;
     },
     useCallback: (f: unknown) => f,
+    useEffectEvent: (f: unknown) => f,
     useId: () => slots[keep(() => `:r${parts.size}:`)],
     useEffect: (f: () => unknown, deps?: unknown[]) => {
       const i = keep(() => ({}));

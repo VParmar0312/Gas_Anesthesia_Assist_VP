@@ -187,6 +187,13 @@ test("no app code reloads Gas, fetches an update or touches the update module at
   const BAD = /\b(reloadAsync|fetchUpdateAsync|checkForUpdateAsync|reloadAppAsync|setUpdateRequestHeadersOverride)\b|["']expo-updates["']|DevSettings\.reload\(/;
   const hits = files.filter((f) => BAD.test(readFileSync(f, "utf8")));
   assert.deepEqual(hits.map((f) => f.slice(root.length + 1)), []);
+  // C3.1 (S-824): the running update's id is read from the native module's own constants, in one file, which calls nothing.
+  const asks = files.filter((f) => /ExpoUpdates/.test(readFileSync(f, "utf8"))).map((f) => f.slice(root.length + 1));
+  assert.deepEqual(asks, ["services/updateInfo.ts"]);
+  const text = readFileSync(join(root, asks[0]), "utf8");
+  assert.equal(text.split("ExpoUpdates").length - 1, 1);
+  assert.match(text, /type Native = \{ isEnabled\?: boolean; updateId\?: string \| null; runtimeVersion\?: string \| null; isEmbeddedLaunch\?: boolean \};/);
+  assert.doesNotMatch(text, /native\??\.\w+\(/, "nothing of the module is called");
 });
 
 test("app.json lists each blocked Android permission once and none that prebuild adds by itself", () => {

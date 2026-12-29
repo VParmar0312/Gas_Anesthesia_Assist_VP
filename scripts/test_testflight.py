@@ -460,6 +460,15 @@ exit 0
             self.assertEqual(result.returncode, 1, check)
             self.assertIn("budget rc=1", result.stdout)
             self.assertIn("RED 12 of 13", result.stdout)
+        # C3.1: so are the flow and ios steps: the walk and the motions; the export and what its bundle holds.
+        for step, check in (("flow", "node scripts/flow-audit.js expo/dist --port 8312"),
+                            ("flow", "node scripts/motion-check.js expo/dist --port 0"),
+                            ("ios", f"npx expo export --platform ios --output-dir {self.out}/dist-ios"),
+                            ("ios", f"node {self.checkout}/scripts/engine-check.js {self.out}/dist-ios")):
+            result = self.gate(str(self.checkout), str(self.out), FAIL_STEP=check)
+            self.assertEqual(result.returncode, 1, check)
+            self.assertIn(f"{step} rc=1", result.stdout)
+            self.assertIn("RED 12 of 13", result.stdout)
         # Thirteen green steps and a stopped journey are still red.
         result = self.gate(str(self.checkout), str(self.out), STOPS="1")
         self.assertEqual(result.returncode, 1)

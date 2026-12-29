@@ -67,6 +67,7 @@ import AdaptiveSlider from "../components/ui/AdaptiveSlider";
 import { largeContent } from "../components/ui/Txt";
 import { AX1, radius, stack, typeScale, type TextRole, type Tone } from "../constants/theme";
 import { EntryRow } from "../features/Discovery";
+import { MotionCatalogue } from "../features/dev/MotionCatalogue";
 import { catalog } from "../content/catalog";
 import {
   CaseCard,
@@ -531,6 +532,11 @@ export default function Catalogue() {
         detail="An empty state may offer one action."
         action={{ title: "Add a sample", onPress: noop }}
       />
+
+      {/* C3.1: closed, so its pieces are drawn only when someone, or scripts/motion-check.js, opens it. */}
+      <Accordion title="Named motions">
+        <MotionCatalogue />
+      </Accordion>
 
       <Heading>States</Heading>
       <Txt muted role="secondary">

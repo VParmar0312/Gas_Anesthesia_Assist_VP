@@ -8,7 +8,7 @@ import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
 import { usePageWidth } from "./usePageWidth";
 import { useReducedMotion } from "./useReducedMotion";
-import { useStaticScope } from "./StaticScope";
+import { useMotionEngine } from "./StaticScope";
 import { capAt, largeContent } from "./Txt";
 
 /** 04 §2.5: the one shadow in the app, for floating things; dark schemes use a lighter 1-pt border instead. */
@@ -76,8 +76,8 @@ export function Toast({
       ? toastFit({ message, back: [onUndo && "Undo", action?.title].filter(Boolean).join("    "), under: true, cross: true, width, fontScale, height: height * MESSAGE_SHARE, target: glove ? metrics.gloveTarget : metrics.target })
       : undefined);
   const reduced = useReducedMotion();
-  // C1.1 (design rule 12): inside a StaticScope the message is a plain view, there at once.
-  const still = useStaticScope();
+  // C1.1 (design rule 12), C3.1: with no engine, as in a StaticScope, the message is a plain view, there at once.
+  const still = useMotionEngine() === null;
   const Box = (still ? View : Animated.View) as typeof Animated.View;
   const [opacity] = useState(() => new Animated.Value(reduced ? 1 : 0));
   useEffect(() => {

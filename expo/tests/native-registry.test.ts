@@ -71,9 +71,11 @@ test("C1.1: the registry lists every native surface of Build A, and every one is
     "gasSystem",
   ]);
   for (const f of nativeFeatures) {
-    // S-878, table procedure: barItems was on (C2.5).
-    assert.equal(NATIVE[f].on, false, `${f} is off`);
-    assert.equal(nativeOn(f, env()), false, `${f}: off on the newest iPhone with every module`);
+    // S-878, table procedure: barItems was on (C2.5). C3.1 (T-C3.1), table procedure: gasSystem was off; its one reader is
+    // services/launchReadout.ts, on tester builds, and it draws nothing.
+    const on = f === "gasSystem";
+    assert.equal(NATIVE[f].on, on, `${f} is ${on ? "on" : "off"}`);
+    assert.equal(nativeOn(f, env()), on, `${f} on the newest iPhone with every module`);
     assert.ok(Number.isInteger(NATIVE[f].minIOS) && NATIVE[f].minIOS >= 0, `${f}: minIOS`);
     assert.match(NATIVE[f].module, /^[A-Z]\w+$/, `${f}: a module name`);
   }

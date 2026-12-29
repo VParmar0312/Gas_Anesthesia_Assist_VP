@@ -20,6 +20,7 @@ import {
 } from "../../../components/ui";
 import { FilledButtons } from "../../../components/ui/theme";
 import { FactLine } from "../../../components/ui/FactLine";
+import { StaticScope } from "../../../components/ui/StaticScope";
 import { useFactLines } from "../../../components/ui/useFactLines";
 import { CaseCard } from "../../../components/flow/CaseCard";
 import { metrics, type OrDimSetting } from "../../../constants/theme";
@@ -150,7 +151,12 @@ export default function OperatingRoom() {
       />
     );
   });
-  const earlierEvents = earlier.length ? <RowGroup>{earlier}</RowGroup> : null;
+  // C3.1: static, as every way to Crisis: each opens a protocol. (The group reads its rows, so the scope is round it.)
+  const earlierEvents = earlier.length ? (
+    <StaticScope>
+      <RowGroup>{earlier}</RowGroup>
+    </StaticScope>
+  ) : null;
   const activeEvents = active.length ? (
     <Panel title="Active events" tone="rose" icon="clock">
       <Txt>Resume progress below. Elapsed time is not a medication alarm.</Txt>
@@ -337,22 +343,25 @@ export default function OperatingRoom() {
           so no second rose box sits under the one Crisis chip. S-215 fix (density, rule 2): open, the 13 rows are one
           grouped list, drawn as /or/crisis draws them: one surface (a fill, no border) with flat rows and a hairline
           between them, no CRISIS kind line on each (the fold's title names the list). The amber notice is unchanged. */}
-      <Accordion title={`All crisis protocols (${crisisEntries.length + v1OnlyCrisisEntries.length})`} tone="rose" disclosure>
-        <Notice caution>
-          These summaries are checked against their sources. They do not replace
-          the full algorithms, your training or the emergency team.
-        </Notice>
-        <View style={{ borderRadius: 22, backgroundColor: t.surface, paddingHorizontal: 16, overflow: "hidden" }}>
-          <PanelRows>
-            {crisisEntries.map((entry) => (
-              <EntryRow entry={entry} flat hideKind key={entry.id} />
-            ))}
-            {v1OnlyCrisisEntries.map((entry) => (
-              <EntryRow entry={entry} flat hideKind key={entry.id} href={v1CrisisHref(entry.id)} />
-            ))}
-          </PanelRows>
-        </View>
-      </Accordion>
+      {/* C3.1: static, as every way to Crisis: it opens at once and never depends on the motion engine. */}
+      <StaticScope>
+        <Accordion title={`All crisis protocols (${crisisEntries.length + v1OnlyCrisisEntries.length})`} tone="rose" disclosure>
+          <Notice caution>
+            These summaries are checked against their sources. They do not replace
+            the full algorithms, your training or the emergency team.
+          </Notice>
+          <View style={{ borderRadius: 22, backgroundColor: t.surface, paddingHorizontal: 16, overflow: "hidden" }}>
+            <PanelRows>
+              {crisisEntries.map((entry) => (
+                <EntryRow entry={entry} flat hideKind key={entry.id} />
+              ))}
+              {v1OnlyCrisisEntries.map((entry) => (
+                <EntryRow entry={entry} flat hideKind key={entry.id} href={v1CrisisHref(entry.id)} />
+              ))}
+            </PanelRows>
+          </View>
+        </Accordion>
+      </StaticScope>
     </Screen>
   );
 }

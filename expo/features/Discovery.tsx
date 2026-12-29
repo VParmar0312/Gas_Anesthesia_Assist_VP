@@ -2,6 +2,8 @@ import React, { createContext, useContext, useDeferredValue, useEffect, useMemo,
 import { logView } from "../content/onboarding";
 import { useLock, Private } from "./AppLock";
 import { useCaseRouter } from "./case/usePageCase";
+import { CrisisWay } from "./CrisisWay";
+import { StaticScope } from "../components/ui/StaticScope";
 import { usePagedCount } from "../components/ui/usePagedCount";
 import { View, TextInput, useWindowDimensions } from "react-native";
 import { ScrollView } from "../components/ui/ScrollView";
@@ -143,7 +145,7 @@ export function EntryRow({
   // S-731: a word too long even for that draws its line a little smaller. The page's sides take 40, its panel's 32 or its own 37.
   const room = usePageWidth() - (flat ? 72 : 77);
   const fit = (text: string, size: number) => (stacked ? titleFitCap(text, room, size) : undefined);
-  return (
+  const row = (
     <Pressable
       accessibilityRole="button"
       // B-25: named by its visible text (kind unless hidden, title, summary) so the spoken name contains what is on screen.
@@ -208,6 +210,8 @@ export function EntryRow({
       )}
     </Pressable>
   );
+  // C3.1: a row that opens a crisis page is static wherever it stands, "Crisis protocols" among the tools too.
+  return <CrisisWay to={href ?? entryRoute(entry)}>{row}</CrisisWay>;
 }
 /**
  * s5-a (U5.1): an EntryRow in a page's own list (related references, a case's reading, favourite setups). From AX1 it
@@ -532,15 +536,18 @@ function SearchPage() {
                 plain
                 onPress={() => setKind("tool")}
               />
-              <Tile
-                title="Crisis"
-                // C2.P (papercuts-c2r 20): one line on an iPhone SE, as the other three, so no tile keeps an empty one.
-                subtitle="Step by step"
-                tone="rose"
-                icon="crisis"
-                plain
-                onPress={() => router.push("/(tabs)/or/crisis")}
-              />
+              {/* C3.1: static, as every way to Crisis: it never depends on the motion engine. */}
+              <StaticScope>
+                <Tile
+                  title="Crisis"
+                  // C2.P (papercuts-c2r 20): one line on an iPhone SE, as the other three, so no tile keeps an empty one.
+                  subtitle="Step by step"
+                  tone="rose"
+                  icon="crisis"
+                  plain
+                  onPress={() => router.push("/(tabs)/or/crisis")}
+                />
+              </StaticScope>
             </Grid>
           ) : (
             // S-204: at the accessibility text sizes (AX1 and up) the four ways in are one grouped list of rows, as More
@@ -858,6 +865,7 @@ function RowList({ entries, keyPrefix }: { entries: Entry[]; keyPrefix: string }
  * the title has the row's whole width and no word splits; one line of detail below AX3 and none from AX3
  * (wayDetailLines), so the four rows stay short and Crisis stays on the first screen. 44 pt at least, named by its
  * visible text. The tone is the Tile's: slate, rose only for Crisis (D-60).
+ * C3.1: static, all four: one of them is the way to Crisis, which never depends on the motion engine.
  */
 function WayRow({
   title,
@@ -875,26 +883,28 @@ function WayRow({
   const { fontScale } = useWindowDimensions();
   const detailLines = wayDetailLines(fontScale);
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 44,
-        paddingVertical: 12,
-        gap: 4,
-        opacity: pressed ? 0.75 : 1,
-      })}
-    >
-      <RowMark icon={icon} tone={tone} squareScale={fontScale} />
-      <Txt role="cardTitle" maxScale={useWayCap(title)}>
-        {title}
-      </Txt>
-      {detailLines ? (
-        <Txt role="secondary" muted numberOfLines={detailLines}>
-          {detail}
+    <StaticScope>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        style={({ pressed }) => ({
+          minHeight: 44,
+          paddingVertical: 12,
+          gap: 4,
+          opacity: pressed ? 0.75 : 1,
+        })}
+      >
+        <RowMark icon={icon} tone={tone} squareScale={fontScale} />
+        <Txt role="cardTitle" maxScale={useWayCap(title)}>
+          {title}
         </Txt>
-      ) : null}
-    </Pressable>
+        {detailLines ? (
+          <Txt role="secondary" muted numberOfLines={detailLines}>
+            {detail}
+          </Txt>
+        ) : null}
+      </Pressable>
+    </StaticScope>
   );
 }
 /** U4.4 (S-088): one reference in the results; opening it keeps the typed text as a recent search. */

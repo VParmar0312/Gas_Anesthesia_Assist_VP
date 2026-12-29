@@ -43,6 +43,7 @@ import { useHeld, useHeldItems } from "./useHeldItems";
 import { NativeTabBar } from "./NativeTabBar";
 import { Button, DOCKED_TEXT_MAX_SCALE, DockedTextScale } from "./Button";
 import { BAR_EDGE_INSET, s } from "./styles";
+import { MotionScopeContext, StaticScope } from "./StaticScope";
 import { PaletteContext, useTheme } from "./theme";
 import { Txt, useRoleProps, useRoleStyle, useTitleFit } from "./Txt";
 import { useTitleOnScroll } from "../../features/V1Frame";
@@ -85,6 +86,26 @@ export { GasMark } from "./GasMark";
 export { Spot, spotNames } from "./spots";
 // C1.1 (design rule 12): what moves; the default installs no engine.
 export { StaticScope, useStaticScope } from "./StaticScope";
+// C3.1 (craft program §3.4): the named motions, drawn by the engine the root layout installs.
+export {
+  MotionAdvance,
+  MotionAppear,
+  MotionAssemble,
+  MotionComplete,
+  MotionFill,
+  MotionFold,
+  MotionHighlight,
+  MotionHold,
+  MotionInk,
+  MotionPress,
+  MotionReceipt,
+  MotionRoll,
+  MotionSeal,
+  MotionSlide,
+  MotionSwap,
+  MotionSwipe,
+  MotionTick,
+} from "./Motion";
 export { EmptyState } from "./EmptyState";
 export { InstrumentPanel } from "./InstrumentPanel";
 export { BAR_EDGE_INSET } from "./styles";
@@ -210,6 +231,7 @@ export function Screen({
 }) {
   const [refreshing, setRefreshing] = useState(false);
   const t = useTheme(),
+    scope = useContext(MotionScopeContext),
     router = useRouter(),
     pathname = usePathname(),
     navigation = useNavigation(),
@@ -402,10 +424,13 @@ export function Screen({
       gestureEnabled: !hasOnBack,
       headerLeft: ownBack || webBack
         ? () => (
-            // The bar is drawn outside a page's own palette (S-216), so Back carries it, as the right-hand group does.
-            <PaletteContext.Provider value={t}>
-              <BarBack onPress={() => leaveRef.current()} />
-            </PaletteContext.Provider>
+            // The bar is drawn outside a page's own palette (S-216), so Back carries it, as the right-hand group does; and
+            // outside its motion scope (C3.1), so on a crisis page both are as still as the page.
+            <MotionScopeContext.Provider value={scope}>
+              <PaletteContext.Provider value={t}>
+                <BarBack onPress={() => leaveRef.current()} />
+              </PaletteContext.Provider>
+            </MotionScopeContext.Provider>
           )
         : undefined,
       headerRight: hasRight ? () => <BarRight slot={slot} /> : undefined,
@@ -416,7 +441,7 @@ export function Screen({
       ...(clear ? { headerLeft: undefined, headerRight: undefined } : null),
     };
     navigation.setOptions(options);
-  }, [navigation, hasOnBack, back, ownBack, tabRoot, slot, bare, hasRight, clear, edge, t]);
+  }, [navigation, hasOnBack, back, ownBack, tabRoot, slot, bare, hasRight, clear, edge, t, scope]);
   // The web tab title and the iOS long-press Back menu name the screen.
   useLayoutEffect(() => {
     navigation.setOptions({ title });
@@ -426,6 +451,7 @@ export function Screen({
   // S-216: the stack draws the bar outside any palette a page provides, so the group carries the page's own.
   const right = (
     <PaletteContext.Provider value={t}>
+    <MotionScopeContext.Provider value={scope}>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       {back && actions}
       {/* S-010 (packet 010): on tester builds, feedback one tap from every tab root, beside Preferences (the
@@ -485,7 +511,8 @@ export function Screen({
           protocol stays two taps away now that the OR tab has one Crisis chip; straight to the list of crisis
           scenarios. None on Today, OR, the Library root or the crisis list (content/routes.ts), and none on a
           protocol (crisis={false}). Subtle rose, the same on every screen, so it is never the loudest thing there;
-          `bar` keeps it at the bar's 44 pt height (SF8). */}
+          `bar` keeps it at the bar's 44 pt height (SF8). C3.1: static on every page, so it never needs the motion engine. */}
+      <StaticScope>
       {crisis && headerCrisisOnRoot(pathname) && (
         <Button
           title="Crisis"
@@ -496,7 +523,9 @@ export function Screen({
           once
         />
       )}
+      </StaticScope>
     </View>
+    </MotionScopeContext.Provider>
     </PaletteContext.Provider>
   );
   // Every render hands the bar the current controls (a favourite's state, the theme); the bar alone re-renders.

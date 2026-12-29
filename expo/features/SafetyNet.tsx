@@ -27,6 +27,7 @@ import { usePathname, useRouter, useSegments } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Heading, Txt, useTheme } from "../components/ui";
 import { GasMark } from "../components/ui/GasMark";
+import { StaticScope } from "../components/ui/StaticScope";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { space, textRoles } from "../constants/theme";
 import { CrisisChip } from "./CrisisChip";
@@ -119,8 +120,17 @@ class Quiet extends React.Component<PropsWithChildren, { failed: boolean }> {
   }
 }
 
+/** C3.1: nothing here asks the motion engine, which may be what failed: the ways out are drawn static, both nets alike. */
+function Fallback(props: React.ComponentProps<typeof FallbackPage>) {
+  return (
+    <StaticScope>
+      <FallbackPage {...props} />
+    </StaticScope>
+  );
+}
+
 /** C2.4: Crisis first, at the top; then, in the middle, Gas's mark, what happened, Try again and storage recovery. */
-function Fallback({
+function FallbackPage({
   message,
   onRetry,
   tabLayer,

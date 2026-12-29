@@ -22,6 +22,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { type Href, usePreventRemove, useRouter } from "expo-router";
 import { Button, RevealContext, Row, Txt, useGlove, useTheme } from "../components/ui";
 import { capAt, largeContent } from "../components/ui/Txt";
+import { StaticScope } from "../components/ui/StaticScope";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { FOOTER_TEXT_MAX_SCALE, FooterTextScale } from "../components/ui/Button";
 import { BAR_TEXT_MAX_SCALE } from "../components/ui/styles";
@@ -392,24 +393,27 @@ export function CaseEditorSheet({
             onPress={() => setExpanded(!expanded)}
           />
         ) : null}
-        <Button
-          capText
-          title="Crisis"
-          danger
-          onPress={() => {
-            Keyboard.dismiss();
-            setConfirm(false);
-            if (nativeSheet) return leaveSheet("/(tabs)/or/crisis");
-            // S-041, D-74: the crisis list itself, as the stack header's Crisis button.
-            router.push("/(tabs)/or/crisis");
-          }}
-          // U3.3 fix (native feel), the drawn sheet only, on every platform, iOS included (the log sheet, Quick Log,
-          // case tools and Suggestions open it without nativeSheet): the same chip as the stack bar's Crisis
-          // (components/ui/index.tsx: subtle danger, a rose tint with rose text), so it never outranks the sheet's one
-          // filled primary in the footer. Only the native sheet (Start a case and capture, nativeSheet) is unchanged:
-          // its Crisis stays the bar's only filled control (U2.2 fix, editor-layout.test.ts).
-          subtle={!nativeSheet}
-        />
+        {/* C3.1: static, so it never depends on the motion engine. */}
+        <StaticScope>
+          <Button
+            capText
+            title="Crisis"
+            danger
+            onPress={() => {
+              Keyboard.dismiss();
+              setConfirm(false);
+              if (nativeSheet) return leaveSheet("/(tabs)/or/crisis");
+              // S-041, D-74: the crisis list itself, as the stack header's Crisis button.
+              router.push("/(tabs)/or/crisis");
+            }}
+            // U3.3 fix (native feel), the drawn sheet only, on every platform, iOS included (the log sheet, Quick Log,
+            // case tools and Suggestions open it without nativeSheet): the same chip as the stack bar's Crisis
+            // (components/ui/index.tsx: subtle danger, a rose tint with rose text), so it never outranks the sheet's one
+            // filled primary in the footer. Only the native sheet (Start a case and capture, nativeSheet) is unchanged:
+            // its Crisis stays the bar's only filled control (U2.2 fix, editor-layout.test.ts).
+            subtle={!nativeSheet}
+          />
+        </StaticScope>
       </View>
     </View>
   );

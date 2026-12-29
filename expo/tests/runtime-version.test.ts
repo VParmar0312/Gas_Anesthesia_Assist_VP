@@ -42,6 +42,12 @@ export const RUNTIMES: { runtime: string; inputs: string; since: string }[] = [
     since:
       "craft C1.0, 25 Dec 2026: Build A's native set (Expo 58.1.5 pins, @expo/ui, expo-image, expo-glass-effect, expo-keep-awake, expo-sharing, expo-store-review, Reanimated 4.7.1 and Worklets 0.13.3 as direct dependencies, the local module gas-system, splash colours, GAS_MOTION_ENGINE in eas.json)",
   },
+  {
+    runtime: "2.0.0-n2",
+    inputs: "66f314bf9274ba15a9843b06194b0724395f6508623c2f7a03fa889fc407071f",
+    since:
+      "craft C3.1, 29 Dec 2026: the native set of n1, with GAS_MOTION_ENGINE no longer counted: it chooses JavaScript at every export, so a later change of engine reaches Build A as an update",
+  },
 ];
 
 /** app.json keys that never reach the native project or the update protocol. Everything else is fingerprinted. */
@@ -108,11 +114,12 @@ export function nativeInputs(): { fingerprint: string; parts: Record<string, str
     .filter(([path, p]) => path.startsWith("node_modules/") && !p.dev)
     .map(([path, p]) => `${path}@${p.version}`)
     .sort();
-  // The build profiles, without the EXPO_PUBLIC_ values: those are JavaScript, set again at every export.
+  // The build profiles, without the EXPO_PUBLIC_ values and the motion engine's name: those choose JavaScript,
+  // set again at every export, and both engines are in no native file (C3.1).
   const profiles = Object.fromEntries(
     Object.entries(eas.build).map(([name, p]) => [
       name,
-      { ...p, env: Object.fromEntries(Object.entries(p.env ?? {}).filter(([k]) => !k.startsWith("EXPO_PUBLIC_"))) },
+      { ...p, env: Object.fromEntries(Object.entries(p.env ?? {}).filter(([k]) => !k.startsWith("EXPO_PUBLIC_") && k !== "GAS_MOTION_ENGINE")) },
     ]),
   );
   const local = ["modules", "plugins", "patches"].flatMap((d) => filesUnder(join(root, d)));

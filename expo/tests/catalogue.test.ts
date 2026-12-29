@@ -14,7 +14,9 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 const NOT_SHOWN = new Set(["Screen", "ScrollView", "BarBack", "SystemItems", "Answers", "ScreenFooter", "Txt", "CitationPanel"]);
 
 test("every exported UI component appears in the catalogue", () => {
-  const page = read("app/catalogue.tsx");
+  // C3.1: the named motions are one section of the page, in a file of its own.
+  assert.match(read("app/catalogue.tsx"), /<Accordion title="Named motions">\s*<MotionCatalogue \/>/);
+  const page = read("app/catalogue.tsx") + read("features/dev/MotionCatalogue.tsx");
   const exported = [
     ...FEATURES.kit,
     "components/ui/clinical.tsx",

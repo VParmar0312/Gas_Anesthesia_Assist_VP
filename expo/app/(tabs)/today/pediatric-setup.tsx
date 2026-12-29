@@ -16,6 +16,7 @@ import {
   useTheme,
   ScreenSkeleton,
 } from "../../../components/ui";
+import { StaticScope } from "../../../components/ui/StaticScope";
 import { useLoadingHold } from "../../../components/ui/useLoadingHold";
 import { textRoles } from "../../../constants/theme";
 import { NBSP, whenWords } from "../../../content/sharedValues";
@@ -374,12 +375,14 @@ function PediatricForm({
           escalation. The bundled crisis collection has its own population
           limits and must not be assumed to supply pediatric regimens.
         </Txt>
-        <Button
-          title="Open crisis references and check scope"
-          danger
-          // S-041 (D-74): the crisis list itself (one tap fewer than the OR tab and its Crisis chip).
-          onPress={() => router.push("/(tabs)/or/crisis")}
-        />
+        <StaticScope>
+          <Button
+            title="Open crisis references and check scope"
+            danger
+            // S-041 (D-74): the crisis list itself (one tap fewer than the OR tab and its Crisis chip).
+            onPress={() => router.push("/(tabs)/or/crisis")}
+          />
+        </StaticScope>
       </Panel>
       <Private fallback={null}>
         <Button

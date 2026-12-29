@@ -7,6 +7,7 @@ import { useTheme } from "../components/ui";
 import { PaletteContext, usePreferredPalette } from "../components/ui/theme";
 import MotionStack from "../components/ui/MotionStack";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
+import { MotionProvider } from "../components/motion";
 import { useOrChrome } from "../components/shell/orChrome";
 import { SystemBar } from "../components/shell/SystemBar";
 import { useSiriImport } from "../features/SiriInbox";
@@ -31,6 +32,7 @@ import { finishErase } from "../services/account";
 import { keychain } from "../services/supabase";
 import { chunkedStore } from "../services/supabaseCore";
 import { finishLoggedOnce } from "../services/workspaceLog";
+import { openedOn } from "../services/launchReadout";
 import { afterFrames, holdSplash, splashOptions, splashReady } from "../services/splash";
 import { NATIVE_SHEET, nativeSheetOn } from "../content/shell";
 
@@ -124,6 +126,8 @@ function Layout() {
   const bounceGuard = useBounceGuard();
   // C2.6: the splash goes once a real screen is under it. After useAppearance: iOS is told Gas's appearance first.
   const path = usePathname();
+  // C3.1: the launch readout counts only a launch that opened on Today.
+  useEffect(() => openedOn(path), [path]);
   const reduced = useReducedMotion();
   const revealApp = useEffectEvent(() => {
     SplashScreen.setOptions(splashOptions(reduced, path));
@@ -134,6 +138,8 @@ function Layout() {
   return (
     // C2.5: the system's own bar items (components/ui/BarSystem.tsx), off for now: NATIVE_BAR_ITEMS, content/native.ts.
     <SystemBar>
+    {/* C3.1: the engine this build was made with. It draws no view of its own; every crisis page turns it off. */}
+    <MotionProvider>
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }} {...bounceGuard}>
       <ThemeProvider value={theme}>
         <StatusBar style={chrome.dark ? "light" : "dark"} />
@@ -150,6 +156,7 @@ function Layout() {
         <AppLockCover />
       </ThemeProvider>
     </GestureHandlerRootView>
+    </MotionProvider>
     </SystemBar>
   );
 }

@@ -1,11 +1,14 @@
 import { useState, type PropsWithChildren } from "react";
 import { Animated, PanResponder, Text, View } from "react-native";
 import { useTheme } from "../ui";
+import { useMotionEngine } from "../ui/StaticScope";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { SWIPE_THRESHOLD, swipeResult, wantsSwipe } from "./model";
 import { typeScale } from "../../constants/theme";
 
 type Action = { label: string; onAction: () => void; tone?: "teal" | "rose" };
+/** The tone of a side's panel, for both engines (components/motion/engine.reanimated.tsx draws the same row). */
+export const swipeTone = (a: Action, side: "left" | "right") => a.tone ?? (side === "left" ? "rose" : "teal");
 
 /**
  * Y-11c / S-052: a row that runs one action when swiped far enough. Swiping right runs `right` (for example Edit);
@@ -30,6 +33,8 @@ export function SwipeRow({
 }>) {
   const t = useTheme();
   const reduced = useReducedMotion();
+  // C3.1: with no engine the row is the row alone.
+  const engine = useMotionEngine();
   const [x] = useState(() => new Animated.Value(0));
   const has = { left: !!left, right: !!right };
   const settle = () =>
@@ -54,9 +59,9 @@ export function SwipeRow({
     },
     onPanResponderTerminate: settle,
   });
-  if (!enabled || (!left && !right)) return <>{children}</>;
+  if (!engine || !enabled || (!left && !right)) return <>{children}</>;
   const panel = (a: Action, side: "left" | "right") => {
-    const tone = t.tones[a.tone ?? (side === "left" ? "rose" : "teal")];
+    const tone = t.tones[swipeTone(a, side)];
     // The right action's panel sits on the row's left edge and shows while the row moves right, and the reverse.
     const opacity = x.interpolate({
       inputRange:

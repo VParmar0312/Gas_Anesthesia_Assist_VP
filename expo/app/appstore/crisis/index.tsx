@@ -10,6 +10,7 @@ import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { fillBehind } from '@/constants/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
+import { StaticScope } from '@/components/ui/StaticScope';
 import { useReducedMotion } from '@/components/ui/useReducedMotion';
 
 const iconMap: Record<string, React.ComponentType<{ size: number; color: string }>> = {
@@ -74,7 +75,19 @@ function CrisisCard({ id, title, subtitle, color, icon, onPress }: {
   );
 }
 
+/**
+ * C3.1 (design rule 12): nothing of the kit moves on a crisis page, whatever engine the root installed. The card's own
+ * press, above, is v1.0.0's and stays as it was (D-12): React Native's Animated, with no engine.
+ */
 export default function CrisisScreen() {
+  return (
+    <StaticScope>
+      <CrisisCards />
+    </StaticScope>
+  );
+}
+
+function CrisisCards() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
   const router = useRouter();
 

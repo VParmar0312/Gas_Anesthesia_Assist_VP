@@ -56,6 +56,7 @@ import { WelcomeDemo } from "../../../features/welcome/WelcomeDemo";
 import { FirstRunSheet } from "../../../features/welcome/FirstRunSheet";
 import { withoutSamples } from "../../../content/sample";
 import { TodayDayLine } from "../../../features/schedule/DayLines";
+import { useLaunchMark } from "../../../features/useLaunchMark";
 import {
   logView,
   showFirstRunSheet,
@@ -83,6 +84,7 @@ import {
 import { catalog } from "../../../content/catalog";
 import { CHIP_INSET, wordFitCap } from "../../../content/toolLive";
 import { entryRoute } from "../../../features/Discovery";
+import { CrisisWay } from "../../../features/CrisisWay";
 import { DICTATION_ENABLED } from "../../../content/dictation";
 import { useCountLine, withCount } from "../../../features/log/useCountLine";
 import { crashProbe } from "../../../features/dev/crashProbe";
@@ -549,12 +551,9 @@ function TodayFavorites() {
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {favorites.map((e) => (
-        <Button
-          key={e.id}
-          subtle
-          title={e.title}
-          onPress={() => router.push(entryRoute(e))}
-        />
+        <CrisisWay key={e.id} to={entryRoute(e)}>
+          <Button subtle title={e.title} onPress={() => router.push(entryRoute(e))} />
+        </CrisisWay>
       ))}
       {more ? (
         <Button
@@ -652,6 +651,7 @@ function SearchBar() {
 export default function Home() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
   crashProbe("today-home");
+  useLaunchMark();
   const wholeWords = useWholeWords();
   const router = useRouter();
   // S-145: at the accessibility text sizes the unlocked chip moves under the capture bar (TodayNext); while locked it

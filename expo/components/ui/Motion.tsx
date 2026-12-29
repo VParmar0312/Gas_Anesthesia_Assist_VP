@@ -1,0 +1,419 @@
+import React, { useEffect, useEffectEvent, useRef, useState, type ComponentProps, type ComponentType, type PropsWithChildren, type ReactNode } from "react";
+import { Text, View, type PressableProps, type StyleProp, type TextProps, type ViewProps, type ViewStyle } from "react-native";
+import { metrics, type MotionCurve, type MotionSpring, type TextRole } from "../../constants/theme";
+import { Pressable } from "../../features/Pressable";
+import type { SwipeRow } from "../flow/SwipeRow";
+import { useLeaveGuard } from "../../features/useLeaveGuard";
+import { DISABLED_OPACITY, PRESSED_OPACITY, PRESSED_SCALE, type PressableScaleProps } from "./PressableScale";
+import { useMotionEngine } from "./StaticScope";
+import { Txt } from "./Txt";
+import { useReducedMotion } from "./useReducedMotion";
+
+/**
+ * C3.1 (T-C3.1, craft program §3.4): the named motions, each written once. What moves, how far and for how long is here;
+ * what moves it is the engine a MotionProvider installed (components/motion/), asked for through the scope and never
+ * imported (design rule 12). An engine is four parts: Mover, Ink, Fold and Swipe. With none installed, and in a
+ * StaticScope, the four below draw the end state with plain views.
+ *
+ * Every motion ends in its end state at once with Reduce Motion. Nothing loops. A dose, rate, volume, weight or
+ * calculator result is never handed to any of these (tests/motion-kit.test.ts). Zoom is not built (spike S4).
+ *
+ * What leaves is kept by its own parent here and goes with it: there is no engine exit animation, which would keep private
+ * text drawn under the lock cover.
+ */
+
+const { exitMs, fillMs, pressMs, settleMs, staggerCap, staggerMs, swapMs, foldDelayMs } = metrics.motion;
+
+/** How a move is made: a time on a named curve, or a named spring, after a delay. */
+export type MotionBy = { ms: number; curve: MotionCurve; delayMs?: number } | { spring: MotionSpring; delayMs?: number };
+type Pair = readonly [number, number];
+/** What is drawn at progress 0 and at progress 1; between and beyond them it is a straight line. Points, or % of itself. */
+export type MotionDraw = { opacity?: Pair; x?: Pair; y?: Pair; xPct?: Pair; yPct?: Pair; scale?: Pair };
+export type MoverProps = PropsWithChildren<
+  Pick<ViewProps, "testID" | "pointerEvents" | "accessibilityLiveRegion" | "aria-live" | "aria-hidden" | "accessibilityElementsHidden" | "importantForAccessibility"> & {
+    /** Where the progress goes. */
+    to: number;
+    /** Where it starts when mounted; left out, it is drawn at `to` with no motion. */
+    from?: number;
+    by: MotionBy;
+    draw: MotionDraw;
+    /** The progress has arrived. Not called for a run that another took over, nor for the first draw. */
+    onEnd?: () => void;
+    style?: StyleProp<ViewStyle>;
+    /** The element is a pressable with these props, not a view; progress 1 is the pressed look. */
+    press?: Omit<PressableProps, "style" | "children">;
+  }
+>;
+export type InkProps = TextProps & { color: string };
+export type FoldProps = PropsWithChildren<{ style?: StyleProp<ViewStyle>; testID?: string }>;
+export type SwipeProps = ComponentProps<typeof SwipeRow>;
+/** What an engine file exports (components/motion/engine.tsx, engine.reanimated.tsx). */
+export type MotionEngine = {
+  /** The engine's own name. The app cannot read GAS_MOTION_ENGINE: this, in the file Metro picked, is the one true source. */
+  name: "legacy" | "reanimated";
+  Mover: ComponentType<MoverProps>;
+  Ink: ComponentType<InkProps>;
+  Fold: ComponentType<FoldProps>;
+  Swipe: ComponentType<SwipeProps>;
+};
+
+/** The look of a draw at a progress. The reanimated engine has the same sum as a worklet; a test compares the two. */
+export function drawnAt(draw: MotionDraw, v: number): ViewStyle {
+  const at = ([a, b]: Pair) => a + (b - a) * v;
+  const transform: object[] = [];
+  if (draw.x) transform.push({ translateX: at(draw.x) });
+  if (draw.y) transform.push({ translateY: at(draw.y) });
+  if (draw.xPct) transform.push({ translateX: `${at(draw.xPct)}%` });
+  if (draw.yPct) transform.push({ translateY: `${at(draw.yPct)}%` });
+  if (draw.scale) transform.push({ scale: at(draw.scale) });
+  return { ...(draw.opacity ? { opacity: at(draw.opacity) } : null), ...(transform.length ? { transform: transform as ViewStyle["transform"] } : null) };
+}
+
+// --- No engine: the end state, in plain views ---
+function StillMover({ to, from: _from, by: _by, draw, onEnd: _onEnd, press, style, children, ...rest }: MoverProps) {
+  if (press)
+    return (
+      <Pressable {...press} style={({ pressed }) => [style, drawnAt(draw, pressed ? 1 : to)]}>
+        {children}
+      </Pressable>
+    );
+  return (
+    <View {...rest} style={[style, drawnAt(draw, to)]}>
+      {children}
+    </View>
+  );
+}
+const StillInk = ({ color, style, ...rest }: InkProps) => <Text {...rest} style={[style, { color }]} />;
+const StillFold = (props: FoldProps) => <View {...props} />;
+/** Every swipe has a button on the same screen (B-10), so without an engine the row is the row alone. */
+const StillSwipe = ({ children }: SwipeProps) => <>{children}</>;
+const STILL = { Mover: StillMover, Ink: StillInk, Fold: StillFold, Swipe: StillSwipe };
+const useParts = (): Omit<MotionEngine, "name"> => useMotionEngine() ?? STILL;
+
+/** Nothing is to be seen on the way: no engine here, or Reduce Motion. */
+function useInstant(): boolean {
+  const reduced = useReducedMotion();
+  return useMotionEngine() === null || reduced;
+}
+/**
+ * Whether something is drawn: while shown, and after that until `gone` says it has left. Each change of `shown` is a turn, and
+ * what has left is kept by its turn, so the end of an old leaving never hides what is shown again (S-880).
+ */
+function usePresent(shown: boolean, instant: boolean) {
+  const [turn, setTurn] = useState({ shown, n: 0, over: !shown });
+  const here = turn.shown === shown ? turn : { shown, n: turn.n + 1, over: false };
+  const now = instant && !shown && !here.over ? { ...here, over: true } : here;
+  if (now !== turn) setTurn(now);
+  const [left, setLeft] = useState(-1);
+  return { present: shown || !(now.over || left === now.n), gone: () => setLeft(now.n) };
+}
+const ENTER: MotionBy = { ms: settleMs, curve: "enter" };
+const LEAVE: MotionBy = { ms: exitMs, curve: "exit" };
+const wait = (index: number) => Math.min(Math.max(0, index), staggerCap - 1) * staggerMs;
+const HIDDEN = { "aria-hidden": true, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" } as const;
+const COVER = { position: "absolute", top: 0, bottom: 0, left: 0, right: 0 } as const;
+
+/** Appear and Leave: something that arrives or goes in place. On glass, whose opacity cannot change, it moves 8 pt. */
+export function MotionAppear({ shown = true, onGlass = false, gap, children, testID }: PropsWithChildren<{ shown?: boolean; onGlass?: boolean; gap?: number; testID?: string }>) {
+  const { Mover } = useParts();
+  const { present, gone } = usePresent(shown, useInstant());
+  if (!present) return null;
+  return (
+    <Mover testID={testID} from={0} to={shown ? 1 : 0} by={shown ? ENTER : LEAVE} draw={onGlass ? { y: [8, 0] } : { opacity: [0, 1] }} onEnd={shown ? undefined : gone} style={{ gap }}>
+      {children}
+    </Mover>
+  );
+}
+
+/** Press: the pressed look in 90 ms, back on the press spring. `scale` for cards and filled primaries only. */
+export function MotionPress({ style, scale = false, onPressIn, onPressOut, children, testID, ...rest }: PressableScaleProps) {
+  const { Mover } = useParts();
+  const engine = useMotionEngine();
+  const mayLeave = useLeaveGuard();
+  const [down, setDown] = useState(false);
+  const up = rest.disabled ? DISABLED_OPACITY : 1;
+  return (
+    <Mover
+      to={down ? 1 : 0}
+      by={down ? { ms: pressMs, curve: "enter" } : { spring: "press" }}
+      draw={{ opacity: [up, up * PRESSED_OPACITY], ...(scale && engine ? { scale: [1, PRESSED_SCALE] as const } : null) }}
+      style={style}
+      press={{
+        ...rest,
+        testID,
+        onPressIn: (e) => {
+          setDown(true);
+          mayLeave();
+          onPressIn?.(e);
+        },
+        onPressOut: (e) => {
+          setDown(false);
+          onPressOut?.(e);
+        },
+      }}
+    >
+      {children as ReactNode}
+    </Mover>
+  );
+}
+
+/** Highlight: a row's raised ground, in while it is pressed. The words above it keep their opacity, so their contrast holds. */
+export function MotionHighlight({ on, ground, radius = 0, children, testID }: PropsWithChildren<{ on: boolean; ground: string; radius?: number; testID?: string }>) {
+  const { Mover } = useParts();
+  return (
+    <View>
+      <Mover testID={testID} pointerEvents="none" to={on ? 1 : 0} by={on ? { ms: pressMs, curve: "enter" } : { ms: settleMs, curve: "exit" }} draw={{ opacity: [0, 1] }} style={{ ...COVER, backgroundColor: ground, borderRadius: radius }} />
+      {children}
+    </View>
+  );
+}
+
+/** Tick: the box fills and its check (the child) pops. Drawn at its state when first shown. Never on a crisis page. */
+export function MotionTick({ done, fill, style, children, testID }: PropsWithChildren<{ done: boolean; fill: string; style?: StyleProp<ViewStyle>; testID?: string }>) {
+  const { Mover } = useParts();
+  const to = done ? 1 : 0;
+  return (
+    <View {...HIDDEN} style={[{ alignItems: "center", justifyContent: "center", overflow: "hidden" }, style]}>
+      <Mover to={to} by={{ ms: pressMs, curve: "enter" }} draw={{ opacity: [0, 1] }} style={{ ...COVER, backgroundColor: fill }} />
+      <Mover testID={testID} to={to} by={done ? { spring: "pop" } : { ms: pressMs, curve: "exit" }} draw={{ opacity: [0, 1], scale: [0.6, 1] }}>
+        {children}
+      </Mover>
+    </View>
+  );
+}
+
+/** The label of a tick: its ink eases to the new colour, never its opacity. At once under the legacy engine. */
+export function MotionInk(props: InkProps) {
+  const { Ink } = useParts();
+  return <Ink {...props} />;
+}
+
+/**
+ * Fold: a body that opens under its header (the children), and whatever stands under it. The reanimated engine moves every
+ * MotionFold from its old place to its new one, so each thing that a fold pushes or a removed row lets up is in one. The
+ * legacy engine cuts the layout and fades the body in.
+ */
+export function MotionFold({ open = false, body, gap, children, testID }: PropsWithChildren<{ open?: boolean; body?: ReactNode; gap?: number; testID?: string }>) {
+  const { Fold } = useParts();
+  return (
+    <Fold testID={testID} style={{ gap }}>
+      {children}
+      {open && body != null ? <MotionAppear gap={gap}>{body}</MotionAppear> : null}
+    </Fold>
+  );
+}
+
+/**
+ * Complete: a section's last tick. The count gives way to a check that pops, and `onHeld` is called after the hold, for the
+ * fold (at once with nothing to see). A section that is complete when first shown draws its check and calls nothing.
+ */
+export function MotionComplete({ done, count, check, onHeld, testID }: { done: boolean; count: ReactNode; check: ReactNode; onHeld?: () => void; testID?: string }) {
+  const { Mover } = useParts();
+  const instant = useInstant();
+  const [first, setFirst] = useState(done);
+  if (first && !done) setFirst(false);
+  const was = useRef(done);
+  const held = useEffectEvent(() => onHeld?.());
+  const holdMs = useEffectEvent(() => (instant ? 0 : foldDelayMs));
+  useEffect(() => {
+    const now = done && !was.current;
+    was.current = done;
+    if (!now) return;
+    const ms = holdMs();
+    if (!ms) return held();
+    const timer = setTimeout(() => held(), ms);
+    return () => clearTimeout(timer);
+  }, [done]);
+  if (!done) return <>{count}</>;
+  return (
+    <Mover testID={testID} from={first ? 1 : 0} to={1} by={{ spring: "pop" }} draw={{ opacity: [0, 1], scale: [0.6, 1] }}>
+      {check}
+    </Mover>
+  );
+}
+
+/** Assemble: the sections of a case built from a capture, once: each rises 6 pt and fades in, one after another. */
+export function MotionAssemble({ on, index, children, testID }: PropsWithChildren<{ on: boolean; index: number; testID?: string }>) {
+  const { Mover } = useParts();
+  if (!on) return <>{children}</>;
+  return (
+    <Mover testID={testID} from={0} to={1} by={{ ...ENTER, delayMs: wait(index) }} draw={{ opacity: [0, 1], y: [6, 0] }}>
+      {children}
+    </Mover>
+  );
+}
+
+type Turn = { id: string; n: number; node: ReactNode; old: { n: number; node: ReactNode } | null };
+/**
+ * What is under `id` changes: the old one leaves over the new one, which arrives in its place. The old one keeps its key,
+ * so it is the same element that leaves (nothing in it is mounted a second time), and it is gone when it has faded.
+ */
+function Exchange({ id, up, inMs, outMs, children, testID }: PropsWithChildren<{ id: string; up: number; inMs: number; outMs: number; testID?: string }>) {
+  const { Mover } = useParts();
+  const instant = useInstant();
+  const [last, setLast] = useState<Turn>({ id, n: 0, node: children, old: null });
+  let turn = last;
+  if (last.id !== id) turn = { id, n: last.n + 1, node: children, old: instant ? null : { n: last.n, node: last.node } };
+  else if (last.node !== children) turn = { ...last, node: children };
+  if (turn !== last) setLast(turn);
+  const [dropped, setDropped] = useState(-1);
+  const old = instant || turn.old?.n === dropped ? null : turn.old;
+  return (
+    <View>
+      {[
+        <Mover key={`turn-${turn.n}`} testID={testID} from={turn.n ? 0 : 1} to={1} by={{ ms: inMs, curve: "enter" }} draw={{ opacity: [0, 1], y: [up, 0] }}>
+          {turn.node}
+        </Mover>,
+        old ? (
+          <Mover key={`turn-${old.n}`} {...HIDDEN} pointerEvents="none" to={0} by={{ ms: outMs, curve: "exit" }} draw={{ opacity: [0, 1], y: [-up, 0] }} onEnd={() => setDropped(old.n)} style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
+            {old.node}
+          </Mover>
+        ) : null,
+      ]}
+    </View>
+  );
+}
+/** Advance: the answered question leaves up 8 pt while the next rises. `id` names the question. */
+export const MotionAdvance = (props: PropsWithChildren<{ id: string; testID?: string }>) => <Exchange {...props} up={8} inMs={settleMs} outMs={exitMs} />;
+/** The body under a segmented control: a cross-fade as its thumb Slides. */
+export const MotionSwap = (props: PropsWithChildren<{ id: string; testID?: string }>) => <Exchange {...props} up={0} inMs={swapMs} outMs={swapMs} />;
+
+/** Slide: the one thumb of a segmented control, `x` points from its left. Not drawn by a control that wraps or stacks. */
+export function MotionSlide({ x, width, style, testID }: { x: number; width: number; style?: StyleProp<ViewStyle>; testID?: string }) {
+  const { Mover } = useParts();
+  return <Mover testID={testID} pointerEvents="none" to={x} by={{ spring: "move" }} draw={{ x: [0, 1] }} style={[{ position: "absolute", top: 0, bottom: 0, left: 0, width }, style]} />;
+}
+
+/** The last level each named fill was drawn at, this session: in memory only. */
+const levels = new Map<string, number>();
+/**
+ * Fill: a bar or a tube goes from the level it was last seen at, under `name`, to `f` (0 to 1). The first show of the
+ * session is drawn at its level. The fill keeps its size and slides out of its track, so its end is never squashed (S-050:
+ * no percentage height). `style` is the track; `across` fills from the left, else from the bottom.
+ */
+export function MotionFill({ name, f, ink, across = false, index = 0, style, testID }: { name: string; f: number; ink: string; across?: boolean; index?: number; style?: ViewStyle; testID?: string }) {
+  const { Mover } = useParts();
+  const to = Math.min(1, Math.max(0, f));
+  const [from] = useState(() => levels.get(name) ?? to);
+  useEffect(() => void levels.set(name, to), [name, to]);
+  return (
+    <View {...HIDDEN} style={[style, { overflow: "hidden" }]}>
+      <Mover testID={testID} from={from} to={to} by={{ ms: fillMs, curve: "enter", delayMs: wait(index) }} draw={across ? { xPct: [-100, 0] } : { yPct: [100, 0] }} style={{ ...COVER, backgroundColor: ink, borderRadius: style?.borderRadius }} />
+    </View>
+  );
+}
+
+/** One figure of a Roll: the old one goes up out of its place as the new one comes from under it. */
+function Figure({ char, role, testID }: { char: string; role?: TextRole; testID?: string }) {
+  const { Mover } = useParts();
+  const instant = useInstant();
+  const [last, setLast] = useState<{ now: string; was: string | null; n: number }>({ now: char, was: null, n: 0 });
+  const roll = last.now === char ? last : { now: char, was: instant ? null : last.now, n: last.n + 1 };
+  if (roll !== last) setLast(roll);
+  const [over, setOver] = useState(-1);
+  const rolling = roll.was !== null && !instant && over !== roll.n;
+  return (
+    <View style={{ overflow: "hidden" }}>
+      <View style={{ opacity: rolling ? 0 : 1 }}>
+        <Txt role={role}>{char}</Txt>
+      </View>
+      {rolling ? (
+        <Mover key={roll.n} testID={testID} from={0} to={1} by={{ ms: fillMs, curve: "enter" }} draw={{ yPct: [0, -50] }} onEnd={() => setOver(roll.n)} style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
+          <Txt role={role}>{roll.was}</Txt>
+          <Txt role={role}>{roll.now}</Txt>
+        </Mover>
+      ) : null}
+    </View>
+  );
+}
+/**
+ * Roll: a count of cases or items that the resident's own action just changed. It never shows a number it never had: each
+ * figure goes from the old one to the new one. Only a whole count rolls. NEVER a dose, rate, volume, weight or calculator
+ * result: tests/motion-kit.test.ts names every file that may draw it.
+ */
+export function MotionRoll({ count, role = "numeral", testID }: { count: number; role?: TextRole; testID?: string }) {
+  const text = String(count);
+  if (!Number.isInteger(count) || count < 0) return <Txt role={role}>{text}</Txt>;
+  return (
+    <View accessible accessibilityRole="text" accessibilityLabel={text} style={{ flexDirection: "row" }}>
+      {[...text].map((char, i) => (
+        // By its place from the right, so 9 to 10 rolls the units.
+        <Figure key={text.length - i} char={char} role={role} testID={testID} />
+      ))}
+    </View>
+  );
+}
+
+/**
+ * Hold: a control that acts when held. A fill sweeps it over the long-press delay and tracks the finger, so it is the one
+ * linear move; let go early, it Leaves. `onPress` is the tap twin and is required (design rule 15). The caller plays the one
+ * haptic in `onHold`.
+ */
+export function MotionHold({ ms = 500, ink, onHold, onPress, children, style, testID, label }: PropsWithChildren<{ ms?: number; ink: string; onHold: () => void; onPress: () => void; style?: ViewStyle; testID?: string; label: string }>) {
+  const { Mover } = useParts();
+  const [held, setHeld] = useState(0);
+  const [down, setDown] = useState(false);
+  const { present, gone } = usePresent(down, useInstant());
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      delayLongPress={ms}
+      onPress={onPress}
+      onLongPress={onHold}
+      onPressIn={() => {
+        setHeld((n) => n + 1);
+        setDown(true);
+      }}
+      onPressOut={() => setDown(false)}
+      style={({ pressed }) => [style, { overflow: "hidden", opacity: pressed ? PRESSED_OPACITY : 1 }]}
+    >
+      {present ? (
+        <Mover key={held} {...HIDDEN} pointerEvents="none" to={down ? 1 : 0} by={LEAVE} draw={{ opacity: [0, 1] }} onEnd={gone} style={COVER}>
+          <Mover testID={testID} from={0} to={1} by={{ ms, curve: "linear" }} draw={{ xPct: [-100, 0] }} style={{ ...COVER, backgroundColor: ink }} />
+        </Mover>
+      ) : null}
+      {children}
+    </Pressable>
+  );
+}
+
+/** Swipe: a row that follows the finger and runs one action past the threshold. Each action also has a button (B-10). */
+export function MotionSwipe(props: SwipeProps) {
+  const { Swipe } = useParts();
+  return <Swipe {...props} />;
+}
+
+/** Receipt: a case logged. It rises 8 pt, its check pops, and it leaves in 120 ms. */
+export function MotionReceipt({ shown = true, check, children, style, testID }: PropsWithChildren<{ shown?: boolean; check?: ReactNode; style?: StyleProp<ViewStyle>; testID?: string }>) {
+  const { Mover } = useParts();
+  const { present, gone } = usePresent(shown, useInstant());
+  if (!present) return null;
+  return (
+    <Mover testID={testID} accessibilityLiveRegion="polite" aria-live="polite" from={0} to={shown ? 1 : 0} by={shown ? { spring: "move" } : LEAVE} draw={{ opacity: [0, 1], y: [8, 0] }} onEnd={shown ? undefined : gone} style={style}>
+      {check ? (
+        <Mover {...HIDDEN} from={0} to={1} by={{ spring: "pop" }} draw={{ scale: [0.6, 1] }} style={{ alignSelf: "flex-start" }}>
+          {check}
+        </Mover>
+      ) : null}
+      {children}
+    </Mover>
+  );
+}
+
+/** The events whose seal has been played, this session. */
+const sealed = new Set<string>();
+/**
+ * Seal: a case filed after read-back (D-13), or a minimum met: the mark and its word come up once per `event`. Shown again,
+ * it is there. The caller draws it only for the event itself: never on a mismatch, never for an import.
+ */
+export function MotionSeal({ event, children, style, testID }: PropsWithChildren<{ event: string; style?: StyleProp<ViewStyle>; testID?: string }>) {
+  const { Mover } = useParts();
+  const [from] = useState(() => (sealed.has(event) ? 1 : 0));
+  useEffect(() => void sealed.add(event), [event]);
+  return (
+    <Mover testID={testID} from={from} to={1} by={{ spring: "pop" }} draw={{ opacity: [0, 1], scale: [0.8, 1] }} style={style}>
+      {children}
+    </Mover>
+  );
+}

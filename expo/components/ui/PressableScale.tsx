@@ -10,7 +10,7 @@ import {
 import { Pressable } from "../../features/Pressable";
 import { metrics } from "../../constants/theme";
 import { useReducedMotion } from "./useReducedMotion";
-import { useStaticScope } from "./StaticScope";
+import { useMotionEngine } from "./StaticScope";
 import { useLeaveGuard } from "../../features/useLeaveGuard";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -22,7 +22,7 @@ export const PRESSED_OPACITY = 0.75;
  * style, so a caller's own `opacity` would be overridden), so the dim is applied here for every disabled control.
  */
 export const DISABLED_OPACITY = 0.5;
-const PRESSED_SCALE = 0.97;
+export const PRESSED_SCALE = 0.97;
 
 export type PressableScaleProps = Omit<PressableProps, "style"> & {
   /** A plain style; the press state is drawn by the animation, not by a style function. */
@@ -52,9 +52,9 @@ export function PressableScale({ style, scale = false, onPressIn, onPressOut, ..
     outputRange: [restOpacity, restOpacity * PRESSED_OPACITY],
   });
   const shrink = pressed.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_SCALE] });
-  // C1.1 (design rule 12): inside a StaticScope no animated component is mounted; the press is an immediate opacity.
-  const still = useStaticScope();
-  if (still)
+  // C1.1 (design rule 12), C3.1: with no engine, as in a StaticScope, no animated component is mounted; the press is an
+  // immediate opacity.
+  if (useMotionEngine() === null)
     return (
       <Pressable
         {...rest}

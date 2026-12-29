@@ -16,6 +16,7 @@ import {
   CitationPanel,
   AsyncButton,
   ScreenFooter,
+  StaticScope,
   usePageWidth,
   useRoleProps,
   useRoleStyle,
@@ -170,10 +171,13 @@ function SubHeading({ children }: { children: string }) {
 }
 export default function Protocol() {
   // C2.3: the notices of a crisis page keep their look until the crisis screens' unit (C9).
+  // C3.1 (design rule 12): nothing on a crisis page moves, whatever engine the root installed.
   return (
-    <CrisisLook.Provider value>
-      <ProtocolPage />
-    </CrisisLook.Provider>
+    <StaticScope>
+      <CrisisLook.Provider value>
+        <ProtocolPage />
+      </CrisisLook.Provider>
+    </StaticScope>
   );
 }
 function ProtocolPage() {

@@ -20,7 +20,7 @@ import { CautionGlyph, CrisisLook, OnSurface } from "./Card";
 import { Icon, scaledIconSize } from "./Icon";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
-import { useStaticScope } from "./StaticScope";
+import { useMotionEngine } from "./StaticScope";
 import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
 import { PAGE_SIDES } from "./useFactLines";
@@ -45,6 +45,8 @@ export function Appear({ children, gap }: PropsWithChildren<{ gap?: number }>) {
       useNativeDriver: Platform.OS !== "web",
     }).start();
   }, [opacity, reduced]);
+  // C3.1: with no engine, as in a StaticScope, it is a plain view, there at once.
+  if (useMotionEngine() === null) return <View style={{ gap }}>{children}</View>;
   return <Animated.View style={{ opacity, gap }}>{children}</Animated.View>;
 }
 /** How far a changed line rises into place, in points. */
@@ -72,6 +74,7 @@ export function Rise({ children }: PropsWithChildren) {
     inputRange: [0, 1],
     outputRange: [RISE_PT, 0],
   });
+  if (useMotionEngine() === null) return <View>{children}</View>;
   return (
     <Animated.View style={{ opacity: progress, transform: [{ translateY }] }}>
       {children}
@@ -192,12 +195,12 @@ function NoticeBody({
 }
 /**
  * C1.2 (T-C1.2): the fold's one chevron, which turns 0 to 180 degrees as the fold opens (the technique of the case
- * sections' TurnChevron: RN Animated, expandMs). With Reduce Motion, and inside a StaticScope (design rule 12: no
- * animated component is mounted there), it is drawn already turned.
+ * sections' TurnChevron: RN Animated, expandMs). With Reduce Motion it is drawn already turned; so it is with no engine,
+ * as in a StaticScope (design rule 12: no animated component is mounted there).
  */
 function FoldChevron({ open, color, scale }: { open: boolean; color: string; scale: number }) {
   const reduced = useReducedMotion();
-  const still = useStaticScope();
+  const still = useMotionEngine() === null;
   const [turn] = useState(() => new Animated.Value(open ? 1 : 0));
   useEffect(() => {
     if (reduced || still) {

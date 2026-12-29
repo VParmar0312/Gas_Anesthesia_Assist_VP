@@ -106,7 +106,10 @@ test("packet 002: only the catalogue and services/flags.ts read a flag (S-073)",
     .flatMap((d) => walk(path.join(root, d)))
     .filter((f) => /(content|services)\/flags["']|["']\.\.?\/flags["']/.test(fs.readFileSync(f, "utf8")))
     .map((f) => path.relative(root, f));
-  assert.deepEqual(users, ["app/catalogue.tsx", "services/doseForWeight.ts", "services/flags.ts", "services/shell.ts"]);
+  // C3.1 (T-C3.1), table procedure: was the four without it. The launch readout asks whether this is a tester build, by the
+  // function that shows the catalogue's switches, and reads no flag.
+  assert.deepEqual(users, ["app/catalogue.tsx", "services/doseForWeight.ts", "services/flags.ts", "services/launchReadout.ts", "services/shell.ts"]);
+  assert.match(fs.readFileSync(path.join(root, "services/launchReadout.ts"), "utf8"), /import \{ flagSwitchesShown \} from "\.\.\/content\/flags";/);
 });
 
 test("S-050: the progress rail fills by flex weight, never a percentage height (a collapsed section stayed tall on iOS once one item was ticked)", () => {

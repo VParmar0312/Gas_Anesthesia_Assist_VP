@@ -18,6 +18,10 @@
 # scripts/surface-budget.js (the surface budgets) and scripts/unit-wrap-check.js (no line starts with a unit at the
 # largest text; it takes any free port). Both write to budget.log. The gate still counts thirteen steps.
 #
+# C3.1 (T-C3.1): two more checks run inside steps that were there. The ios step ends with scripts/engine-check.js (the
+# bundle holds the motion engine this gate was given, and no other). The flow step ends with scripts/motion-check.js (every
+# named motion moves, ends, and stands still with Reduce Motion). Each step is green only when all it runs exit 0.
+#
 # S-858: the test step loads expo/tests/helpers/assertGuard.cjs before every test process, so a failing assert.ok with
 # no message is printed at once in every file (without it Node can spend minutes at 99% CPU and print nothing).
 set -u
@@ -54,10 +58,10 @@ cd "$R/expo" || exit 2
 GUARD="$R/expo/tests/helpers/assertGuard.cjs"
 GUARDED="${NODE_OPTIONS:-}"; [ -f "$GUARD" ] && GUARDED="$GUARDED --require \"$GUARD\""
 step typecheck npm run typecheck & step lint npm run lint & step test env NODE_OPTIONS="$GUARDED" npm test & step content npm run content:check & wait
-step e2e npm run test:e2e & step web npx expo export --platform web & step ios npx expo export --platform ios --output-dir "$L/dist-ios" & wait
+step e2e npm run test:e2e & step web npx expo export --platform web & step ios sh -c 'npx expo export --platform ios --output-dir "$1" && node "$2" "$1"' ios "$L/dist-ios" "$R/scripts/engine-check.js" & wait
 cd "$R" || exit 2
 D=expo/dist
-step journeys node scripts/review-journeys.js $D --port "$P" & step flow node scripts/flow-audit.js $D --port $((P + 1)) & step a11y node scripts/a11y-audit.js $D --port $((P + 2)) & wait
+step journeys node scripts/review-journeys.js $D --port "$P" & step flow sh -c 'node scripts/flow-audit.js "$1" --port "$2"; a=$?; node scripts/motion-check.js "$1" --port 0; b=$?; [ "$a" = 0 ] && [ "$b" = 0 ]' flow $D $((P + 1)) & step a11y node scripts/a11y-audit.js $D --port $((P + 2)) & wait
 step budget sh -c 'node scripts/surface-budget.js "$1"; a=$?; node scripts/unit-wrap-check.js "$1" --port 0; b=$?; [ "$a" = 0 ] && [ "$b" = 0 ]' budget $D & step overnight env TZ=America/New_York node scripts/overnight-audit.js $D --port $((P + 3)) & step datetext node scripts/date-text-check.js $D --port $((P + 4)) & wait
 # A step is green only when the summary holds exactly one line for it and that line says rc=0.
 GREEN=0

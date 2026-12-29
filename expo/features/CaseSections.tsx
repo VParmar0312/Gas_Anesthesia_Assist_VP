@@ -41,6 +41,7 @@ import {
 import { useIsFocused } from "expo-router";
 import { catalog } from "../content/catalog";
 import { entryRoute } from "./Discovery";
+import { CrisisWay } from "./CrisisWay";
 import { basisParts, itemBasis } from "../content/caseBasis";
 import {
   DEPTH_LABEL,
@@ -65,7 +66,7 @@ import {
 import { describeTaken } from "../content/planCheck";
 import { lineGuard, spot } from "../utils/tapGuard";
 import { Highlighted } from "./CaseChecklist";
-import { useToolOpener } from "./CaseTools";
+import { toolRoute, useToolOpener } from "./CaseTools";
 import { useCaseRouter } from "./case/usePageCase";
 import { CaseSay, useKept, useRefused, type WayBack } from "./case/usePageState";
 import type { CaseTool } from "../content/caseTools";
@@ -101,12 +102,14 @@ function libraryChip(
     ? catalog.find((e) => e.id === it.tools?.[0])
     : undefined;
   return entry ? (
-    <ToolChip
-      name="Open"
-      label={`Open ${entry.title}`}
-      opens={entry.kind === "tool" ? "calculator" : "page"}
-      onPress={() => open(entryRoute(entry))}
-    />
+    <CrisisWay to={entryRoute(entry)}>
+      <ToolChip
+        name="Open"
+        label={`Open ${entry.title}`}
+        opens={entry.kind === "tool" ? "calculator" : "page"}
+        onPress={() => open(entryRoute(entry))}
+      />
+    </CrisisWay>
   ) : undefined;
 }
 
@@ -117,14 +120,9 @@ function itemChips(
 ): React.ReactNode {
   return tools?.length
     ? tools.map((t) => (
-        <ToolChip
-          key={t.id}
-          name={t.name}
-          label={t.title}
-          detail={t.detail}
-          needs={t.needs}
-          onPress={() => open(t)}
-        />
+        <CrisisWay key={t.id} to={toolRoute(t)}>
+          <ToolChip name={t.name} label={t.title} detail={t.detail} needs={t.needs} onPress={() => open(t)} />
+        </CrisisWay>
       ))
     : undefined;
 }

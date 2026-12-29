@@ -7,6 +7,7 @@ import { capAt } from "../../../components/ui/Txt";
 import { EmptyState, Panel, PanelRows, SearchField, type SymbolName } from "../../../components/ui/clinical";
 import { Icon } from "../../../components/ui/Icon";
 import { EntryRow, entryRoute } from "../../../features/Discovery";
+import { CrisisWay } from "../../../features/CrisisWay";
 import { useLock } from "../../../features/AppLock";
 import { useCaseRouter } from "../../../features/case/usePageCase";
 import { recordRecent } from "../../../services/data";
@@ -95,14 +96,16 @@ function ToolRow({ entry }: { entry: Entry }) {
     return <EntryRow entry={{ ...entry, kind: "crisis" }} flat lines={stackedRow(fontScale) ? TITLE_LINES : undefined} />;
   if (view) return <ToolListRow entry={entry} onPress={() => router.push(calculatorViewHref(view.tab) as Href)} />;
   return (
-    <ToolListRow
-      entry={entry}
-      onPress={() => {
-        // As EntryRow: a tool opened from here is a recent item, except while the app is locked.
-        if (!locked) void recordRecent(entry.id).catch(() => {});
-        router.push(entryRoute(entry));
-      }}
-    />
+    <CrisisWay to={entryRoute(entry)}>
+      <ToolListRow
+        entry={entry}
+        onPress={() => {
+          // As EntryRow: a tool opened from here is a recent item, except while the app is locked.
+          if (!locked) void recordRecent(entry.id).catch(() => {});
+          router.push(entryRoute(entry));
+        }}
+      />
+    </CrisisWay>
   );
 }
 

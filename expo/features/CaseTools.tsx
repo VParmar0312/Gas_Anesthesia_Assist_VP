@@ -6,6 +6,7 @@
  */
 import React, { useState } from "react";
 import { Text, useWindowDimensions } from "react-native";
+import type { Href } from "expo-router";
 import { ScrollView } from "../components/ui/ScrollView";
 import { Pressable } from "./Pressable";
 import { useCaseRouter } from "./case/usePageCase";
@@ -19,6 +20,7 @@ import type { CaseTool } from "../content/caseTools";
 import type { CaseView } from "./case/caseView";
 import { toolDefinitions } from "../content/tools";
 import { entryRoute } from "./Discovery";
+import { CrisisWay } from "./CrisisWay";
 import { CaseEditorSheet } from "./CaseEditorSheet";
 import { ToolPanel } from "./ToolPanel";
 import { useHeldAnswers } from "./useHeldAnswers";
@@ -27,6 +29,16 @@ import { choicesFromParams, prefillFromParams } from "../content/caseSizing";
 /** S-004 (spec 05 §5): a calculator opens in place on the case page; a workspace or a reading page still navigates. */
 export const opensInPlace = (t: Pick<CaseTool, "id" | "pathname">) =>
   !t.pathname && toolDefinitions.some((d) => d.id === t.id);
+
+/** Where a chip leads when its tool does not open in place. */
+export function toolRoute(t: CaseTool, caseId?: string): Href {
+  const params = { ...t.params, ...(caseId ? { caseId } : {}) };
+  if (t.pathname) return { pathname: t.pathname as never, params };
+  const entry = catalog.find((e) => e.id === t.id);
+  return toolDefinitions.some((d) => d.id === t.id) || !entry
+    ? { pathname: "/tool/[id]", params: { id: t.id, ...params } }
+    : entryRoute(entry);
+}
 
 /**
  * S-004: how a chip opens its tool, shared by the tool row and the chips on single to-do items (spec 05 §5 (b)), so
@@ -44,15 +56,7 @@ export function useToolOpener(caseId?: string): {
       setInPlace(t);
       return;
     }
-    const entry = catalog.find((e) => e.id === t.id);
-    if (t.pathname)
-      router.push({ pathname: t.pathname as never, params: { ...t.params, ...(caseId ? { caseId } : {}) } });
-    else if (toolDefinitions.some((d) => d.id === t.id) || !entry)
-      router.push({
-        pathname: "/tool/[id]",
-        params: { id: t.id, ...t.params, ...(caseId ? { caseId } : {}) },
-      });
-    else router.push(entryRoute(entry));
+    router.push(toolRoute(t, caseId));
   };
   const def = inPlace && toolDefinitions.find((d) => d.id === inPlace.id);
   const sheet =
@@ -154,15 +158,16 @@ export function CaseTools({
         contentContainerStyle={{ gap: 8, alignItems: "center" }}
       >
         {row.map((t) => (
-          <ToolChip
-            key={t.id}
-            name={t.name}
-            label={t.title}
-            detail={t.detail}
-            needs={t.needs}
-            suggested={t.suggested}
-            onPress={() => open(t)}
-          />
+          <CrisisWay key={t.id} to={toolRoute(t)}>
+            <ToolChip
+              name={t.name}
+              label={t.title}
+              detail={t.detail}
+              needs={t.needs}
+              suggested={t.suggested}
+              onPress={() => open(t)}
+            />
+          </CrisisWay>
         ))}
         <AllToolsChip
           title={more ? `All tools (${more} more)` : "All tools"}

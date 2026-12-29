@@ -1,0 +1,112 @@
+import React, { useState } from "react";
+import { View } from "react-native";
+import {
+  Button,
+  Card,
+  Icon,
+  MotionAdvance,
+  MotionAppear,
+  MotionAssemble,
+  MotionComplete,
+  MotionFill,
+  MotionFold,
+  MotionHighlight,
+  MotionHold,
+  MotionInk,
+  MotionPress,
+  MotionReceipt,
+  MotionRoll,
+  MotionSeal,
+  MotionSlide,
+  MotionSwap,
+  MotionSwipe,
+  MotionTick,
+  Txt,
+  useTheme,
+} from "../../components/ui";
+import { metrics, space, textRoles } from "../../constants/theme";
+
+const noop = () => {};
+const target = { minHeight: metrics.target, justifyContent: "center", paddingHorizontal: 16 } as const;
+
+/**
+ * C3.1 (craft program §3.4): each named motion once, on neutral samples, for /catalogue. scripts/motion-check.js presses
+ * "Play the motions" and samples every `motion-…` element at each frame, with motion on and with Reduce Motion.
+ */
+export function MotionCatalogue() {
+  const t = useTheme();
+  const [on, setOn] = useState(false);
+  const [plays, setPlays] = useState(0);
+  const [held, setHeld] = useState(0);
+  const [swiped, setSwiped] = useState(0);
+  const mark = (color: string) => <Icon name="check" size={20} color={color} />;
+  return (
+    <View style={{ gap: space.md }}>
+      <Button
+        title="Play the motions"
+        subtle
+        onPress={() => {
+          setOn(!on);
+          setPlays(plays + 1);
+        }}
+      />
+      <MotionAppear shown={on} testID="motion-appear">
+        <Txt>Appear and Leave</Txt>
+      </MotionAppear>
+      <MotionAppear shown={on} onGlass testID="motion-appear-glass">
+        <Txt>Appear on glass</Txt>
+      </MotionAppear>
+      <MotionPress accessibilityRole="button" onPress={noop} testID="motion-press" style={target}>
+        <Txt>Press</Txt>
+      </MotionPress>
+      <MotionHighlight on={on} ground={t.raised} radius={metrics.radius.control} testID="motion-highlight">
+        <View style={target}>
+          <Txt>Highlight</Txt>
+        </View>
+      </MotionHighlight>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <MotionTick done={on} fill={t.raised} style={{ width: 28, height: 28, borderRadius: metrics.radius.badge }} testID="motion-tick">
+          {mark(t.text)}
+        </MotionTick>
+        <MotionInk color={on ? t.muted : t.text} style={textRoles.body} testID="motion-ink">
+          Tick and its label
+        </MotionInk>
+      </View>
+      <MotionFold open={on} gap={space.sm} body={<Txt>What the fold holds.</Txt>}>
+        <Txt>Fold</Txt>
+      </MotionFold>
+      <MotionFold testID="motion-fold">
+        <Txt>What a fold pushes</Txt>
+      </MotionFold>
+      <MotionComplete done={on} count={<Txt>2 of 3</Txt>} check={mark(t.text)} testID="motion-complete" />
+      <MotionAssemble key={`assemble-${plays}`} on index={2} testID="motion-assemble">
+        <Txt>Assemble</Txt>
+      </MotionAssemble>
+      <MotionAdvance id={String(plays)} testID="motion-advance">
+        <Txt>{`Advance: question ${plays + 1}`}</Txt>
+      </MotionAdvance>
+      <MotionSwap id={String(on)} testID="motion-swap">
+        <Txt>{on ? "Swap: the second body" : "Swap: the first body"}</Txt>
+      </MotionSwap>
+      <View style={{ height: 32 }}>
+        <MotionSlide x={on ? 120 : 0} width={120} style={{ backgroundColor: t.raised, borderRadius: metrics.radius.badge }} testID="motion-slide" />
+      </View>
+      <MotionFill name="catalogue" f={on ? 0.8 : 0.3} across ink={t.text} style={{ height: 8, borderRadius: metrics.radius.badge, backgroundColor: t.raised }} testID="motion-fill" />
+      <MotionRoll count={plays} testID="motion-roll" />
+      <MotionHold label={`Hold, or tap: ${held}`} ink={t.raised} onHold={() => setHeld(held + 1)} onPress={() => setHeld(held + 1)} style={target} testID="motion-hold">
+        <Txt>{`Hold, or tap: ${held}`}</Txt>
+      </MotionHold>
+      <MotionSwipe left={{ label: "Away", onAction: () => setSwiped(swiped + 1) }} radius={metrics.radius.card}>
+        <Card>
+          <Txt>{`Swipe left: ${swiped}`}</Txt>
+        </Card>
+      </MotionSwipe>
+      <MotionReceipt shown={on} check={mark(t.text)} testID="motion-receipt">
+        <Txt>Receipt</Txt>
+      </MotionReceipt>
+      <MotionSeal event={`catalogue-${plays}`} key={`seal-${plays}`} testID="motion-seal">
+        <Txt>Seal</Txt>
+      </MotionSeal>
+    </View>
+  );
+}

@@ -28,11 +28,21 @@ const CRISIS_ROUTES = [
   "app/appstore/crisis/index.tsx",
 ];
 /** Packages no crisis route may reach, with or without a subpath. */
-const ENGINE_PACKAGES = ["react-native-reanimated", "react-native-worklets", "expo-glass-effect", "@expo/ui", "expo-image"];
+const ENGINE_PACKAGES = [
+  "react-native-reanimated",
+  "react-native-worklets",
+  "react-native-keyboard-controller",
+  "react-native-gesture-handler",
+  "expo-glass-effect",
+  "@expo/ui",
+  "expo-image",
+];
 /** Folders of ours no crisis route may reach. */
 const ENGINE_FOLDERS = ["components/motion/", "components/native/"];
+/** C3.1: the launch readout and what it asks the native modules (GasSystem, ExpoUpdates). */
+const READOUT = ["services/launchReadout.ts", "services/updateInfo.ts", "features/useLaunchMark.ts", "features/LaunchReadout.tsx"];
 const forbiddenPackage = (name: string) => ENGINE_PACKAGES.find((p) => name === p || name.startsWith(`${p}/`));
-const forbiddenFile = (file: string) => ENGINE_FOLDERS.find((d) => file.startsWith(d));
+const forbiddenFile = (file: string) => ENGINE_FOLDERS.find((d) => file.startsWith(d)) ?? READOUT.find((f) => file === f);
 
 /** What a file asks for at run time: type-only imports and exports are left out, as Metro leaves them out. */
 function asked(path: string): string[] {
@@ -51,9 +61,16 @@ function asked(path: string): string[] {
       if (!node.isTypeOnly) out.push(node.moduleReference.expression.text);
     } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
       if (!node.isTypeOnly) out.push(node.moduleSpecifier.text);
-    } else if (ts.isCallExpression(node) && node.arguments.length >= 1 && ts.isStringLiteralLike(node.arguments[0])) {
-      const f = node.expression;
-      if ((ts.isIdentifier(f) && f.text === "require") || f.kind === ts.SyntaxKind.ImportKeyword) out.push(node.arguments[0].text);
+    } else if (ts.isCallExpression(node) && ((ts.isIdentifier(node.expression) && node.expression.text === "require") || node.expression.kind === ts.SyntaxKind.ImportKeyword)) {
+      // C3.1: a require of anything but a plain string cannot be followed, so it is a hole in the walk, and fails.
+      const name = node.arguments[0];
+      out.push(name && ts.isStringLiteralLike(name) ? name.text : `./unread:${node.getText().slice(0, 60)}`);
+    } else if (ts.isPropertyAccessExpression(node) && node.expression.getText() === "require" && node.name.text === "context") {
+      // C3.1: Metro's require.context brings a whole folder; which files it matches is not worked out here.
+      out.push(`./unread:${node.parent.getText().slice(0, 60)}`);
+    } else if (ts.isIdentifier(node) && node.text === "require" && !(ts.isCallExpression(node.parent) && node.parent.expression === node) && !ts.isPropertyAccessExpression(node.parent) && !ts.isPropertyAssignment(node.parent)) {
+      // So is a require handed on under another name, or to a function.
+      out.push(`./unread:${node.parent.getText().slice(0, 60)}`);
     }
     ts.forEachChild(node, visit);
   };
@@ -114,6 +131,38 @@ const walk = (root: string, dir: string): string[] =>
   readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(root, `${dir}/${e.name}`) : SOURCE.test(e.name) ? [`${dir}/${e.name}`] : [],
   );
+/** Every request from outside components/motion that leads into it, as "file > where it leads", however it is written. */
+const intoMotion = (root: string, files: string[]): string[] =>
+  files
+    .filter((f) => !f.startsWith("components/motion/"))
+    .flatMap((f) =>
+      asked(join(root, f))
+        .filter((n) => /^\.|^@\//.test(n))
+        .map((n) => (n.startsWith("@/") ? join(root, n.slice(2)) : resolve(dirname(join(root, f)), n)))
+        .flatMap((full) => (twins(full).length ? twins(full) : [full]))
+        .map((full) => relative(root, full))
+        .filter((id) => /^components\/motion(\/|$)/.test(id))
+        .map((id) => `${f} > ${id}`),
+    );
+/** Every request that cannot be followed, as "file > the request": it could lead into the engine unseen. */
+const unread = (root: string, files: string[]): string[] =>
+  files.flatMap((f) => asked(join(root, f)).filter((n) => n.startsWith("./unread:")).map((n) => `${f} > ${n.slice(9)}`));
+/** Whether a file imports React Native's own Animated or LayoutAnimation, under any name of its own. */
+const importsAnimated = (text: string): boolean =>
+  ts.createSourceFile("x.tsx", text, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX).statements.some((s) => {
+    if (!ts.isImportDeclaration(s) || !ts.isStringLiteral(s.moduleSpecifier) || !/^react-native(\/|$)/.test(s.moduleSpecifier.text)) return false;
+    const names = s.importClause?.namedBindings;
+    if (/Animated|LayoutAnimation/.test(s.moduleSpecifier.text)) return true;
+    if (names && ts.isNamespaceImport(names)) return new RegExp(`\\b${names.name.text}\\.(Animated|LayoutAnimation)\\b`).test(text);
+    return !!names && ts.isNamedImports(names) && names.elements.some((e) => ["Animated", "LayoutAnimation"].includes((e.propertyName ?? e.name).text));
+  });
+/** The files a crisis page reaches that may import them, each of which asks for the engine and mounts nothing that moves without one. */
+const MAY_ANIMATE = ["components/flow/SectionMotion.tsx", "components/flow/SwipeRow.tsx", "components/ui/Appear.tsx", "components/ui/PressableScale.tsx", "components/ui/Toast.tsx"];
+/** v1.0.0's own press on the crisis list's cards: the one moving part a crisis route draws itself (D-12). */
+const V1_PRESS = "app/appstore/crisis/index.tsx";
+/** Files that could move on a crisis page: an import of Animated by a file not listed, or a listed one that no longer asks. */
+const couldMove = (files: string[], text: (f: string) => string): string[] =>
+  files.filter((f) => f !== V1_PRESS && importsAnimated(text(f)) && !(MAY_ANIMATE.includes(f) && /\buseMotionEngine\(\)/.test(text(f))));
 /** What a crisis route must not reach, each as "what: the chain of files that reaches it". */
 function breaches({ files, packages, lost }: Reach): string[] {
   return [
@@ -131,6 +180,18 @@ test("C1.1 (design rule 12): nothing a crisis route can reach loads an engine, g
   const graph = reach(EXPO, CRISIS_ROUTES);
   assert.deepEqual(breaches(graph), []);
   assert.deepEqual([...graph.lost.keys()], [], "every import of ours leads to a file");
+  // C3.1: each of the four puts its whole page in a StaticScope, first thing.
+  for (const route of CRISIS_ROUTES)
+    assert.match(readFileSync(join(EXPO, route), "utf8"), /\nexport default function \w+\(\) \{\n(  \/\/[^\n]*\n|  crashProbe\("or-crisis"\);\n)*  return \(\n    <StaticScope>\n[\s\S]*?\n    <\/StaticScope>\n  \);\n\}/, route);
+  // C3.1, table procedure (program §4.4): was the route files alone, by the word. Now every file the pages reach, by what it imports.
+  const text = (f: string) => readFileSync(join(EXPO, f), "utf8");
+  const reached = [...graph.files.keys()].filter((f) => SOURCE.test(f));
+  assert.deepEqual(couldMove(reached, text), []);
+  assert.deepEqual(reached.filter((f) => importsAnimated(text(f))).sort(), [V1_PRESS, ...MAY_ANIMATE], "each file on the list still needs its place");
+  // It can tell, in a part of the kit both lists draw, by any name; and that a listed file stopped asking.
+  for (const line of ['import { Animated } from "react-native";', 'import { View, Animated as A } from "react-native";', 'import { LayoutAnimation } from "react-native";', 'import * as RN from "react-native";\nexport const V = RN.Animated.View;'])
+    assert.deepEqual(couldMove(reached, (f) => (f === "components/ui/clinical.tsx" ? `${line}\n${text(f)}` : text(f))), ["components/ui/clinical.tsx"], line);
+  assert.deepEqual(couldMove(reached, (f) => (f === "components/ui/Toast.tsx" ? text(f).replaceAll("useMotionEngine()", "null") : text(f))), ["components/ui/Toast.tsx"]);
   // The walk went somewhere: the kit barrel and the five components of design rule 12 are in it, both Symbol twins too.
   for (const f of [
     "components/ui/index.tsx",
@@ -171,6 +232,12 @@ test("C1.1 (design rule 12): the walk fails on each forbidden thing, through a r
       ["an import-equals of a native pair of ours", { [route]: `import G = require("../../components/native/G");\nexport default G;`, "components/native/G.ts": `export const G = 1;` }, /^components\/native\/G\.ts: app\/crisis\/index\.tsx > components\/native\/G\.ts$/],
       ["a relative import that leads to no file", { [route]: `import { H } from "../../kit/H";\nexport default H;` }, /^no source file for kit\/H: app\/crisis\/index\.tsx$/],
       ["an import of ours with an ending the walk cannot read", { [route]: `import H from "@/kit/H.mjs";\nexport default H;`, "kit/H.mjs": `export { default } from "react-native-reanimated";` }, /^no source file for kit\/H\.mjs: app\/crisis\/index\.tsx$/],
+      ["keyboard-controller", { [route]: `import "react-native-keyboard-controller";\nexport default 1;` }, /^react-native-keyboard-controller: /],
+      ["a gesture hook", { [route]: `import { usePanGesture } from "react-native-gesture-handler";\nexport default usePanGesture;` }, /^react-native-gesture-handler: /],
+      ["a require of a name that is worked out", { [route]: `const n = "expo-" + "image";\nexport default require(n);` }, /^no source file for app\/crisis\/unread:require\(n\): /],
+      ["a require under another name", { [route]: `const load = require;\nexport default load("expo-image");` }, /^no source file for app\/crisis\/unread:load = require: /],
+      ["a require handed to a function", { [route]: `const go = (r: any) => r("expo-image");\nexport default go(require);` }, /^no source file for app\/crisis\/unread:go\(require\): /],
+      ["a whole folder by require.context", { [route]: `export default require.context("../../components/native", false, /Glass/);` }, /^no source file for .*components\/native", false, \/Glass\/\): app\/crisis\/index\.tsx$/],
       ["an asset that is not there", { [route]: `export default require("../../kit/mark.png");` }, /^no source file for kit\/mark\.png: app\/crisis\/index\.tsx$/],
     ];
     for (const [what, tree, found] of cases) {
@@ -201,6 +268,29 @@ test("C1.1 (design rule 12): the walk fails on each forbidden thing, through a r
   }
 });
 
+test("C3.1: the one door to the engine is found however a request is written", () => {
+  const root = mkdtempSync(join(tmpdir(), "gas-motion-door-"));
+  try {
+    const write = (file: string, text: string) => (mkdirSync(dirname(join(root, file)), { recursive: true }), writeFileSync(join(root, file), text));
+    for (const f of ["index", "engine", "engine.reanimated"]) write(`components/motion/${f}.tsx`, "export const engine = 1;");
+    const from = (file: string, text: string) => (write(file, text), intoMotion(root, [file]));
+    const shell = "components/shell/SystemBar.ios.tsx";
+    assert.deepEqual(from(shell, `import { engine } from "../motion/engine";\nexport default engine;`), [`${shell} > components/motion/engine.tsx`]);
+    assert.deepEqual(from(shell, `export * from "../motion/index";`), [`${shell} > components/motion/index.tsx`]);
+    assert.deepEqual(from(shell, `export default require("../motion");`), [`${shell} > components/motion/index.tsx`]);
+    assert.deepEqual(from("features/a.ts", `export * from "@/components/motion/engine.reanimated";`), ["features/a.ts > components/motion/engine.reanimated.tsx"]);
+    assert.deepEqual(from("features/a.ts", `export * from "../components/shell/../motion/gone";`), ["features/a.ts > components/motion/gone"]);
+    // What cannot be followed is not passed over: each of these reaches the engine in Metro.
+    for (const text of ["require.context(\"../components/motion\")", "require(\"../components/\" + \"motion/engine\")", "(require as any)(name)"]) {
+      write("features/b.ts", `const name = "react-native-reanimated";\nexport default ${text};`);
+      assert.equal(unread(root, ["features/b.ts"]).length, 1, text);
+    }
+    assert.deepEqual(from("features/a.ts", `import type { engine } from "../components/motion/engine";\nimport "./motion/x";\nexport type E = typeof engine;`), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("C1.1 (design rule 12): the kit never imports components/motion, components/native or an engine", () => {
   const kit = readdirSync(join(EXPO, "components", "ui")).filter((f) => SOURCE.test(f));
   assert.ok(kit.length >= 30, `kit files: ${kit.length}`);
@@ -212,15 +302,27 @@ test("C1.1 (design rule 12): the kit never imports components/motion, components
       if (own ? forbiddenFile(`${id}/`) || forbiddenFile(id) : forbiddenPackage(name)) found.push(`components/ui/${f}: ${name}`);
     }
   assert.deepEqual(found, []);
-  // No first-party file imports an engine yet (rule 6 holds until unit C3.1).
-  const engines = ["app", "components", "features", "services", "content", "utils", "constants"]
-    .flatMap((dir) => walk(EXPO, dir))
-    .filter((f) => asked(join(EXPO, f)).some((n) => /^react-native-(reanimated|worklets)(\/|$)/.test(n)));
-  assert.deepEqual(engines, []);
+  // C3.1 (T-C3.1), table procedure (program §4.4): was no first-party file at all, Reanimated and Worklets only. One file
+  // loads the engine, inside components/motion; the root layout takes GestureHandlerRootView and nothing else.
+  const ours = ["app", "components", "features", "services", "content", "utils", "constants"].flatMap((dir) => walk(EXPO, dir));
+  assert.deepEqual(unread(EXPO, ours), [], "every request of ours can be followed");
+  const using = (packages: RegExp) => ours.filter((f) => asked(join(EXPO, f)).some((n) => packages.test(n)));
+  assert.deepEqual(using(/^react-native-(reanimated|worklets|keyboard-controller)(\/|$)/), ["components/motion/engine.reanimated.tsx"]);
+  assert.deepEqual(using(/^react-native-gesture-handler(\/|$)/), ["app/_layout.tsx", "components/motion/engine.reanimated.tsx"]);
+  assert.deepEqual(asked(join(EXPO, "app/_layout.tsx")).filter((n) => /gesture-handler/.test(n)), ["react-native-gesture-handler"], "no subpath of it");
+  assert.match(readFileSync(join(EXPO, "app/_layout.tsx"), "utf8"), /import \{ GestureHandlerRootView \} from "react-native-gesture-handler";/);
+  // Only the root layout asks for the folder, by its index; the index alone asks for the engine, by the name Metro answers.
+  // C3.1: by where each request leads, not by how it is written: "../motion/engine" from a sibling folder leads there too.
+  assert.deepEqual(intoMotion(EXPO, ours), ["app/_layout.tsx > components/motion/index.tsx"]);
+  assert.deepEqual(asked(join(EXPO, "components/motion/index.tsx")).filter((n) => /engine/.test(n)), ["./engine"]);
 });
 
-/** The kit's own files, drawn with React Native's views as names; `still` puts a StaticScope above. */
-async function drawKit(part: "Button" | "Check" | "Row" | "Toast" | "Icon", props: Record<string, unknown>, still: boolean) {
+/**
+ * The kit's own files, drawn with React Native's views as names; `still` puts a StaticScope above. C3.1 (T-C3.1), table
+ * procedure (program §4.4): without it, there was nothing above, and the kit moved. Now the legacy engine is installed
+ * above both, as the root layout does, so the drawing inside a StaticScope is the stronger one: the scope takes it away.
+ */
+async function drawKit(part: "Button" | "Check" | "Row" | "Toast" | "Icon" | "Appear" | "Rise", props: Record<string, unknown>, still: boolean | "no engine") {
   const bin = nativeBinary({
     present: ["SymbolModule"],
     given: {
@@ -228,11 +330,13 @@ async function drawKit(part: "Button" | "Check" | "Row" | "Toast" | "Icon", prop
       "services/haptics": { feel: () => {} },
     },
   });
-  const file = { Button: "Button", Check: "Check", Row: "Row", Toast: "Toast", Icon: "Icon" }[part];
+  const file = part === "Rise" ? "Appear" : part;
   const Part = bin.load(`components/ui/${file}`)[part];
-  const { StaticScope, PaletteContext } = { ...bin.load("components/ui/StaticScope"), ...bin.load("components/ui/theme") };
+  const { StaticScope, MotionScopeContext, PaletteContext } = { ...bin.load("components/ui/StaticScope"), ...bin.load("components/ui/theme") };
   const inner = bin.h(Part, props);
-  const tree = await bin.render(bin.h(PaletteContext.Provider, { value: palettes.light }, still ? bin.h(StaticScope, null, inner) : inner));
+  const page = bin.h(PaletteContext.Provider, { value: palettes.light }, still === true ? bin.h(StaticScope, null, inner) : inner);
+  const { engine } = bin.load("components/motion/engine");
+  const tree = await bin.render(still === "no engine" ? page : bin.h(MotionScopeContext.Provider, { value: { engine, still: false } }, page));
   bin.close();
   return tree;
 }
@@ -245,6 +349,9 @@ const KIT_PARTS: [Parameters<typeof drawKit>[0], Record<string, unknown>, string
   // Symbol is drawn through Icon, the one way the kit draws it.
   ["Icon", { name: "check" }, ""],
   ["Toast", { message: "Step ticked.", onUndo: noop }, "Step ticked."],
+  // C3.1: a message that fades in and a line that rises.
+  ["Appear", { children: "Saved." }, "Saved."],
+  ["Rise", { children: "Counts toward airway." }, "Counts toward airway."],
 ];
 
 test("C1.1 (design rule 12): inside a StaticScope, Button, Check, Row, Symbol and Toast mount no animated component", async () => {
@@ -254,9 +361,17 @@ test("C1.1 (design rule 12): inside a StaticScope, Button, Check, Row, Symbol an
     assert.deepEqual(animated(typesOf(tree)), [], `${part} inside a StaticScope`);
     if (words) assert.ok(wordsOf(tree).includes(words), `${part} still shows "${words}"`);
   }
+  // C3.1: with no engine installed, as when it could not load, the same static drawing.
+  for (const [part, props, words] of KIT_PARTS) {
+    const tree = await drawKit(part, props, "no engine");
+    assert.deepEqual(animated(typesOf(tree)), [], `${part} with no engine`);
+    assert.equal(wordsOf(tree), wordsOf(await drawKit(part, props, true)), `${part}: the same words${words}`);
+  }
   // The check can tell: outside a StaticScope today's Row and Toast do mount React Native's animated components.
   assert.deepEqual(animated(typesOf(await drawKit("Row", KIT_PARTS[2][1], false))), ["Animated(Pressable)"]);
   assert.deepEqual(animated(typesOf(await drawKit("Toast", KIT_PARTS[4][1], false))), ["Animated.View", "Animated(Pressable)"]);
+  for (const part of ["Appear", "Rise"] as const)
+    assert.deepEqual(animated(typesOf(await drawKit(part, KIT_PARTS.find((k) => k[0] === part)![1], false))), ["Animated.View"], part);
   for (const part of ["Button", "Check", "Icon"] as const)
     assert.deepEqual(animated(typesOf(await drawKit(part, KIT_PARTS.find((k) => k[0] === part)![1], false))), [], `${part} never animates`);
   // The SF Symbol itself is drawn, with no effect asked of it.

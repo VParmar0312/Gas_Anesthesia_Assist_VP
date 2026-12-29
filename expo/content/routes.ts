@@ -86,3 +86,12 @@ export function withCase<H extends string | { params?: object }>(href: H, caseId
  * text outside a screen, or on any other one, is not on a crisis screen.
  */
 export const isCrisisScreen = (routeName: string | undefined): boolean => routeName !== undefined && /^crisis\//.test(routeName);
+
+/**
+ * C3.1: true for a link to a crisis page, the list or a protocol, on the OR tab or of v1.0.0, whatever kind of row or chip
+ * holds it (features/CrisisWay.tsx). Read from the path itself: the catalog's "Crisis protocols" is a tool.
+ */
+export function leadsToCrisis(href: string | { pathname?: string } | null | undefined): boolean {
+  const path = typeof href === "string" ? href : href?.pathname;
+  return path !== undefined && /\/crisis(?=[/?#]|$)/.test(path);
+}

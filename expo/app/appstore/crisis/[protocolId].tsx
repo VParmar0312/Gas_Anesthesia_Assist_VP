@@ -14,6 +14,7 @@ import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
 import { CitationPanel, Notice, drawnUnit, useDoseRoom, usePageWidth } from '@/components/ui';
 import { CrisisLook } from '@/components/ui/Card';
+import { StaticScope } from '@/components/ui/StaticScope';
 import { gridStacked } from '@/components/ui/clinical';
 import { highlightParts, keepPlain, keepTogether, openDoses, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
@@ -32,7 +33,16 @@ const CARD_SIDES = 66;
 /** The dantrolene calculator's weight when the page opens. */
 const DANTROLENE_START_KG = 70;
 
+/** C3.1 (design rule 12): nothing on a crisis page moves, whatever engine the root installed. */
 export default function ProtocolDetailScreen() {
+  return (
+    <StaticScope>
+      <ProtocolDetail />
+    </StaticScope>
+  );
+}
+
+function ProtocolDetail() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
   // S-448: past the text size where tiles stack, the number sits above its step, so the words get the card's width. The box
   // has one size, ticked or not, so a tick still moves no step.

@@ -35,7 +35,7 @@ test("every stack navigator follows Reduce Motion", () => {
 
 test("every file that animates follows Reduce Motion", () => {
   const animates =
-    /Animated\.(timing|spring|decay|loop|sequence)|LayoutAnimation\.|withTiming|withSpring|entering=|exiting=/;
+    /Animated\.(timing|spring|decay|loop|sequence)|LayoutAnimation\.|withTiming|withSpring|entering=|exiting=|transitionProperty|animationName|\blayout=\{/;
   const animated = source.filter((f) => animates.test(read(f)));
   assert.ok(animated.length >= 1, "found the animations");
   const missing = animated

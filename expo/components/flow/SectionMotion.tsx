@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, type PropsWithChildren, type RefObject } from "react";
 import { Animated, Platform, type ViewStyle } from "react-native";
 import { Icon } from "../ui/Icon";
+import { useMotionEngine } from "../ui/StaticScope";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { metrics } from "../../constants/theme";
 import { assembleDelay } from "../../features/caseMotion";
@@ -8,13 +9,14 @@ import { assembleDelay } from "../../features/caseMotion";
 /**
  * U2.4 (S-078, ops/design/MOTION-HAPTICS.md): the case sections' motion, on React Native's own Animated (B-06i keeps
  * Reanimated out of the bundle). Each piece explains a change and runs once; nothing loops. With Reduce Motion every
- * value is set at once, so the screen is in its final state on the first frame.
+ * value is set at once, so the screen is in its final state on the first frame; the same with no engine (C3.1).
  */
 const native = Platform.OS !== "web";
 
 /** One chevron that turns 0 → 180 degrees as its section opens, instead of swapping an up and a down glyph. */
 export function TurnChevron({ open, color }: { open: boolean; color: string }) {
-  const reduced = useReducedMotion();
+  const still = useMotionEngine() === null;
+  const reduced = useReducedMotion() || still;
   const [turn] = useState(() => new Animated.Value(open ? 1 : 0));
   useEffect(() => {
     if (reduced) {
@@ -41,7 +43,8 @@ export function TurnChevron({ open, color }: { open: boolean; color: string }) {
  * first show is drawn full, with no motion. `across` (C2.7): a level that fills from the left grows from its left edge.
  */
 export function RailFill({ f, across = false, style }: { f: number; across?: boolean; style: ViewStyle }) {
-  const reduced = useReducedMotion();
+  const still = useMotionEngine() === null;
+  const reduced = useReducedMotion() || still;
   const [scale] = useState(() => new Animated.Value(1));
   const prev = useRef(f);
   useEffect(() => {
@@ -72,7 +75,8 @@ export function RailFill({ f, across = false, style }: { f: number; across?: boo
  * can travel, which the tube reads from its own layout. The first show is drawn in place, with no motion.
  */
 export function FloatTravel({ f, room, across, style, children }: PropsWithChildren<{ f: number; room: RefObject<number>; across: boolean; style: ViewStyle }>) {
-  const reduced = useReducedMotion();
+  const still = useMotionEngine() === null;
+  const reduced = useReducedMotion() || still;
   const [away] = useState(() => new Animated.Value(0));
   const prev = useRef(f);
   useEffect(() => {
@@ -99,7 +103,8 @@ export function FloatTravel({ f, room, across, style, children }: PropsWithChild
  * stays and is fully opaque at once: nothing fades.
  */
 export function Assemble({ on, index, children }: PropsWithChildren<{ on: boolean; index: number }>) {
-  const reduced = useReducedMotion();
+  const still = useMotionEngine() === null;
+  const reduced = useReducedMotion() || still;
   const animate = on && !reduced;
   const [opacity] = useState(() => new Animated.Value(animate ? 0 : 1));
   useEffect(() => {

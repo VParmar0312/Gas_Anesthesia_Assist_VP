@@ -98,7 +98,7 @@ from its code; it is first tried on a phone at `ops/TESTFLIGHT-REVIEW.md` item 4
 - **What may go out:** a whole session's JavaScript, when that session made no native change (no package, `app.json`,
   `app.config.ts`, `eas.json` build profile or local-module change), its END gate is green and the runtime string is
   unchanged.
-- **The runtime string** (`runtimeVersion` in `expo/app.json`, now `2.0.0-n0`) is set by hand. The lead raises the
+- **The runtime string** (`runtimeVersion` in `expo/app.json`, now `2.0.0-n2`) is set by hand. The lead raises the
   number in the same commit as any native change, and a build loads only updates that carry its own string.
   `expo/tests/runtime-version.test.ts` fails when what a build is made of changes without it, and when a recorded
   entry is edited. An `npm audit fix` moves installed packages, so it raises the string and needs a new build before

@@ -1,6 +1,6 @@
 import React from "react";
 import { View } from "react-native";
-import { Notice, Screen, useTheme } from "../../../../components/ui";
+import { Notice, Screen, StaticScope, useTheme } from "../../../../components/ui";
 import { CrisisLook } from "../../../../components/ui/Card";
 import { PanelRows } from "../../../../components/ui/clinical";
 import { catalog, crisisEntries } from "../../../../content/catalog";
@@ -37,10 +37,13 @@ export default function CrisisList() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
   crashProbe("or-crisis");
   // C2.3: the list's notice keeps its look until the crisis screens' unit (C9).
+  // C3.1 (design rule 12): nothing on a crisis page moves, whatever engine the root installed.
   return (
-    <CrisisLook.Provider value>
-      <CrisisListPage />
-    </CrisisLook.Provider>
+    <StaticScope>
+      <CrisisLook.Provider value>
+        <CrisisListPage />
+      </CrisisLook.Provider>
+    </StaticScope>
   );
 }
 function CrisisListPage() {

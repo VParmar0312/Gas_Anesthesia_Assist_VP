@@ -64,6 +64,7 @@ import { dateTitle } from "../../../utils/dayTitle";
 import { homeDraftsToSave, homeName, markTyped, type HomeKey, type HomeTyped, withTrainingDepth } from "../../../content/onboarding";
 import { useSaveBeforeLock } from "../../../features/useSaveBeforeLock";
 import { useLocalDay } from "../../../services/useServiceDay";
+import { LaunchReadout } from "../../../features/LaunchReadout";
 import { useAccount } from "../../../features/useAccount";
 import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
 import { useNativeShellPossible } from "../../../services/shell";
@@ -716,6 +717,7 @@ function SettingsForm() {
           )}
         </Txt>
         <Txt>{hostLabel(acgmeHostMode())}</Txt>
+        <LaunchReadout />
         <Txt>
           For trained anesthesia professionals. No clinical certification,
           regulatory clearance or institutional endorsement is implied.

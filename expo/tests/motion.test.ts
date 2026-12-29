@@ -31,12 +31,17 @@ const item = (text: string, section: CaseItem["section"], done = false): CaseIte
 });
 
 test("U2.4: the motion tokens; the answer-to-a-tap fade stays within 200 ms", () => {
+  // C3.1 (T-C3.1), table procedure (program §4.4): was the six without exitMs, swapMs, sweepMs and staggerCap.
   assert.deepEqual(metrics.motion, {
     pressMs: 90,
+    exitMs: 120,
     settleMs: 160,
+    swapMs: 180,
     expandMs: 200,
     fillMs: 240,
+    sweepMs: 480,
     staggerMs: 60,
+    staggerCap: 6,
     foldDelayMs: 600,
   });
   assert.ok(metrics.motion.expandMs <= 200);

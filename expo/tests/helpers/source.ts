@@ -40,6 +40,7 @@ export const FEATURES = {
     "components/ui/Icon.tsx",
     "components/ui/InfoSheet.tsx",
     "components/ui/InstrumentPanel.tsx",
+    "components/ui/Motion.tsx",
     "components/ui/MotionStack.tsx",
     "components/ui/NativeTabBar.ts",
     "components/ui/NumeralFace.tsx",

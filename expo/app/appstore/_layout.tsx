@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BAR_EDGE_INSET, BarBack, Button, useTheme } from "../../components/ui";
 import { OrOriginPalette } from "../../components/shell/OrOriginPalette";
 import { statusInk } from "../../components/ui/BarSystem";
+import { StaticScope } from "../../components/ui/StaticScope";
 import { WEB_BAR_FIT } from "../../components/ui/MotionStack";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
 import { typeScale } from "../../constants/theme";
@@ -35,17 +36,20 @@ function AppStoreStack() {
   // opens the list of crisis scenarios, since the OR tab now has one Crisis chip instead of a chip per protocol.
   // U1.8 (Y-11): subtle rose at the bar's 44 pt height, the same control as the kit's bar (components/ui/index.tsx), with
   // the same edge inset on the web.
+  // C3.1: this is static, as Back is (BarBack): the bar stands over the v1 crisis pages, outside their StaticScope.
   const crisis = () => (
-    <View style={{ paddingRight: BAR_EDGE_INSET }}>
-      <Button
-        title="Crisis"
-        subtle
-        danger
-        onPress={() => router.push("/(tabs)/or/crisis")}
-        bar
-        once
-      />
-    </View>
+    <StaticScope>
+      <View style={{ paddingRight: BAR_EDGE_INSET }}>
+        <Button
+          title="Crisis"
+          subtle
+          danger
+          onPress={() => router.push("/(tabs)/or/crisis")}
+          bar
+          once
+        />
+      </View>
+    </StaticScope>
   );
   return (
     <Stack

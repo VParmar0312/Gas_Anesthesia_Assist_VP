@@ -157,9 +157,42 @@ export const metrics = {
   /**
    * U2.4 (S-078, ops/design/MOTION-HAPTICS.md): press state, a fade that answers a tap, a chevron turn, the rail
    * filling, the delay between sections assembling after capture, and how long a finished section stays open.
+   * C3.1 (craft program §3.4): something leaving, a body cross-fading, the one-shot Seal, and the most sections that wait
+   * their turn (a list longer than that arrives with the last of them).
    */
-  motion: { pressMs: 90, settleMs: 160, expandMs: 200, fillMs: 240, staggerMs: 60, foldDelayMs: 600 },
+  motion: {
+    pressMs: 90,
+    exitMs: 120,
+    settleMs: 160,
+    swapMs: 180,
+    expandMs: 200,
+    fillMs: 240,
+    sweepMs: 480,
+    staggerMs: 60,
+    staggerCap: 6,
+    foldDelayMs: 600,
+  },
 };
+/**
+ * C3.1 (craft program §3.4): the three curves, as the control points both engines and a CSS transition take. enter is
+ * out-cubic and exit in-cubic, exactly (x runs evenly, so the points are the cubic's own); move is the usual four-point
+ * form of in-out-cubic. linear is for the fill that tracks a held finger (Hold) and nothing else.
+ */
+export const motionCurves = {
+  enter: [1 / 3, 1, 2 / 3, 1],
+  exit: [1 / 3, 0, 2 / 3, 0],
+  move: [0.65, 0, 0.35, 1],
+  linear: [1 / 3, 1 / 3, 2 / 3, 2 / 3],
+} as const;
+export type MotionCurve = keyof typeof motionCurves;
+/** The four springs: release of a press, a thing that travels, a mark that pops (overshoot under 2%), a row let go with speed. */
+export const motionSprings = {
+  press: { stiffness: 400, damping: 40, mass: 1 },
+  move: { stiffness: 260, damping: 30, mass: 1 },
+  pop: { stiffness: 300, damping: 28, mass: 1 },
+  toss: { stiffness: 250, damping: 27, mass: 1 },
+} as const;
+export type MotionSpring = keyof typeof motionSprings;
 /**
  * C2.4 (craft program §3.1 item 1): the flow tube, one geometry for every how-far-along object, in points: the track's
  * width and radius, the float (a disc) with its ring in the ground's colour, and the "expected by today" tick. GasMark,
