@@ -38,7 +38,7 @@ test("U3.5: Log a case is the Log tab's one filled button and opens the capture 
   for (const p of placed) assert.ok(log.includes(p), `the Cases view places ${p}`);
   const siri = flat("features/SiriInbox.tsx");
   const views: [string, string][] = [
-    ...["features/LogNotices.tsx", "features/log/WrapUp.tsx", "features/log/QuickLog.tsx", "features/log/LogLists.tsx", "features/log/Receipt.tsx", "features/log/Shortcuts.tsx", "features/CaseList.tsx", "features/log/OlderHistory.tsx", "features/log/OlderLog.tsx", "features/log/BackupNudge.tsx"].map((f): [string, string] => [f, flat(f)]),
+    ...["features/LogNotices.tsx", "features/log/WrapUp.tsx", "features/log/WrapUpRow.tsx", "features/log/QuickLog.tsx", "features/log/LogLists.tsx", "features/log/Receipt.tsx", "features/log/Shortcuts.tsx", "features/CaseList.tsx", "features/log/OlderHistory.tsx", "features/log/OlderLog.tsx", "features/log/BackupNudge.tsx"].map((f): [string, string] => [f, flat(f)]),
     ["features/SiriInbox.tsx (queue)", siri.slice(siri.indexOf("function InboxCard("))],
   ];
   for (const [f, src] of views) {

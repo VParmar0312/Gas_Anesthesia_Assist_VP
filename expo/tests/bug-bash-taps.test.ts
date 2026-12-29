@@ -137,5 +137,5 @@ test("S-280: on the web the control that opened the drawn sheet gets focus back,
   assert.match(sheet, /const \[opener\] = useState\(\(\) => webPage\(\)\?\.activeElement\);/);
   assert.match(sheet, /if \(left && opener\?\.isConnected\) opener\.focus\?\.\(\{ preventScroll: true \}\);/);
   assert.match(sheet, /const webPage = \(\) =>\s+Platform\.OS === "web"/);
-  assert.doesNotMatch(fileText("features/case/CasePage.tsx"), /\{!logging \?/);
+  assert.doesNotMatch(fileText("features/case/CasePage.tsx") + fileText("features/case/CasePrep.tsx"), /\{!logging \?/);
 });

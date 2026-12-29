@@ -15,7 +15,7 @@ import * as wrapUpWrite from "../features/log/wrapUpWrite";
 import { NOT_SAVED } from "../services/store";
 import { NOW, page, row } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
-import { appStores, press, screen, textIn } from "./helpers/screen";
+import { appStores, DRAWN, press, screen, textIn } from "./helpers/screen";
 
 const DAY = "2026-12-22";
 const settle = async () => {
@@ -257,6 +257,7 @@ test("S-872: Wrap up: cases to check on the ACGME list first are a caution; logg
     const s = screen("features/log/WrapUp.tsx", data, {
       ...day,
       "features/log/logBatch": logBatch,
+      "features/log/WrapUpRow": DRAWN,
       "features/log/wrapUpModel": wrapUpModel,
       "features/log/wrapUpValues": wrapUpValues,
       "features/log/wrapUpWrite": wrapUpWrite,

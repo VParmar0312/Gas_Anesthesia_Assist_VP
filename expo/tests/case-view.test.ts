@@ -217,7 +217,7 @@ test("U2.7: the preparation line's count names its own noun and never borrows th
   assert.equal(prepLeftLine(0), "Preparation complete");
   assert.equal(prepLeftLine(1), "1 prep step left");
   assert.equal(prepLeftLine(4), "4 prep steps left");
-  const page = readFileSync("features/case/CasePage.tsx", "utf8");
+  const page = readFileSync("features/case/CasePage.tsx", "utf8") + readFileSync("features/case/CasePrep.tsx", "utf8");
   assert.match(page, /\{`Before logging: \$\{askNames\}`\}/);
   assert.match(page, /\{prepLeftLine\(left\)\}/, "one wording with or without board questions");
   assert.doesNotMatch(page, /remaining`/, "no bare count");

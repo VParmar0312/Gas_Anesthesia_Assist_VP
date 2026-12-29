@@ -64,6 +64,7 @@ test("S-188: the page of a case on ACGME still shows what the board asked and no
           "features/case/FinishCase": { useLogStatus: () => ({ sent, status }) },
           "features/case/usePageSettled": { usePageSettled: (x: boolean) => x },
           "features/case/BoardAsks": DRAWN,
+          "features/case/CasePrep": DRAWN,
         });
         const c: GasCase = { ...page("p1", ID), ...(open ? { asks: open } : {}) };
         const tree = body.draw("CasePage", { c, place, initialStage: "prep" });

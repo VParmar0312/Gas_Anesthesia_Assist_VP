@@ -104,7 +104,7 @@ test("S-239: a four-year programme counts to year 4, and a half-typed date has n
 });
 
 test("S-239: the screens pass the residency to each path", () => {
-  const state = flat("features/log/quickLogState.ts");
+  const state = flat("features/log/quickLogState.ts") + flat("features/log/useQuickLogArrival.ts") + flat("features/log/useTemplateOrder.ts");
   assert.equal(state.match(/yearByDate\(draftFromCase\((source|last|usual), (date|localDate\(\))\), homeResidency\(\)\)/g)?.length, 4);
   assert.equal(state.match(/draftFromCase\(/g)?.length, 4, "no copy is left out");
   assert.match(state, /tallyRepeat\(given, tally, localDate\(\)\)\?\.map\(\(c\) => yearByDate\(c, homeResidency\(\)\)\)/);

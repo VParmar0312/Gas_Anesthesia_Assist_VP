@@ -329,7 +329,7 @@ test("U4.2 fix pass 7 (hierarchy): with nothing filled on OR, Case done · log i
   assert.match(footer, /<Button\s+title=\{view\.action\}\s+subtle=\{place === "or"\}\s+focal=\{place === "or"\}/);
   // The one focal button: no other button in the app sets it (Confirm ASA, Before logging ASA, Start another case and
   // Start a case stay neutral).
-  for (const f of ["app/(tabs)/or/index.tsx", "features/case/BoardAsks.tsx", "features/CaseSections.tsx", "features/log/LogTodayButton.tsx"])
+  for (const f of ["app/(tabs)/or/index.tsx", "features/case/BoardAsks.tsx", "features/case/CasePrep.tsx", "features/CaseSections.tsx", "features/log/LogTodayButton.tsx"])
     assert.doesNotMatch(fileText(f), /\bfocal=/, f);
   assert.equal(page.split("focal=").length - 1, 1);
 });

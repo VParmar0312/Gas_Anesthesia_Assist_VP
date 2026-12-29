@@ -704,9 +704,10 @@ test("U3.3 third fix pass (review): a status change never remounts the Log area'
 test("U3.3 third fix pass (hierarchy): the room setup, Setup, tools and reading, and Plan and notes are one grouped list", () => {
   const page = fs.readFileSync(path.join(__dirname, "..", "features", "case", "CasePage.tsx"), "utf8");
   const list = fs.readFileSync(path.join(__dirname, "..", "features", "case", "CaseSetupList.tsx"), "utf8");
+  const prep = fs.readFileSync(path.join(__dirname, "..", "features", "case", "CasePrep.tsx"), "utf8");
   // No outlined button or Details fold of their own: one ActionList (RowGroup rows), as the Log area's list.
-  assert.doesNotMatch(page + list, /<Details\b/, "no fold drawn as an outlined button");
-  assert.doesNotMatch(page, /<AsyncButton subtle title="Add the room setup"/);
+  assert.doesNotMatch(page + prep + list, /<Details\b/, "no fold drawn as an outlined button");
+  assert.doesNotMatch(page + prep, /<AsyncButton subtle title="Add the room setup"/);
   // On the page: the setup list, then the Log area.
   const end = page.slice(page.indexOf("<CaseSuggestions c={c} />"));
   assert.match(end, /^<CaseSuggestions c=\{c\} \/>\s*\{\/\*[^]*?\*\/\}\s*<CaseSetupList c=\{c\} staff=\{staff\} rest=\{view\.rest\} addRoom=\{addRoom\} setNote=\{setNote\} \/>\s*\{\/\*[^]*?\*\/\}\s*<FinishCase/);
@@ -822,7 +823,7 @@ test("U3.3 third fix pass (hierarchy, states): a case on ACGME shows its status 
   const status = page.indexOf("<FiledStatus c={c} />");
   const stage = page.indexOf('{place === "or" ? null : stageRow}');
   assert.ok(header > 0 && status > header && stage > status, "header, status row, stage control");
-  assert.equal((page.match(/<FiledStatus\b/g) ?? []).length, 1);
+  assert.equal(((page + read3("features", "case", "CasePrep.tsx")).match(/<FiledStatus\b/g) ?? []).length, 1);
   const fn = finish.slice(finish.indexOf("export function FinishCase("));
   assert.doesNotMatch(fn, /<StatusRow\b/, "the Log area no longer draws the status row");
   // Until a stage is picked, a submitted, filed or changed case opens on Log.

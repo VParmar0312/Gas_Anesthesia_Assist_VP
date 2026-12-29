@@ -61,7 +61,7 @@ test("S-010: the onboarding site fills the first log's site, then the last case'
   assert.match(card, /homeSite: kept\.value/);
   assert.doesNotMatch(card, /homeSite: site\.trim\(\)\.slice\(0, 80\) \|\| undefined/);
   // Every place that starts a log draft passes it.
-  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["capture"], ["features", "SiriInbox.tsx"], ["quicklog"]]) {
+  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["capture"], ["features", "SiriInbox.tsx"], ["quicklog"], ["features", "log", "useQuickLogArrival.ts"]]) {
     const src = read(...f);
     assert.doesNotMatch(src, /defaultsFrom\(cases, [^,()]+(\(\))?\)/, `${f.join("/")}: a draft without the onboarding site`);
     // K-35 adds the calendar's site as a fourth argument; the onboarding site stays the third (tests/schedule-lines.test.ts).

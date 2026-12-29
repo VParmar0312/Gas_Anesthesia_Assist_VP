@@ -30,7 +30,7 @@ import { addPages, editPages, finishLogged, saveToLog, setNotMine } from "../ser
 import { NOT_SAVED } from "../services/store";
 import { launch, NOW, oldPhone, page, row, same } from "./helpers/cases";
 import { Disk, IosStorage } from "./helpers/iosStorage";
-import { appStores, button, press, screen, textIn } from "./helpers/screen";
+import { appStores, button, DRAWN, press, screen, textIn } from "./helpers/screen";
 
 const TODAY = "2026-12-22";
 const mk = (id: string, procedure: string, date = TODAY, more: Partial<AcgmeCase> = {}): GasCase => {
@@ -184,6 +184,7 @@ async function app(t: TestContext, pages: GasCase[]) {
     "features/case/undoDelete": undoDelete,
     "features/log/IncludeValues": { withValues: (row: unknown) => row },
     "features/log/logBatch": logBatch,
+    "features/log/WrapUpRow": DRAWN,
     "features/log/wrapUpModel": wrapUpModel,
     "features/log/wrapUpValues": wrapUpValues,
     "features/log/wrapUpWrite": wrapUpWrite,
@@ -287,7 +288,7 @@ test("S-244: Undo is in the screen's pinned footer on Today and on OR, once, and
   assert.deepEqual(footer().map((n) => n.type), ["ScreenFooter", "Fragment", "Toast"]);
 
   const source = (file: string) => readFileSync(join(__dirname, "..", file), "utf8");
-  const drawn = (file: string) => source(file).match(/<NotMineUndo[^>]*>/g);
+  const drawn = (...files: string[]) => files.map(source).join("\n").match(/<NotMineUndo[^>]*>/g);
   assert.deepEqual(drawn("app/(tabs)/today/index.tsx"), ["<NotMineUndo pinned />"]);
   // OR: with no case the tab's own; with one, in the footer its case page already has, or pinned while that is away.
   assert.deepEqual(drawn("app/(tabs)/or/index.tsx"), ["<NotMineUndo pinned />", "<NotMineUndo pinned />"]);
@@ -299,7 +300,7 @@ test("S-244: Undo is in the screen's pinned footer on Today and on OR, once, and
   assert.match(sheet, /<\/ScrollView>\s*\{pinActions && footer\}\s*\{!pinActions && !confirm && toast \?/);
   const page = source("features/case/CasePage.tsx");
   // C2.4 (T-C2.4, D-74), table procedure: was `<NotMineUndo />`, twice. `or` keeps it off the Crisis row at the largest text.
-  assert.deepEqual(drawn("features/case/CasePage.tsx"), ["<NotMineUndo or />"]);
+  assert.deepEqual(drawn("features/case/CasePage.tsx", "features/case/CasePrep.tsx"), ["<NotMineUndo or />"]);
   assert.match(page.slice(page.indexOf("<ScreenFooter>"), page.indexOf("</ScreenFooter>")), /\{place === "or" && !shown\.message \? <NotMineUndo or \/> : null\}/);
 });
 

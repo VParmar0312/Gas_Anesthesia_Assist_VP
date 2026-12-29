@@ -76,7 +76,8 @@ test("U3.7: the onboarding attending fills the first real case until a case has 
     [["features", "log", "quickLogState.ts"], 4],
   ];
   for (const [f, n] of paths) {
-    const src = flat(...f);
+    // T-C3.2, table procedure: one of the Quick Log's four is in useQuickLogArrival.ts now, read with it.
+    const src = flat(...f) + (f[2] === "quickLogState.ts" ? flat("features", "log", "useQuickLogArrival.ts") : "");
     const calls = src.match(/defaultsFrom\(cases, [^;]*?calendarSite\(cases, [^)]+\)\)?(, homeAttending\(\))?(, homeResidency\(\))?\)/g) ?? [];
     assert.equal(calls.length, n, `${f.join("/")}: ${n} defaultsFrom calls`);
     // Review fix (the year): each call also passes the residency, for the first real case's year in program.
@@ -89,6 +90,7 @@ test("U3.7: the onboarding attending fills the first real case until a case has 
   assert.deepEqual(callers, [
     "app/board.tsx", "app/paste-plan.tsx", "features/CaseImport.tsx",
     "features/SiriInbox.tsx", "features/capture/CaptureSheet.tsx", "features/log/quickLogState.ts",
+    "features/log/useQuickLogArrival.ts",
   ]);
 });
 

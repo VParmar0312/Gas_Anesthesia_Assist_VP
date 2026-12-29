@@ -88,6 +88,7 @@ const CASE = [
   "features/case/saveCase.ts",
   "features/case/caseStatus.ts",
   "features/case/CaseSetupList.tsx",
+  "features/case/CasePrep.tsx",
 ];
 // U3.5 (S-007): the Quick Log is one file per part in features/log/; the sheet's file holds every sheet anchor.
 const QUICKLOG = [
@@ -97,6 +98,8 @@ const QUICKLOG = [
   "features/log/Receipt.tsx",
   "features/log/Shortcuts.tsx",
   "features/log/caseLine.ts",
+  "features/log/useQuickLogArrival.ts",
+  "features/log/useTemplateOrder.ts",
 ];
 const LOG = ["app/(tabs)/log/index.tsx", "features/log/ProgressView.tsx", "features/log/MinimumCard.tsx", "features/log/OlderHistory.tsx"];
 // C1.1 (T-C1.1): Preferences is the route file, first, and the restore hook moved out of it.

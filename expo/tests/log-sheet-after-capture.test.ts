@@ -13,7 +13,7 @@ test("S-327: a log sheet that opens with the case page waits until the page has 
   const page = flat("features/case/CasePage.tsx");
   assert.match(page, /const settled = usePageSettled\(logging\);/);
   assert.match(page, /open=\{logging && settled\}/);
-  assert.doesNotMatch(page, /open=\{logging\}/);
+  assert.doesNotMatch(page + flat("features/case/CasePrep.tsx"), /open=\{logging\}/);
 });
 
 test("S-327: only iOS waits, for the end of the transition, and never for ever", () => {

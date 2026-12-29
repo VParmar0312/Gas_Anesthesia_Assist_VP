@@ -13,7 +13,9 @@
  *
  * For each screen: time from navigation to the first content, DOM nodes, JS heap, and (Log) the time for one filter
  * change to render. Since U3.5 the Log runs with cases open the "Older log (n)" fold with one tap before the first row
- * and the filter, so their first-content time includes that tap. Chromium at 393x852, CPU throttled through CDP. Uses the Playwright the cloud image provides.
+ * and the filter, so their first-content time includes that tap. T-C3.2: "case page" is /case/{id} of one synthetic case with
+ * 40 checklist items in 8 sections, 9 of them ticked, stored as the app stores it now (one record), so no move of cases is timed;
+ * its first content is the last item of the open section, which its loading shape never draws. Chromium at 393x852, CPU throttled through CDP. Uses the Playwright the cloud image provides.
  */
 const http = require("http");
 const fs = require("fs");
@@ -84,6 +86,27 @@ function syntheticPhone(n, pages) {
   return map;
 }
 
+/** A phone that holds one case, {key: text}: 8 sections of 5 items, the first ticked through and the second begun. */
+const CASE_ID = "perf-case";
+const CASE_SECTIONS = ["preop", "room", "airway", "drugs", "lines", "conduct", "watch", "postop"];
+const caseItem = (section, n) => `Synthetic ${section} item ${n}`;
+function syntheticCasePage() {
+  const at = "2026-12-01T12:00:00.000Z";
+  const map = { [storage.KEYS.marker]: JSON.stringify({ version: 1, state: "done" }) };
+  storage.seed(map).write("pages", [{
+    id: CASE_ID, createdAt: at, updatedAt: at, setupIds: [], status: "ready", history: [],
+    draft: {
+      kind: "procedure", caseId: "G-PERF2", date: "2026-12-01", yearInProgram: 2, ageBand: "12 to <65 years", site: "Main OR",
+      attending: "Attending A", asa: 2, emergency: false, anesthesia: ["General"], lifeThreatening: "None", difficultAirway: "None",
+      airwayTechniques: [], vascularAccess: [], monitoring: [], procedure: "Synthetic hernia repair",
+    },
+    checklist: CASE_SECTIONS.flatMap((section, s) => [1, 2, 3, 4, 5].map((n) => ({
+      text: caseItem(section, n), done: s === 0 || (s === 1 && n <= 2) || (s > 5 && n === 1), from: "setup", phase: "Before induction", section,
+    }))),
+  }]);
+  return map;
+}
+
 const types = {
   ".js": "application/javascript",
   ".html": "text/html",
@@ -111,7 +134,7 @@ const stats = (page) =>
     heapMB: performance.memory ? Math.round((performance.memory.usedJSHeapSize / 1048576) * 10) / 10 : null,
   }));
 
-async function measure(browser, { name, route, cases, ready, filter }) {
+async function measure(browser, { name, route, cases, seed, ready, filter }) {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 } });
   if (cases !== undefined) {
     const payload = JSON.stringify(syntheticCases(cases));
@@ -122,6 +145,12 @@ async function measure(browser, { name, route, cases, ready, filter }) {
       }
     }, payload);
   }
+  if (seed)
+    await ctx.addInitScript((map) => {
+      if (sessionStorage.getItem("perf-seeded")) return;
+      for (const [k, v] of Object.entries(map)) localStorage.setItem(k, v);
+      sessionStorage.setItem("perf-seeded", "1");
+    }, seed);
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -231,6 +260,14 @@ server.listen(PORT, async () => {
         // U4.1 (S-085): Plan no longer embeds the Library list, so its text is short; it is drawn when its last row is.
         // S-342: checked on every frame; a locator's waitFor retries up to 500 ms apart, which read 621 ms as 990.
         ready: (p) => p.waitForFunction(() => document.body.innerText.includes("Find a procedure"), null, { timeout: 120000 }),
+      }),
+    );
+    results.push(
+      await measure(browser, {
+        name: "case page",
+        route: `/case/${CASE_ID}`,
+        seed: syntheticCasePage(),
+        ready: (p) => p.waitForFunction((text) => document.body.innerText.includes(text), caseItem("room", 5), { timeout: 120000 }),
       }),
     );
   } finally {

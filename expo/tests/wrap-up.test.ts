@@ -161,8 +161,9 @@ const g6 = (patch: Partial<ProcedureCase>) => {
   m += 1;
   return gas({ caseId: `G-3AAA${"ABCDEFGHJKLMNPQRSTUVWXYZ"[m]}`, ...patch });
 };
+// T-C3.2, table procedure: the sheet, then its rows, which moved to a file of their own.
 const wrapSrc = () =>
-  readFileSync(join(__dirname, "..", "features/log/WrapUp.tsx"), "utf8").replace(/\s+/g, " ");
+  ["features/log/WrapUp.tsx", "features/log/WrapUpRow.tsx"].map((f) => readFileSync(join(__dirname, "..", f), "utf8")).join("\n").replace(/\s+/g, " ");
 
 test("U3.6 close test: five cases over three days are logged in 2 taps plus one per question (entry, answers, one Log)", () => {
   const all = [

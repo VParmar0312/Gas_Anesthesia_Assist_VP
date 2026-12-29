@@ -10,11 +10,10 @@ import { useFilingReviews } from "../filing/useFilingReviews";
 import { canFileNow, notYetFileable } from "../../content/acgme/batch";
 import { BY_WORD, CHECK_LIST, fileFromLine } from "../../content/acgme/filingScreen";
 import { finishedNote } from "../../content/logFlow";
-import { useFocusEffect, useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import {
   acgmeCaseStore,
   filingStore,
-  rotationStore,
   templateStore,
   trashStore,
   useStore,
@@ -22,7 +21,6 @@ import {
   homeAttending,
   homeResidency,
   calendarSite,
-  scheduleStore,
   caseRecords,
 } from "../../services/data";
 import { tallyRepeat } from "./tally";
@@ -32,18 +30,14 @@ import { useGivenLog } from "./useGivenLog";
 import type { LogField } from "../../content/logQuestions";
 import { answerLogged, confirmLogged } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
-import { rotationOn, templatesForService, usualCase } from "../../content/rotations";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { editDraft, yearByDate } from "../../content/acgme/graduation";
 import {
   canSave,
   defaultsFrom,
   draftFromCase,
-  repeatSource,
   draftFromTemplate,
-  templateById,
   mostRecent,
-  starterTemplates,
   templateFromCase,
   type Template,
   asUnfinished,
@@ -52,9 +46,10 @@ import {
 } from "../../content/acgme/quickLog";
 import { localDate } from "./caseLine";
 import { useKnownNames } from "./useKnownNames";
+import { useQuickLogArrival } from "./useQuickLogArrival";
+import { useTemplateOrder } from "./useTemplateOrder";
 import { afterLog } from "../../services/afterLog";
 import { logNew } from "../../services/milestones";
-import { dayService } from "../../content/scheduleFeeds";
 import { useLocalDay } from "../../services/useServiceDay";
 import { finishPage, toFinishCases } from "./logListsModel";
 import { isByWord, isHeld, isRead, mayBeOffered } from "../../content/acgme/filingStatus";
@@ -99,17 +94,7 @@ export function useQuickLogState(acgme: boolean) {
   const { given, pages: work, pagesLoaded } = useGivenLog();
   const asLogged = (c: AcgmeCase) => given.find((x) => x.caseId === c.caseId) ?? c;
   const last = mostRecent(given);
-  // D-10, D-11: today's rotation puts its templates first and, after 3 cases, offers the usual case.
-  const rotation = rotationOn(useStore(rotationStore).data, today);
-  const usual = rotation ? usualCase(given, rotation) : undefined;
-  // K-35: with no rotation covering today, the connected calendar's service for the day orders the templates.
-  const schedule = useStore(scheduleStore);
-  const service = rotation?.service ?? dayService(schedule.data.shifts, today);
-  const first = service ? templatesForService[service] : [];
-  const orderedTemplates = [
-    ...starterTemplates.filter((t) => first.includes(t.id)),
-    ...starterTemplates.filter((t) => !first.includes(t.id)),
-  ];
+  const { rotation, usual, orderedTemplates } = useTemplateOrder(given, today);
   // W-09: Today's "Repeat last" opens this screen with the last case copied (D-08), still one tap from saved.
   // S-302: `edit` names a logged case to correct (the filing screen's Edit this case).
   const { repeat, template, edit } = useLocalSearchParams<{
@@ -118,60 +103,10 @@ export function useQuickLogState(acgme: boolean) {
     edit?: string;
   }>();
   const own = useStore(templateStore);
-  // The tab survives a switch to Today. Consume one incoming action, not
-  // one action per template over the lifetime of this mounted screen.
-  const consuming = useRef(false);
-  useFocusEffect(
-    useCallback(() => {
-      if (!repeat && !template && !edit) {
-        consuming.current = false;
-        return;
-      }
-      if (!loaded || !pagesLoaded || (template && !own.loaded) || consuming.current) return;
-      if (edit && !filing.loaded && !filing.error) return;
-      consuming.current = true;
-      router.setParams({ repeat: undefined, template: undefined, edit: undefined });
-      // A crisis round trip or a second shortcut must never replace edits.
-      if (draft || writing.current || error) return;
-      const wrong = cases.find((c) => c.caseId === edit && !c.sample);
-      // Never a case submitted and not yet read on ACGME's list (ADR-001). S-397: one read there changes in Gas only.
-      if (wrong && !filing.error && filing.data[wrong.caseId]?.status !== "submitted") {
-        setSaved(null);
-        setEditing(wrong);
-        begin(given.find((c) => c.caseId === edit) ?? wrong);
-        return;
-      }
-      const t = templateById(own.data, template);
-      const source = repeatSource(repeat, given);
-      const date = localDate();
-      const next = t
-        ? draftFromTemplate(t, defaultsFrom(cases, date, homeSite(), calendarSite(cases, date), homeAttending(), homeResidency()))
-        : source
-          ? yearByDate(draftFromCase(source, date), homeResidency())
-          : null;
-      if (next) {
-        setEditing(null);
-        setSaved(null);
-        begin(next);
-      }
-    }, [
-      begin,
-      cases,
-      draft,
-      edit,
-      error,
-      filing.data,
-      filing.error,
-      filing.loaded,
-      given,
-      loaded,
-      own.data,
-      own.loaded,
-      pagesLoaded,
-      repeat,
-      router,
-      template,
-    ]),
+  useQuickLogArrival(
+    { repeat, template, edit },
+    { cases, given, loaded, pagesLoaded, error, own, filing },
+    { draft, writing, begin, setEditing, setSaved, router },
   );
   const set = (patch: Partial<AcgmeCase>) => {
     if (writing.current) return;

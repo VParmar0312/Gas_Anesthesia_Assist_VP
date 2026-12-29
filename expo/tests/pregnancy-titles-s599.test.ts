@@ -241,7 +241,7 @@ test("S-601: the one-tap batch leaves such a case to Wrap up, which asks; a logg
   assert.deepEqual(card.questions.map((q) => q.field), ["category"]);
   assert.ok(card.questions[0].options.includes("No listed category") && card.questions[0].options.includes("Vaginal delivery"));
   // The answers are long, so at large text they wrap instead of running off the sheet.
-  assert.match(fileText("features/log/WrapUp.tsx").replace(/\s+/g, " "), /title=\{o\} subtle wrap /);
+  assert.match(fileText("features/log/WrapUpRow.tsx").replace(/\s+/g, " "), /title=\{o\} subtle wrap /);
   assert.deepEqual(wrapUpPlan([c], {}, NOW).log, []);
   const done = wrapUpPlan([c], { [c.id]: [{ field: "category", values: ["No listed category"] }] }, NOW);
   assert.deepEqual([done.log, category(done.cases[0])], [[c.id], undefined]);

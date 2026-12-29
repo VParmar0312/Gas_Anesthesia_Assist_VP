@@ -171,14 +171,15 @@ test("S-359: notes under both spellings: the prep line is done, and Add goes, on
 });
 
 test("S-359: every screen passes the remembered pairs", () => {
-  for (const [f, name, n] of [["features/log/useKnownNames.ts", "knownValues", 2], ["app/case-plan.tsx", "prefsFor", 1], ["features/case/CasePage.tsx", "(?:prefsFor|casePrep|prefsToAdd)", 3], ["features/case/AddToThisCase.tsx", "pickVersion", 1], ["features/CaseSections.tsx", "itemBasis", 2]] as const) {
-    const calls = readFileSync(join(__dirname, "..", f), "utf8").match(new RegExp(`\\b${name}\\([^)]*\\)`, "g")) ?? [];
+  for (const [f, name, n] of [["features/log/useKnownNames.ts", "knownValues", 2], ["app/case-plan.tsx", "prefsFor", 1], ["features/case/CasePage.tsx features/case/CasePrep.tsx", "(?:prefsFor|casePrep|prefsToAdd)", 3], ["features/case/AddToThisCase.tsx", "pickVersion", 1], ["features/CaseSections.tsx", "itemBasis", 2]] as const) {
+    const calls = f.split(" ").map((x) => readFileSync(join(__dirname, "..", x), "utf8")).join("\n").match(new RegExp(`\\b${name}\\([^)]*\\)`, "g")) ?? [];
     assert.equal(calls.length, n, f);
     for (const c of calls) assert.match(c, /\bpairs\b/, `${f}: ${c}`);
   }
   assert.match(readFileSync(join(__dirname, "../features/case/CasePage.tsx"), "utf8"), /<CasePrep\s+c=\{c\}\s+prefs=\{prefs\}\s+pairs=\{pairs\}/);
-  for (const f of ["app/board.tsx", "features/LogFlow.tsx", "features/log/quickLogState.ts", "features/log/QuickLogSheet.tsx", "features/log/WrapUp.tsx", "features/review/FinishChips.tsx"]) {
-    const s = readFileSync(join(__dirname, "..", f), "utf8");
+  // T-C3.2, table procedure: what moved out of quickLogState.ts and WrapUp.tsx is read with them.
+  for (const f of ["app/board.tsx", "features/LogFlow.tsx", "features/log/quickLogState.ts features/log/useQuickLogArrival.ts features/log/useTemplateOrder.ts", "features/log/QuickLogSheet.tsx", "features/log/WrapUp.tsx features/log/WrapUpRow.tsx", "features/review/FinishChips.tsx"]) {
+    const s = f.split(" ").map((x) => readFileSync(join(__dirname, "..", x), "utf8")).join("\n");
     assert.match(s, /= useKnownNames\(/, f);
     assert.doesNotMatch(s, /knownValues/, f);
   }

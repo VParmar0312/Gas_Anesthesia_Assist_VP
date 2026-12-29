@@ -7,10 +7,6 @@
  * D-55: the same body is the middle tab when a case is current (app/(tabs)/or/index.tsx), with the drugs and reading
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
-import { casePrep, prepSummary, type PrepId } from "../../content/casePrep";
-import { View } from "react-native";
-import { Pressable } from "../Pressable";
-import { Icon } from "../../components/ui/Icon";
 import {
   caseRoomChecklist,
   caseRoomTypes,
@@ -21,7 +17,6 @@ import { useIsFocused, useRouter } from "expo-router";
 import {
   AsyncButton,
   ScreenFooter,
-  useTheme,
   Button,
   Segmented,
   Toast,
@@ -41,8 +36,7 @@ import {
   caseStaff,
   GasCase,
 } from "../../content/caseWorkspace";
-import type { Pair } from "../../content/acgme/spelling";
-import { prefsFor, prefsToAdd, type AttendingPrefs } from "../../content/attendingPrefs";
+import { prefsFor, prefsToAdd } from "../../content/attendingPrefs";
 import { staffNames } from "../../content/acgme/quickLog";
 import {
   AIRWAY_PLAN_SOURCE,
@@ -51,11 +45,12 @@ import {
 import { CaseSections } from "../CaseSections";
 import { CaseTools } from "../CaseTools";
 import { AskAfterLog } from "../attending/AskAfterLog";
-import { caseView, prepLeftLine, type Stage } from "./caseView";
+import { caseView, type Stage } from "./caseView";
 import { logView } from "../../content/onboarding";
 import { AddToThisCase } from "./AddToThisCase";
-import { BoardAsks, BoardAsksInline, boardAskNames } from "./BoardAsks";
+import { BoardAsks } from "./BoardAsks";
 import { caseDeletes, CaseHistory } from "./CaseHistory";
+import { CasePrep } from "./CasePrep";
 import { CaseSetupList } from "./CaseSetupList";
 import { ChecklistHeading } from "./ChecklistHeading";
 import { CaseSuggestions } from "./CaseSuggestions";
@@ -323,76 +318,5 @@ export function CasePage({
     </CaseSay.Provider>
     </ShownCase.Provider>
     </InRoom.Provider>
-  );
-}
-
-/**
- * E-30 (D-22): what is ready and what is left before the case, one line per part, from what is on the case now. Each
- * line says "Done" or "To do" in words, not by colour alone (B-10).
- *
- * S-004 step 3: the top of the case page is one line naming what is left; the full lines, and the buttons that
- * add the room set-up, airway plan and attending preferences, open under it.
- *
- * U2.7: on the case page the board's "Before logging" questions join this line (one control above the fold, not two):
- * the line names them first and opens onto them, then the preparation lines. The OR tab keeps its own BoardAsks below
- * the checklist and passes no asks here.
- */
-function CasePrep({
-  c,
-  prefs,
-  pairs,
-  actions,
-  asks,
-}: {
-  c: GasCase;
-  prefs: AttendingPrefs[];
-  pairs: readonly Pair[];
-  actions: Partial<Record<PrepId, React.ReactNode>>;
-  asks?: React.ReactNode;
-}) {
-  const t = useTheme();
-  const [open, setOpen] = useState(false);
-  const lines = casePrep(c, prefs, pairs);
-  const left = lines.filter((l) => !l.done).length;
-  const askNames = asks ? boardAskNames(c) : "";
-  return (
-    <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        aria-expanded={open}
-        onPress={() => setOpen(!open)}
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 8,
-          minHeight: 48,
-        }}
-      >
-        <View style={{ flex: 1 }}>
-          {askNames ? <Txt bold>{`Before logging: ${askNames}`}</Txt> : null}
-          <Txt bold={!askNames}>
-            {prepLeftLine(left)}
-          </Txt>
-          {open ? <Txt role="body">{prepSummary(lines)}</Txt> : null}
-        </View>
-        <Icon name={open ? "chevron-up" : "chevron-down"} color={t.muted} />
-      </Pressable>
-      {askNames ? (
-        <BoardAsksInline.Provider value={open ? "open" : "closed"}>
-          {asks}
-        </BoardAsksInline.Provider>
-      ) : null}
-      {open
-        ? lines.map((l) => (
-            <React.Fragment key={l.id}>
-              <Txt role="body" muted={l.done}>
-                {`${l.done ? "✓ Done" : "○ To do"} · ${l.text}`}
-              </Txt>
-              {actions[l.id] ?? null}
-            </React.Fragment>
-          ))
-        : null}
-    </>
   );
 }

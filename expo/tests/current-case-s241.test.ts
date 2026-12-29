@@ -284,7 +284,7 @@ test("S-242: Wrap up's answer, check and case page buttons name one case each", 
   assert.deepEqual(titles([sample, a]), [plain(caseName(a, [sample, a], DAY))]);
   const many = [DAY, NIGHT, "2026-12-28"].flatMap((d, i) => ["Lap chole", "lap  chole", undefined, ""].map((p, j) => mk(`${i}${j}`, p, d)));
   assert.equal(new Set(titles(many).map((x) => x.toLowerCase())).size, many.length);
-  assert.equal(read("features/log/WrapUp.tsx").match(/label=\{`[^`]*\$\{c\.title\}[^`]*`\}/g)?.length, 3, "answer, check, case page");
+  assert.equal((read("features/log/WrapUp.tsx") + read("features/log/WrapUpRow.tsx")).match(/label=\{`[^`]*\$\{c\.title\}[^`]*`\}/g)?.length, 3, "answer, check, case page");
 });
 
 test("S-242: Plan's cards and Remove buttons read apart too", () => {

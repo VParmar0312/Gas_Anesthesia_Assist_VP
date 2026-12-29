@@ -65,7 +65,7 @@ test("K-35, D-09: the calendar's site fills a draft only when it is a site alrea
 });
 
 test("K-35: every draft started with the onboarding site also gets the calendar's site", () => {
-  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["capture"], ["features", "SiriInbox.tsx"], ["quicklog"]]) {
+  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["capture"], ["features", "SiriInbox.tsx"], ["quicklog"], ["features", "log", "useQuickLogArrival.ts"]]) {
     const src = flat(...f);
     const calls = src.match(/defaultsFrom\(cases, [^)]*\)[^)]*\)[^)]*\)?/g) ?? [];
     assert.ok(calls.length > 0, f.join("/"));

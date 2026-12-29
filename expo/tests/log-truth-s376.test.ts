@@ -227,7 +227,7 @@ test("S-377: the Log tab's To finish card names every answer owed", () => {
 });
 
 test("S-376, S-377: every screen that shows, copies or exports the log reads the given answers", () => {
-  const state = flat("features/log/quickLogState.ts");
+  const state = ["quickLogState", "useQuickLogArrival", "useTemplateOrder"].map((f) => flat(`features/log/${f}.ts`)).join(" ");
   assert.match(state, /const \{ given, pages: work, pagesLoaded \} = useGivenLog\(\);/);
   for (const call of ["mostRecent(given)", "usualCase(given, rotation)", "repeatSource(repeat, given)", "tallyRepeat(given, tally,"])
     assert.ok(state.includes(call), call);

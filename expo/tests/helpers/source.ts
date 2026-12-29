@@ -95,6 +95,7 @@ export const FEATURES = {
     "features/case/caseStatus.ts",
     // U3.3 third fix pass: Save as mine is drawn from the case's setup list (it was on CasePage.tsx).
     "features/case/CaseSetupList.tsx",
+    "features/case/CasePrep.tsx",
   ],
   capture: ["features/capture/CaptureSheet.tsx"],
   // U3.5 (S-007): the Quick Log is one file per part in features/log/. QuickLogSheet.tsx holds the whole confirm sheet
@@ -106,6 +107,8 @@ export const FEATURES = {
     "features/log/Receipt.tsx",
     "features/log/Shortcuts.tsx",
     "features/log/caseLine.ts",
+    "features/log/useQuickLogArrival.ts",
+    "features/log/useTemplateOrder.ts",
   ],
   // U3.5: the older (v1) log folded behind one row at the end of Cases.
   // S-096: Progress is its own file, and so is each minimum on it.
