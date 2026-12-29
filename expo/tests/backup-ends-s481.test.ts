@@ -22,6 +22,8 @@ const A = "G-AAAA2";
 const B = "G-BBBB2";
 const DAY = "2026-12-22";
 const IMPORT = { "features/QuickLog": { localDate: () => DAY }, "features/log/logListsModel": logListsModel, "features/log/DatesQuestion": DRAWN };
+/** The instant the build before made its results (tests/fixtures/backups-old-gas.json, exportedAt), the same in every time zone. */
+const RECORDED = new Date("2026-12-22T20:00:00.000Z");
 const at = (t: TestContext, now: Date) => {
   t.mock.timers.reset();
   t.mock.timers.enable({ apis: ["Date"], now });
@@ -66,7 +68,7 @@ const where = (a: App) => ({ log: a.lists().log.map((c) => c.caseId), trash: a.l
 
 test("a backup file made by the build before restores exactly as that build restored it, and a second time adds nothing", async (t) => {
   for (const [name, { file, said, restored }] of Object.entries(old)) {
-    at(t, NOW);
+    at(t, RECORDED);
     const a = await open(t);
     assert.equal(await a.restore(JSON.stringify(file)), said, name);
     assert.deepEqual(JSON.parse(JSON.stringify(a.lists())), restored, name);
@@ -205,11 +207,11 @@ test("S-490: older cases that cannot be read are not hidden by a Reset either; w
 });
 
 test("S-490: a full backup is restored on a phone whose v1.0.0 cases cannot be read, and says that its older log is not", async (t) => {
-  at(t, NOW);
+  at(t, RECORDED);
   const file = { ...old.full.file, olderCases: await olderOf(t, "v1-2") };
   const said = old.full.said.replace(" Case templates", ` ${OLDER_NOT_ADDED(1)} Case templates`);
   for (const text of ["[{]", "{}", "null", JSON.stringify([...JSON.parse(v1Case), { id: 7 }])]) {
-    at(t, NOW);
+    at(t, RECORDED);
     const a = await open(t, await v1Phone(text));
     assert.ok(a.data.caseStore.snapshot().error, text);
     assert.equal(await a.restore(JSON.stringify(file)), said, text);
