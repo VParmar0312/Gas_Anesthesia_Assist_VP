@@ -32,7 +32,7 @@ test("U2.6: Today's filing pill shows whenever a case is ready to file, in slate
   assert.match(pill, /borderRadius: 22,/, "U2.6b: radius.card, not the Crisis chip's pill (design-tokens allows 8, 12, 22, 999)");
   // C1.2 (S-829 point 3): the ground is the surface, not a tone fill alone; the only line it can draw is the palette's
   // edge (0 in light and dark), in the neutral line colour. Slate stays on the clipboard alone.
-  assert.match(flat(pill), /borderRadius: 22, (\/\/.*? )?backgroundColor: t\.surface, borderWidth: t\.containerEdge, borderColor: t\.line, opacity:/);
+  assert.match(flat(pill), /borderRadius: 22, (\/\/.*? )?backgroundColor: t\.surface, borderWidth: t\.containerEdge, borderColor: t\.line, \}\}/);
   assert.deepEqual([...pill.matchAll(/border\w*(?:Width|Color): ([^,}]+)/g)].map((m) => m[1]), ["t.containerEdge", "t.line"], "S-134: a fill and no border of its own (04 §2.5)");
   assert.doesNotMatch(pill, /tones\.slate\.(line|fill)/);
   assert.equal([...pill.matchAll(/tones\.slate\b/g)].length, 1, "slate on the clipboard only");

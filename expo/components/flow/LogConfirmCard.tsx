@@ -7,6 +7,9 @@ import { Icon } from "../ui/Icon";
 import { roles, rowFill, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 
+/** The card's padding: how far a held row's ground goes past the row, to the card's sides. */
+const PADDING = 16;
+
 /** A row of the entry's grouped list. */
 export type EntryRow<F extends string = string> = {
   field?: F;
@@ -94,8 +97,10 @@ export function LogConfirmCard<F extends string = string>({
     <View
       style={{
         gap: 12,
-        padding: 16,
+        padding: PADDING,
         borderRadius: 22,
+        // C3.2: a held last row's ground reaches the sides, and would pass the corner by under a point.
+        overflow: "hidden",
         backgroundColor: t.surface,
       }}
     >
@@ -194,6 +199,7 @@ export function LogConfirmCard<F extends string = string>({
               accessibilityRole="button"
               accessibilityLabel={`Change ${spoken}`}
               onPress={() => onEdit(field)}
+              highlight={PADDING}
             >
               {body}
             </PressableScale>
@@ -210,7 +216,7 @@ export function LogConfirmCard<F extends string = string>({
  * was this row), under the same hairline as the rows above it.
  */
 function EmergencyRow({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
-  return <SwitchRow label="Emergency" on={on} onChange={onChange} separator />;
+  return <SwitchRow label="Emergency" on={on} onChange={onChange} separator bleed={PADDING} />;
 }
 
 /**

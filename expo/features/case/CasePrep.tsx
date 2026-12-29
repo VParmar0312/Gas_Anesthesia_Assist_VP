@@ -6,7 +6,7 @@ import type { Pair } from "../../content/acgme/spelling";
 import type { AttendingPrefs } from "../../content/attendingPrefs";
 import { casePrep, prepSummary, type PrepId } from "../../content/casePrep";
 import type { GasCase } from "../../content/caseWorkspace";
-import { Pressable } from "../Pressable";
+import { PressableScale } from "../../components/ui/PressableScale";
 import { BoardAsksInline, boardAskNames } from "./BoardAsks";
 import { prepLeftLine } from "./caseView";
 
@@ -41,7 +41,7 @@ export function CasePrep({
   const askNames = asks ? boardAskNames(c) : "";
   return (
     <>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
@@ -61,7 +61,7 @@ export function CasePrep({
           {open ? <Txt role="body">{prepSummary(lines)}</Txt> : null}
         </View>
         <Icon name={open ? "chevron-up" : "chevron-down"} color={t.muted} />
-      </Pressable>
+      </PressableScale>
       {askNames ? (
         <BoardAsksInline.Provider value={open ? "open" : "closed"}>
           {asks}

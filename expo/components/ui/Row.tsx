@@ -1,10 +1,10 @@
 import React, { useContext } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { AX1, metrics, textRoles } from "../../constants/theme";
+import { AX1, metrics, nestedRadius, textRoles } from "../../constants/theme";
 import { titleFitCap } from "../../content/toolLive";
 import { Icon, scaledIconSize, type IconName } from "./Icon";
 import { PressableScale } from "./PressableScale";
-import { CrisisLook, useGlove, useTheme } from "./theme";
+import { CrisisLook, OnSurface, useGlove, useTheme } from "./theme";
 import { capAt } from "./Txt";
 import { useNumeralFace } from "./NumeralFace";
 import { usePageWidth } from "./usePageWidth";
@@ -146,6 +146,7 @@ export function Row({
       aria-expanded={expanded}
       disabled={disabled}
       onPress={onPress}
+      highlight
       style={style}
     >
       {body}
@@ -173,9 +174,11 @@ function separatorInset(row: React.ReactNode, fontScale: number): number {
 export function RowGroup({ children }: { children: React.ReactNode }) {
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
+  // S-888 (3): 16 pt inside a card the corner is concentric with the card's, which a held row's ground shows.
+  const nested = useContext(OnSurface);
   const corner = useContext(CrisisLook)
     ? { borderRadius: metrics.radius.control }
-    : { borderRadius: metrics.radius.card, borderCurve: "continuous" as const };
+    : { borderRadius: nested ? nestedRadius(16) : metrics.radius.card, borderCurve: "continuous" as const };
   const rows = React.Children.toArray(children).filter(Boolean);
   return (
     <View style={{ backgroundColor: t.surface, ...corner, overflow: "hidden" }}>

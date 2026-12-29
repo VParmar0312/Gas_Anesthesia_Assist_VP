@@ -1,6 +1,6 @@
 import React from "react";
 import { Text, View } from "react-native";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "../ui/PressableScale";
 import { roleProps, useTheme } from "../ui";
 import { largeContent } from "../ui/Txt";
 import { Icon } from "../ui/Icon";
@@ -26,12 +26,14 @@ export function EvidenceBadge({
   const c = differ ? roles(t).caution : t.tones[e.tone];
   const word = differ ? "Sources differ" : year ? `${e.label} · ${year}` : e.label;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole={onPress ? "button" : "text"}
       accessibilityLabel={differ ? "Sources differ" : e.spoken}
       disabled={!onPress}
+      // Off is its normal state where it opens nothing, so it keeps its look.
+      restOpacity={1}
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         alignSelf: "flex-start",
         flexDirection: "row",
         alignItems: "center",
@@ -42,8 +44,7 @@ export function EvidenceBadge({
         paddingVertical: 4,
         borderRadius: 8,
         backgroundColor: c.fill,
-        opacity: pressed ? 0.75 : 1,
-      })}
+      }}
     >
       {/* U2.3c (D-60): "Sources differ" is a caution, so its amber word follows the caution icon. */}
       {differ ? (
@@ -65,6 +66,6 @@ export function EvidenceBadge({
       <Text {...roleProps("label")} {...largeContent(word)} style={{ ...textRoles.label, color: c.ink }}>
         {word}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }

@@ -157,7 +157,12 @@ const importsAnimated = (text: string): boolean =>
     return !!names && ts.isNamedImports(names) && names.elements.some((e) => ["Animated", "LayoutAnimation"].includes((e.propertyName ?? e.name).text));
   });
 /** The files a crisis page reaches that may import them, each of which asks for the engine and mounts nothing that moves without one. */
-const MAY_ANIMATE = ["components/flow/SectionMotion.tsx", "components/flow/SwipeRow.tsx", "components/ui/Appear.tsx", "components/ui/PressableScale.tsx", "components/ui/Toast.tsx"];
+const MAY_ANIMATE = ["components/flow/SectionMotion.tsx", "components/flow/SwipeRow.tsx", "components/ui/Appear.tsx"];
+/**
+ * C3.2 (T-C3.2), table procedure (program §4.4): PressableScale and Toast were on that list. They draw through the engine's own
+ * parts now and import nothing that moves, so they leave it, and must still ask before they draw one.
+ */
+const BY_ENGINE = ["components/ui/PressableScale.tsx", "components/ui/Toast.tsx"];
 /** v1.0.0's own press on the crisis list's cards: the one moving part a crisis route draws itself (D-12). */
 const V1_PRESS = "app/appstore/crisis/index.tsx";
 /** Files that could move on a crisis page: an import of Animated by a file not listed, or a listed one that no longer asks. */
@@ -191,7 +196,12 @@ test("C1.1 (design rule 12): nothing a crisis route can reach loads an engine, g
   // It can tell, in a part of the kit both lists draw, by any name; and that a listed file stopped asking.
   for (const line of ['import { Animated } from "react-native";', 'import { View, Animated as A } from "react-native";', 'import { LayoutAnimation } from "react-native";', 'import * as RN from "react-native";\nexport const V = RN.Animated.View;'])
     assert.deepEqual(couldMove(reached, (f) => (f === "components/ui/clinical.tsx" ? `${line}\n${text(f)}` : text(f))), ["components/ui/clinical.tsx"], line);
-  assert.deepEqual(couldMove(reached, (f) => (f === "components/ui/Toast.tsx" ? text(f).replaceAll("useMotionEngine()", "null") : text(f))), ["components/ui/Toast.tsx"]);
+  assert.deepEqual(couldMove(reached, (f) => (f === "components/ui/Appear.tsx" ? text(f).replaceAll("useMotionEngine()", "null") : text(f))), ["components/ui/Appear.tsx"]);
+  for (const f of BY_ENGINE) {
+    assert.ok(reached.includes(f), `the walk reaches ${f}`);
+    assert.match(text(f), /\buseMotionEngine\(\)/, `${f} asks for the engine`);
+    assert.equal(importsAnimated(text(f)), false, `${f} imports nothing that moves`);
+  }
   // The walk went somewhere: the kit barrel and the five components of design rule 12 are in it, both Symbol twins too.
   for (const f of [
     "components/ui/index.tsx",
@@ -202,7 +212,7 @@ test("C1.1 (design rule 12): nothing a crisis route can reach loads an engine, g
     "components/ui/Symbol.tsx",
     "components/ui/Symbol.ios.tsx",
     "components/ui/StaticScope.tsx",
-    "features/Pressable.tsx",
+    "components/ui/Pressable.tsx",
   ])
     assert.ok(graph.files.has(f), `the walk reaches ${f}`);
   assert.ok(graph.files.size >= 60, `files reached: ${graph.files.size}`);
@@ -367,13 +377,16 @@ test("C1.1 (design rule 12): inside a StaticScope, Button, Check, Row, Symbol an
     assert.deepEqual(animated(typesOf(tree)), [], `${part} with no engine`);
     assert.equal(wordsOf(tree), wordsOf(await drawKit(part, props, true)), `${part}: the same words${words}`);
   }
-  // The check can tell: outside a StaticScope today's Row and Toast do mount React Native's animated components.
-  assert.deepEqual(animated(typesOf(await drawKit("Row", KIT_PARTS[2][1], false))), ["Animated(Pressable)"]);
+  // The check can tell: outside a StaticScope today's Button, Check and Toast do mount React Native's animated components.
+  // C3.2 (T-C3.2), table procedure (program §4.4): was Row, and Button and Check among those that never animate. They press
+  // through PressableScale now; a Row's ground is mounted by its first press (tests/touch-c32.test.ts), so at rest it has none.
+  for (const part of ["Button", "Check"] as const)
+    assert.deepEqual(animated(typesOf(await drawKit(part, KIT_PARTS.find((k) => k[0] === part)![1], false))), ["Animated(Pressable)"], part);
   assert.deepEqual(animated(typesOf(await drawKit("Toast", KIT_PARTS[4][1], false))), ["Animated.View", "Animated(Pressable)"]);
   for (const part of ["Appear", "Rise"] as const)
     assert.deepEqual(animated(typesOf(await drawKit(part, KIT_PARTS.find((k) => k[0] === part)![1], false))), ["Animated.View"], part);
-  for (const part of ["Button", "Check", "Icon"] as const)
-    assert.deepEqual(animated(typesOf(await drawKit(part, KIT_PARTS.find((k) => k[0] === part)![1], false))), [], `${part} never animates`);
+  for (const part of ["Row", "Icon"] as const)
+    assert.deepEqual(animated(typesOf(await drawKit(part, KIT_PARTS.find((k) => k[0] === part)![1], false))), [], `${part} holds nothing that moves at rest`);
   // The SF Symbol itself is drawn, with no effect asked of it.
   const icon = await drawKit("Icon", { name: "check" }, true);
   const symbol = icon.find((n) => n.type === "SymbolView");
@@ -406,7 +419,7 @@ test("C1.1 (design rule 12): the static press is an immediate opacity, on the on
   assert.equal(flat(pressables[0].props.pressedStyle).opacity, 0.75);
   assert.equal(flat(pressables[0].props.pressedStyle).transform, undefined, "no scale");
   // The same role and name as the animated row hands its pressable.
-  const moving = (await drawKit("Row", { title: "Malignant hyperthermia", onPress: noop, label: "Open malignant hyperthermia" }, false)).find((n) => n.type === "Animated(Pressable)")!;
+  const moving = (await drawKit("Row", { title: "Malignant hyperthermia", onPress: noop, label: "Open malignant hyperthermia" }, false)).find((n) => n.type === "Pressable")!;
   for (const k of ["accessibilityRole", "accessibilityLabel", "disabled"]) assert.deepEqual(pressables[0].props[k], moving.props[k], k);
   assert.equal(wordsOf(row), wordsOf(await drawKit("Row", { title: "Malignant hyperthermia", onPress: noop, label: "Open malignant hyperthermia" }, false)));
   // A disabled row keeps its dim (U1.6c).

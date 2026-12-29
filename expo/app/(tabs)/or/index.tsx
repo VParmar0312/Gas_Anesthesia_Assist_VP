@@ -399,7 +399,8 @@ function RoomRow({ children }: { children: React.ReactNode }) {
   const nativeShell = useNativeShellPossible();
   const words = roomWords(glove, dim);
   // C2.P (papercuts-c2r 19): on a line of its own under the chip the control starts at the page's edge, as the words above and
-  // under it do. It is moved, not made narrower, so the row's break, and the chip beside it, stay as they are.
+  // under it do. `left` moves it and changes nothing else; its -4 pt end margin (S-886, 5) gives the chip beside it 4 pt more,
+  // and so the row breaks under the chip 4 pt later.
   const [under, setUnder] = useState(false);
   return (
     <View style={{ gap: 8 }}>

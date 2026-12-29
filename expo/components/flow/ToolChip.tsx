@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Text, useWindowDimensions, View } from "react-native";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "../ui/PressableScale";
 import { useGlove, useTheme } from "../ui";
 import { useCapsule } from "../ui/useCapsule";
 import { Icon } from "../ui/Icon";
@@ -64,7 +64,7 @@ export function ToolChip({
         ? `${name} · ${heard}`
         : name;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={[
         expanded,
@@ -76,7 +76,7 @@ export function ToolChip({
         .join(", ")}
       onPress={onPress}
       onLayout={capsule.onBox}
-      style={({ pressed }) => ({
+      style={{
         alignSelf: "flex-start",
         maxWidth: "100%",
         flexDirection: "row",
@@ -89,8 +89,7 @@ export function ToolChip({
         borderWidth: 1,
         borderColor: t.controlLine,
         backgroundColor: t.surface,
-        opacity: pressed ? 0.75 : 1,
-      })}
+      }}
     >
       <Icon name={opens === "page" ? "book" : "calculator"} size={16} color={c.ink} />
       <View
@@ -125,6 +124,6 @@ export function ToolChip({
         ) : null}
       </View>
       <Icon name="chevron-right" color={t.muted} />
-    </Pressable>
+    </PressableScale>
   );
 }

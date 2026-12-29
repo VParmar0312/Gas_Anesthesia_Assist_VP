@@ -1,6 +1,6 @@
 import React, { PropsWithChildren, useState } from "react";
 import { Text, View } from "react-native";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "../ui/PressableScale";
 import { Appear, useTheme } from "../ui";
 import { Icon } from "../ui/Icon";
 import { roles, typeScale, type Role } from "../../constants/theme";
@@ -29,19 +29,18 @@ export function DeepDive({
   const c = roles(t)[k.role];
   return (
     <View style={{ gap: 8 }}>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
         accessibilityLabel={`${k.word}: ${takeaway}`}
         onPress={() => setOpen(!open)}
-        style={({ pressed }) => ({
+        style={{
           flexDirection: "row",
           alignItems: "center",
           gap: 8,
           minHeight: 48,
-          opacity: pressed ? 0.75 : 1,
-        })}
+        }}
       >
         {/* U2.3c (D-60): a pitfall or a disagreement between sources is a caution, so its amber word follows the
             caution icon; colour is never the only signal. */}
@@ -57,7 +56,7 @@ export function DeepDive({
           </Text>
         </View>
         <Icon name={open ? "chevron-up" : "chevron-down"} color={t.muted} />
-      </Pressable>
+      </PressableScale>
       {open ? (
         <Appear>
           <View style={{ gap: 8, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: c.line }}>{children}</View>

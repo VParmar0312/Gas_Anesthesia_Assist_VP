@@ -1,8 +1,8 @@
 import React, { useContext } from "react";
 import { useWindowDimensions, View } from "react-native";
-import { Pressable } from "../../features/Pressable";
 import { AX1, lineFor, metrics, rowFill, typeScale } from "../../constants/theme";
 import { Icon, scaledIconSize } from "./Icon";
+import { PressableScale } from "./PressableScale";
 import { s } from "./styles";
 import { CrisisLook, useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
@@ -55,7 +55,7 @@ export function Check({
   const floor = Math.max(glove ? metrics.gloveTarget : s.check.minHeight, mark + 2 * around);
   const lift = first ? (lineFor(typeScale.callout.size) * fontScale - mark) / 2 : 0;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="checkbox"
       accessibilityState={{ checked, disabled }}
       aria-checked={checked}
@@ -63,7 +63,10 @@ export function Check({
       accessibilityLabel={spoken ?? label}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      // U1.7: press state only. A disabled row keeps its full-contrast look (Room preparation disables every item in
+      // a previous-day session; dimming the labels there drops them to about 1.9:1).
+      restOpacity={1}
+      style={[
         s.check,
         flat && s.checkFlat,
         { minHeight: floor },
@@ -73,9 +76,6 @@ export function Check({
           borderColor: checked ? t.accent : t.controlLine,
           backgroundColor: t.surface,
         },
-        // U1.7: press state only. A disabled row keeps its full-contrast look (Room preparation disables every item in
-        // a previous-day session; dimming the labels there drops them to about 1.9:1).
-        pressed && !disabled && { opacity: 0.75 },
       ]}
     >
       <View
@@ -95,6 +95,6 @@ export function Check({
         </View>
         <View style={stacked ? { alignSelf: "stretch" } : rowFill}>{labelNode ?? <Txt>{label}</Txt>}</View>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }

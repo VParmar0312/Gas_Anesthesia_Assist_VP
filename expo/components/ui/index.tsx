@@ -20,7 +20,7 @@ import {
   type NativeSyntheticEvent,
 } from "react-native";
 import { ScrollView } from "./ScrollView";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "./PressableScale";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useNavigation,
@@ -43,6 +43,8 @@ import { useHeld, useHeldItems } from "./useHeldItems";
 import { NativeTabBar } from "./NativeTabBar";
 import { Button, DOCKED_TEXT_MAX_SCALE, DockedTextScale } from "./Button";
 import { BAR_EDGE_INSET, s } from "./styles";
+import { Appear } from "./Appear";
+import { useLeaving } from "./Motion";
 import { MotionScopeContext, StaticScope } from "./StaticScope";
 import { PaletteContext, useTheme } from "./theme";
 import { Txt, useRoleProps, useRoleStyle, useTitleFit } from "./Txt";
@@ -97,7 +99,7 @@ export {
   MotionHighlight,
   MotionHold,
   MotionInk,
-  MotionPress,
+  MotionLeave,
   MotionReceipt,
   MotionRoll,
   MotionSeal,
@@ -127,6 +129,11 @@ export function ScreenFooter({ children }: PropsWithChildren) {
   });
   useEffect(() => () => set?.(null), [set]);
   return set ? null : <>{children}</>;
+}
+/** C3.2: a footer that is a message and nothing else. It is there until the message has left (useLeaving). */
+export function MessageFooter({ children }: PropsWithChildren) {
+  const message = useLeaving(children);
+  return message ? <ScreenFooter>{message}</ScreenFooter> : null;
 }
 /**
  * U4.6 fix 8 (accessibility): keeps a node (the calculator's field being typed in) wholly in the band of the screen's
@@ -206,6 +213,7 @@ export function Screen({
   barActions,
   onRefresh,
   steady = false,
+  arrived = false,
 }: {
   title: string;
   subtitle?: string;
@@ -228,6 +236,8 @@ export function Screen({
   onRefresh?: () => Promise<unknown>;
   /** S-529: on iOS, what is in view stays where it is when something above it grows, shrinks or goes. */
   steady?: boolean;
+  /** C3.2: the shape of the content was drawn before it (useShapeDrawn), so it fades in over its place, once. */
+  arrived?: boolean;
 }) {
   const [refreshing, setRefreshing] = useState(false);
   const t = useTheme(),
@@ -462,7 +472,7 @@ export function Screen({
           platform: Platform.OS,
           profile: Constants.expoConfig?.extra?.buildProfile,
         }) && (
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Feedback"
             hitSlop={4}
@@ -472,21 +482,20 @@ export function Screen({
                 params: { from: pathname, feedback: "1" },
               })
             }
-            style={({ pressed }) => ({
+            style={{
               minWidth: 44,
               minHeight: 44,
               alignItems: "center",
               justifyContent: "center",
-              opacity: pressed ? 0.6 : 1,
-            })}
+            }}
           >
             <Icon name="feedback" size={24} />
-          </Pressable>
+          </PressableScale>
         )}
       {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. U2.6: not on Today, whose
           foot button is its one way in (content/routes.ts). */}
       {!back && headerPrefsOnRoot(pathname) && (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Preferences"
           hitSlop={4}
@@ -496,16 +505,15 @@ export function Screen({
               params: { from: pathname },
             })
           }
-          style={({ pressed }) => ({
+          style={{
             minWidth: 44,
             minHeight: 44,
             alignItems: "center",
             justifyContent: "center",
-            opacity: pressed ? 0.6 : 1,
-          })}
+          }}
         >
           <Icon name="settings" size={24} />
-        </Pressable>
+        </PressableScale>
       )}
       {/* S-041 (D-74): Plan, Log, the gear-header screens and every stack screen carry the Crisis button, so a
           protocol stays two taps away now that the OR tab has one Crisis chip; straight to the list of crisis
@@ -608,7 +616,7 @@ export function Screen({
               {title}
             </Text>
             {subtitle && <Txt muted maxScale={subtitleMaxScale}>{subtitle}</Txt>}
-            {children}
+            {arrived ? <Appear gap={s.screen.gap}>{children}</Appear> : children}
             <View style={{ height: 24 }} />
           </ScrollView>
           </NumberFields>

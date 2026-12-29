@@ -1,6 +1,6 @@
 import React from "react";
 import { View, useWindowDimensions } from "react-native";
-import { Pressable } from "../../../features/Pressable";
+import { PressableScale } from "../../../components/ui/PressableScale";
 import { useRouter } from "expo-router";
 import {
   Screen,
@@ -111,7 +111,7 @@ function CaptureBar() {
   const room = usePageWidth() - 40 - 2 * (16 + 1.5) - scaledIconSize(20, fontScale) - 12;
   const twoLines = Math.max(AX1, Math.floor((room / textWidth("type a case", typeScale.callout.size)) * 100) / 100);
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityHint={
         // D-82: no dictation in 2.0.
@@ -120,7 +120,8 @@ function CaptureBar() {
           : "Opens Capture: paste a note or board, or type a few words."
       }
       onPress={() => router.push("/capture")}
-      style={({ pressed }) => ({
+      scale
+      style={{
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
@@ -130,14 +131,13 @@ function CaptureBar() {
         borderColor: t.accent,
         borderRadius: 12,
         backgroundColor: t.bg,
-        opacity: pressed ? 0.7 : 1,
-      })}
+      }}
     >
       <Icon name="notebook" color={t.accent} weight="medium" scale={fontScale} />
       <View style={{ flex: 1 }}>
         <Txt bold maxScale={fontScale >= AX1 ? twoLines : undefined}>Paste or type a case</Txt>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -190,13 +190,14 @@ function StatCard({
 }) {
   const t = useTheme();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityHint={hint}
       onPress={onPress}
+      scale
       // U2.6b: sized by its own words, so the pair sits side by side at the default size and each takes the whole row
       // once a line outgrows half of it (the largest text sizes), instead of breaking a word mid-way.
-      style={({ pressed }) => ({
+      style={{
         flexGrow: 1,
         flexShrink: 1,
         flexBasis: "auto",
@@ -209,11 +210,10 @@ function StatCard({
         borderWidth: t.containerEdge,
         borderColor: t.line,
         backgroundColor: t.surface,
-        opacity: pressed ? 0.75 : 1,
-      })}
+      }}
     >
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -618,26 +618,25 @@ function SearchBar() {
   const well = useSearchWell();
   const capsule = useCapsule({ line: typeScale.callout.line * fontScale, floor: well.height, padding: 2 * 16 + 2 });
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityHint="Search the whole library"
       onLayout={capsule.onBox}
       // U4.4 (S-088): Library puts the cursor in its search field, so the next thing typed is the search.
       onPress={() => router.push({ pathname: "/(tabs)/library", params: { focus: "1" } })}
-      style={({ pressed }) => ({
+      style={{
         ...well.box,
         minHeight: well.height,
         borderRadius: capsule.corner,
         paddingVertical: 16,
-        opacity: pressed ? 0.7 : 1,
-      })}
+      }}
     >
       <Icon name="search" scale={fontScale} />
       <View style={{ flex: 1 }} onLayout={capsule.onText}>
         <Txt muted>Search drugs, tools, labs…</Txt>
       </View>
       <Icon name="chevron-right" color={t.muted} />
-    </Pressable>
+    </PressableScale>
   );
 }
 

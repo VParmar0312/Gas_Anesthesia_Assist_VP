@@ -63,6 +63,7 @@ export function Receipt({
   const reached = reachedBy(saved.caseId);
   const message = (
     <Toast
+      receipt
       message={`Saved ${savedLabel} · ${summary(saved)}${reached ? `. ${reached}` : ""}`}
       onUndo={undo ? onUndo : undefined}
       action={action === "file" ? { title: "File now on ACGME", onPress: onFile } : undefined}

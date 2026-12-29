@@ -1,6 +1,6 @@
 # Motion, haptics and feel (Y-07)
 
-Written 11 Dec 2026 (117th run) from the code as it stands, with the rules every new screen follows. Sources: Apple
+Written 11 Dec 2026 (117th run); sections 1 to 3 rewritten on 29 Dec 2026 from the code of T-C3.1 and T-C3.2. The one specification of motion and haptics, with the rules every new screen follows. Sources: Apple
 Human Interface Guidelines (Motion; Playing haptics; Feedback), WCAG 2.2 SC 2.3.3 (Animation from Interactions) and the
 clinical context of `ops/design/IA.md` §1 (gloved hands, interruptions, a crisis now and then).
 
@@ -11,42 +11,103 @@ clinical context of `ops/design/IA.md` §1 (gloved hands, interruptions, a crisi
 2. **The system decides first.** Reduce Motion turns movement off everywhere (B-13); System Haptics off silences Gas
    (iOS suppresses the generator); Gas's own Haptics switch silences it too.
 3. **Haptics confirm the case log.** The strong patterns mean "your record changed" (success) or "it did not"
-   (error), so they keep that meaning. A screen that already shows the change visibly gets no haptic.
+   (error), so they keep that meaning. A light tap or a tick answers the finger and says nothing about the record.
 4. **Never the only signal.** Every haptic has a visible counterpart (a notice, a changed button), because the web
    preview has none and some phones have them off.
+5. **Nothing that leads to Crisis depends on the motion engine** (T-C3.1). On the crisis pages, and on every control that
+   opens one, a press is an immediate dim and a message is there at once (`StaticScope`, `features/CrisisWay.tsx`).
+6. **No clinical number moves** (design rule 15): no dose, rate, volume, weight or calculator result is handed to a motion.
 
 ## 2. Motion
 
-| Where | What moves | Duration and curve | With Reduce Motion | Code |
-|---|---|---|---|---|
-| Push and pop between screens (every stack) | Native slide | iOS default (the system's push, about 0.35 s, its own spring) | none: the screen swaps | `components/ui/MotionStack.tsx`, `app/appstore/_layout.tsx` |
-| Tab change | Nothing | instant | instant | `app/(tabs)/_layout.tsx` |
-| Any Gas 2.0 button press | Opacity 1 → 0.75 while pressed | immediate, no animation | same (not movement) | `components/ui/index.tsx` Button |
-| v1 crisis card press (D-12, kept) | Scale 1 → 0.96 → 1 | 60 ms in, 100 ms out, linear timing, native driver | none | `app/appstore/crisis/index.tsx` |
-| Sliders (weight, age) | The thumb follows the finger | live | live (it is the input, not an animation) | `components/ui/AdaptiveSlider.tsx` |
-| A notice that answers a tap (Saved, Logged with Undo, a failed save) and an opened accordion (Y-12) | Opacity 0 → 1 | 160 ms (`metrics.motion.settleMs`), React Native Animated timing, native driver on iOS | none: shown at once | `components/ui/index.tsx` `Appear`, `Notice appear` |
+One engine draws all of it, chosen when the app is built (`GAS_MOTION_ENGINE`: `legacy`, React Native's Animated, by default;
+or `reanimated`). Every time and curve is a token (`constants/theme.ts`); no file writes its own.
 
-Rules for new work: no animation longer than 200 ms outside navigation (one exception, UltraCode U2.4 under program §7: the checklist rail fill runs 240 ms; the 600 ms fold of a finished section is a delay, not an animation; a case built from Capture is a light tap, success stays for changes to the case log); no looping or auto-playing motion; no
-parallax; anything that moves reads `useReducedMotion()` and has a no-motion path (tests/reduced-motion.test.ts holds
-the stacks to it).
+| Token | Value |
+|---|---|
+| `pressMs`, `exitMs`, `settleMs`, `swapMs`, `expandMs`, `fillMs`, `sweepMs` | 90, 120, 160, 180, 200, 240, 480 ms |
+| `staggerMs`, `staggerCap`, `foldDelayMs` | 60 ms, 6 items, 600 ms (a wait, not a movement) |
+| Curves | `enter` (fast, then slow), `exit` (slow, then fast), `move` (slow at both ends), `linear` |
+| Springs (stiffness, damping) | `press` 400, 40; `move` 260, 30; `pop` 300, 28; `toss` 250, 27 |
+
+### The press
+
+One component, `PressableScale` (`components/ui/PressableScale.tsx`), for every control outside the v1.0.0 screens. The one
+exception is the year's picture (`features/log/YearInGas.tsx`): an image that asks where it was touched, not a control.
+
+| Look | Where | What moves | Reduce Motion | Crisis page, or no engine |
+|---|---|---|---|---|
+| Dim (the default) | Chips, bar buttons, quiet buttons, small controls | Opacity 1 → 0.75, 90 ms, `enter`; back on the `press` spring | the same two looks, at once | at once |
+| `scale` | Cards, tiles, filled buttons | The dim, and 3% smaller | at once | the dim alone, at once |
+| `highlight` | Rows of a grouped list, the log entry's fields and its Emergency switch among them | The row's ground turns `raised` to the sides of its surface: 90 ms, `enter`; out 160 ms, `exit`. The words keep their opacity | at once | the dim, at once |
+
+- In OR-dim a row dims instead: there `raised` is 1.08:1 on the surface, too little to see. Everywhere else it is 1.23:1 (light)
+  or 1.17:1 (dark), and the same in increased contrast, so the ground turns and the words keep their full contrast. On the held
+  ground muted text is 5.16:1 in light and 7.32:1 in dark, and 12.4:1 or more in increased contrast.
+- A row that stands in from the sides of its surface says how far (`highlight={16}`, `SwitchRow bleed`, `PanelRows bleed`), so the
+  ground reaches them. Rows flush with a card draw no corner of their own; the card cuts the ground at its own.
+- Disabled is half opacity. `busy` says when to dim in its place, for a control that is off for another reason and says so;
+  `restOpacity` is for a control with a rest of its own (a check box, a source badge).
+- The ground is mounted by a row's first press, so a list at rest holds nothing for it.
+- The press tells the bounce guard (`components/ui/useLeaveGuard.ts`, 500 ms) before anything else.
+
+### Messages and content
+
+| Where | What moves | Duration and curve | Reduce Motion, crisis page | Code |
+|---|---|---|---|---|
+| Push and pop between screens | Native slide | the system's | none: the screen swaps | `components/ui/MotionStack.tsx`, `app/appstore/_layout.tsx` |
+| Tab change | Nothing | at once | at once | `app/(tabs)/_layout.tsx` |
+| A message (toast) comes | Opacity 0 → 1 | 160 ms, `enter` | at once | `components/ui/Toast.tsx` |
+| A case is logged (the receipt) | Opacity, and up 8 pt; its check pops from 0.6 | `move` spring; `pop` spring | at once | `Toast` with `receipt` |
+| A message leaves | Opacity 1 → 0. It takes the touches on it, does nothing for them or for a key (Return on an Undo that still has the focus), and is not read out | 120 ms, `exit` | at once | `MotionLeave`; `MessageFooter` for a pinned footer |
+| A message on the OR tab's case leaves | Nothing: the next one may be there, and two would cover the Crisis row (D-74) | at once | at once | `features/case/CasePage.tsx`, `features/log/NotMine.tsx` |
+| A notice that answers a tap; an opened fold | Opacity 0 → 1 | 160 ms, `enter` | at once | `Appear`, `Notice appear` |
+| A page whose loading shape was drawn first | Opacity 0 → 1, once. What was read in time is simply there | 160 ms, `enter` | at once | `useShapeDrawn`, Screen `arrived`: Account only |
+| A chevron turns; a rail fills; a built case assembles | Turn; fill; fade, one section after another | 200 ms, `move`; 240 ms, `enter`; 160 ms, `enter`, 60 ms apart | at once | `components/flow/SectionMotion.tsx`, `Appear.tsx` |
+| v1.0.0 crisis card press (D-12, kept) | Scale 1 → 0.96 → 1 | 60 ms in, 100 ms out | none | `app/appstore/crisis/index.tsx` |
+| Sliders (weight, age) | The thumb follows the finger | live | live (it is the input) | `components/ui/AdaptiveSlider.tsx` |
+
+Rules for new work:
+
+- A tap is answered within 90 ms, and nothing it leads to waits for a motion.
+- Outside navigation a movement ends within 240 ms, its wait included (D-146), but for three named exceptions:
+  - the springs, which end when they settle: a press let go (`press`), a receipt and a segment's thumb (`move`; the receipt was read
+    at about 400 ms), a check that pops (`pop`), a row let go in a swipe (`toss`);
+  - Hold, whose fill follows a held finger: 500 ms, `linear`;
+  - the two moments that play once: Assemble (each section 160 ms, 60 ms apart, at most 6: 460 ms in all) and Seal (`pop`).
+
+  `sweepMs` (480 ms) is in no exception, so nothing uses it.
+- Every timing names its curve. Nothing loops, plays by itself or moves with the scroll (`tests/touch-c32.test.ts`).
+- A control presses through `PressableScale`; it draws no `pressed` style of its own.
+- What appears for a tap leaves by `MotionLeave`. Whoever stops drawing it needs no timer.
+- A loading shape hands over with a fade only on a page with no clinical number on it.
+- A screen uses the named motions (`components/ui/Motion.tsx`), never the engine or React Native's Animated.
 
 ## 3. Haptics
 
-One service decides (`services/haptics.ts`), one pure table maps events to patterns (`utils/hapticRules.ts`,
-pinned by `tests/haptics.test.ts`). Gas 2.0 screens never import expo-haptics directly; v1 screens keep their own calls
-(D-12).
+One service decides (`services/haptics.ts`), one pure table maps events to patterns (`utils/hapticRules.ts`; the whole table is
+pinned in `tests/touch-c32.test.ts`). Gas 2.0 screens never import expo-haptics directly; v1 screens keep their own calls (D-12).
+Crisis pages play none.
 
-| Event | Pattern (UIKit) | Where | Visible counterpart |
+| Event | Pattern (UIKit) | When | Visible counterpart |
 |---|---|---|---|
-| A case is saved (quick log, Repeat last hold, board, Siri inbox, case page "Case done · log it") | Success notification | 7 call sites | "Saved …" or "Logged …" notice with Undo |
-| Cases imported | Success notification | Import a case list | "N added under To confirm" |
-| A case is filed (ACGME list read back) | Success notification | Filing screen | Filed state on the case |
-| Undo of a save | Warning notification | Quick log, Today | The saved notice goes away |
-| A save, undo or action failed (Y-07a) | **Error notification** | Every AsyncButton, quick log Save and Undo, Today hold and its Undo | The error notice at the action, or Today's storage notice (Y-07b) |
-| Template saved, draft saved to finish later | Light impact | Quick log | "Saved to finish later" |
+| `caseSaved` | Success notification | A case is logged, from any place | "Saved …" or "Logged …" with Undo |
+| `caseImported` | Success notification | Import a case list | "N added under To confirm" |
+| `caseFiled` | Success notification | The ACGME list was read back | Filed on the case |
+| `caseUndone` | Warning notification | Undo of a save | The receipt goes |
+| `filingMismatch` | Warning notification | The read-back does not agree | The read-back notice |
+| `saveFailed` | Error notification | A save, an undo or an action failed (Y-07a) | The error at the action, or Today's storage notice |
+| `templateSaved`, `draftSaved` | Light impact | A template, a draft, a favorite, a line added to a case | Its message, or the star |
+| `sectionComplete` | Light impact | The last line of a checklist section | The full rail, and the fold |
+| `caseBuilt` | Light impact | Capture made a case | The case page |
+| `backupMade` | Light impact | A backup file was handed over; never for a share sheet that was closed | "Backup exported …" |
+| `answerChosen` | Selection tick | An answer in the log sheet or Wrap up | The answer leaves the sheet |
+| `stepChanged` | Selection tick | Each step of the glove stepper that changes the value | The value |
+| `swipeArmed` | Selection tick | The swipe passed the point where letting go acts. Not played yet: C3.5 | The row's panel |
+| `detentCrossed` | Selection tick | A sheet passed one of its heights. Not played yet: C3.6 | The sheet |
 
-Not given a haptic, on purpose: checking a crisis step or a checklist item (the check mark changes, and in a crisis a
-buzz per step is noise), filters and tabs (selection is visible), navigation (the screen changes).
+Not given a haptic, on purpose: a tick on a checklist line or a crisis step (the check mark changes, and a buzz per step is
+noise), filters and tabs (the selection is visible), navigation (the screen changes).
 
 ## 4. Loading, empty, error and not-saved states
 

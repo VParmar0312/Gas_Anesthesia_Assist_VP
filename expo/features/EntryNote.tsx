@@ -3,7 +3,7 @@
  * de-identifier (content/entryNotes.ts) and says what it replaced, before the save, as the quick log does.
  */
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Pressable } from "./Pressable";
+import { PressableScale } from "../components/ui/PressableScale";
 import {
   AsyncButton,
   Button,
@@ -73,22 +73,21 @@ export function NoteIcon({ entryId }: { entryId: string }) {
   const note = useNoteItem(entryId);
   if (!note) return null;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={note.title}
       accessibilityHint={note.hint}
       hitSlop={4}
       onPress={note.onPress}
-      style={({ pressed }) => ({
+      style={{
         minWidth: 44,
         minHeight: 44,
         alignItems: "center",
         justifyContent: "center",
-        opacity: pressed ? 0.6 : 1,
-      })}
+      }}
     >
       <Icon name="notebook" size={24} color={note.tint ? t.accent : t.muted} />
-    </Pressable>
+    </PressableScale>
   );
 }
 

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "../ui/PressableScale";
 import { Button, Field, Notice, useGlove, useTheme } from "../ui";
 import { Icon } from "../ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
@@ -128,14 +128,14 @@ export function QuestionCard({
         {options.map((v) => {
           const on = picked.includes(v);
           const row = (
-            <Pressable
+            <PressableScale
               key={v}
               accessibilityRole={q.multi ? "checkbox" : "radio"}
               accessibilityState={{ checked: on }}
               aria-checked={on}
               accessibilityLabel={`${q.question} ${q.labels?.[v] ?? v}${isSuggested(v) ? ", suggested" : ""}`}
               onPress={() => choose(v, "toggle")}
-              style={({ pressed }) => ({
+              style={{
                 // Beside "Only this" the answer takes the rest of the row; a single choice is a column of its own.
                 ...(stacked ? null : q.multi ? rowFill : { flex: 1 }),
                 minHeight: min,
@@ -148,8 +148,7 @@ export function QuestionCard({
                 borderWidth: on ? 2 : 1,
                 borderColor: on ? r.action.ink : t.controlLine,
                 backgroundColor: on ? r.action.fill : t.surface,
-                opacity: pressed ? 0.75 : 1,
-              })}
+              }}
             >
               <View
                 style={{
@@ -175,18 +174,18 @@ export function QuestionCard({
               {on ? (
                 <Icon name="tick" color={r.action.ink} weight="semibold" />
               ) : null}
-            </Pressable>
+            </PressableScale>
           );
           if (!q.multi) return row;
           // A sibling of the answer row, not inside it, so each is its own control for touch and the screen reader.
           return (
             <View key={v} style={{ flexDirection: stacked ? "column" : "row", gap: stacked ? 4 : 8 }}>
               {row}
-              <Pressable
+              <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel={onlyThisLabel(q.question, v)}
                 onPress={() => choose(v, "only")}
-                style={({ pressed }) => ({
+                style={{
                   minHeight: min,
                   minWidth: min,
                   justifyContent: "center",
@@ -195,8 +194,7 @@ export function QuestionCard({
                   borderWidth: 1,
                   borderColor: t.controlLine,
                   backgroundColor: t.surface,
-                  opacity: pressed ? 0.75 : 1,
-                })}
+                }}
               >
                 <Text
                   style={{
@@ -208,21 +206,21 @@ export function QuestionCard({
                 >
                   Only this
                 </Text>
-              </Pressable>
+              </PressableScale>
             </View>
           );
         })}
         {q.allowOther &&
         !other &&
         (rest.length || (typedField && q.options.length)) ? (
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel={`${q.question} Other`}
             onPress={() => {
               spot.changed();
               setOther(true);
             }}
-            style={({ pressed }) => ({
+            style={{
               minHeight: min,
               justifyContent: "center",
               paddingHorizontal: 16,
@@ -230,13 +228,12 @@ export function QuestionCard({
               borderWidth: 1,
               borderColor: t.controlLine,
               backgroundColor: t.surface,
-              opacity: pressed ? 0.75 : 1,
-            })}
+            }}
           >
             <Text style={{ color: t.muted, fontSize: typeScale.body.size, lineHeight: typeScale.body.line }}>
               Other…
             </Text>
-          </Pressable>
+          </PressableScale>
         ) : null}
       </View>
       {typedField && (other || !q.options.length) ? (

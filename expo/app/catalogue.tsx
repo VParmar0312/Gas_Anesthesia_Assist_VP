@@ -68,6 +68,7 @@ import { largeContent } from "../components/ui/Txt";
 import { AX1, radius, stack, typeScale, type TextRole, type Tone } from "../constants/theme";
 import { EntryRow } from "../features/Discovery";
 import { MotionCatalogue } from "../features/dev/MotionCatalogue";
+import { TouchCatalogue } from "../features/dev/TouchCatalogue";
 import { catalog } from "../content/catalog";
 import {
   CaseCard,
@@ -315,8 +316,8 @@ export default function Catalogue() {
       <Card>
         <Choice label="Question not answered" answers options={["No", "Yes"]} value={answer} onChange={setAnswer} />
         <Choice label="Question answered" answers options={["No", "Yes"]} value={answered} onChange={setAnswered} />
-        <SwitchRow label="Setting" on={switched} onChange={setSwitched} />
-        <SwitchRow label="Setting with a caption" caption="What being on does." on={!switched} onChange={(on) => setSwitched(!on)} separator />
+        <SwitchRow label="Setting" on={switched} onChange={setSwitched} bleed={16} />
+        <SwitchRow label="Setting with a caption" caption="What being on does." on={!switched} onChange={(on) => setSwitched(!on)} separator bleed={16} />
       </Card>
 
       <Heading>Buttons</Heading>
@@ -536,6 +537,10 @@ export default function Catalogue() {
       {/* C3.1: closed, so its pieces are drawn only when someone, or scripts/motion-check.js, opens it. */}
       <Accordion title="Named motions">
         <MotionCatalogue />
+      </Accordion>
+      {/* C3.2: the presses, the messages and the haptics, to try on a phone. */}
+      <Accordion title="Touch">
+        <TouchCatalogue />
       </Accordion>
 
       <Heading>States</Heading>

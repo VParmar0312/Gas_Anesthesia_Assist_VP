@@ -12,7 +12,6 @@ import {
   Heading,
   InstrumentPanel,
   Row,
-  RowGroup,
   Screen,
   Skeleton,
   Txt,
@@ -21,6 +20,7 @@ import {
   useNumeralFace,
   EmptyState,
 } from "../components/ui";
+import { PanelRows } from "../components/ui/clinical";
 import {
   acgmeCaseStore,
   caseStore,
@@ -179,7 +179,8 @@ function BehindRow({
 function Section({ children }: { children: React.ReactNode }) {
   const t = useTheme();
   return (
-    <View style={[kit.card, { backgroundColor: t.surface, borderWidth: 0 }]}>
+    // C3.2: cut to its corner, which a held last row's ground would pass by under a point.
+    <View style={[kit.card, { backgroundColor: t.surface, borderWidth: 0, overflow: "hidden" }]}>
       {children}
     </View>
   );
@@ -216,12 +217,13 @@ function Lines({ children }: { children: React.ReactNode }) {
 
 /**
  * U3.8 fix (rule 2): a grouped list inside a card. The rows' own 16 pt side padding takes the card's place, so a row's
- * text lines up with the card's heading and the other rows of the card, as an iOS list section does.
+ * text lines up with the card's heading and the other rows of the card, as an iOS list section does. C3.2 (S-888 (3)): the
+ * rows draw no surface or corner of their own, so a held one's ground is square and flush with the card's sides.
  */
 function InCard({ children }: { children: React.ReactNode }) {
   return (
     <View style={{ marginHorizontal: -16 }}>
-      <RowGroup>{children}</RowGroup>
+      <PanelRows inset={16}>{children}</PanelRows>
     </View>
   );
 }

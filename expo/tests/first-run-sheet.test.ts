@@ -201,7 +201,7 @@ test("U3.7: the sheet is a lock-guarded modal with the labels the check scripts 
   assert.doesNotMatch(sheet, /<Modal\b/);
   // An iOS sheet's title bar: Skip is the leading text button, the title a header; one teal Done is pinned below and
   // the footer holds nothing else (review fix: no second full-width bar).
-  assert.match(sheet, /<Pressable accessibilityRole="button" onPress=\{skip\}[\s\S]{0,300}?\}\)\} > <Text maxFontSizeMultiplier=\{BAR_TEXT_MAX_SCALE\} style=\{\{ \.\.\.textRoles\.body, color: theme\.accent \}\} > Skip <\/Text>/);
+  assert.match(sheet, /<PressableScale accessibilityRole="button" onPress=\{skip\}[\s\S]{0,300}?\}\} > <Text maxFontSizeMultiplier=\{BAR_TEXT_MAX_SCALE\} style=\{\{ \.\.\.textRoles\.body, color: theme\.accent \}\} > Skip <\/Text>/);
   assert.match(sheet, /<Text ref=\{title\} \{\.\.\.TITLE_FOCUS\} accessibilityRole="header"[^>]*> About your training <\/Text>/);
   assert.ok(sheet.indexOf("> Skip </Text>") < sheet.indexOf("About your training </Text>"), "Skip leads the bar");
   assert.ok(sheet.indexOf("About your training </Text>") < sheet.indexOf("<ScrollView"), "the bar sits above the scroll");

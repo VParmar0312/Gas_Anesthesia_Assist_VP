@@ -1,5 +1,6 @@
 /** C2.R (S-863, S-860, S-855, S-852): the papercuts left after craft session C1, one test each. Synthetic text only. */
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
@@ -61,7 +62,9 @@ test("S-863 item 6: the iPhone paste button's icon moves towards the column's ed
 test("S-852 item 2: Paste with a note in the box is off and muted, not a faded accent", () => {
   const src = flat("features/capture/CaptureSheet.tsx");
   assert.match(src, /const color = disabled \? muted : ink;/);
-  assert.match(src, /opacity: busy \? 0\.5 : pressed \? 0\.6 : 1,/);
+  // C3.2 (T-C3.2), table procedure (program §4.4): was `opacity: busy ? 0.5 : pressed ? 0.6 : 1,`; the kit's
+  // `busy` says when it dims (to 0.5), in place of `disabled` (tests/touch-c32.test.ts).
+  assert.match(src, /disabled=\{off\} (?:\/\/[^{]*)?busy=\{busy\} onPress/);
   assert.match(src, /const off = disabled \|\| busy;/, "it is still off");
 });
 

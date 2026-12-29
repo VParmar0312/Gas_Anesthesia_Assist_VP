@@ -1,7 +1,7 @@
 import React from "react";
 import { Platform, StyleSheet, Switch, Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../../features/Pressable";
 import { metrics, radius, rowFill, textRoles, typeScale } from "../../constants/theme";
+import { PressableScale } from "./PressableScale";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { useGlove, useTheme } from "./theme";
 
@@ -18,6 +18,7 @@ export function SwitchRow({
   on,
   onChange,
   separator = false,
+  bleed,
 }: {
   label: string;
   /** One quiet line under the label: what being on does. Read after the label. */
@@ -26,26 +27,28 @@ export function SwitchRow({
   onChange: (on: boolean) => void;
   /** The hairline above the row, in a list whose rows each draw their own (the log entry). */
   separator?: boolean;
+  /** How far the row stands in from the sides of its surface: a held row's ground reaches them. Left out, it dims. */
+  bleed?: number;
 }) {
   const t = useTheme();
   const glove = useGlove();
   const { fontScale } = useWindowDimensions();
   const large = fontScale >= ACCESSIBILITY_SCALE;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="switch"
       accessibilityLabel={caption ? `${label}. ${caption}` : label}
       accessibilityState={{ checked: on }}
       aria-checked={on}
       onPress={() => onChange(!on)}
-      style={({ pressed }) => [
+      highlight={bleed}
+      style={[
         {
           flexDirection: large ? "column" : "row",
           alignItems: large ? "flex-start" : "center",
           gap: 12,
           minHeight: 48,
           paddingVertical: 8,
-          opacity: pressed ? 0.75 : 1,
         },
         glove && { minHeight: metrics.gloveTarget },
         separator && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: t.separator },
@@ -88,6 +91,6 @@ export function SwitchRow({
           </View>
         )}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }

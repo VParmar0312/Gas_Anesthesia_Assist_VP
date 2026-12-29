@@ -6,7 +6,7 @@
 import React, { createContext, useCallback, useContext, useState, type PropsWithChildren } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { Button, Notice, ScreenFooter, Txt, usePageWidth } from "../../components/ui";
+import { Button, MotionLeave, Notice, ScreenFooter, Txt, usePageWidth } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { CloseMessage, Toast } from "../../components/ui/Toast";
 import { metrics, space, typeScale } from "../../constants/theme";
@@ -161,7 +161,10 @@ function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; 
             </Notice>
           )
         ) : null}
-        {note ? <Toast key={note} message={note} onClose={q.close.note} /> : large ? newest?.undo : newest?.message}
+        {/* C3.2: whichever it is, it leaves before its place is given up. */}
+        <MotionLeave>
+          {note ? <Toast key={note} message={note} onClose={q.close.note} /> : large ? newest?.undo : newest?.message}
+        </MotionLeave>
       </>
     ),
     page: [

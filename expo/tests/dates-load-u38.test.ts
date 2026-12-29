@@ -266,9 +266,10 @@ test("U3.8 fix (native feel): on the web every back screen draws the kit's Back,
 
 test("U3.8 fix (rule 2): To finish and Next seven days are grouped list rows, not bordered buttons like the actions", () => {
   const review = read("app/weekly-review.tsx").replace(/\s+/g, " ");
-  // Each item is a Row (left-aligned, a chevron, no border) inside one RowGroup (hairlines between rows), whose rows'
-  // side padding takes the card's, so the text lines up with the card's heading.
-  assert.match(review, /function InCard\(\{ children \}: \{ children: React\.ReactNode \}\) \{ return \( <View style=\{\{ marginHorizontal: -16 \}\}> <RowGroup>\{children\}<\/RowGroup> <\/View> \);/);
+  // Each item is a Row (left-aligned, a chevron, no border) inside one PanelRows (hairlines between rows, from the text), whose
+  // rows' side padding takes the card's, so the text lines up with the card's heading. C3.2 (S-888 (3)), table procedure: was
+  // `<RowGroup>`, whose own 22 pt corner a held row's ground showed between the card's straight sides.
+  assert.match(review, /function InCard\(\{ children \}: \{ children: React\.ReactNode \}\) \{ return \( <View style=\{\{ marginHorizontal: -16 \}\}> <PanelRows inset=\{16\}>\{children\}<\/PanelRows> <\/View> \);/);
   assert.match(review, /<InCard> \{r\.toFinish\.slice\(0, 10\)\.map\(\(t\) => \{/);
   assert.match(review, /<React\.Fragment key=\{`\$\{t\.kind\}-\$\{t\.id\}`\}> <Row title=/);
   assert.match(review, /<InCard> \{r\.upcoming\.map\(\(u\) => \( <Row key=\{u\.id\} title=\{`\$\{day\(u\.date\)\} · \$\{u\.title\}`\}/);
@@ -345,8 +346,8 @@ test("U3.8 fix (touch): Earlier is a disclosure with a chevron and an open state
 
 test("U3.8 fix (native feel): the weekly review's sections are one fill with no border, its count lines split by hairlines", () => {
   const review = read("app/weekly-review.tsx").replace(/\s+/g, " ");
-  // Every section is the screen's Section (a fill, borderWidth 0), none the bordered kit Card.
-  assert.match(review, /<View style=\{\[kit\.card, \{ backgroundColor: t\.surface, borderWidth: 0 \}\]\}>/);
+  // Every section is the screen's Section (a fill, borderWidth 0), none the bordered kit Card. C3.2, table procedure: it also cuts at its corner.
+  assert.match(review, /<View style=\{\[kit\.card, \{ backgroundColor: t\.surface, borderWidth: 0, overflow: "hidden" \}\]\}>/);
   assert.doesNotMatch(review, /<Card\b/);
   // C2.7 (T-C2.7), table procedure: was 6. This week's own count stands on the one instrument panel; the line that says it
   // cannot be counted, and its loading block, are each a Section.

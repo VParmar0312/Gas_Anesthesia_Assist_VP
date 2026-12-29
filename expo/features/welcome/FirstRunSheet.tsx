@@ -13,7 +13,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
 import { ScrollView } from "../../components/ui/ScrollView";
-import { Pressable } from "../Pressable";
+import { PressableScale } from "../../components/ui/PressableScale";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Card, Choice, Field, Notice, Txt, useGlove, useTheme } from "../../components/ui";
 import { largeContent } from "../../components/ui/Txt";
@@ -200,18 +200,17 @@ export function FirstRunSheet() {
             }}
           >
             <View style={{ flex: 1, alignItems: "flex-start" }}>
-              <Pressable
+              <PressableScale
                 accessibilityRole="button"
                 onPress={skip}
                 // C1.3: the bar's capped words are shown large on a long press with Larger Text on.
                 {...largeContent("Skip")}
-                style={({ pressed }) => ({
+                style={{
                   minHeight: glove ? metrics.gloveTarget : 44,
                   minWidth: 44,
                   justifyContent: "center",
                   paddingHorizontal: space.sm,
-                  opacity: pressed ? 0.6 : 1,
-                })}
+                }}
               >
                 <Text
                   maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE}
@@ -219,7 +218,7 @@ export function FirstRunSheet() {
                 >
                   Skip
                 </Text>
-              </Pressable>
+              </PressableScale>
             </View>
             <Text
               ref={title}

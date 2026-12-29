@@ -22,7 +22,12 @@ async function app(t: TestContext, cases: GasCase[] = []) {
   const shared = real("../services/afterLog") as { afterLog: After };
   const went: string[] = [];
   let leave: (() => void) | undefined;
+  // C3.2: MotionLeave as it is with Reduce Motion: a message closed is gone at once (its fade: tests/touch-c32.test.ts).
+  const kit = new Proxy({ MotionLeave: ({ children }: { children?: unknown }) => children ?? null } as Record<string, unknown>, {
+    get: (o, k) => (k in o ? o[k as string] : k === "__esModule" ? true : typeof k === "string" && /^[A-Z]/.test(k) ? k : () => ({})),
+  });
   const modules = {
+    "components/ui": kit,
     "services/afterLog": shared,
     "services/useServiceDay": { useLocalDay: () => TODAY },
     "features/QuickLog": { localDate: () => TODAY },

@@ -159,7 +159,7 @@ test("U4.7: /or/tools is its own grouped screen: no type chips, no tiles, flat r
   assert.match(src, /const PANEL_SIDE = 16;/);
   assert.equal(src.match(/<PanelRows bleed=\{PANEL_SIDE\}>/g)?.length, 2, "group rows and search results both sit in PanelRows");
   // The calculator view row matches EntryRow's flat row: no border, no fill, 64 pt tall.
-  assert.match(src, /paddingVertical: 12, minHeight: 64, opacity: pressed \? 0\.75 : 1,/);
+  assert.match(src, /highlight=\{useContext\(RowBleed\)\} style=\{\{ paddingVertical: 12, minHeight: 64, flexDirection: "row",/);
   assert.doesNotMatch(src, /borderWidth|backgroundColor/);
 });
 
@@ -318,7 +318,7 @@ test("U4.7 critic (native feel): SearchField has a clear control while it holds 
   const src = fileText("components/ui/clinical.tsx");
   const field = src.slice(src.indexOf("export function SearchField("), src.indexOf("export { EmptyState }"));
   assert.match(field, /returnKeyType="search"/);
-  assert.match(field, /\{value \? \(\s*<Pressable\s+accessibilityRole="button"\s+accessibilityLabel="Clear search"/);
+  assert.match(field, /\{value \? \(\s*<PressableScale\s+accessibilityRole="button"\s+accessibilityLabel="Clear search"/);
   assert.match(field, /onChange\(""\);\s*inputRef\.current\?\.focus\(\);/);
   assert.match(field, /width: 44,\s*height: 44,/);
 });

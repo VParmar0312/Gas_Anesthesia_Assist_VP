@@ -1,6 +1,6 @@
 import React, { PropsWithChildren, useState } from "react";
 import { Text, View, useWindowDimensions, type ViewStyle } from "react-native";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "../ui/PressableScale";
 import { Appear, useGlove, useTheme } from "../ui";
 import { Icon } from "../ui/Icon";
 import { AX1, lineFor, metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
@@ -96,7 +96,7 @@ export function TodoItem({
       <View style={{ flex: 1, gap: 4 }}>
         <View style={stacked ? { flexDirection: "row", flexWrap: "wrap", gap: 8 } : { flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
           {kind === "do" && !suggested ? (
-            <Pressable
+            <PressableScale
               accessibilityRole="checkbox"
               accessibilityState={{ checked }}
               aria-checked={checked}
@@ -105,7 +105,7 @@ export function TodoItem({
               onLongPress={onLongPress}
               delayLongPress={onLongPress ? 500 : undefined}
               accessibilityHint={onLongPress ? "Hold to edit" : undefined}
-              style={({ pressed }) => ({ ...line, opacity: pressed ? 0.75 : 1 })}
+              style={{ ...line}}
             >
               <View
                 style={{
@@ -123,7 +123,7 @@ export function TodoItem({
                 {checked ? <Icon name="tick" size={16} color={t.onAccent} weight="semibold" /> : null}
               </View>
               {body}
-            </Pressable>
+            </PressableScale>
           ) : (
             <View
               accessible
@@ -140,11 +140,11 @@ export function TodoItem({
           )}
           {suggested ? (
             <>
-              <Pressable
+              <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel={`Accept: ${text}`}
                 onPress={onAccept}
-                style={({ pressed }) => ({
+                style={{
                   width: min,
                   height: min,
                   marginTop: buttonTop,
@@ -153,16 +153,15 @@ export function TodoItem({
                   borderColor: t.controlLine,
                   alignItems: "center",
                   justifyContent: "center",
-                  opacity: pressed ? 0.75 : 1,
-                })}
+                }}
               >
                 <Icon name="tick" color={r.action.ink} weight="semibold" />
-              </Pressable>
-              <Pressable
+              </PressableScale>
+              <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel={`Dismiss: ${text}`}
                 onPress={onDismiss}
-                style={({ pressed }) => ({
+                style={{
                   width: min,
                   height: min,
                   marginTop: buttonTop,
@@ -171,30 +170,28 @@ export function TodoItem({
                   borderColor: t.controlLine,
                   alignItems: "center",
                   justifyContent: "center",
-                  opacity: pressed ? 0.75 : 1,
-                })}
+                }}
               >
                 <Icon name="close" color={t.muted} weight="semibold" />
-              </Pressable>
+              </PressableScale>
             </>
           ) : children ? (
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityState={{ expanded: open }}
               aria-expanded={open}
               accessibilityLabel={`Why: ${text}`}
               onPress={() => setOpen(!open)}
-              style={({ pressed }) => ({
+              style={{
                 width: min,
                 height: min,
                 marginTop: buttonTop,
                 alignItems: "center",
                 justifyContent: "center",
-                opacity: pressed ? 0.75 : 1,
-              })}
+              }}
             >
               <Icon name={open ? "chevron-up" : "chevron-down"} color={t.muted} />
-            </Pressable>
+            </PressableScale>
           ) : null}
         </View>
         {tools ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 8 }}>{tools}</View> : null}

@@ -1,6 +1,6 @@
 import React, { PropsWithChildren, useState } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "../ui/PressableScale";
 import { Appear, useGlove, useTheme } from "../ui";
 import { Icon, type IconName } from "../ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
@@ -119,7 +119,7 @@ export function ChecklistSection({
       <View style={{ flex: 1, gap: 4 }}>
         {/* S-886 (4): in a row the count is part of the button, before its chevron, as a Row's value is. */}
         <View style={{ flexDirection: stacked ? "column" : "row", alignItems: stacked ? "stretch" : "center", gap: stacked ? 0 : 8 }}>
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
             aria-expanded={open}
@@ -128,13 +128,12 @@ export function ChecklistSection({
               setOwn(!open);
               onOpenChange?.(!open);
             }}
-            style={({ pressed }) => ({
+            style={{
               ...(stacked ? null : rowFill),
               minHeight: glove || large ? metrics.gloveTarget : metrics.target,
               justifyContent: "center",
               gap: 2,
-              opacity: pressed ? 0.75 : 1,
-            })}
+            }}
           >
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
@@ -154,7 +153,7 @@ export function ChecklistSection({
               {stacked ? null : count}
               <TurnChevron open={open} color={t.muted} />
             </View>
-          </Pressable>
+          </PressableScale>
           {stacked ? count : null}
         </View>
         {!open && !complete && next ? (

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../Pressable";
+import { PressableScale } from "../../components/ui/PressableScale";
 import { useRouter } from "expo-router";
 import { useGlove, useTheme } from "../../components/ui";
 import { Icon } from "../../components/ui/Icon";
@@ -45,13 +45,14 @@ export function SampleRow({ c }: { c: GasCase }) {
         </View>
         <Text style={{ ...textRoles.body, color: slate.ink, flexShrink: 1 }}>{SAMPLE_ROW}</Text>
       </View>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel="Dismiss sample"
         accessibilityHint="Removes the sample case"
         accessibilityState={{ disabled: busy }}
         aria-disabled={busy}
         disabled={busy}
+        busy={busy}
         onPress={async () => {
           setBusy(true);
           try {
@@ -61,16 +62,15 @@ export function SampleRow({ c }: { c: GasCase }) {
             setBusy(false);
           }
         }}
-        style={({ pressed }) => ({
+        style={{
           minHeight: glove ? metrics.gloveTarget : 44,
           minWidth: 44,
           justifyContent: "center",
           paddingHorizontal: space.sm,
-          opacity: busy ? 0.5 : pressed ? 0.6 : 1,
-        })}
+        }}
       >
         <Text style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>Dismiss</Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }

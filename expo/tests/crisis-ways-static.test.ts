@@ -24,7 +24,10 @@ const BROKEN = {
   ...Object.fromEntries(["Mover", "Ink", "Fold", "Swipe"].map((part) => [part, () => { throw new Error(`the engine's ${part} threw`); }])),
 };
 
-/** `asks`: only a control with this title asks for the engine (a page whose other controls are not what is looked at). */
+/** An engine that draws, and with it what stands beside the control that is looked at. */
+const WORKING = { name: "legacy", Mover: ({ press, children }: { press?: object; children?: unknown }) => ({ type: press ? "Control" : "View", props: { ...press, children } }) };
+
+/** `asks`: only a control with this title asks for the broken engine (a page whose other controls are not what is looked at). */
 function phone({ locked = false, path = "/plan", segments = ["(tabs)", "plan"], asks }: { locked?: boolean; path?: string; segments?: string[]; asks?: string } = {}) {
   const pushed: unknown[] = [];
   const told: Record<string, any> = {};
@@ -70,12 +73,12 @@ function phone({ locked = false, path = "/plan", segments = ["(tabs)", "plan"], 
   const asking = (name: string, real: unknown) => {
     const Asking = (props: Record<string, unknown>) => {
       const engine = useMotionEngine();
-      return engine && (!asks || props.title === asks) ? bin.h(engine.Mover, props) : bin.h(real, props);
+      return engine && (!asks || props.title === asks) ? bin.h((BROKEN as unknown as { Mover: unknown }).Mover, props) : bin.h(real, props);
     };
     return Object.defineProperty(Asking, "name", { value: name });
   };
   // The one pressable under every control asks too, so a control that is drawn by itself (Back, a row) is no exception.
-  const pressable = bin.load("features/Pressable");
+  const pressable = bin.load("components/ui/Pressable");
   if (!asks) pressable.Pressable = asking("Pressable", pressable.Pressable);
   // So does the press of a row (PressableScale), which C3.2 draws through the engine.
   const scale = bin.load("components/ui/PressableScale");
@@ -88,7 +91,7 @@ function phone({ locked = false, path = "/plan", segments = ["(tabs)", "plan"], 
     Card: asking("Card", "Card"), Heading: asking("Heading", "Heading"), Txt: asking("Txt", "Txt"), Choice: "Choice",
   });
   const draw = (el: unknown): Promise<Drawn[]> =>
-    bin.render(bin.h(PaletteContext.Provider, { value: palettes.light }, bin.h(MotionScopeContext.Provider, { value: { engine: BROKEN, still: false } }, el)));
+    bin.render(bin.h(PaletteContext.Provider, { value: palettes.light }, bin.h(MotionScopeContext.Provider, { value: { engine: asks ? WORKING : BROKEN, still: false } }, el)));
   return { bin, draw, pushed, told, kit, stack: () => stack };
 }
 /** The pressable named by these words: it dims when pressed, and it goes where it says. */
@@ -327,7 +330,7 @@ test("C3.1: every control in the app that opens a crisis page stands in a Static
   assert.match(fileText("features/AppLock.tsx"), /function CoverFrame\([\s\S]*?<StaticScope>\{children\}<\/StaticScope>\s*<\/ScrollView>/);
   assert.match(fileText("features/Discovery.tsx"), /return <CrisisWay to=\{href \?\? entryRoute\(entry\)\}>\{row\}<\/CrisisWay>;/);
   assert.match(fileText("features/CrisisWay.tsx"), /return leadsToCrisis\(to\) \? <StaticScope>\{children\}<\/StaticScope> : <>\{children\}<\/>;/);
-  assert.match(fileText("features/Discovery.tsx"), /function WayRow\([\s\S]*?  return \(\n    <StaticScope>\n      <Pressable[\s\S]*?<\/Pressable>\n    <\/StaticScope>\n  \);\n\}/);
+  assert.match(fileText("features/Discovery.tsx"), /function WayRow\([\s\S]*?  return \(\n    <StaticScope>\n      <PressableScale[\s\S]*?<\/PressableScale>\n    <\/StaticScope>\n  \);\n\}/);
   assert.match(fileText("features/SafetyNet.tsx"), /function Fallback\(props[^)]*\)[^{]*\{\s*return \(\s*<StaticScope>\s*<FallbackPage \{\.\.\.props\} \/>\s*<\/StaticScope>/);
   assert.match(fileText("app/(tabs)/or/index.tsx"), /<StaticScope>\s*<RowGroup>\{earlier\}<\/RowGroup>\s*<\/StaticScope>/);
   assert.equal(fileText("app/(tabs)/or/index.tsx").split("{earlier}").length, 2, "drawn there and nowhere else");

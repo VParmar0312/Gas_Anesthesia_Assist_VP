@@ -1,10 +1,9 @@
-import React, { useEffect, useEffectEvent, useRef, useState, type ComponentProps, type ComponentType, type PropsWithChildren, type ReactNode } from "react";
+import React, { useContext, useEffect, useEffectEvent, useRef, useState, type ComponentProps, type ComponentType, type PropsWithChildren, type ReactNode } from "react";
 import { Text, View, type PressableProps, type StyleProp, type TextProps, type ViewProps, type ViewStyle } from "react-native";
-import { metrics, type MotionCurve, type MotionSpring, type TextRole } from "../../constants/theme";
-import { Pressable } from "../../features/Pressable";
+import { metrics, space, type MotionCurve, type MotionSpring, type TextRole } from "../../constants/theme";
 import type { SwipeRow } from "../flow/SwipeRow";
-import { useLeaveGuard } from "../../features/useLeaveGuard";
-import { DISABLED_OPACITY, PRESSED_OPACITY, PRESSED_SCALE, type PressableScaleProps } from "./PressableScale";
+import { Leaving, Pressable } from "./Pressable";
+import { highlightGround, PressableScale } from "./PressableScale";
 import { useMotionEngine } from "./StaticScope";
 import { Txt } from "./Txt";
 import { useReducedMotion } from "./useReducedMotion";
@@ -111,58 +110,57 @@ const ENTER: MotionBy = { ms: settleMs, curve: "enter" };
 const LEAVE: MotionBy = { ms: exitMs, curve: "exit" };
 const wait = (index: number) => Math.min(Math.max(0, index), staggerCap - 1) * staggerMs;
 const HIDDEN = { "aria-hidden": true, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" } as const;
+/** What is on its way out takes the touches on it, so none falls through to what is under it, and does nothing with them. */
+const GOING = { ...HIDDEN, pointerEvents: "box-only" } as const;
+/** Nor does a press from a keyboard, which a cover does not stop. Always there, so nothing is mounted again as it leaves. */
+function Inert({ when, children }: PropsWithChildren<{ when: boolean }>) {
+  const outer = useContext(Leaving);
+  return <Leaving.Provider value={outer || when}>{children}</Leaving.Provider>;
+}
+const LIVE = { accessibilityLiveRegion: "polite", "aria-live": "polite" } as const;
 const COVER = { position: "absolute", top: 0, bottom: 0, left: 0, right: 0 } as const;
 
 /** Appear and Leave: something that arrives or goes in place. On glass, whose opacity cannot change, it moves 8 pt. */
-export function MotionAppear({ shown = true, onGlass = false, gap, children, testID }: PropsWithChildren<{ shown?: boolean; onGlass?: boolean; gap?: number; testID?: string }>) {
+export function MotionAppear({ shown = true, onGlass = false, gap, live = false, style, children, testID }: PropsWithChildren<{ shown?: boolean; onGlass?: boolean; gap?: number; live?: boolean; style?: StyleProp<ViewStyle>; testID?: string }>) {
   const { Mover } = useParts();
   const { present, gone } = usePresent(shown, useInstant());
   if (!present) return null;
   return (
-    <Mover testID={testID} from={0} to={shown ? 1 : 0} by={shown ? ENTER : LEAVE} draw={onGlass ? { y: [8, 0] } : { opacity: [0, 1] }} onEnd={shown ? undefined : gone} style={{ gap }}>
-      {children}
+    <Mover testID={testID} {...(live && shown ? LIVE : null)} {...(shown ? null : GOING)} from={0} to={shown ? 1 : 0} by={shown ? ENTER : LEAVE} draw={onGlass ? { y: [8, 0] } : { opacity: [0, 1] }} onEnd={shown ? undefined : gone} style={[{ gap }, style]}>
+      <Inert when={!shown}>{children}</Inert>
     </Mover>
   );
 }
-
-/** Press: the pressed look in 90 ms, back on the press spring. `scale` for cards and filled primaries only. */
-export function MotionPress({ style, scale = false, onPressIn, onPressOut, children, testID, ...rest }: PressableScaleProps) {
+/**
+ * C3.2: Leave, for what its owner simply stops giving (a message that was closed or ran out). What to draw for `node`: the
+ * node, which arrives by its own motion; then, once there is none, its last look as that fades; then null. Nothing in it can
+ * be pressed or is read out as it goes, and a new node takes its place at once. With Reduce Motion or in a StaticScope it
+ * just goes. `node` is the caller's own prop: one made in the same render would be new each time, and never settle.
+ */
+export function useLeaving(node: ReactNode, testID?: string): ReactNode {
   const { Mover } = useParts();
-  const engine = useMotionEngine();
-  const mayLeave = useLeaveGuard();
-  const [down, setDown] = useState(false);
-  const up = rest.disabled ? DISABLED_OPACITY : 1;
+  const shown = node != null && typeof node !== "boolean";
+  const { present, gone } = usePresent(shown, useInstant());
+  const [last, setLast] = useState(node);
+  if (shown && last !== node) setLast(node);
+  if (!present) return null;
   return (
-    <Mover
-      to={down ? 1 : 0}
-      by={down ? { ms: pressMs, curve: "enter" } : { spring: "press" }}
-      draw={{ opacity: [up, up * PRESSED_OPACITY], ...(scale && engine ? { scale: [1, PRESSED_SCALE] as const } : null) }}
-      style={style}
-      press={{
-        ...rest,
-        testID,
-        onPressIn: (e) => {
-          setDown(true);
-          mayLeave();
-          onPressIn?.(e);
-        },
-        onPressOut: (e) => {
-          setDown(false);
-          onPressOut?.(e);
-        },
-      }}
-    >
-      {children as ReactNode}
+    <Mover testID={testID} {...(shown ? null : GOING)} to={shown ? 1 : 0} by={shown ? ENTER : LEAVE} draw={{ opacity: [0, 1] }} onEnd={shown ? undefined : gone} style={{ gap: space.sm }}>
+      <Inert when={!shown}>{shown ? node : last}</Inert>
     </Mover>
   );
 }
+/** The same for a message among other things (a footer with its button under it). */
+export function MotionLeave({ children, testID }: PropsWithChildren<{ testID?: string }>) {
+  return <>{useLeaving(children, testID)}</>;
+}
 
-/** Highlight: a row's raised ground, in while it is pressed. The words above it keep their opacity, so their contrast holds. */
+/** Highlight (components/ui/PressableScale.tsx draws a pressed row with it): a raised ground under what it holds. */
 export function MotionHighlight({ on, ground, radius = 0, children, testID }: PropsWithChildren<{ on: boolean; ground: string; radius?: number; testID?: string }>) {
   const { Mover } = useParts();
   return (
     <View>
-      <Mover testID={testID} pointerEvents="none" to={on ? 1 : 0} by={on ? { ms: pressMs, curve: "enter" } : { ms: settleMs, curve: "exit" }} draw={{ opacity: [0, 1] }} style={{ ...COVER, backgroundColor: ground, borderRadius: radius }} />
+      <Mover testID={testID} {...highlightGround(on, ground, radius)} />
       {children}
     </View>
   );
@@ -262,11 +260,11 @@ function Exchange({ id, up, inMs, outMs, children, testID }: PropsWithChildren<{
     <View>
       {[
         <Mover key={`turn-${turn.n}`} testID={testID} from={turn.n ? 0 : 1} to={1} by={{ ms: inMs, curve: "enter" }} draw={{ opacity: [0, 1], y: [up, 0] }}>
-          {turn.node}
+          <Inert when={false}>{turn.node}</Inert>
         </Mover>,
         old ? (
           <Mover key={`turn-${old.n}`} {...HIDDEN} pointerEvents="none" to={0} by={{ ms: outMs, curve: "exit" }} draw={{ opacity: [0, 1], y: [-up, 0] }} onEnd={() => setDropped(old.n)} style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
-            {old.node}
+            <Inert when>{old.node}</Inert>
           </Mover>
         ) : null,
       ]}
@@ -355,7 +353,7 @@ export function MotionHold({ ms = 500, ink, onHold, onPress, children, style, te
   const [down, setDown] = useState(false);
   const { present, gone } = usePresent(down, useInstant());
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       delayLongPress={ms}
@@ -366,7 +364,7 @@ export function MotionHold({ ms = 500, ink, onHold, onPress, children, style, te
         setDown(true);
       }}
       onPressOut={() => setDown(false)}
-      style={({ pressed }) => [style, { overflow: "hidden", opacity: pressed ? PRESSED_OPACITY : 1 }]}
+      style={[style, { overflow: "hidden" }]}
     >
       {present ? (
         <Mover key={held} {...HIDDEN} pointerEvents="none" to={down ? 1 : 0} by={LEAVE} draw={{ opacity: [0, 1] }} onEnd={gone} style={COVER}>
@@ -374,7 +372,7 @@ export function MotionHold({ ms = 500, ink, onHold, onPress, children, style, te
         </Mover>
       ) : null}
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -384,19 +382,24 @@ export function MotionSwipe(props: SwipeProps) {
   return <Swipe {...props} />;
 }
 
+/** The check of a receipt, which pops once; read out by the words beside it. */
+export const MotionPop = ({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) => {
+  const { Mover } = useParts();
+  return (
+    <Mover {...HIDDEN} from={0} to={1} by={{ spring: "pop" }} draw={{ scale: [0.6, 1] }} style={[{ alignSelf: "flex-start" }, style]}>
+      {children}
+    </Mover>
+  );
+};
 /** Receipt: a case logged. It rises 8 pt, its check pops, and it leaves in 120 ms. */
 export function MotionReceipt({ shown = true, check, children, style, testID }: PropsWithChildren<{ shown?: boolean; check?: ReactNode; style?: StyleProp<ViewStyle>; testID?: string }>) {
   const { Mover } = useParts();
   const { present, gone } = usePresent(shown, useInstant());
   if (!present) return null;
   return (
-    <Mover testID={testID} accessibilityLiveRegion="polite" aria-live="polite" from={0} to={shown ? 1 : 0} by={shown ? { spring: "move" } : LEAVE} draw={{ opacity: [0, 1], y: [8, 0] }} onEnd={shown ? undefined : gone} style={style}>
-      {check ? (
-        <Mover {...HIDDEN} from={0} to={1} by={{ spring: "pop" }} draw={{ scale: [0.6, 1] }} style={{ alignSelf: "flex-start" }}>
-          {check}
-        </Mover>
-      ) : null}
-      {children}
+    <Mover testID={testID} {...(shown ? LIVE : GOING)} from={0} to={shown ? 1 : 0} by={shown ? { spring: "move" } : LEAVE} draw={{ opacity: [0, 1], y: [8, 0] }} onEnd={shown ? undefined : gone} style={style}>
+      {check ? <MotionPop>{check}</MotionPop> : null}
+      <Inert when={!shown}>{children}</Inert>
     </Mover>
   );
 }

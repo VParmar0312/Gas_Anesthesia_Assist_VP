@@ -1,4 +1,4 @@
-import React, { PropsWithChildren, useRef, useState } from "react";
+import React, { createContext, PropsWithChildren, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -6,7 +6,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from "react-native";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "./PressableScale";
 import { useTheme, Txt, Appear } from ".";
 import { caret, placeholderProps, useSearchWell } from "./useSearchWell";
 import { capAt, largeContent, roleProps, useRoleProps, useRoleStyle } from "./Txt";
@@ -46,7 +46,8 @@ export function Badge({
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 8,
-        backgroundColor: ground === "page" ? t.surface : c.fill,
+        // S-888 (13): in dark the tone's fill is the clearer of the two on the page (1.37:1; the surface is 1.17:1).
+        backgroundColor: ground === "page" && !t.dark ? t.surface : c.fill,
       }}
     >
       {icon ? <Icon name={icon} size={16} color={c.ink} scale={fontScale} /> : null}
@@ -219,18 +220,18 @@ export function Panel({
       }}
     >
       {collapsible ? (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           aria-expanded={open}
           onPress={() => setOpen(!open)}
-          style={({ pressed }) => [
+          style={[
             headStyle,
-            { minHeight: 44, opacity: pressed ? 0.7 : 1 },
+            { minHeight: 44 },
           ]}
         >
           {head}
-        </Pressable>
+        </PressableScale>
       ) : (
         <View style={headStyle}>{head}</View>
       )}
@@ -246,6 +247,11 @@ export function Panel({
     </View>
   );
 }
+/**
+ * C3.2: how far the rows of a PanelRows stand in from the sides of their surface, so a pressed one's ground reaches them
+ * (PressableScale `highlight`); undefined where the rows do not say, and a pressed row dims there.
+ */
+export const RowBleed = createContext<number | undefined>(undefined);
 type PanelRowsProps = PropsWithChildren<{ inset?: number; bleed?: number }>;
 /**
  * Rows inside a Panel (rule 2, no card inside a card): the panel is the one surface, so its rows draw no box of their
@@ -256,6 +262,7 @@ type PanelRowsProps = PropsWithChildren<{ inset?: number; bleed?: number }>;
 export function PanelRows({ children, inset = 0, bleed = 0 }: PanelRowsProps) {
   const rows = React.Children.toArray(children).filter(Boolean);
   return (
+    <RowBleed.Provider value={bleed || undefined}>
     <View>
       {rows.map((row, i) => (
         <React.Fragment key={i}>
@@ -264,6 +271,7 @@ export function PanelRows({ children, inset = 0, bleed = 0 }: PanelRowsProps) {
         </React.Fragment>
       ))}
     </View>
+    </RowBleed.Provider>
   );
 }
 /** The line between two rows, and between a panel's title and its rows at large text; from `inset`, `bleed` past the end. */
@@ -311,11 +319,12 @@ export function Tile({
   const word = titleFitCap(title, usePageWidth() - 64, tileTitleSize(title));
   const fit = gridStacked(fontScale) && word && word < fontScale ? word : undefined;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       // B-25: no separate label: the name is the visible title and subtitle, so Voice Control matches what is shown.
       onPress={onPress}
-      style={({ pressed }) => ({
+      scale
+      style={{
         flexGrow: 1,
         // C2.R: a width, not a basis, for the reason rowFill gives (constants/theme.ts).
         width: gridStacked(fontScale) ? undefined : 145,
@@ -329,10 +338,9 @@ export function Tile({
         // OR-dim), on a plain tile too (C1.3: `plain` governs only the height), and it is the palette's line, not the tone's.
         borderWidth: t.containerEdge,
         borderColor: t.line,
-        backgroundColor: pressed ? c.fill : t.surface,
+        backgroundColor: t.surface,
         minHeight: plain ? 44 : 153,
-        opacity: pressed ? 0.85 : 1,
-      })}
+      }}
     >
       <View
         style={{
@@ -355,7 +363,7 @@ export function Tile({
           {subtitle}
         </Txt>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 /** A Grid shows its tiles in one column above this text size (U4.4 fix 4: Tile reads it too). */
@@ -504,7 +512,7 @@ export function SearchField({
       {/* U4.7 critic (native feel): clears the text and keeps the field focused, shown only while there is text, on iOS
           and the web alike (clearButtonMode is iOS-only); a 44 pt target, as Library's field (U4.4). */}
       {value ? (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Clear search"
           hitSlop={4}
@@ -512,17 +520,16 @@ export function SearchField({
             onChange("");
             inputRef.current?.focus();
           }}
-          style={({ pressed }) => ({
+          style={{
             width: 44,
             height: 44,
             marginRight: -12,
             alignItems: "center",
             justifyContent: "center",
-            opacity: pressed ? 0.6 : 1,
-          })}
+          }}
         >
           <Icon name="close" />
-        </Pressable>
+        </PressableScale>
       ) : null}
     </View>
   );

@@ -216,7 +216,7 @@ test("U4.1 fix: one verb, Remove; Edit plans is not a row of the Get ready list;
   // C2.2 (T-C2.2), table procedure: the hairline was `t\.line`; inside a fill it is the separator token.
   assert.match(
     plan,
-    /<View style=\{\{ backgroundColor: t\.surface, borderRadius: 22, overflow: "hidden" \}\}> \{card\} \{editing \? \( <> <View accessible=\{false\} style=\{\{ height: StyleSheet\.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t\.separator \}\} \/> <Pressable accessibilityRole="button" accessibilityLabel=\{`Remove \$\{c\.title\}, \$\{c\.when\}\$\{c\.mark \? `, \$\{c\.mark\}` : ""\}`\} onPress=\{\(\) => remove\(c\)\} style=\{\(\{ pressed \}\) => \(\{ minHeight: metrics\.target,[^}]*\}\)\} > <Text style=\{\{ \.\.\.textRoles\.body, color: t\.danger \}\}>Remove<\/Text> <\/Pressable> <\/> \) : null\} <\/View> <\/SwipeRow>/,
+    /<View style=\{\{ backgroundColor: t\.surface, borderRadius: 22, overflow: "hidden" \}\}> \{card\} \{editing \? \( <> <View accessible=\{false\} style=\{\{ height: StyleSheet\.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t\.separator \}\} \/> <PressableScale accessibilityRole="button" accessibilityLabel=\{`Remove \$\{c\.title\}, \$\{c\.when\}\$\{c\.mark \? `, \$\{c\.mark\}` : ""\}`\} onPress=\{\(\) => remove\(c\)\} highlight style=\{\{ minHeight: metrics\.target,[^}]*\}\} > <Text style=\{\{ \.\.\.textRoles\.body, color: t\.danger \}\}>Remove<\/Text> <\/PressableScale> <\/> \) : null\} <\/View> <\/SwipeRow>/,
   );
   assert.doesNotMatch(plan, /<Button subtle title="Remove"/, "no outlined Remove button under the card");
   assert.match(plan, /const removedMessage = \(when: string\) => `Plan for \$\{when\} removed\.`;/);
@@ -319,7 +319,7 @@ test("U4.1 fix (lock): Edit plans / Done draws only when unlocked; nothing stand
 test("U4.1 fix: Start a case shows the chevron the rows draw, not a typed glyph; the room and procedure rows are not near-synonyms", () => {
   const plan = fileText("app/(tabs)/plan/index.tsx").replace(/\s+/g, " ");
   assert.doesNotMatch(plan, /›/, "no typed chevron");
-  assert.match(plan, /> Start a case <\/Text> \{width >= 365 && fontScale <= 1\.3 && <PlanArt \/>\} <Icon name="chevron-right" color=\{t\.onHero\} scale=\{fontScale\} \/> <\/Pressable>/);
+  assert.match(plan, /> Start a case <\/Text> \{width >= 365 && fontScale <= 1\.3 && <PlanArt \/>\} <Icon name="chevron-right" color=\{t\.onHero\} scale=\{fontScale\} \/> <\/PressableScale>/);
   // Room preparation (the preflight checklist, named as its screen's title) and Find a procedure (the Library's
   // procedure setups) are different places, so their labels share no word. U4.1 fix 3: and they are not the near-synonym
   // pair "preparation" and "setup": the room checklist keeps one noun, and no Plan row is titled with "setup".
@@ -347,7 +347,7 @@ test("U4.1 fix: with nothing planned, Plan shows one empty state with one filled
   // U3.8: it never shows before the store has loaded, nor when it cannot be read (nor while Gas is locked): Start a case is
   // then the button it always was, and it is one or the other.
   assert.match(plan, /const empty = loaded && !error && !locked && !planned\.some\(\(s\) => s\.cards\.length\);/);
-  assert.match(plan, /\{empty \? <EmptyPlan \/> : \( <Pressable accessibilityRole="button" onPress=\{\(\) => router\.push\("\/capture"\)\}/);
+  assert.match(plan, /\{empty \? <EmptyPlan \/> : \( <PressableScale accessibilityRole="button" onPress=\{\(\) => router\.push\("\/capture"\)\} scale/);
   assert.equal((plan.match(/<EmptyPlan \/>/g) ?? []).length, 1);
 });
 

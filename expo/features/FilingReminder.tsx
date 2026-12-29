@@ -7,7 +7,7 @@ import { useFilingReviews } from "./filing/useFilingReviews";
  */
 import React from "react";
 import { AppState, Platform, useWindowDimensions, View } from "react-native";
-import { Pressable } from "./Pressable";
+import { PressableScale } from "../components/ui/PressableScale";
 import { refusedText } from "./case/undoDelete";
 import { Revealed } from "./Refused";
 import { useRouter } from "expo-router";
@@ -236,11 +236,11 @@ export function FilingStrip() {
   const size = scaledIconSize(20, fontScale);
   const inset = Math.max(0, (lineFor(16) * fontScale - size) / 2);
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityHint="Opens the first ready case for review before you submit."
       onPress={() => router.push(`/file/${reminder.firstCaseId}`)}
-      style={({ pressed }) => ({
+      style={{
         flexDirection: "row",
         alignItems: "flex-start",
         // S-886 (2): as the capture bar and the search well, so the three rows' words start on one edge.
@@ -254,8 +254,7 @@ export function FilingStrip() {
         backgroundColor: t.surface,
         borderWidth: t.containerEdge,
         borderColor: t.line,
-        opacity: pressed ? 0.75 : 1,
-      })}
+      }}
     >
       {/* Decorative: the title carries the meaning. */}
       <View style={{ marginTop: inset }}>
@@ -268,7 +267,7 @@ export function FilingStrip() {
       <View style={{ marginTop: inset }}>
         <Icon name="chevron-right" color={t.muted} scale={fontScale} />
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -369,7 +368,8 @@ export function WeeklyReminderOptIn() {
 /** Preferences (D-15, S-099): the end-of-shift reminder to log the day's cases, on weekdays; off until turned on. */
 export function ShiftReminderSettings() {
   const { data: setting } = useStore(filingReminderStore);
-  const [answer, setNote] = React.useState<string>();
+  /** What a tap came to: the phone's Settings to change, or (S-888, 11) a choice it could not save, an error as its Sunday twin's. */
+  const [answer, setNote] = React.useState<{ said: string; failed?: boolean }>();
   /** The last tap on Off or On. */
   const tapped = React.useRef("");
   const hour = setting.shiftHour;
@@ -383,7 +383,7 @@ export function ShiftReminderSettings() {
       </Txt>
     );
   const note =
-    answer ??
+    answer?.said ??
     (on && silent
       ? "The reminder can't reach you. Allow notifications for Gas in the phone's Settings, then tap On again."
       : undefined);
@@ -406,9 +406,9 @@ export function ShiftReminderSettings() {
     setSilent(!asked?.granted);
     if (!asked?.granted) {
       if (!on)
-        setNote(
-          "The reminder is still off. Allow notifications for Gas in the phone's Settings, then tap On again.",
-        );
+        setNote({
+          said: "The reminder is still off. Allow notifications for Gas in the phone's Settings, then tap On again.",
+        });
       return;
     }
     await filingReminderStore.update((s) => ({
@@ -424,7 +424,7 @@ export function ShiftReminderSettings() {
       shiftHour: SHIFT_HOURS.find((h) => shiftLabel(h) === v),
     }));
   };
-  const refused = (e: unknown) => setNote(refusedText(e));
+  const refused = (e: unknown) => setNote({ said: refusedText(e), failed: true });
   return (
     <View style={{ gap: 12 }}>
       <Choice
@@ -444,7 +444,7 @@ export function ShiftReminderSettings() {
       ) : null}
       {note ? (
         <Revealed key={note} say={note}>
-          <Txt role="secondary">{note}</Txt>
+          {answer?.failed ? <Notice error>{note}</Notice> : <Txt role="secondary">{note}</Txt>}
         </Revealed>
       ) : (
         <Txt muted role="secondary">

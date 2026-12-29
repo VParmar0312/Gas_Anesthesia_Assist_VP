@@ -8,7 +8,7 @@
  * without the account, for the spending limit) and what stays (everything on this phone, unless they also tick the
  * separate erase choice, off by default). Nothing on the phone changes unless the server confirms the deletion.
  */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import {
@@ -22,7 +22,7 @@ import {
   Txt,
   ScreenSkeleton,
 } from "../components/ui";
-import { useLoadingHold } from "../components/ui/useLoadingHold";
+import { useLoadingHold, useShapeDrawn } from "../components/ui/useLoadingHold";
 import {
   cleanCode,
   DELETE_ACCOUNT,
@@ -50,12 +50,15 @@ export default function AccountScreen() {
   const client = supabase();
   const account = useAccount();
   const ready = useLoadingHold(account.loaded);
+  const drawn = useShapeDrawn(ready);
   const [step, setStep] = useState<SignInStep>({ step: "email" });
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [said, setSaid] = useState("");
   /** S-872: `said` is a refusal (a new code that was not sent), so it is drawn as an error. */
   const [refused, setRefused] = useState(false);
+  /** S-888 (10): the code screen in hand. An answer that comes after it was left is no longer this screen's to show. */
+  const screen = useRef(0);
   const say = (text: string, refusal = false) => {
     setSaid(text);
     setRefused(refusal);
@@ -88,7 +91,7 @@ export default function AccountScreen() {
 
   if (account.email)
     return (
-      <Screen title="Account" subtitle={`Signed in as ${account.email}`} back>
+      <Screen title="Account" subtitle={`Signed in as ${account.email}`} back arrived={drawn}>
         {said ? <Notice>{said}</Notice> : null}
         <Txt>
           Your account lets Gas build suggestions for a case from your
@@ -188,6 +191,7 @@ export default function AccountScreen() {
       title="Account"
       subtitle="Optional. Everything on this phone works without it."
       back
+      arrived={drawn}
     >
       {said && refused ? <Notice error>{said}</Notice> : null}
       {said && !refused ? <Notice>{said}</Notice> : null}
@@ -231,6 +235,7 @@ export default function AccountScreen() {
             action={async () => {
               const r = await verifyCode(client, step.email, code);
               if (!r.ok) throw Error(r.text);
+              screen.current += 1;
               say("Signed in.");
             }}
           />
@@ -240,18 +245,22 @@ export default function AccountScreen() {
             title={
               wait > 0 ? `Send a new code in ${wait} s` : "Send a new code"
             }
-            onPress={() =>
+            onPress={() => {
+              const asked = screen.current;
               void sendCode(client, step.email).then((r) => {
+                // S-888 (10): signed in since, or another address: not the code screen this was asked from.
+                if (asked !== screen.current) return;
                 if (r.ok) setStep({ ...step, sentAt: Date.now() });
                 // S-872: a code that was sent takes the refusal before it off the page.
                 say(r.ok ? "" : r.text, !r.ok);
-              })
-            }
+              });
+            }}
           />
           <Button
             subtle
             title="Use a different address"
             onPress={() => {
+              screen.current += 1;
               setStep({ step: "email" });
               setCode("");
               say("");

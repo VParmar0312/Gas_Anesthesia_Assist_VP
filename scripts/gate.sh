@@ -22,7 +22,7 @@
 # bundle holds the motion engine this gate was given, and no other). The flow step ends with scripts/motion-check.js (every
 # named motion moves, ends, and stands still with Reduce Motion). Each step is green only when all it runs exit 0.
 #
-# S-858: the test step loads expo/tests/helpers/assertGuard.cjs before every test process, so a failing assert.ok with
+# S-858: the test step loads expo/tests/helpers/assertGuard.cjs (as npm test and npm run test:e2e do themselves) before every test process, so a failing assert.ok with
 # no message is printed at once in every file (without it Node can spend minutes at 99% CPU and print nothing).
 set -u
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then echo "usage: scripts/gate.sh <checkout> <out dir> [engine]" >&2; exit 2; fi

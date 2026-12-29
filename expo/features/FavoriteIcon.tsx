@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useSyncExternalStore } from "react";
-import { Pressable } from "./Pressable";
+import { PressableScale } from "../components/ui/PressableScale";
 import { Notice, useTheme } from "../components/ui";
 import { Icon } from "../components/ui/Icon";
 import { preferencesStore, toggleFavorite, useStoreSelect } from "../services/data";
@@ -75,24 +75,24 @@ export function FavoriteIcon({ id }: { id: string }) {
   if (!star) return null;
   const { selected: on, busy } = star;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={star.title}
       accessibilityState={{ selected: on, busy }}
       accessibilityHint={star.hint}
       disabled={busy}
       hitSlop={4}
+      restOpacity={busy ? 0.6 : 1}
       onPress={star.onPress}
-      style={({ pressed }) => ({
+      style={{
         minWidth: 44,
         minHeight: 44,
         alignItems: "center",
         justifyContent: "center",
-        opacity: pressed || busy ? 0.6 : 1,
-      })}
+      }}
     >
       {/* U2.3b (D-60): amber means caution, so a saved page's star is the accent colour, not amber. It is filled, too. */}
       <Icon name={on ? "starred" : "star"} size={24} color={on ? t.accent : t.muted} />
-    </Pressable>
+    </PressableScale>
   );
 }

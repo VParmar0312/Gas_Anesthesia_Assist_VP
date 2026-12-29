@@ -7,6 +7,8 @@
  * U2.4 (S-078): an answer chosen in a sheet is a selection tick (the system's picker feel); a finished checklist section
  * is a light tap; a case built from Capture is a light tap (success stays with changes to the case log: a built case goes
  * to Plan, not to the log); a filing whose read-back found a real mismatch warns (readBackMismatch, below).
+ *
+ * C3.2: a tick on a checklist has none (the owner's default); its box and check are enough.
  */
 export type HapticEvent =
   | "caseSaved"
@@ -19,7 +21,11 @@ export type HapticEvent =
   | "saveFailed"
   | "sectionComplete"
   | "caseBuilt"
-  | "filingMismatch";
+  | "filingMismatch"
+  | "backupMade"
+  | "swipeArmed"
+  | "detentCrossed"
+  | "stepChanged";
 
 export type HapticKind = "success" | "warning" | "error" | "light" | "selection";
 
@@ -40,8 +46,19 @@ const KIND: Record<HapticEvent, HapticKind> = {
   caseBuilt: "light",
   // U2.4: the read-back found a real mismatch (readBackMismatch); the read-back notice is the visible counterpart.
   filingMismatch: "warning",
+  // C3.2 (craft program §3.4, map v2): the four below. A backup file handed over; the notice or the date in Preferences is
+  // the visible counterpart. Not a success, which stays with changes to the case log.
+  backupMade: "light",
+  // The finger passed the point where letting go runs the row's action (C3.5); the row's panel is the counterpart.
+  swipeArmed: "selection",
+  // A sheet went past one of its heights (C3.6); the sheet itself is the counterpart.
+  detentCrossed: "selection",
+  // One step of a glove stepper; the value beside it is the counterpart.
+  stepChanged: "selection",
 };
 
+/** The whole table, for the catalogue and the test. */
+export const hapticEvents = Object.keys(KIND) as HapticEvent[];
 export const hapticKind = (e: HapticEvent): HapticKind => KIND[e];
 
 /**

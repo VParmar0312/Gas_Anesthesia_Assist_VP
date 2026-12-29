@@ -1,6 +1,6 @@
 import React from "react";
 import { Text } from "react-native";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "../ui/PressableScale";
 import { drawnUnit, useDoseRoom, useTheme } from "../ui";
 import { textRoles } from "../../constants/theme";
 import { openRoute, openTooLong, unbreakable } from "../../utils/highlight";
@@ -93,12 +93,12 @@ export function NumberChip({
     );
   const text = <Text style={{ ...textRoles.body, color: t.muted }}>{runs}</Text>;
   return (
-    <Pressable
+    <PressableScale
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         alignSelf: "flex-start",
         flexDirection: "row",
         alignItems: "center",
@@ -110,10 +110,9 @@ export function NumberChip({
         borderRadius: 8,
         borderWidth: 1,
         borderColor: t.line,
-        opacity: pressed ? 0.75 : 1,
-      })}
+      }}
     >
       {text}
-    </Pressable>
+    </PressableScale>
   );
 }

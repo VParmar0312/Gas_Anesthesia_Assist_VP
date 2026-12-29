@@ -66,7 +66,7 @@ import { logDay } from "../../content/serviceDay";
 
 import type { Href } from "expo-router";
 import { Keyboard, Platform, Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../Pressable";
+import { PressableScale } from "../../components/ui/PressableScale";
 import { Revealed } from "../Refused";
 import { metrics, space, textRoles, typeScale } from "../../constants/theme";
 import { largeContent, roleProps } from "../../components/ui/Txt";
@@ -148,12 +148,14 @@ function PasteText({
   const muted = useTheme().muted;
   const color = disabled ? muted : ink;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: off }}
       aria-disabled={off}
       disabled={off}
+      // C2.R: off because of a note it keeps its look; it dims only while it pastes.
+      busy={busy}
       onPress={() => {
         setBusy(true);
         onError("");
@@ -164,7 +166,7 @@ function PasteText({
           })
           .finally(() => setBusy(false));
       }}
-      style={({ pressed }) => ({
+      style={{
         minHeight: glove ? metrics.gloveTarget : 44,
         minWidth: 44,
         flexDirection: "row",
@@ -172,15 +174,14 @@ function PasteText({
         justifyContent: "center",
         gap: 8,
         marginLeft: start,
-        opacity: busy ? 0.5 : pressed ? 0.6 : 1,
-      })}
+      }}
     >
       {Platform.OS === "ios" ? (
         <Icon name="paste" size={16} color={color} scale={fontScale} />
       ) : null}
       {/* C2.P (papercuts-c2r 13): off, it is a caption like the one beside it; large and heavy it read as a heading. */}
       <Text style={{ ...(disabled ? textRoles.secondary : { fontSize: typeScale.callout.size, fontWeight: "600" }), color }}>{title}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

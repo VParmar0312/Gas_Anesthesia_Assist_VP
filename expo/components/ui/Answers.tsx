@@ -1,8 +1,8 @@
 import React from "react";
 import { Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../../features/Pressable";
 import { AX1, metrics, radius, rowFill, textRoles } from "../../constants/theme";
 import { wordFitCap } from "../../content/toolLive";
+import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
 import { capAt, largeContent, Txt } from "./Txt";
 import { usePageWidth } from "./usePageWidth";
@@ -71,7 +71,7 @@ export function Answers({
         {options.map((option) => {
           const on = option === value;
           return (
-            <Pressable
+            <PressableScale
               key={option}
               accessibilityRole="radio"
               accessibilityLabel={`${label}: ${display(option)}`}
@@ -82,7 +82,7 @@ export function Answers({
               accessibilityHint={on ? "Takes the answer back" : undefined}
               onPress={() => onChange(on ? "" : option)}
               {...(cap === undefined ? null : largeContent(display(option)))}
-              style={({ pressed }) => ({
+              style={{
                 flexGrow: 1,
                 flexBasis: 0,
                 minWidth: SEGMENT,
@@ -90,8 +90,7 @@ export function Answers({
                 paddingHorizontal: LABEL_PAD,
                 alignItems: "center",
                 justifyContent: "center",
-                opacity: pressed ? 0.75 : 1,
-              })}
+              }}
             >
               {on ? (
                 <View
@@ -112,7 +111,7 @@ export function Answers({
               <Text {...capAt(cap)} style={{ ...textRoles.body, color: on ? t.text : t.muted, fontWeight: on ? "600" : "400" }}>
                 {display(option)}
               </Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>

@@ -17,17 +17,19 @@ import {
   useWindowDimensions,
   ViewStyle,
 } from "react-native";
-import { Pressable } from "../../features/Pressable";
 import { useAtOnce } from "../../features/useAtOnce";
 import { KeyboardDone } from "../../features/KeyboardDone";
 import { showTogether } from "../../features/useFieldInView";
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
 import { Icon } from "./Icon";
+import { PressableScale } from "./PressableScale";
+import { useStaticScope } from "./StaticScope";
 import { caret, webCaret } from "./useSearchWell";
 import { metrics, textRoles, typeScale } from "../../constants/theme";
 import { parseEntry, stepValue } from "../../utils/stepper";
 import { preferencesStore, useStore } from "../../services/data";
+import { feel } from "../../services/haptics";
 
 type Props = {
   minimumValue: number;
@@ -58,6 +60,7 @@ export default function AdaptiveSlider(props: Props) {
   useLayoutEffect(() => {
     current.current = props.value;
   });
+  const still = useStaticScope();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stop = () => {
     if (timer.current) clearTimeout(timer.current);
@@ -87,21 +90,20 @@ export default function AdaptiveSlider(props: Props) {
             style={[props.style, { minHeight: metrics.target }]}
           />
         )}
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityHint="Applies to every slider until you change it"
           onPress={switchEntry}
-          style={({ pressed }) => ({
+          style={{
             minHeight: metrics.target,
             justifyContent: "center",
             alignSelf: "flex-start",
-            opacity: pressed ? 0.75 : 1,
-          })}
+          }}
         >
           <Text style={{ ...textRoles.body, color: t.accent }}>
             {entry === "keypad" ? "Use slider" : "Type a value"}
           </Text>
-        </Pressable>
+        </PressableScale>
       </View>
     );
   }
@@ -116,6 +118,8 @@ export default function AdaptiveSlider(props: Props) {
       direction,
       multiplier,
     );
+    // C3.2: each step is felt, so a gloved hand need not look; never on a crisis page, nor at the end of the range.
+    if (next !== current.current && !still) feel("stepChanged");
     current.current = next;
     onValueChange(next);
   };
@@ -134,24 +138,26 @@ export default function AdaptiveSlider(props: Props) {
   const button = (direction: 1 | -1) => {
     const atEnd = direction > 0 ? props.value >= max : props.value <= min;
     return (
-      <Pressable
+      <PressableScale
         accessible={false}
         disabled={atEnd}
         onPress={() => move(direction)}
         onLongPress={() => hold(direction)}
         delayLongPress={HOLD_DELAY_MS}
         onPressOut={stop}
-        style={({ pressed }) => ({
+        highlight
+        restOpacity={atEnd ? 0.4 : 1}
+        style={{
           flex: 1,
           minHeight: metrics.gloveTarget,
           borderRadius: 12,
           borderWidth: 2,
           borderColor: accent,
-          backgroundColor: pressed ? t.raised : t.surface,
+          backgroundColor: t.surface,
+          overflow: "hidden",
           alignItems: "center",
           justifyContent: "center",
-          opacity: atEnd ? 0.4 : 1,
-        })}
+        }}
       >
         {/* U1.7: the sign is an Icon (was the "+" / "−" characters); the step size stays as text, set tight against
             the sign (no gap; the icon's own side bearing is the space) so "−1" reads as one signed step. */}
@@ -161,7 +167,7 @@ export default function AdaptiveSlider(props: Props) {
             {step}
           </Text>
         </View>
-      </Pressable>
+      </PressableScale>
     );
   };
   return (

@@ -18,6 +18,7 @@ import {
   AsyncButton,
   ScreenFooter,
   Button,
+  MotionLeave,
   Segmented,
   Toast,
   Txt,
@@ -164,6 +165,7 @@ export function CasePage({
     });
     setNote(`Added ${n} room setup items, Machine to Special.`);
   };
+  const message = shown.message ? <Toast {...shown} /> : null;
   if (deleting)
     // Generic words only (B-14b): no procedure, attending or note text.
     return (
@@ -184,7 +186,8 @@ export function CasePage({
       {place === "or" ? null : stageRow}
       {/* S-280: it stays under the open log sheet, so on the web the button that opened the sheet is there for focus. */}
       <ScreenFooter>
-        {shown.message ? <Toast {...shown} /> : null}
+        {/* C3.2: it leaves in 120 ms; on the OR tab at once, so it is never there with the next one over the Crisis row (D-74). */}
+        {place === "or" ? message : <MotionLeave>{message}</MotionLeave>}
         <AskAfterLog caseId={place === "or" ? undefined : c.draft.caseId} where="footer" say={say} />
         {/* S-244: the batch on the OR tab is under the case, and a screen has one footer. D-74: one message, the newest. */}
         {place === "or" && !shown.message ? <NotMineUndo or /> : null}

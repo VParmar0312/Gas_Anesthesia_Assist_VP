@@ -40,29 +40,29 @@ test("U1.7: every Pressable in components/ui and components/flow shows a press s
   // PressableScale draws the press state itself; its own inner pressable is the one exemption.
   const files = KIT.filter((f) => f !== "components/ui/PressableScale.tsx");
   assert.ok(files.length >= 30, `found the kit files (${files.length})`);
-  const tags = files.flatMap((f) => [...read(f).matchAll(/<(Pressable|Touchable\w+)\b/g)]);
-  assert.ok(tags.length >= 15, `found the pressables (${tags.length})`);
-  assert.deepEqual(files.flatMap(bare), []);
-  // PressableScale's press state: opacity to the 04 §2.7 token over pressMs, at once with Reduce Motion, and every
-  // other prop (role, label, state, aria) handed to the one pressable element.
+  // C3.2 (T-C3.2), table procedure (program §4.4): was 15 or more Pressables, each with a `pressed` style of its own. There is
+  // one press: the kit's own files hold a bare Pressable only where a motion stands in for the engine's (Motion.tsx).
+  const tags = files.flatMap((f) => [...read(f).matchAll(/<(Pressable|Touchable\w+)\b/g)].map(() => f));
+  assert.deepEqual(tags, ["components/ui/Motion.tsx"]);
+  assert.ok(files.flatMap((f) => [...read(f).matchAll(/<PressableScale\b/g)]).length >= 15, "the controls press through the kit's press");
+  assert.deepEqual(files.filter((f) => f !== "components/ui/Motion.tsx").flatMap(bare), []);
+  // PressableScale's press state: opacity to the 04 §2.7 token over pressMs on the enter curve, at once with Reduce Motion (the
+  // engine's part: tests/motion-kit.test.ts), and every other prop (role, label, state, aria) handed to the one element.
   const scale = read("components/ui/PressableScale.tsx");
   assert.match(scale, /export const PRESSED_OPACITY = 0\.75;/);
-  assert.match(scale, /duration: reduced \? 0 : metrics\.motion\.pressMs/);
-  assert.match(scale, /const reduced = useReducedMotion\(\);/);
-  assert.match(scale, /<AnimatedPressable\s+\{\.\.\.rest\}/);
+  assert.match(scale, /by=\{down \? \{ ms: pressMs, curve: "enter" \} : \{ spring: "press" \}\}/);
+  assert.match(scale, /const press: PressableProps = \{\s*\.\.\.rest,/);
+  assert.match(scale, /<engine\.Mover\s+press=\{press\}/);
 });
 
 test("U1.6c: a disabled row is drawn dimmed: PressableScale owns the opacity, so the dim is applied there", () => {
-  // PressableScale's animated opacity is the last style in its array, so an `opacity` in a caller's style never shows;
-  // the disabled dim (0.5) is the resting value of that animated opacity, and pressing scales it by PRESSED_OPACITY.
+  // The press's opacity is drawn over a caller's style, so an `opacity` there never shows; the disabled dim (0.5) is where the
+  // press rests, and pressing scales it by PRESSED_OPACITY. C3.2 (T-C3.2), table procedure: was `rest.disabled ?
+  // DISABLED_OPACITY : 1` and an interpolation; the same two ends, with the exceptions a caller may name.
   const scale = read("components/ui/PressableScale.tsx");
   assert.match(scale, /export const DISABLED_OPACITY = 0\.5;/);
-  assert.match(scale, /const restOpacity = rest\.disabled \? DISABLED_OPACITY : 1;/);
-  assert.match(
-    scale,
-    /pressed\.interpolate\(\{\s*inputRange: \[0, 1\],\s*outputRange: \[restOpacity, restOpacity \* PRESSED_OPACITY\],?\s*\}\)/,
-  );
-  assert.match(scale, /style=\{\[style, \{ opacity \}, /);
+  assert.match(scale, /const up = restOpacity \?\? \(\(busy \?\? rest\.disabled\) \? DISABLED_OPACITY : 1\);/);
+  assert.match(scale, /draw=\{\{ opacity: \[up, up \* PRESSED_OPACITY\],/);
   // Row hands `disabled` to PressableScale and draws no opacity of its own (it would lose to the animated one).
   const row = read("components/ui/Row.tsx");
   assert.match(row, /<PressableScale[\s\S]*?\bdisabled=\{disabled\}[\s\S]*?>/);

@@ -47,6 +47,9 @@ export function useTheme(): Palette {
   return palettes.light;
 }
 
+/** The same, or null in a view that no provider reaches: the In room bar over the tabs is drawn by the phone, outside the page. */
+export const usePaletteIfAny = (): Palette | null => useContext(PaletteContext);
+
 /**
  * U4.2 fix (S-108, program §3 rule 1): false inside the OR tab's case (app/(tabs)/or/index.tsx), where no button is a
  * filled primary. A kit Button there draws as subtle (the surface ground and line) unless it is plain or danger (red,
@@ -59,6 +62,12 @@ export const FilledButtons = React.createContext(true);
  * corner and a Check's mark; it is here, not in Card.tsx, because Card imports Row.
  */
 export const CrisisLook = React.createContext(false);
+/**
+ * C1.2 (T-C1.2): true for whatever is drawn inside a surface container (a Card, a Panel's body). A fill nested there
+ * takes `raised` and the nested radius, so it still reads against the surface under it (the Accordion header). S-888 (3): here
+ * for the same reason, since a RowGroup reads it.
+ */
+export const OnSurface = React.createContext(false);
 
 /** B-28: true when the resident has turned on glove mode (Preferences & data). */
 export function useGlove(): boolean {

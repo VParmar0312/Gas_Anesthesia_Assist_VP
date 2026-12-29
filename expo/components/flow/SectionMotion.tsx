@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, type PropsWithChildren, type RefObject } from "react";
 import { Animated, Platform, type ViewStyle } from "react-native";
 import { Icon } from "../ui/Icon";
+import { easing } from "../ui/easing";
 import { useMotionEngine } from "../ui/StaticScope";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { metrics } from "../../constants/theme";
@@ -26,6 +27,7 @@ export function TurnChevron({ open, color }: { open: boolean; color: string }) {
     Animated.timing(turn, {
       toValue: open ? 1 : 0,
       duration: metrics.motion.expandMs,
+      easing: easing("move"),
       useNativeDriver: native,
     }).start();
   }, [open, reduced, turn]);
@@ -59,6 +61,7 @@ export function RailFill({ f, across = false, style }: { f: number; across?: boo
     Animated.timing(scale, {
       toValue: 1,
       duration: metrics.motion.fillMs,
+      easing: easing("enter"),
       useNativeDriver: native,
     }).start();
   }, [f, reduced, scale]);
@@ -91,6 +94,7 @@ export function FloatTravel({ f, room, across, style, children }: PropsWithChild
     Animated.timing(away, {
       toValue: 0,
       duration: metrics.motion.fillMs,
+      easing: easing("enter"),
       useNativeDriver: native,
     }).start();
   }, [f, room, across, reduced, away]);
@@ -116,6 +120,7 @@ export function Assemble({ on, index, children }: PropsWithChildren<{ on: boolea
       toValue: 1,
       delay: assembleDelay(index, metrics.motion.staggerMs),
       duration: metrics.motion.settleMs,
+      easing: easing("enter"),
       useNativeDriver: native,
     }).start();
     // `on` is fixed for a mount (the case page reads it once), so this runs on the first show only.

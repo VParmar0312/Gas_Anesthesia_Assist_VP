@@ -8,7 +8,7 @@ import React, { useState } from "react";
 import { Text, useWindowDimensions } from "react-native";
 import type { Href } from "expo-router";
 import { ScrollView } from "../components/ui/ScrollView";
-import { Pressable } from "./Pressable";
+import { PressableScale } from "../components/ui/PressableScale";
 import { useCaseRouter } from "./case/usePageCase";
 import { useGlove, useTheme } from "../components/ui";
 import { useCapsule } from "../components/ui/useCapsule";
@@ -97,12 +97,12 @@ function AllToolsChip({ title, onPress }: { title: string; onPress: () => void }
     padding: 2 * 4,
   });
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}
       onLayout={capsule.onBox}
-      style={({ pressed }) => ({
+      style={{
         alignSelf: "flex-start",
         maxWidth: "100%",
         flexDirection: "row",
@@ -115,8 +115,7 @@ function AllToolsChip({ title, onPress }: { title: string; onPress: () => void }
         borderWidth: 1,
         borderColor: t.controlLine,
         backgroundColor: t.surface,
-        opacity: pressed ? 0.75 : 1,
-      })}
+      }}
     >
       <Text
         onLayout={capsule.onText}
@@ -131,7 +130,7 @@ function AllToolsChip({ title, onPress }: { title: string; onPress: () => void }
         {title}
       </Text>
       <Icon name="chevron-right" color={t.muted} />
-    </Pressable>
+    </PressableScale>
   );
 }
 

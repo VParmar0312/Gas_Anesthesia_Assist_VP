@@ -21,7 +21,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { Pressable } from "./Pressable";
+import { PressableScale } from "../components/ui/PressableScale";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { Panel } from "../components/ui/clinical";
@@ -64,7 +64,7 @@ function BigButton({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
@@ -87,7 +87,7 @@ function BigButton({
       >
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -242,7 +242,7 @@ function Photo({ photo }: { photo: BlockPhoto }) {
   const side = useContext(SideContext);
   return (
     <View style={{ width: 220, gap: 8 }}>
-      <Pressable
+      <PressableScale
         accessibilityRole={Platform.OS === "web" ? "button" : "imagebutton"}
         accessibilityLabel={flipLabel(`${photo.title}. ${photo.caption}`, side)}
         accessibilityHint="Opens the image full screen"
@@ -260,7 +260,7 @@ function Photo({ photo }: { photo: BlockPhoto }) {
           }}
           resizeMode="cover"
         />
-      </Pressable>
+      </PressableScale>
       <Txt role="secondary">{photo.caption}</Txt>
       <Txt size={11} muted>
         {CREDIT}
@@ -316,7 +316,7 @@ function Scan({ scan }: { scan: BlockScan }) {
   return (
     <View style={{ gap: 8 }}>
       <Txt bold>{scan.title}</Txt>
-      <Pressable
+      <PressableScale
         accessibilityRole={Platform.OS === "web" ? "button" : "imagebutton"}
         accessibilityLabel={description}
         accessibilityHint="Opens the image full screen"
@@ -339,7 +339,7 @@ function Scan({ scan }: { scan: BlockScan }) {
         }}
       >
         <Frames file={scan.labeled} plain={scan.plain} labels={labels} />
-      </Pressable>
+      </PressableScale>
       {scan.plain ? (
         <>
           <Choice

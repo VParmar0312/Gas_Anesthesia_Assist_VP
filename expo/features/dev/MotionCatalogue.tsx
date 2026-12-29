@@ -13,7 +13,7 @@ import {
   MotionHighlight,
   MotionHold,
   MotionInk,
-  MotionPress,
+  MotionLeave,
   MotionReceipt,
   MotionRoll,
   MotionSeal,
@@ -21,6 +21,7 @@ import {
   MotionSwap,
   MotionSwipe,
   MotionTick,
+  PressableScale,
   Txt,
   useTheme,
 } from "../../components/ui";
@@ -56,9 +57,10 @@ export function MotionCatalogue() {
       <MotionAppear shown={on} onGlass testID="motion-appear-glass">
         <Txt>Appear on glass</Txt>
       </MotionAppear>
-      <MotionPress accessibilityRole="button" onPress={noop} testID="motion-press" style={target}>
+      <MotionLeave testID="motion-leave">{on ? <Txt>Leave, for what its owner stops giving</Txt> : null}</MotionLeave>
+      <PressableScale accessibilityRole="button" onPress={noop} testID="motion-press" style={target}>
         <Txt>Press</Txt>
-      </MotionPress>
+      </PressableScale>
       <MotionHighlight on={on} ground={t.raised} radius={metrics.radius.control} testID="motion-highlight">
         <View style={target}>
           <Txt>Highlight</Txt>

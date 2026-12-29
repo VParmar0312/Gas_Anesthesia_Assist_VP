@@ -82,7 +82,7 @@ test("U4.4: the field has a Search key and a clear button shown only while there
   assert.match(field, /onSubmitEditing=\{onSubmit\}/);
   assert.match(
     field,
-    /\{value \? \(\s*<Pressable\s+accessibilityRole="button"\s+accessibilityLabel="Clear search"[\s\S]*?onChange\(""\);\s+inputRef\.current\?\.focus\(\);[\s\S]*?width: 44,\s+height: 44,/,
+    /\{value \? \(\s*<PressableScale\s+accessibilityRole="button"\s+accessibilityLabel="Clear search"[\s\S]*?onChange\(""\);\s+inputRef\.current\?\.focus\(\);[\s\S]*?width: 44,\s+height: 44,/,
   );
   assert.match(field, /<Icon name="close" \/>/);
   assert.match(field, /<TextInput\s+ref=\{inputRef\}/, "the ref the screen focuses");
@@ -195,7 +195,7 @@ test("S-204: from AX1 the four ways in are one grouped list of rows, Crisis firs
   // A row: stacked as More in Library's rows are from AX1 (a small icon above the text, no chevron), 44 pt at least,
   // named by its visible text; its detail lines come from wayDetailLines.
   const row = discovery.slice(discovery.indexOf("function WayRow("), discovery.indexOf("/** U4.4 (S-088): one reference in the results"));
-  assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+style=\{\(\{ pressed \}\) => \(\{\s+minHeight: 44,/);
+  assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+style=\{\{\s+minHeight: 44,/);
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{17\} bold`; the same 17/25 at 600, now through the cardTitle role.
   // C2.1 (T-C2.1), table procedure: was `<IconBox icon={icon} tone={tone} small />` and an uncapped title; a slate row's icon has no
   // square (RowMark, tests/icon-family.test.ts), and the title stands a step under the page's (S-855 item 7).
@@ -263,7 +263,7 @@ test("U4.4 fix: the results are grouped lists of flat rows, the same as Favorite
   assert.match(discovery, /\nconst ROW_SLOT = 28;\nconst CRISIS_SLOT = 46;\n/);
   assert.match(rowGroup, /const slot = rowSlot\(children\);/);
   // C2.3 (S-859 item 1), table procedure: was a fill alone; the palette's edge (0 in light and dark) returns in increased contrast.
-  assert.match(rowGroup, /<View style=\{plain \? undefined : \{ backgroundColor: t\.surface, borderRadius: 22, paddingHorizontal: 16, borderWidth: t\.containerEdge, borderColor: t\.line \}\}>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<RowSlot\.Provider value=\{slot\}>\s*<PanelRows inset=\{plain \? 0 : slot \+ 12\} bleed=\{plain \? 0 : 16\}>\{children\}<\/PanelRows>\s*<\/RowSlot\.Provider>/);
+  assert.match(rowGroup, /<View style=\{plain \? undefined : \{ backgroundColor: t\.surface, borderRadius: 22, paddingHorizontal: 16, borderWidth: t\.containerEdge, borderColor: t\.line, overflow: "hidden" \}\}>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<RowSlot\.Provider value=\{slot\}>\s*<PanelRows inset=\{plain \? 0 : slot \+ 12\} bleed=\{plain \? 0 : 16\}>\{children\}<\/PanelRows>\s*<\/RowSlot\.Provider>/);
   // U4.4 fix 4 (large text): from AX1 a plain list, so the group's inset never breaks a word that fits the screen.
   assert.match(rowGroup, /const plain = stackedRow\(fontScale\);/);
   // C2.3 (S-859 item 1), table procedure: was no borderWidth or borderColor at all; the one line is the palette's edge.
@@ -271,7 +271,7 @@ test("U4.4 fix: the results are grouped lists of flat rows, the same as Favorite
   // A case row and the Show all row are flat too: no border, no stripe, no fill of their own; 44 pt at least.
   const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
   assert.doesNotMatch(hit, /borderWidth|borderLeftWidth|borderRadius|backgroundColor/);
-  assert.match(hit, /paddingVertical: 12,\s+minHeight: 64,\s+opacity: pressed \? 0\.75 : 1,/);
+  assert.match(hit, /highlight=\{useContext\(RowBleed\)\}[\s\S]*paddingVertical: 12,\s+minHeight: 64,/);
   const all = discovery.slice(discovery.indexOf("function ShowAllRow("), discovery.indexOf("function ShortcutRow("));
   assert.doesNotMatch(all, /borderWidth|borderRadius|backgroundColor|t\.accent/);
   assert.match(all, /accessibilityRole="button"[\s\S]*minHeight: 44,[\s\S]*<Txt size=\{17\}>\{title\}<\/Txt>/, "named by its visible text");
@@ -451,7 +451,7 @@ test("U4.4 fix 6 (rule 2): the other six Library shortcuts are one grouped list 
   assert.match(block, /title="Pharmacology"[\s\S]*?onPress=\{\(\) => setKind\("drug"\)\}/, "the drug facet stays one tap from the root");
   // A row: icon, title, one line of detail below AX1, chevron; 44 pt at least, named by its visible text (no label).
   const row = discovery.slice(discovery.indexOf("function ShortcutRow("), discovery.indexOf("type SearchInput"));
-  assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+style=\{\(\{ pressed \}\) => \(\{\s+minHeight: 44,/);
+  assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+highlight=\{useContext\(RowBleed\)\}\s+style=\{\{\s+minHeight: 44,/);
   assert.doesNotMatch(row, /accessibilityLabel|borderWidth|backgroundColor/);
   // C2.1 (T-C2.1), table procedure: was `<IconBox icon={icon} tone="slate" />` and an uncapped title (S-855 item 7).
   assert.match(row, /\{stacked \? null : <RowMark icon=\{icon\} tone="slate" \/>\}/);

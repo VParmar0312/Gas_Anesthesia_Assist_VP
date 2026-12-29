@@ -283,9 +283,11 @@ test("S-244: a Toast announces `spoken`, and VoiceOver reads it on the line; wit
 test("S-244: Undo is in the screen's pinned footer on Today and on OR, once, and there is no footer without it", async (t) => {
   const { parts, marks } = await app(t, [mk("p1", "Lap chole"), mk("p2", "TKA")]);
   const footer = () => parts().draw("NotMineUndo", { pinned: true });
-  assert.deepEqual(footer(), []);
+  // C3.2 (T-C3.2), table procedure (program §4.4): was [], then ["ScreenFooter", "Fragment", "Toast"]. The footer is given
+  // nothing to say, or the one message; MessageFooter draws a ScreenFooter for a message alone (tests/touch-c32.test.ts).
+  assert.deepEqual(footer().map((n) => [n.type, n.props.children]), [["MessageFooter", null]]);
   await marks.takeOut("p2");
-  assert.deepEqual(footer().map((n) => n.type), ["ScreenFooter", "Fragment", "Toast"]);
+  assert.deepEqual(footer().map((n) => n.type), ["MessageFooter", "Fragment", "Toast"]);
 
   const source = (file: string) => readFileSync(join(__dirname, "..", file), "utf8");
   const drawn = (...files: string[]) => files.map(source).join("\n").match(/<NotMineUndo[^>]*>/g);

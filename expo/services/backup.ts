@@ -41,6 +41,7 @@ import {
   type Preferences,
 } from "./data";
 import { exportText } from "./export";
+import { feel } from "./haptics";
 import { backupWithFilings, receiveFilings, receiveGone } from "./filingRestore";
 import type { StoreView } from "./store";
 
@@ -149,10 +150,14 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
   };
 }
 
-/** Notes when the backup handed over was made. Preferences that cannot be read keep no date. */
+/**
+ * Notes when the backup handed over was made. Preferences that cannot be read keep no date. Every backup comes here, after
+ * the share sheet, so this is where it is felt (C3.2): once, and never for a sheet that was closed.
+ */
 export async function backedUp(at: Date): Promise<void> {
-  if (preferencesStore.snapshot().error) return;
-  await preferencesStore.update((p) => ({ ...p, lastExportAt: at.toISOString(), lastBackupAt: at.toISOString() }));
+  if (!preferencesStore.snapshot().error)
+    await preferencesStore.update((p) => ({ ...p, lastExportAt: at.toISOString(), lastBackupAt: at.toISOString() }));
+  feel("backupMade");
 }
 
 /** "Back up Gas": what could not be read ("" when nothing), or null when the share sheet was closed. */

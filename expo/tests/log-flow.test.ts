@@ -531,7 +531,8 @@ test("U3.3 fix (native feel): the entry is an inset grouped list, fill only, wit
     "a hairline above each field row",
   );
   // C2.2 (T-C2.2), table procedure: was a count of 2 in this file; the Emergency row's hairline moved with the row into SwitchRow.
-  assert.match(card, /<SwitchRow label="Emergency" on=\{on\} onChange=\{onChange\} separator \/>/);
+  // C3.2 (T-C3.2), table procedure, here and in the next test: the row also says how far a held one's ground goes.
+  assert.match(card, /<SwitchRow label="Emergency" on=\{on\} onChange=\{onChange\} separator bleed=\{PADDING\} \/>/);
   const row = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "SwitchRow.tsx"), "utf8");
   assert.match(row, /separator && \{ borderTopWidth: StyleSheet\.hairlineWidth, borderColor: t\.separator \}/, "and above the Emergency row");
 });
@@ -546,7 +547,7 @@ test("U3.3 fix (native feel): Emergency is the grouped list's last row, a switch
   const emergencyAt = card.indexOf("{emergency ? <EmergencyRow {...emergency} /> : null}");
   assert.ok(rowsAt > 0 && emergencyAt > rowsAt, "after every field row");
   // C2.2 (T-C2.2), table procedure: `row` was cut from this card; the row is the kit's SwitchRow now, held to the same lines.
-  assert.match(card.slice(card.indexOf("function EmergencyRow")), /return <SwitchRow label="Emergency" on=\{on\} onChange=\{onChange\} separator \/>;/);
+  assert.match(card.slice(card.indexOf("function EmergencyRow")), /return <SwitchRow label="Emergency" on=\{on\} onChange=\{onChange\} separator bleed=\{PADDING\} \/>;/);
   const row = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "SwitchRow.tsx"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.match(row, /accessibilityRole="switch"/);
   assert.match(row, /accessibilityState=\{\{ checked: on \}\}/);

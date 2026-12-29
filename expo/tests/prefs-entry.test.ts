@@ -32,7 +32,7 @@ test("S-049, U2.6: every tab root header but Today's has a labelled Preferences 
   const ui = source("kit");
   assert.match(
     ui,
-    /\{!back && headerPrefsOnRoot\(pathname\) && \(\s*<Pressable\s*accessibilityRole="button"\s*accessibilityLabel="Preferences"/,
+    /\{!back && headerPrefsOnRoot\(pathname\) && \(\s*<PressableScale\s*accessibilityRole="button"\s*accessibilityLabel="Preferences"/,
   );
   // U2.6 (S-006): Today's one way in is its foot button, so its header has no gear; every other root keeps it.
   assert.equal(headerPrefsOnRoot("/today"), false);

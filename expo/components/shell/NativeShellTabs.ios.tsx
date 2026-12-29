@@ -7,7 +7,7 @@ import React, { useMemo, useState } from "react";
 import { usePathname, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { Platform, Text } from "react-native";
-import { Pressable } from "../../features/Pressable";
+import { PressableScale } from "../ui/PressableScale";
 import { BAR_TEXT_MAX_SCALE } from "../ui/styles";
 import { largeContent } from "../ui/Txt";
 import { NativeTabBar } from "../ui/NativeTabBar";
@@ -101,7 +101,7 @@ export default function NativeShellTabs() {
       {room ? (
         <NativeTabs.BottomAccessory>
           {/* Colours and the tap are worked out above and passed in, so the accessory's own view reads no context. */}
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityHint="Opens the OR tab"
             // C1.3: the one capped line is shown large on a long press with Larger Text on.
@@ -113,7 +113,7 @@ export default function NativeShellTabs() {
             <Text numberOfLines={1} maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE} style={{ ...textRoles.body, color: t.text }}>
               {`In room · ${room}`}
             </Text>
-          </Pressable>
+          </PressableScale>
         </NativeTabs.BottomAccessory>
       ) : null}
       <NativeTabs.Trigger name="today" unstable_nativeProps={appear}>

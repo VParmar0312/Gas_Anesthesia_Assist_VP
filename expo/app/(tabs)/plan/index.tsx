@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../../../features/Pressable";
+import { PressableScale } from "../../../components/ui/PressableScale";
 import { useRouter } from "expo-router";
 import {
   Appear,
@@ -11,7 +11,7 @@ import {
   Row,
   RowGroup,
   Screen,
-  ScreenFooter,
+  MessageFooter,
   Skeleton,
   Toast,
   useRoleProps,
@@ -106,7 +106,7 @@ function RemovedPlans({ waiting }: { waiting: PlanSection["waiting"] }) {
   };
   const lines = together && gone.length ? [gone] : gone.map((w) => [w]);
   return (
-    <ScreenFooter>
+    <MessageFooter>
       {lines.length
         ? lines.map((of) => (
             <Toast
@@ -117,7 +117,7 @@ function RemovedPlans({ waiting }: { waiting: PlanSection["waiting"] }) {
             />
           ))
         : null}
-    </ScreenFooter>
+    </MessageFooter>
   );
 }
 
@@ -177,20 +177,20 @@ function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCa
                     accessible={false}
                     style={{ height: StyleSheet.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t.separator }}
                   />
-                  <Pressable
+                  <PressableScale
                     accessibilityRole="button"
                     accessibilityLabel={`Remove ${c.title}, ${c.when}${c.mark ? `, ${c.mark}` : ""}`}
                     onPress={() => remove(c)}
-                    style={({ pressed }) => ({
+                    highlight
+                    style={{
                       minHeight: metrics.target,
                       justifyContent: "center",
                       paddingLeft: CARD_TEXT_INSET,
                       paddingRight: 12,
-                      opacity: pressed ? 0.75 : 1,
-                    })}
+                    }}
                   >
                     <Text style={{ ...textRoles.body, color: t.danger }}>Remove</Text>
-                  </Pressable>
+                  </PressableScale>
                 </>
               ) : null}
             </View>
@@ -324,18 +324,18 @@ export default function Prepare() {
     <Screen title="Plan">
       <EditingContext.Provider value={editing && anyPlan}>
         {empty ? <EmptyPlan /> : (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           onPress={() => router.push("/capture")}
-          style={({ pressed }) => ({
+          scale
+          style={{
             backgroundColor: t.hero,
             borderRadius: 22,
             padding: 16,
             flexDirection: "row",
             gap: 8,
             alignItems: "center",
-            opacity: pressed ? 0.85 : 1,
-          })}
+          }}
         >
           {/* U4.1: the card title role, as the case cards below it, so the screen keeps to one set of styles. U4.1 fix:
               the button's name alone (the sentence under it went for the fold's word budget), and the chevron the Get
@@ -345,7 +345,7 @@ export default function Prepare() {
           </Text>
           {width >= 365 && fontScale <= 1.3 && <PlanArt />}
           <Icon name="chevron-right" color={t.onHero} scale={fontScale} />
-        </Pressable>
+        </PressableScale>
         )}
         <Private>
           {/* K-35: tomorrow from the connected calendar, above the preparations it is for. */}

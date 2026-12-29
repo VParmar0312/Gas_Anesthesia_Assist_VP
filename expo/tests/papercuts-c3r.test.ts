@@ -72,7 +72,7 @@ test("papercut 4: beside its title a section's count is in its button, before th
     assert.deepEqual(names, ["Room, 1 of 4 done"], `${fontScale}: spoken once`);
   }
   const src = flat("components/flow/ChecklistSection.tsx");
-  assert.match(src, /\{stacked \? null : count\} <TurnChevron open=\{open\} color=\{t\.muted\} \/> <\/View> <\/Pressable> \{stacked \? count : null\}/);
+  assert.match(src, /\{stacked \? null : count\} <TurnChevron open=\{open\} color=\{t\.muted\} \/> <\/View> <\/PressableScale> \{stacked \? count : null\}/);
   assert.match(src, /<Fraction done=\{done\} total=\{total\} silent \/>/);
 });
 

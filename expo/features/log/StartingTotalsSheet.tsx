@@ -4,7 +4,7 @@
  */
 import React, { useState } from "react";
 import { View } from "react-native";
-import { AsyncButton, Field, Row, RowGroup, Toast, Txt } from "../../components/ui";
+import { AsyncButton, Field, MotionLeave, Row, RowGroup, Toast, Txt } from "../../components/ui";
 import {
   asOfProblem,
   startingTotals,
@@ -85,6 +85,7 @@ export function StartingTotalsEntry() {
           onPress={open}
         />
       </RowGroup>
+      <MotionLeave>
       {cleared && !saved && cleared.recoveries === startingTotalsStore.recoveries ? (
         <Toast
           message="ACGME totals cleared."
@@ -92,6 +93,7 @@ export function StartingTotalsEntry() {
           onUndo={() => void startingTotalsStore.update((now) => now ?? cleared.totals).catch(() => {})}
         />
       ) : null}
+      </MotionLeave>
       {draft ? (
         <CaseEditorSheet
           title="Totals ACGME shows today"

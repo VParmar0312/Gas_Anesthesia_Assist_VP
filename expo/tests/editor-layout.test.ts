@@ -154,7 +154,7 @@ test("U2.2 fix: in the native sheet Cancel is a plain bar button; the Crisis chi
   // Text only: a Pressable with no fill and no border, the 44 pt target (the glove target in glove mode).
   assert.match(
     close,
-    /\{nativeSheet \? \([\s\S]*?<Pressable\s+accessibilityRole="button"[\s\S]*?onPress=\{cancel\}/,
+    /\{nativeSheet \? \([\s\S]*?<PressableScale\s+accessibilityRole="button"[\s\S]*?busy=\{busy\}\s+onPress=\{cancel\}/,
   );
   assert.match(
     close,

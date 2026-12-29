@@ -1,8 +1,8 @@
 import React from "react";
 import { Text } from "react-native";
-import { Pressable } from "../../features/Pressable";
 import { typeScale } from "../../constants/theme";
 import { Icon } from "./Icon";
+import { PressableScale } from "./PressableScale";
 import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE } from "./styles";
 import { StaticScope } from "./StaticScope";
 import { useTheme } from "./theme";
@@ -16,7 +16,7 @@ export function BarBack({ onPress }: { onPress: () => void }) {
   const t = useTheme();
   return (
     <StaticScope>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel="Back"
         {...BAR_CAP_MARK}
@@ -24,7 +24,7 @@ export function BarBack({ onPress }: { onPress: () => void }) {
         {...largeContent("Back")}
         hitSlop={4}
         onPress={onPress}
-        style={({ pressed }) => ({
+        style={{
           minWidth: 44,
           minHeight: 44,
           flexDirection: "row",
@@ -32,14 +32,13 @@ export function BarBack({ onPress }: { onPress: () => void }) {
           paddingLeft: BAR_EDGE_INSET,
           // C2.R (S-855 item 8): the web bar draws the page's title right after Back; without it they read "Back Components".
           paddingRight: BAR_EDGE_INSET,
-          opacity: pressed ? 0.6 : 1,
-        })}
+        }}
       >
         <Icon name="chevron-left" size={24} color={t.accent} />
         <Text maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE} style={{ color: t.accent, fontSize: typeScale.body.size }}>
           Back
         </Text>
-      </Pressable>
+      </PressableScale>
     </StaticScope>
   );
 }

@@ -17,7 +17,7 @@ import {
   View,
 } from "react-native";
 import { ScrollView } from "../components/ui/ScrollView";
-import { Pressable } from "./Pressable";
+import { PressableScale } from "../components/ui/PressableScale";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { type Href, usePreventRemove, useRouter } from "expo-router";
 import { Button, RevealContext, Row, Txt, useGlove, useTheme } from "../components/ui";
@@ -317,15 +317,16 @@ export function CaseEditorSheet({
         {nativeSheet ? (
           // U2.2 fix: inside the native sheet Cancel is a plain bar button (text only, as iOS draws it), so the Crisis
           // chip is the only filled control in the bar. 44 pt target, the glove target in glove mode.
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityState={{ disabled: busy }}
             aria-disabled={busy}
             disabled={busy}
+            busy={busy}
             onPress={cancel}
             // C1.3: the bar's capped words are shown large on a long press with Larger Text on.
             {...largeContent(confirm ? "Keep editing" : closeLabel)}
-            style={({ pressed }) => ({
+            style={{
               minHeight: glove ? metrics.gloveTarget : 44,
               minWidth: 44,
               // S-138 (7): in the one-row bar Cancel ("Keep editing") is the one that gives way and truncates, so
@@ -335,8 +336,7 @@ export function CaseEditorSheet({
               paddingHorizontal: space.xs,
               // C2.P (papercuts-c2r 15): its own side stands outside the column, so its word starts where the title does.
               marginLeft: -space.xs,
-              opacity: busy ? 0.5 : pressed ? 0.6 : 1,
-            })}
+            }}
           >
             <Text
               maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE}
@@ -349,7 +349,7 @@ export function CaseEditorSheet({
             >
               {confirm ? "Keep editing" : closeLabel}
             </Text>
-          </Pressable>
+          </PressableScale>
         ) : (
           // U3.3 fix (native feel): on the drawn sheet too, Cancel is a text button in the action colour (no border),
           // so it never reads as a selected chip; the kit's 48 pt target is kept. The drawn sheet is on every platform,

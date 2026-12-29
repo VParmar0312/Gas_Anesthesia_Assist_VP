@@ -340,15 +340,17 @@ test("U2.8c (04 §2.4): numbers in a body take the numeral role in the text colo
   // Round h5b native critic: a static chip is a Text run, never a View (iOS draws a View inside a line of text as an
   // attachment off the baseline, clipping the number's top). NumberChip imports no View at all.
   assert.doesNotMatch(chip, /<View\b|\bView\b.*from "react-native"/);
-  const pressable = chip.indexOf("<Pressable");
+  const pressable = chip.indexOf("<PressableScale");
   assert.ok(pressable > chip.indexOf("if (!onPress) return"), "the box is drawn after the static branch returns");
   assert.match(
     chip.slice(pressable),
-    /^<Pressable testID=\{testID\} accessibilityRole="button" accessibilityLabel=\{label\} onPress=\{onPress\} style=\{\(\{ pressed \}\) => \(\{[^}]*minHeight: 48, minWidth: 48, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: t\.line, opacity: pressed \? 0\.75 : 1, \}\)\}/,
+    /^<PressableScale testID=\{testID\} accessibilityRole="button" accessibilityLabel=\{label\} onPress=\{onPress\} style=\{\{[^}]*minHeight: 48, minWidth: 48, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: t\.line, \}\}/,
   );
   assert.equal(chip.match(/borderWidth/g)?.length, 1);
   assert.equal(chip.match(/minHeight/g)?.length, 1);
-  assert.equal(chip.match(/pressed/g)?.length, 2, "the press state only in the Pressable's style");
+  // C3.2 (T-C3.2), table procedure (program §4.4): was `pressed` twice, in the Pressable's own style; the kit's press draws it.
+  assert.equal(chip.match(/<PressableScale\b/g)?.length, 1);
+  assert.doesNotMatch(chip, /pressed|<Pressable\b|\shighlight(\s|=)|\sscale(\s|=)/, "the kit's press alone, at its default: it dims");
   assert.doesNotMatch(chip, /disabled=/);
   assert.doesNotMatch(chip, /backgroundColor|t\.raised|t\.surface/);
 });

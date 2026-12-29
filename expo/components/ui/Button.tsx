@@ -1,15 +1,14 @@
 import React, { useContext, useState } from "react";
 import { Platform, Text, type TextProps, useWindowDimensions, View } from "react-native";
-import { Pressable } from "../../features/Pressable";
 import { AX1, metrics, radius, typeScale } from "../../constants/theme";
 import { textWidthEstimate, titleFitCap } from "../../content/toolLive";
+import { PressableScale } from "./PressableScale";
 import { BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { FilledButtons, useGlove, useTheme } from "./theme";
 import { BAR_CAP_MARK, largeContent, useOnCrisisScreen } from "./Txt";
 import { useCapsule } from "./useCapsule";
 import { usePageWidth } from "./usePageWidth";
 import { tapGuard } from "../../utils/tapGuard";
-import { useLeaveGuard } from "../../features/useLeaveGuard";
 
 /** S-236: how far inside its 44 pt target a bar button's face is drawn on iOS (the bar shows the middle 36 pt). */
 const BAR_FACE_INSET = 3;
@@ -139,7 +138,6 @@ export function Button({
   const filled = useContext(FilledButtons);
   if (!filled && !plain && !danger) subtle = true;
   const [mayTap] = useState(tapGuard);
-  const pressIn = useLeaveGuard();
   const ring = focal && subtle && !danger && !plain && !selected;
   // C2.2: an option of a set (it says whether it is chosen) stays an outline until it is, so it never looks like the tinted
   // secondary button, which acts.
@@ -206,7 +204,9 @@ export function Button({
         }
       : null;
   return (
-    <Pressable
+    <PressableScale
+      // C3.2: the filled primary also shrinks; no other button does.
+      scale={primary}
       accessibilityRole="button"
       accessibilityState={{ disabled, selected, expanded }}
       aria-expanded={expanded}
@@ -215,7 +215,6 @@ export function Button({
       aria-pressed={selected}
       aria-disabled={disabled}
       disabled={disabled}
-      onPressIn={pressIn}
       onPress={once ? () => mayTap() && onPress() : onPress}
       onLongPress={onLongPress}
       delayLongPress={onLongPress ? 600 : undefined}
@@ -235,7 +234,7 @@ export function Button({
         capsule.onBox(e);
         if (fill) setWidth(e.nativeEvent.layout.width);
       }}
-      style={({ pressed }) => [
+      style={[
         s.button,
         primary && { minHeight: metrics.primaryTarget },
         fill && { flexGrow: 1 },
@@ -250,7 +249,6 @@ export function Button({
         // ring uses (Field.tsx). Only the colour changes: the ring still shows wherever the browser shows focus.
         Platform.OS === "web" && { outlineColor: t.accent },
         {
-          opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
           // Y-15: a subtle danger button (the OR tab's crisis chips) keeps the crisis tone instead of looking like
           // every other chip.
           backgroundColor: inset ? "transparent" : ground,
@@ -310,6 +308,6 @@ export function Button({
       >
         {title}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }

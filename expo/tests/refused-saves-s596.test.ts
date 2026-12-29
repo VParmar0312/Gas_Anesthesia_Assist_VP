@@ -41,7 +41,7 @@ const CASE = [
   `Row.onPress: Plan and notes > ${NOTES} > AsyncButton.action: Save notes`,
   "Button.onPress: Case done · log it > AsyncButton.action: Log case",
 ];
-const STAR = "Pressable.onPress: Save favorite";
+const STAR = "PressableScale.onPress: Save favorite";
 const ALLOW = "AsyncButton.action: Allow suggestions";
 const PAGES: [file: string, params: object, taps: string[]][] = [
   ["(tabs)/today/index", {}, ["Button.onPress: Skip", "Row.onPress: Log cases fast"]],
@@ -53,7 +53,7 @@ const PAGES: [file: string, params: object, taps: string[]][] = [
   ["(tabs)/log/index", {}, ["Button.onPress: Fix my year", "Button.onPress: Save the last case as a template", "AsyncButton.action: Not now, back up later", "Row.onPress: Logged (3) > Button.onPress: Delete G-AAAA5", "Row.onPress: Same as last case · General · 12 to <65 years · ASA 2 > Button.onPress: Save case"]],
   ["(tabs)/log/rotations", {}, ["AsyncButton.action: Add 13 blocks", "Field.onChange: Name > AsyncButton.action: Add rotation", "Row.onPress: Block 6 > Choice.onChange: Service", "Row.onPress: Block 6 > AsyncButton.action: Remove Block 6"]],
   ["(tabs)/library/index", {}, ["AsyncButton.action: Clear recent searches"]],
-  ["library/[id]", { id: "setup-lap-chole" }, ["Pressable.onPress: Remove favorite"]],
+  ["library/[id]", { id: "setup-lap-chole" }, ["PressableScale.onPress: Remove favorite"]],
   ["library/[id]", { id: "drug-10" }, [STAR]],
   ["library/[id]", { id: "labs" }, [STAR]],
   ["library/[id]", { id: "abg" }, [STAR]],

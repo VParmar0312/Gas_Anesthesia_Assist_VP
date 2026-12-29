@@ -65,9 +65,12 @@ test("S-409 to S-416: the root view asks the guard at every touch; a kit button 
   assert.match(root, /onStartShouldSetResponderCapture: \(e\) => \{ spot\.down\(e\.nativeEvent\.pageX, e\.nativeEvent\.pageY\);/);
   assert.match(root, /useLayoutEffect\(\(\) => spot\.changed\(\), \[path\]\)/, "S-416: Crisis and All tools");
   assert.match(root, /if \(!spot\.refused\(\) \|\| !e\.detail\) return;/, "a click from the keyboard or a screen reader is never stopped");
-  assert.match(code("features/useLeaveGuard.ts"), /useLayoutEffect\( \(\) => \(\) => \{ if \(pressed\.current\) spot\.changed\(pressed\.current\); \}, \[\], \)/);
-  assert.match(code("components/ui/Button.tsx"), /const pressIn = useLeaveGuard\(\);[\s\S]*onPressIn=\{pressIn\}/, "S-409, S-410, S-411, S-414");
-  assert.match(code("components/ui/PressableScale.tsx"), /to\(1\); mayLeave\(\);/, "a Toast's Undo");
+  assert.match(code("components/ui/useLeaveGuard.ts"), /useLayoutEffect\( \(\) => \(\) => \{ if \(pressed\.current\) spot\.changed\(pressed\.current\); \}, \[\], \)/);
+  // C3.2 (T-C3.2), table procedure (program §4.4): Button had a guard of its own; it is the kit's press now, which
+  // tells the guard before the caller's own press-in, with the engine and without it.
+  assert.match(code("components/ui/Button.tsx"), /<PressableScale\b/, "S-409, S-410, S-411, S-414");
+  assert.doesNotMatch(code("components/ui/Button.tsx"), /<Pressable\b|onPressIn/);
+  assert.equal(code("components/ui/PressableScale.tsx").split("mayLeave(); onPressIn?.(e);").length - 1, 2, "a Toast's Undo");
   assert.match(code("features/CrisisChip.tsx"), /onPress=\{\(\) => router\.push\(CRISIS_LIST\)\} once \/>/);
 });
 
@@ -83,7 +86,7 @@ test("S-409 to S-416: a refused touch presses nothing, and still scrolls the pag
   assert.equal(spot.refused(), false, "each touch has its own answer");
   // iOS stops every scroll view under a view that takes the touch, so the root only looks; each Pressable asks.
   assert.match(code("features/useBounceGuard.ts"), /spot\.down\(e\.nativeEvent\.pageX, e\.nativeEvent\.pageY\); return false; \},/);
-  const pressable = code("features/Pressable.tsx");
+  const pressable = code("components/ui/Pressable.tsx");
   assert.match(pressable, /refused\.current = spot\.refused\(\); if \(!refused\.current\) onPressIn\?\.\(e\);/);
   assert.match(pressable, /if \(!refused\.current \|\| !\("changedTouches" in e\.nativeEvent\)\) act\(e\);/, "VoiceOver's press is not a touch");
   assert.match(pressable, /onPress=\{unlessRefused\(onPress\)\} onLongPress=\{unlessRefused\(onLongPress\)\}/);
@@ -97,7 +100,7 @@ test("S-409 to S-416: a refused touch presses nothing, and still scrolls the pag
   const unasked = own.filter((f) =>
     [...fileText(f).matchAll(/import [^;]*?from ["']react-native["']/g)].some((m) => /\b(Pressable|Touchable\w+)\b/.test(m[0])),
   );
-  assert.deepEqual(unasked, ["features/Pressable.tsx"], "a press that does not ask the guard");
+  assert.deepEqual(unasked, ["components/ui/Pressable.tsx"], "a press that does not ask the guard");
 });
 
 test("S-409: a bounce onto a hidden word in the identifier review does not keep the word", () => {
@@ -189,7 +192,10 @@ test("S-414, S-417: the case page's message carries its way back", () => {
   assert.match(code("features/CaseSections.tsx"), /const ticked = view\.stage === "room" \? [^;]*: undefined;[\s\S]*const undo: WayBack = \{ title: "Undo",[\s\S]*, undo\), \}; say\([^;]*, undo, true\);/);
   const page = code("features/case/CasePage.tsx");
   assert.match(page, /<CaseSay\.Provider value=\{say\}>/);
-  assert.match(page, /<ScreenFooter> \{shown\.message \? <Toast \{\.\.\.shown\} \/> : null\}/);
+  // C3.2 (T-C3.2), table procedure (program §4.4): was drawn in the footer at once and gone at once. It leaves in
+  // 120 ms on the page; on the OR tab still at once, so two are never there over the Crisis row (D-74).
+  assert.match(page, /const message = shown\.message \? <Toast \{\.\.\.shown\} \/> : null;/);
+  assert.match(page, /<ScreenFooter> (?:\{\/\*[^}]*\*\/\} )?\{place === "or" \? message : <MotionLeave>\{message\}<\/MotionLeave>\}/);
 });
 
 test("S-417: a ticked line is named short enough to sit beside Undo", () => {

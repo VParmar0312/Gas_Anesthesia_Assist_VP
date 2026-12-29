@@ -1,9 +1,10 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Animated, Easing, Platform, Text, View } from "react-native";
-import { motionCurves, motionSprings } from "../../constants/theme";
-import { Pressable } from "../../features/Pressable";
+import { Animated, Platform, Text, View } from "react-native";
+import { motionSprings } from "../../constants/theme";
 import { SwipeRow } from "../flow/SwipeRow";
 import type { FoldProps, InkProps, MotionBy, MotionDraw, MotionEngine, MoverProps } from "../ui/Motion";
+import { easing } from "../ui/easing";
+import { Pressable } from "../ui/Pressable";
 import { useReducedMotion } from "../ui/useReducedMotion";
 
 /**
@@ -15,8 +16,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const run = (value: Animated.Value, to: number, by: MotionBy, native: boolean) => {
   const how = { toValue: to, delay: by.delayMs ?? 0, useNativeDriver: native };
   if ("spring" in by) return Animated.spring(value, { ...how, ...motionSprings[by.spring] });
-  const [x1, y1, x2, y2] = motionCurves[by.curve];
-  return Animated.timing(value, { ...how, duration: by.ms, easing: by.curve === "linear" ? Easing.linear : Easing.bezier(x1, y1, x2, y2) });
+  return Animated.timing(value, { ...how, duration: by.ms, easing: easing(by.curve) });
 };
 
 /** The draw as styles on the value. An interpolation goes on in a straight line past 0 and 1, as a spring does. */

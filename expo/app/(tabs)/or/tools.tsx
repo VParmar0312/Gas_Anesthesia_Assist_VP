@@ -1,10 +1,10 @@
-import React, { useDeferredValue, useMemo, useState } from "react";
+import React, { useContext, useDeferredValue, useMemo, useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../../../features/Pressable";
+import { PressableScale } from "../../../components/ui/PressableScale";
 import type { Href } from "expo-router";
 import { Screen, Txt, usePageWidth, useRoleProps, useRoleStyle, useTheme } from "../../../components/ui";
 import { capAt } from "../../../components/ui/Txt";
-import { EmptyState, Panel, PanelRows, SearchField, type SymbolName } from "../../../components/ui/clinical";
+import { EmptyState, Panel, PanelRows, RowBleed, SearchField, type SymbolName } from "../../../components/ui/clinical";
 import { Icon } from "../../../components/ui/Icon";
 import { EntryRow, entryRoute } from "../../../features/Discovery";
 import { CrisisWay } from "../../../features/CrisisWay";
@@ -61,17 +61,17 @@ function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) 
     ...(stacked ? capAt(titleFitCap(entry.summary, room, textRoles.secondary.fontSize)) : null),
   };
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
+      highlight={useContext(RowBleed)}
+      style={{
         paddingVertical: 12,
         minHeight: 64,
-        opacity: pressed ? 0.75 : 1,
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
-      })}
+      }}
     >
       <View style={{ flex: 1, gap: 4 }}>
         <Txt role="cardTitle" maxScale={stacked ? titleFitCap(entry.title, room, 17) : undefined}>
@@ -82,7 +82,7 @@ function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) 
         </Text>
       </View>
       {stacked ? null : <Icon name="chevron-right" color={t.muted} />}
-    </Pressable>
+    </PressableScale>
   );
 }
 

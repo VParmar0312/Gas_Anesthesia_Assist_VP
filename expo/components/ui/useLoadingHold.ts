@@ -41,3 +41,18 @@ export function useLoadingHold(loaded: boolean): boolean {
   }, [held]);
   return loaded && !held;
 }
+
+/**
+ * C3.2: whether the shape was drawn before the content: the screen was still not `ready` (useLoadingHold's answer) when it is
+ * due. Then the content takes its place with the kit's Appear (Screen `arrived`), and never waits for it; what was read in
+ * time is simply there. Only for a page with no number of the clinic on it: Account (Preferences holds drug concentrations).
+ */
+export function useShapeDrawn(ready: boolean): boolean {
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    if (ready || drawn) return;
+    const id = setTimeout(() => setDrawn(true), SKELETON_AFTER_MS);
+    return () => clearTimeout(id);
+  }, [ready, drawn]);
+  return drawn;
+}

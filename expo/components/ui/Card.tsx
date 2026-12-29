@@ -1,16 +1,11 @@
-import React, { createContext, PropsWithChildren, ReactNode, useContext } from "react";
+import React, { PropsWithChildren, ReactNode, useContext } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { AX1, radius, rowFill, Tone } from "../../constants/theme";
 import { Icon } from "./Icon";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
-import { CrisisLook, useTheme } from "./theme";
-/**
- * C1.2 (T-C1.2): true for whatever is drawn inside a surface container (a Card, a Panel's body). A fill nested there
- * takes `raised` and the nested radius, so it still reads against the surface under it (the Accordion header).
- */
-export const OnSurface = createContext(false);
-export { CrisisLook };
+import { CrisisLook, OnSurface, useTheme } from "./theme";
+export { CrisisLook, OnSurface };
 /**
  * C1.2 (T-C1.2, FLOWLINE-2 §1): a container is a fill. The card draws no line in light and dark; the palette's
  * containerEdge puts the 1 pt line back in increased contrast and OR-dim.

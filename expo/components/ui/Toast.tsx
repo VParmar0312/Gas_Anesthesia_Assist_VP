@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { AccessibilityInfo, Animated, Platform, Text, useWindowDimensions, View } from "react-native";
-import { metrics, textRoles } from "../../constants/theme";
+import React, { useEffect } from "react";
+import { AccessibilityInfo, Platform, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
+import { AX1, metrics, rowFill, textRoles } from "../../constants/theme";
 import { spot } from "../../utils/tapGuard";
 import { MESSAGE_SHARE, toastFit } from "../../utils/toastFit";
-import { Icon } from "./Icon";
+import { Icon, scaledIconSize } from "./Icon";
+import { MotionAppear, MotionPop, MotionReceipt } from "./Motion";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
 import { usePageWidth } from "./usePageWidth";
-import { useReducedMotion } from "./useReducedMotion";
 import { useMotionEngine } from "./StaticScope";
 import { capAt, largeContent } from "./Txt";
 
@@ -41,7 +41,8 @@ export function CloseMessage({ onPress }: { onPress: () => void }) {
  * nothing boxed inside it: the actions are borderless teal text buttons (each at least 48 pt, 64 in glove mode) on the
  * trailing side of the message, and they move under it, still at the trailing edge, when the line is too narrow. It is
  * spoken when it appears (VoiceOver announcement; a polite live region on the web) and fades in over
- * metrics.motion.settleMs, at once with Reduce Motion. It is a plain view, not a native Modal, so the app lock's cover
+ * metrics.motion.settleMs, at once with Reduce Motion. C3.2: whoever draws it lets it leave (MotionLeave, MessageFooter):
+ * 120 ms, with nothing in it to press or hear; a case logged (`receipt`) rises 8 pt instead and its check pops. It is a plain view, not a native Modal, so the app lock's cover
  * (B-14b) is never needed for it; the screen places it (above a footer, or at the end of the content).
  */
 export function Toast({
@@ -52,6 +53,7 @@ export function Toast({
   onClose,
   maxScale: given,
   inPage = false,
+  receipt = false,
 }: {
   message: string;
   /** S-244: what VoiceOver says when `message` is a shorter line drawn for the largest text. */
@@ -65,33 +67,23 @@ export function Toast({
   maxScale?: number;
   /** Drawn in the page, not pinned over it: it scrolls, so its words keep the phone's size. */
   inPage?: boolean;
+  /** C3.2: a case was logged: a check before the words, and the receipt's own motion. */
+  receipt?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove();
   const { height, fontScale } = useWindowDimensions();
   const width = usePageWidth();
+  // The check stands beside the words, and above them from AX1, where they need the width.
+  const above = fontScale >= AX1;
+  const check = receipt && !above ? scaledIconSize(20, fontScale) + 8 : 0;
   const maxScale =
     given ??
     (onClose && !inPage
-      ? toastFit({ message, back: [onUndo && "Undo", action?.title].filter(Boolean).join("    "), under: true, cross: true, width, fontScale, height: height * MESSAGE_SHARE, target: glove ? metrics.gloveTarget : metrics.target })
+      ? toastFit({ message, back: [onUndo && "Undo", action?.title].filter(Boolean).join("    "), under: true, cross: true, width: width - check, fontScale, height: height * MESSAGE_SHARE, target: glove ? metrics.gloveTarget : metrics.target })
       : undefined);
-  const reduced = useReducedMotion();
   // C1.1 (design rule 12), C3.1: with no engine, as in a StaticScope, the message is a plain view, there at once.
   const still = useMotionEngine() === null;
-  const Box = (still ? View : Animated.View) as typeof Animated.View;
-  const [opacity] = useState(() => new Animated.Value(reduced ? 1 : 0));
-  useEffect(() => {
-    if (still) return;
-    if (reduced) {
-      opacity.setValue(1);
-      return;
-    }
-    Animated.timing(opacity, {
-      toValue: 1,
-      duration: metrics.motion.settleMs,
-      useNativeDriver: Platform.OS !== "web",
-    }).start();
-  }, [opacity, reduced, still]);
   useEffect(() => {
     if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(spoken);
   }, [spoken]);
@@ -113,38 +105,47 @@ export function Toast({
       <Text {...capAt(maxScale)} style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>
     </PressableScale>
   );
-  return (
-    <Box
-      accessibilityLiveRegion="polite"
-      aria-live="polite"
-      style={{
-        opacity: still ? 1 : opacity,
-        flexDirection: "row",
-        flexWrap: "wrap",
-        alignItems: "center",
-        columnGap: 4,
-        paddingVertical: 4,
-        paddingLeft: 16,
-        paddingRight: 4,
-        borderRadius: metrics.radius.control,
-        // C1.2: the top layer. In dark, lighter means nearer (floating), so the toast needs no line; the line returns
-        // with the palette's edge (OR-dim, increased contrast).
-        backgroundColor: t.floating,
-        ...(t.dark ? { borderWidth: t.containerEdge, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),
-      }}
+  const look: ViewStyle = {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 4,
+    paddingVertical: 4,
+    paddingLeft: 16,
+    paddingRight: 4,
+    borderRadius: metrics.radius.control,
+    // C1.2: the top layer. In dark, lighter means nearer (floating), so the toast needs no line; the line returns
+    // with the palette's edge (OR-dim, increased contrast).
+    backgroundColor: t.floating,
+    ...(t.dark ? { borderWidth: t.containerEdge, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),
+  };
+  const words = (
+    <Text
+      {...capAt(maxScale)}
+      {...(maxScale ? largeContent(spoken) : null)}
+      accessibilityLabel={Platform.OS === "web" || spoken === message ? undefined : spoken}
+      style={{ ...textRoles.body, color: t.text }}
     >
+      {message}
+    </Text>
+  );
+  const line = textRoles.body.lineHeight * Math.min(fontScale, maxScale ?? fontScale);
+  const body = (
+    <>
       {/* The message keeps 60% of the width or the actions go under it. From a basis of "auto" the phone gave it what
           two actions left over, 82 pt on a 402 pt screen, while the web wrapped. With a cross, half: on a
           320 pt phone Undo and the cross then stay beside the words, not in a row of their own under them. */}
       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%", ...(onClose ? { minWidth: "50%" } : null), paddingVertical: 8 }}>
-        <Text
-          {...capAt(maxScale)}
-          {...(maxScale ? largeContent(spoken) : null)}
-          accessibilityLabel={Platform.OS === "web" || spoken === message ? undefined : spoken}
-          style={{ ...textRoles.body, color: t.text }}
-        >
-          {message}
-        </Text>
+        {receipt ? (
+          <View style={above ? { gap: 4 } : { flexDirection: "row", gap: 8 }}>
+            <MotionPop style={above ? null : { marginTop: (line - scaledIconSize(20, fontScale)) / 2 }}>
+              <Icon name="done" color={t.text} scale={fontScale} />
+            </MotionPop>
+            <View style={above ? null : rowFill}>{words}</View>
+          </View>
+        ) : (
+          words
+        )}
       </View>
       {/* S-453: at the largest text two actions are wider than the screen, so they go one under the other. */}
       <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto" }}>
@@ -152,6 +153,18 @@ export function Toast({
         {action ? textButton(action.title, action.onPress) : null}
         {onClose ? <CloseMessage onPress={onClose} /> : null}
       </View>
-    </Box>
+    </>
+  );
+  if (still)
+    return (
+      <View accessibilityLiveRegion="polite" aria-live="polite" style={{ opacity: 1, ...look }}>
+        {body}
+      </View>
+    );
+  if (receipt) return <MotionReceipt style={look}>{body}</MotionReceipt>;
+  return (
+    <MotionAppear live style={look}>
+      {body}
+    </MotionAppear>
   );
 }

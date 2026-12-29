@@ -7,7 +7,7 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { AsyncButton, Button, EmptyState, Field, Heading, Row, RowGroup, Screen, ScreenFooter, ScreenSkeleton, Toast, Txt } from "../../components/ui";
+import { AsyncButton, Button, EmptyState, Field, Heading, MessageFooter, Row, RowGroup, Screen, ScreenSkeleton, Toast, Txt } from "../../components/ui";
 import { useLoadingHold } from "../../components/ui/useLoadingHold";
 import { cardId, digest, itemsOf, putBack, renameList, takeOut, type Gone } from "../../content/attendingCard";
 import { MAX_PREFS } from "../../content/attendingPrefs";
@@ -149,11 +149,11 @@ export default function AttendingCard() {
       ) : loaded ? (
         <EmptyState section>Nothing saved yet.</EmptyState>
       ) : null}
-      {said ? (
-        <ScreenFooter>
+      <MessageFooter>
+        {said ? (
           <Toast message={said.message} onUndo={said.gone && said.recoveries === recoveries ? () => undo(said.gone!) : undefined} onClose={stays ? () => setSaid(null) : undefined} />
-        </ScreenFooter>
-      ) : null}
+        ) : null}
+      </MessageFooter>
     </Screen>
   );
 }

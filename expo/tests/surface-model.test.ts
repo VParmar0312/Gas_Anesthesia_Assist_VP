@@ -185,15 +185,15 @@ test("C1.2: a container with both a border and a fill outside increased contrast
   );
   assert.doesNotMatch(fileText("components/ui/Card.tsx").split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n"), /border(Left|Right|Top|Bottom|Start|End)(Width|Color)/);
   edge("components/flow/CaseCard.tsx", "...(grouped ? null : { borderWidth: t.containerEdge, borderColor: t.line }),");
-  edge("components/ui/clinical.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: pressed ? c.fill : t.surface, minHeight: plain ? 44 : 153,");
+  edge("components/ui/clinical.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: t.surface, minHeight: plain ? 44 : 153,");
   edge("components/ui/Appear.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: nested ? t.raised : t.surface,");
   // Panel: the same edge on its outer box, so the line returns on it too in increased contrast and OR-dim.
   edge("components/ui/clinical.tsx", 'backgroundColor: t.surface, overflow: "hidden", borderWidth: t.containerEdge, borderColor: t.line, }}');
   // C1.4 (S-854), table procedure: the boxed row's ground was `backgroundColor: pressed ? t.tones[tone].fill : t.surface,`.
   // Inside a Card or a Panel it is `raised` (the "S-854" test below); its edge is unchanged.
-  edge("features/Discovery.tsx", ": { borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: pressed ? t.tones[tone].fill : nested ? t.raised : t.surface,");
+  edge("features/Discovery.tsx", ": { borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: nested ? t.raised : t.surface,");
   edge("app/(tabs)/today/index.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: t.surface,");
-  edge("features/FilingReminder.tsx", "backgroundColor: t.surface, borderWidth: t.containerEdge, borderColor: t.line, opacity: pressed ? 0.75 : 1,");
+  edge("features/FilingReminder.tsx", "backgroundColor: t.surface, borderWidth: t.containerEdge, borderColor: t.line, }}");
   // The kit Accordion's header is a container on the button style (radius from s.button, so the count above does not
   // see it): every width it draws is the palette's edge. Its quiet disclosure row draws none.
   const appear = flat(fileText("components/ui/Appear.tsx"));
@@ -271,12 +271,15 @@ test("C1.3: no container edge reads a tone line; the line that returns is the pa
 
 // ---------- C1.4: the two points C1.2's review left (ledger S-854 and the native check) ----------
 
-test("S-854: a boxed row inside a Card or a Panel is a step up: raised, the nested radius, pressed still the tone fill", () => {
+test("S-854: a boxed row inside a Card or a Panel is a step up: raised, the nested radius, and pressed as a card is", () => {
   const discovery = flat(fileText("features/Discovery.tsx"));
   const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("export function RelatedRow("));
   // The row reads the context Card and Panel provide; no call site passes anything.
   assert.ok(row.includes("const nested = useContext(OnSurface);"));
-  assert.ok(row.includes("backgroundColor: pressed ? t.tones[tone].fill : nested ? t.raised : t.surface, borderRadius: nested ? nestedRadius(16) : radius.card,"));
+  // C3.2 (T-C3.2), table procedure (program §4.4): was `pressed ? t.tones[tone].fill : nested ? …`; a boxed row
+  // dims and shrinks 3% as every card does, and its ground stays its own.
+  assert.ok(row.includes("scale={!flat} highlight={flat ? bleed : undefined}"));
+  assert.ok(row.includes("backgroundColor: nested ? t.raised : t.surface, borderRadius: nested ? nestedRadius(16) : radius.card,"));
   assert.match(fileText("features/Discovery.tsx"), /import \{ OnSurface \} from "\.\.\/components\/ui\/Card";/);
   // Both containers provide it around what they hold.
   assert.ok(flat(fileText("components/ui/Card.tsx")).includes("<OnSurface.Provider value>"));
@@ -380,7 +383,8 @@ test("S-829 (3): tone fills are not re-tuned; a container's ground is the surfac
     assert.ok(part.length > 100, `${file}: ${from}`);
     return [...part.matchAll(/backgroundColor: ([^,}]+(?:\?[^,}]+:[^,}]+)?)/g)].map((m) => m[1].trim());
   };
-  // Card and CaseCard: the surface. Tile: the surface, the tone fill only while pressed. Accordion: the surface, or
+  // C3.2 (T-C3.2), table procedure: Tile was ["pressed ? c.fill : t.surface"]; it presses as a card, by opacity and 3%.
+  // Card, CaseCard and Tile: the surface. Accordion: the surface, or
   // raised inside a Card or Panel; its quiet disclosure row draws no ground at all.
   // C1.4 (T-C1.4), table procedure: Card's grounds were ["t.surface"] over the same slice, which now also holds ToneBar.
   // The card's own ground is still the surface alone; the second colour is the 4 pt strip's (the tone's line, as the
@@ -390,7 +394,7 @@ test("S-829 (3): tone fills are not re-tuned; a container's ground is the surfac
   // C2.3 (T-C2.3), table procedure: was `{tone ? <ToneBar color={t.tones[tone].line}`; the bar leaves slate, which says nothing.
   assert.ok(flat(fileText("components/ui/Card.tsx")).includes("{bar ? <ToneBar color={t.tones[bar].line} edge={t.containerEdge} /> : null}"));
   assert.deepEqual(grounds("components/flow/CaseCard.tsx", "<PressableScale", "<Rail"), ["t.surface"]);
-  assert.deepEqual(grounds("components/ui/clinical.tsx", "export function Tile(", "export function Grid("), ["pressed ? c.fill : t.surface"]);
+  assert.deepEqual(grounds("components/ui/clinical.tsx", "export function Tile(", "export function Grid("), ["t.surface"]);
   assert.deepEqual(grounds("components/ui/Appear.tsx", "export function Accordion", "export function AsyncButton"), ["nested ? t.raised : t.surface"]);
   // Panel: the surface; the tone stays on the icon.
   // C2.3 (T-C2.3), table procedure: was ["t.raised", "t.surface"]; the head has no band of its own, so the panel is one ground.

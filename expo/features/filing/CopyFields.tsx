@@ -10,7 +10,7 @@
  */
 import React, { useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../Pressable";
+import { PressableScale } from "../../components/ui/PressableScale";
 import * as Clipboard from "expo-clipboard";
 import { Notice, RowGroup, Txt, useGlove, useTheme } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
@@ -55,22 +55,21 @@ function CopyRow({
           {text}
         </Text>
       </View>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={copied ? `Copied ${label}` : `Copy ${label}`}
         onPress={onCopy}
-        style={({ pressed }) => ({
+        style={{
           minHeight: glove ? metrics.gloveTarget : 44,
           minWidth: 44,
           alignItems: "center",
           justifyContent: "center",
-          opacity: pressed ? 0.6 : 1,
-        })}
+        }}
       >
         <Text style={{ color: t.accent, fontSize: typeScale.callout.size, fontWeight: "600" }}>
           {copied ? "Copied" : "Copy"}
         </Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }

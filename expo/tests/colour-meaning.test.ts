@@ -819,7 +819,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/FavoriteIcon.tsx": 1,
       "features/Feedback.tsx": 1,
       // S-872: a Sunday reminder the phone could not save.
-      "features/FilingReminder.tsx": 1,
+      // S-888 (11), table procedure: was 1; the end-of-shift reminder is the second, refused the same way.
+      "features/FilingReminder.tsx": 2,
       "features/LogFlow.tsx": 1,
       // S-437: the second is, at large text, the reason over the lists; the footer says only what was refused
       // (S-733: "Not deleted.").

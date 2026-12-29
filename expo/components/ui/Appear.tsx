@@ -11,13 +11,14 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { Pressable } from "../../features/Pressable";
 import { feel } from "../../services/haptics";
 import { AX1, metrics, nestedRadius, radius, rowFill, space, textRoles, Tone } from "../../constants/theme";
 import { titleFitCap } from "../../content/toolLive";
 import { Button } from "./Button";
 import { CautionGlyph, CrisisLook, OnSurface } from "./Card";
+import { easing } from "./easing";
 import { Icon, scaledIconSize } from "./Icon";
+import { PressableScale } from "./PressableScale";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
 import { useMotionEngine } from "./StaticScope";
@@ -42,6 +43,7 @@ export function Appear({ children, gap }: PropsWithChildren<{ gap?: number }>) {
     Animated.timing(opacity, {
       toValue: 1,
       duration: metrics.motion.settleMs,
+      easing: easing("enter"),
       useNativeDriver: Platform.OS !== "web",
     }).start();
   }, [opacity, reduced]);
@@ -67,6 +69,7 @@ export function Rise({ children }: PropsWithChildren) {
     Animated.timing(progress, {
       toValue: 1,
       duration: metrics.motion.settleMs,
+      easing: easing("enter"),
       useNativeDriver: Platform.OS !== "web",
     }).start();
   }, [progress, reduced]);
@@ -210,6 +213,7 @@ function FoldChevron({ open, color, scale }: { open: boolean; color: string; sca
     Animated.timing(turn, {
       toValue: open ? 1 : 0,
       duration: metrics.motion.expandMs,
+      easing: easing("move"),
       useNativeDriver: Platform.OS !== "web",
     }).start();
   }, [open, reduced, still, turn]);
@@ -285,35 +289,34 @@ export function Accordion({
   if (disclosure)
     return (
       <View style={{ gap: 8 }}>
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           aria-expanded={open}
           onPress={() => setOpen(!open)}
-          style={({ pressed }) => ({
+          style={{
             minHeight: glove ? metrics.gloveTarget : 44,
             flexDirection: "row",
             alignItems: "center",
             gap: 8,
-            opacity: pressed ? 0.75 : 1,
-          })}
+          }}
         >
           <View style={{ flex: 1 }}>
             <Txt bold>{title}</Txt>
           </View>
           <Icon name={open ? "chevron-up" : "chevron-down"} color={t.tones[tone].ink} scale={fontScale} />
-        </Pressable>
+        </PressableScale>
         {open && <Appear gap={space.md}>{children}</Appear>}
       </View>
     );
   return (
     <View style={{ gap: 8 }}>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
         onPress={() => setOpen(!open)}
-        style={({ pressed }) => [
+        style={[
           s.button,
           {
             flexDirection: "row",
@@ -325,7 +328,6 @@ export function Accordion({
             borderWidth: t.containerEdge,
             borderColor: t.line,
             backgroundColor: nested ? t.raised : t.surface,
-            opacity: pressed ? 0.75 : 1,
           },
         ]}
       >
@@ -360,7 +362,7 @@ export function Accordion({
         >
           <FoldChevron open={open} color={t.tones[tone].ink} scale={fontScale} />
         </View>
-      </Pressable>
+      </PressableScale>
       {open && <Appear gap={space.md}>{children}</Appear>}
     </View>
   );

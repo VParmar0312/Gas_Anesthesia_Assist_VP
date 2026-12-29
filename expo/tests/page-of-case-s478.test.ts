@@ -156,7 +156,7 @@ test("S-478: from a case page every tool chip and All tools take the case with t
   for (const [params, id] of [[{ id: "x", caseId: "a" }, "a"], [{ id: "x" }, null]] as const) {
     const go = router(params);
     const list = screen("features/Discovery.tsx", data, { ...kit, "expo-router": go["expo-router"] });
-    list.draw("EntryRow", { entry }).find((n) => n.type === "Pressable")!.props.onPress();
+    list.draw("EntryRow", { entry }).find((n) => n.type === "PressableScale")!.props.onPress();
     assert.deepEqual(go.pushed.map(caseOf), [id]);
   }
 });

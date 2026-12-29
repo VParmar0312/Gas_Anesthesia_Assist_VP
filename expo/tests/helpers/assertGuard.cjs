@@ -10,8 +10,8 @@
  * parse happens to succeed, it prints some other call.)
  *
  * So the message is written here: the file, the line and that line's own text. An assertion with a message, and every
- * passing one, is as it was. The helpers load this module, a long test file that uses none imports it, and scripts/gate.sh
- * loads it before the whole suite. Plain JavaScript, so that `node --require` can load it. Checked by
+ * passing one, is as it was. `npm test` (package.json) and scripts/gate.sh load this module before every test file; for a file
+ * run by itself, the helpers load it, and a long test file that uses none of them imports it. Plain JavaScript, so that `node --require` can load it. Checked by
  * tests/assert-guard.test.ts.
  */
 const assert = require("node:assert");

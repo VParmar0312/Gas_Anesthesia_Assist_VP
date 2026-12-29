@@ -43,7 +43,10 @@ test("rule 2: a case setup's tools are rows in their panel, not cards inside it"
   // C1.3 (T-C1.3), table procedure: the edge's colour was `t\.tones\[tone\]\.line`; it is the palette's line.
   // C1.4 (S-854), table procedure: the ground was `pressed \? t\.tones\[tone\]\.fill : t\.surface, borderRadius: 22,`.
   // Inside a Card or a Panel the boxed row is `raised` with the nested radius; on the page it is the surface and 22.
-  assert.match(discovery, /\.\.\.\(flat \? \{ paddingVertical: 12, minHeight: 64, opacity: pressed \? 0\.75 : 1 \} : \{ borderWidth: t\.containerEdge, borderColor: t\.line, backgroundColor: pressed \? t\.tones\[tone\]\.fill : nested \? t\.raised : t\.surface, borderRadius: nested \? nestedRadius\(16\) : radius\.card,/);
+  // C3.2 (T-C3.2), table procedure (program §4.4): both held a `pressed` look. A flat row in a panel turns its
+  // ground `raised` to the panel's sides, a boxed one presses as a card, both by the kit's press.
+  assert.match(discovery, /scale=\{!flat\} highlight=\{flat \? bleed : undefined\}/);
+  assert.match(discovery, /\.\.\.\(flat \? \{ paddingVertical: 12, minHeight: 64 \} : \{ borderWidth: t\.containerEdge, borderColor: t\.line, backgroundColor: nested \? t\.raised : t\.surface, borderRadius: nested \? nestedRadius\(16\) : radius\.card,/);
   // C2.2 (T-C2.2), table procedure: was `nested \? radius\.badge`; the same 8, by the one rule (22 less the inset of 16).
   assert.equal(nestedRadius(16), 8);
   assert.equal(radius.card, 22);

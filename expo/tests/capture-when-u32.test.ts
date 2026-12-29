@@ -309,7 +309,7 @@ test("U3.2 fix: the example is the note box's placeholder; the kit's Field passe
 test("U3.2 fix: the drawn Paste is a named button of at least 44 x 44 pt; the iPhone paste button's box never cuts it", () => {
   const sheet = fileText("features/capture/CaptureSheet.tsx");
   const drawn = sheet.slice(sheet.indexOf("function PasteText("), sheet.indexOf("const setupName ="));
-  assert.match(drawn, /<Pressable\s+accessibilityRole="button"\s+accessibilityLabel=\{title\}/);
+  assert.match(drawn, /<PressableScale\s+accessibilityRole="button"\s+accessibilityLabel=\{title\}/);
   assert.match(drawn, /minHeight: glove \? metrics\.gloveTarget : 44,\s*minWidth: 44,/);
   // The system button: no fixed width; its box comes from pasteButtonBox with the window's font scale.
   assert.match(

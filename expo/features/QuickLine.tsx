@@ -8,7 +8,7 @@
  */
 import React, { useState } from "react";
 import { Text, View } from "react-native";
-import { Pressable } from "./Pressable";
+import { PressableScale } from "../components/ui/PressableScale";
 import { useTheme } from "../components/ui";
 import { lineFor, typeScale, type Tone, type TypeSize } from "../constants/theme";
 import { Highlighted } from "./CaseChecklist";
@@ -66,7 +66,7 @@ export function QuickLine({
         </View>
       ) : null}
       {long ? (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           aria-expanded={open}
@@ -92,7 +92,7 @@ export function QuickLine({
           >
             {open ? "Less" : "More"}
           </Text>
-        </Pressable>
+        </PressableScale>
       ) : null}
     </View>
   );

@@ -11,7 +11,7 @@
  */
 import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { View, useWindowDimensions } from "react-native";
-import { Pressable } from "./Pressable";
+import { PressableScale } from "../components/ui/PressableScale";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Row, Txt, useGlove, useTheme } from "../components/ui";
 import { Icon, type IconName } from "../components/ui/Icon";
@@ -674,20 +674,19 @@ function BasisLine({ basis }: { basis: string }) {
     );
   return (
     <View style={{ gap: 2 }}>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
         accessibilityLabel={`${short}. Sources`}
         accessibilityHint={open ? "Hides the sources" : "Shows the sources"}
         onPress={() => setOpen(!open)}
-        style={({ pressed }) => ({
+        style={{
           flexDirection: stacked ? "column" : "row",
           alignItems: stacked ? "flex-start" : "center",
           gap: 8,
           minHeight: 44,
-          opacity: pressed ? 0.75 : 1,
-        })}
+        }}
       >
         {/* S-249: iOS never shrinks a row's child by default, so a wrapped line pushed ⓘ out of the card. */}
         <View style={{ flexShrink: 1, minWidth: 0, maxWidth: "100%" }}>
@@ -698,7 +697,7 @@ function BasisLine({ basis }: { basis: string }) {
         <View style={{ flexShrink: 0 }}>
           <Icon name="info" size={16} color={t.muted} scale={stacked ? fontScale : 1} />
         </View>
-      </Pressable>
+      </PressableScale>
       {open ? (
         <Txt muted role="secondary">
           {more}

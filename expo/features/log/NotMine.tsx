@@ -5,7 +5,7 @@
 import React, { useEffect } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useIsFocused } from "expo-router";
-import { Button, RowGroup, ScreenFooter, Toast, Txt } from "../../components/ui";
+import { Button, MessageFooter, MotionLeave, RowGroup, Toast, Txt } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { usePagedCount } from "../../components/ui/usePagedCount";
 import { rules } from "../../content/acgme/rules";
@@ -55,9 +55,8 @@ export function NotMineUndo({ pinned, or = false }: { pinned?: boolean; or?: boo
   const whole = `${said} ${more}`;
   const line = large ? (failed ? "Not saved. Try again." : said) : failed || whole;
   const fit = useToastFit(line, ids.length ? "Undo" : undefined, !!failed || stays, or);
-  if (!inFront || !(failed || ids.length)) return null;
   const undo = ids.length ? () => void bringBack(stays) : undefined;
-  const toasts = large || or ? (
+  const toasts = !inFront || !(failed || ids.length) ? null : large || or ? (
     <Toast key={ids.at(-1)} message={line} spoken={failed || whole} onUndo={undo} onClose={failed || stays ? () => closeNotMine("both") : undefined} maxScale={fit} />
   ) : (
     <>
@@ -65,7 +64,9 @@ export function NotMineUndo({ pinned, or = false }: { pinned?: boolean; or?: boo
       {undo ? <Toast key={ids.at(-1)} message={whole} onUndo={undo} onClose={stays ? () => closeNotMine("undo") : undefined} /> : null}
     </>
   );
-  return pinned ? <ScreenFooter>{toasts}</ScreenFooter> : toasts;
+  if (pinned) return <MessageFooter>{toasts}</MessageFooter>;
+  // Beside the case's own message on the OR tab it goes at once, so two are never there over the Crisis row (D-74).
+  return or ? toasts : <MotionLeave>{toasts}</MotionLeave>;
 }
 
 /** The cases the batch under it logs, three at first; its button counts them all. S-242: named as everywhere, and with the

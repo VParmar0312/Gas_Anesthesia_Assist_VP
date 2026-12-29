@@ -157,7 +157,7 @@ test("C3.1: an installed engine draws with its own parts, and a StaticScope belo
   for (const which of ["legacy", "reanimated"] as const) {
     const p = phone(which, false);
     assert.equal(p.engine.name, which);
-    const el = p.h(p.kit.MotionPress, { onPress: () => {} }, p.h(p.kit.MotionInk, { color: "red" }, "Ink"));
+    const el = p.h(p.load("components/ui/PressableScale").PressableScale, { onPress: () => {} }, p.h(p.kit.MotionInk, { color: "red" }, "Ink"));
     assert.ok(animated(await p.draw("MotionFold", {}, el)).length >= (which === "legacy" ? 1 : 3), which);
     const still = await p.draw("MotionFold", {}, "x").then(() => p.render(p.h(p.StaticScope, null, p.h(p.kit.MotionFold, {}, el))));
     assert.deepEqual(animated(still), []);
@@ -168,11 +168,13 @@ test("C3.1: an installed engine draws with its own parts, and a StaticScope belo
 
 test("C3.1: a press dims to 0.75 on the one pressable element, at once with no engine; a disabled one keeps its dim", async () => {
   const p = phone("none", false);
-  const [node] = await p.draw("MotionPress", { onPress: () => {}, accessibilityRole: "button", style: { padding: 4 } }, "Go");
+  const press = (props: Record<string, unknown>) => p.draw("MotionFold", {}, p.h(p.load("components/ui/PressableScale").PressableScale, props, "Go")).then((tree) => tree.filter((n) => n.type === "Pressable"));
+  const [node, ...more] = await press({ onPress: () => {}, accessibilityRole: "button", style: { padding: 4 } });
+  assert.equal(more.length, 0);
   assert.equal(node.type, "Pressable");
   assert.equal(node.props.accessibilityRole, "button");
   assert.deepEqual([flat(node.props.style).opacity, flat(node.props.pressedStyle).opacity, flat(node.props.style).padding], [1, 0.75, 4]);
-  const [off] = await p.draw("MotionPress", { disabled: true }, "Go");
+  const [off] = await press({ disabled: true });
   assert.equal(flat(off.props.style).opacity, 0.5);
   p.close();
 });

@@ -1,7 +1,7 @@
 import React, { type ComponentRef, useCallback, useRef, useSyncExternalStore } from "react";
 import { Platform, type TextInput, useWindowDimensions } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { AsyncButton, Button, Field, Toast, Txt } from "../../components/ui";
+import { AsyncButton, Button, Field, MotionLeave, Toast, Txt } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { afterLog } from "../../services/afterLog";
 import { addPreference, PREF_HINT, takenOut } from "../../services/attendingNotes";
@@ -28,16 +28,17 @@ export function AskAfterLog({ caseId, where, say }: { caseId?: string; where?: "
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   const web = Platform.OS === "web";
   useFocusEffect(useCallback(() => (asked ? () => afterLog.leave(asked) : undefined), [asked]));
-  if (!ask || (where && (where === "page") !== large)) return null;
+  const here = ask && !(where && (where === "page") !== large) ? ask : null;
   // C2.4: drawn on the page itself, it covers nothing and has no time, so it has its cross.
-  if (ask.said) return <Toast inPage message={ask.said} onClose={() => afterLog.leave(ask.caseId)} />;
-  const { text } = ask;
-  const attending = row ? row.attending.trim() : ask.attending;
+  if (!here || here.said)
+    return <MotionLeave>{here?.said ? <Toast inPage message={here.said} onClose={() => afterLog.leave(here.caseId)} /> : null}</MotionLeave>;
+  const { text } = here;
+  const attending = row ? row.attending.trim() : here.attending;
   if (!attending) return null;
   return (
     <>
       <Button plain title={`Anything ${attending} prefers?`} hint="Opens one field" onPress={() => afterLog.change({ open: true })} />
-      {ask.open ? (
+      {here.open ? (
         <CaseEditorSheet
           title="What they prefer"
           dirty={!!text.trim()}

@@ -1,6 +1,7 @@
 import { useState, type PropsWithChildren } from "react";
 import { Animated, PanResponder, Text, View } from "react-native";
 import { useTheme } from "../ui";
+import { easing } from "../ui/easing";
 import { useMotionEngine } from "../ui/StaticScope";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { SWIPE_THRESHOLD, swipeResult, wantsSwipe } from "./model";
@@ -41,6 +42,7 @@ export function SwipeRow({
     Animated.timing(x, {
       toValue: 0,
       duration: reduced ? 0 : 160,
+      easing: easing("move"),
       useNativeDriver: false,
     }).start();
   // Made on each render, so it always holds the current actions (rows re-render rarely, never during a drag).

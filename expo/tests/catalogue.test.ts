@@ -10,13 +10,17 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 // Layout plumbing, hooks and helpers are not components to show on their own.
 // BarBack is the bar's Back, which Screen draws on this page too (S-667). Answers is Choice's `answers` variant (C2.2),
 // asserted below in the two states it has that no other control has. C2.5 (T-C2.5), table procedure: SystemItems is the same
-// bar's items on an iPhone, which Screen draws on this page too.
-const NOT_SHOWN = new Set(["Screen", "ScrollView", "BarBack", "SystemItems", "Answers", "ScreenFooter", "Txt", "CitationPanel"]);
+// bar's items on an iPhone, which Screen draws on this page too. C3.2 (T-C3.2), table procedure: Pressable (S-443: moved into the
+// kit's folder, unchanged) is the bare touch under PressableScale, which is shown; MessageFooter is ScreenFooter for a message,
+// whose fade MotionLeave shows.
+const NOT_SHOWN = new Set(["Screen", "ScrollView", "BarBack", "SystemItems", "Answers", "ScreenFooter", "MessageFooter", "Pressable", "Txt", "CitationPanel"]);
 
 test("every exported UI component appears in the catalogue", () => {
   // C3.1: the named motions are one section of the page, in a file of its own.
   assert.match(read("app/catalogue.tsx"), /<Accordion title="Named motions">\s*<MotionCatalogue \/>/);
-  const page = read("app/catalogue.tsx") + read("features/dev/MotionCatalogue.tsx");
+  // C3.2: the touch language is another.
+  assert.match(read("app/catalogue.tsx"), /<Accordion title="Touch">\s*<TouchCatalogue \/>/);
+  const page = read("app/catalogue.tsx") + read("features/dev/MotionCatalogue.tsx") + read("features/dev/TouchCatalogue.tsx");
   const exported = [
     ...FEATURES.kit,
     "components/ui/clinical.tsx",

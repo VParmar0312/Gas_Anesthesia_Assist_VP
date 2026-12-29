@@ -15,9 +15,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { metrics, motionCurves, motionSprings, type MotionCurve, typeScale } from "../../constants/theme";
-import { Pressable } from "../../features/Pressable";
 import { SWIPE_THRESHOLD } from "../flow/model";
 import { swipeTone } from "../flow/SwipeRow";
+import { Pressable } from "../ui/Pressable";
 import { useTheme } from "../ui/theme";
 import type { FoldProps, InkProps, MotionBy, MotionDraw, MotionEngine, MoverProps, SwipeProps } from "../ui/Motion";
 import { useReducedMotion } from "../ui/useReducedMotion";

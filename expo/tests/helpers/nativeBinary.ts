@@ -206,6 +206,7 @@ export function nativeBinary({ present, os = "ios", version = "26.2", given = {}
     setValue(v: number) {
       this.value = v;
     }
+    stopAnimation() {}
     interpolate() {
       return this;
     }
@@ -233,6 +234,8 @@ export function nativeBinary({ present, os = "ios", version = "26.2", given = {}
         children: typeof children === "function" ? children({ pressed: false }) : children,
       });
     },
+    // C3.2: every timing names its curve; a curve is its own points.
+    Easing: { linear: "linear", bezier: (...points: number[]) => points.join() },
     Animated: animatedOf({
       Value,
       timing: () => settle,

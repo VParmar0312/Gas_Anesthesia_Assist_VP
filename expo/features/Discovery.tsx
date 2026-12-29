@@ -7,7 +7,7 @@ import { StaticScope } from "../components/ui/StaticScope";
 import { usePagedCount } from "../components/ui/usePagedCount";
 import { View, TextInput, useWindowDimensions } from "react-native";
 import { ScrollView } from "../components/ui/ScrollView";
-import { Pressable } from "./Pressable";
+import { PressableScale } from "../components/ui/PressableScale";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { Icon } from "../components/ui/Icon";
 import { caret, placeholderProps, useSearchWell } from "../components/ui/useSearchWell";
@@ -71,6 +71,7 @@ import {
   Grid,
   Tile,
   PanelRows,
+  RowBleed,
 } from "../components/ui/clinical";
 import { appstoreRoutes as screenRoutes } from "../content/appstore/library";
 import { calculatorViewEntry, calculatorViewHref, calculatorViewOf, listedViews, viewId } from "../content/toolGroups";
@@ -142,11 +143,12 @@ export function EntryRow({
       entry.kind === "drug" ? categoryIcon(entry.summary, "pill") : (icons[entry.kind] ?? "book");
   const stacked = stackedRow(fontScale);
   const nested = useContext(OnSurface);
+  const bleed = useContext(RowBleed);
   // S-731: a word too long even for that draws its line a little smaller. The page's sides take 40, its panel's 32 or its own 37.
   const room = usePageWidth() - (flat ? 72 : 77);
   const fit = (text: string, size: number) => (stacked ? titleFitCap(text, room, size) : undefined);
   const row = (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       // B-25: named by its visible text (kind unless hidden, title, summary) so the spoken name contains what is on screen.
       onPress={() => {
@@ -155,17 +157,20 @@ export function EntryRow({
         if (!locked) void recordRecent(entry.id).catch(() => {});
         router.push(entryRoute(entry));
       }}
+      scale={!flat}
+      highlight={flat ? bleed : undefined}
       // C1.2: the boxed row is a fill and no line in light and dark (the 4 pt tone bar went with the line: the row's icon
       // carries the tone); the line returns with the palette's edge (increased contrast, OR-dim).
       // C1.4 (S-854): inside a Card or a Panel (OnSurface) the boxed row is a step up, `raised` with the nested radius, as
-      // the Accordion's header is there: the surface on the surface had no bounds. Pressed stays the tone's fill.
-      style={({ pressed }) => ({
+      // the Accordion's header is there: the surface on the surface had no bounds. C3.2: it presses as a card does; a flat
+      // row's ground turns `raised` to the sides of its surface.
+      style={{
         ...(flat
-          ? { paddingVertical: 12, minHeight: 64, opacity: pressed ? 0.75 : 1 }
+          ? { paddingVertical: 12, minHeight: 64 }
           : {
               borderWidth: t.containerEdge,
               borderColor: t.line,
-              backgroundColor: pressed ? t.tones[tone].fill : nested ? t.raised : t.surface,
+              backgroundColor: nested ? t.raised : t.surface,
               borderRadius: nested ? nestedRadius(16) : radius.card,
               borderCurve: "continuous",
               padding: 16,
@@ -174,7 +179,7 @@ export function EntryRow({
         flexDirection: "row",
         alignItems: lines ? "flex-start" : "center",
         gap: 12,
-      })}
+      }}
     >
       {stacked ? null : <RowMark icon={icon} tone={tone} line={lines ? textRoles[hideKind ? "cardTitle" : "label"].lineHeight : undefined} />}
       <View style={{ flex: 1, gap: 4 }}>
@@ -208,7 +213,7 @@ export function EntryRow({
           <Icon name="chevron-right" color={tone === "slate" ? t.muted : t.tones[tone].ink} />
         </View>
       )}
-    </Pressable>
+    </PressableScale>
   );
   // C3.1: a row that opens a crisis page is static wherever it stands, "Crisis protocols" among the tools too.
   return <CrisisWay to={href ?? entryRoute(entry)}>{row}</CrisisWay>;
@@ -244,21 +249,21 @@ function CaseHit({
   const detailLines = resultLines(fontScale, expanded, SUMMARY_LINES);
   const stacked = stackedRow(fontScale);
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       onPress={onOpen ?? (() => setExpanded(!expanded))}
       accessibilityState={onOpen ? undefined : { expanded }}
+      highlight={useContext(RowBleed)}
       // U4.4 (S-088): a flat row in the results' grouped list, the same as a flat EntryRow (rule 2, no box of its own).
       // U4.4 fix: the "Your cases" label above the group names these rows, so a row has no overline of its own;
       // its title and detail are cut below AX1 while closed, with the icon at the top beside them.
-      style={({ pressed }) => ({
+      style={{
         paddingVertical: 12,
         minHeight: 64,
-        opacity: pressed ? 0.75 : 1,
         flexDirection: "row",
         alignItems: "flex-start",
         gap: 12,
-      })}
+      }}
     >
       {/* U4.4 (S-088, D-60): slate like every row, told apart by the Log tab's glyph, not a case setup's clipboard. */}
       {stacked ? null : <RowMark icon="notebook" tone={tone} line={textRoles.cardTitle.lineHeight} />}
@@ -277,7 +282,7 @@ function CaseHit({
           <Icon name="chevron-right" color={t.muted} />
         </View>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 /** One of the resident's cases that the search can match (B-30). */
@@ -791,7 +796,7 @@ function RowGroup({ children }: { children: React.ReactNode }) {
   const plain = stackedRow(fontScale);
   const slot = rowSlot(children);
   return (
-    <View style={plain ? undefined : { backgroundColor: t.surface, borderRadius: 22, paddingHorizontal: 16, borderWidth: t.containerEdge, borderColor: t.line }}>
+    <View style={plain ? undefined : { backgroundColor: t.surface, borderRadius: 22, paddingHorizontal: 16, borderWidth: t.containerEdge, borderColor: t.line, overflow: "hidden" }}>
       {/* C2.R (S-863 item 3): the hairline as the kit's RowGroup draws it: from the text of the group's rows (their icons'
           one slot and the gap, 12) to the surface's edge (its 16 pt side). */}
       <RowSlot.Provider value={slot}>
@@ -884,15 +889,14 @@ function WayRow({
   const detailLines = wayDetailLines(fontScale);
   return (
     <StaticScope>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         onPress={onPress}
-        style={({ pressed }) => ({
+        style={{
           minHeight: 44,
           paddingVertical: 12,
           gap: 4,
-          opacity: pressed ? 0.75 : 1,
-        })}
+        }}
       >
         <RowMark icon={icon} tone={tone} squareScale={fontScale} />
         <Txt role="cardTitle" maxScale={useWayCap(title)}>
@@ -903,7 +907,7 @@ function WayRow({
             {detail}
           </Txt>
         ) : null}
-      </Pressable>
+      </PressableScale>
     </StaticScope>
   );
 }
@@ -928,23 +932,23 @@ function ResultRow({ entry, query }: { entry: Entry; query: string }) {
 function ShowAllRow({ title, onPress }: { title: string; onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
+      highlight={useContext(RowBleed)}
+      style={{
         minHeight: 44,
         paddingVertical: 12,
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
-        opacity: pressed ? 0.75 : 1,
-      })}
+      }}
     >
       <View style={{ flex: 1 }}>
         <Txt size={17}>{title}</Txt>
       </View>
       <Icon name="chevron-right" color={t.muted} />
-    </Pressable>
+    </PressableScale>
   );
 }
 /**
@@ -967,17 +971,17 @@ function ShortcutRow({
   const { fontScale } = useWindowDimensions();
   const stacked = stackedRow(fontScale);
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
+      highlight={useContext(RowBleed)}
+      style={{
         minHeight: 44,
         paddingVertical: 12,
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
-        opacity: pressed ? 0.75 : 1,
-      })}
+      }}
     >
       {stacked ? null : <RowMark icon={icon} tone="slate" />}
       <View style={{ flex: 1, gap: 4 }}>
@@ -990,7 +994,7 @@ function ShortcutRow({
         </Txt>
       </View>
       {stacked ? null : <Icon name="chevron-right" color={t.muted} />}
-    </Pressable>
+    </PressableScale>
   );
 }
 /** The Library field's input, for the screen that focuses it (U4.4: Library opened from Today's search bar). */
@@ -1046,7 +1050,7 @@ function LibrarySearchField({
       />
       {/* U4.4 (S-088): clears the text and keeps the field focused; shown only while there is text. */}
       {value ? (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Clear search"
           hitSlop={4}
@@ -1054,17 +1058,16 @@ function LibrarySearchField({
             onChange("");
             inputRef.current?.focus();
           }}
-          style={({ pressed }) => ({
+          style={{
             width: 44,
             height: 44,
             marginRight: -12,
             alignItems: "center",
             justifyContent: "center",
-            opacity: pressed ? 0.6 : 1,
-          })}
+          }}
         >
           <Icon name="close" />
-        </Pressable>
+        </PressableScale>
       ) : null}
     </View>
   );
