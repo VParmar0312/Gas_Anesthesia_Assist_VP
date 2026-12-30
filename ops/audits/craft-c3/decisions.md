@@ -110,9 +110,9 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - What is typed and not sent, or half chosen, in the log sheet is held in memory by case and question for half an hour of the same
   day (`content/answerHold.ts`). Close, the escape gesture and Android's back ask; Crisis and the lock keep it; an erase and Discard
   forget it. The drawn sheets have no drag down and no scrim tap, so those two cannot ask.
-- Lead's ruling, after the reviewer: Crisis closes the keyboard, the field lost the focus and its unfinished words were saved as the
-  case's answer: half a name could become the ACGME attending. Now they are held, and are no answer until sent
-  (`features/useJustLeft.ts`). A tap elsewhere in the sheet still saves a valid answer, as Z-02b asks.
+- Lead's ruling, after the reviewer: Crisis closes the keyboard, the field lost the focus and by the code its unfinished words could be
+  saved as the case's answer. On the simulator (SE, base ae714b96, 3 tries on each engine) they were not saved but lost. Now they are
+  held, and are no answer until sent (`features/useJustLeft.ts`): 20 of 20 tries on both phones and engines. A tap elsewhere in the sheet still saves a valid answer, as Z-02b asks.
 - The discard question opens at its first line at every text size, and Keep editing goes back to the same place.
 - Left as they are, for the owner to overrule: Log case after the last row on the SE; Quick Log's counting lines staying over the
   keyboard (about 130 pt of form left on the SE).
