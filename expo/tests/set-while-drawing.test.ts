@@ -404,7 +404,6 @@ const SAFE: Record<string, [elsewhere: number, why: string]> = {
   "features/capture/CaptureSheet.tsx setText": [3, "change() always draws the page, with its new lists"],
   "features/log/LogLists.tsx setAll": [1, "the button gives the other of the two, and the reset asks the state itself"],
   "features/log/QuickLog.tsx setSettled": [1, "the reset asks the state itself, so an old one is set again before it is shown"],
-  "features/log/useWrapOpen.ts setOpenFor": [1, "a new object each time, with the link it belongs to"],
 };
 
 test("S-880: no setter called while drawing is also called from elsewhere, but those known to be safe", () => {

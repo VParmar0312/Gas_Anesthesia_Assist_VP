@@ -7,7 +7,7 @@
  * checklists ask once per case, in one line, "Only this case" or "Also update <list>" (content/caseListEdits.ts).
  * Ticks always belong to the case.
  * U2.4 (S-078): a section finished by a tick stays open for metrics.motion.foldDelayMs, then folds (at once with Reduce
- * Motion), and plays the sectionComplete haptic; a case Capture just built assembles its sections once.
+ * Motion), and plays the sectionComplete haptic.
  */
 import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform, View, useWindowDimensions } from "react-native";
@@ -32,7 +32,6 @@ import {
 } from "../content/caseListEdits";
 import type { MyChecklist } from "../content/myChecklists";
 import {
-  Assemble,
   ChecklistSection,
   SwipeRow,
   TodoItem,
@@ -74,8 +73,6 @@ import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { metrics, space } from "../constants/theme";
 import { feel } from "../services/haptics";
 import {
-  clearJustCaptured,
-  isJustCaptured,
   lineKeys,
   sectionsCompleted,
 } from "./caseMotion";
@@ -221,10 +218,6 @@ export function CaseSections({
     setOpened((o) => ({ ...o, [x]: v }));
     if (!v) setHolding((h) => h.filter((y) => y !== x));
   };
-  // U2.4: a case Capture just built assembles once, on this first show; never again. Each section asks for the mark as it is
-  // first drawn, and this clears it once those are up: one that comes later or comes back finds none (C3.3).
-  const assembles = () => isJustCaptured(c.id);
-  useEffect(() => clearJustCaptured(c.id), [c.id]);
   // S-052 (owner, run 137): Edit list shows Edit and Delete on every item of a section, ticked or not; holding a
   // tickable item opens its edit directly. Every action is reachable by a tap (B-10).
   const [editingList, setEditingList] = useState<string | null>(null);
@@ -435,8 +428,8 @@ export function CaseSections({
         </Txt>
       ) : null}
       {home ? null : undoLine}
-      {groups.map((g, index) => (
-        <Assemble key={g.section} when={assembles} index={index}>
+      {groups.map((g) => (
+        <React.Fragment key={g.section}>
           <ChecklistSection
             title={g.title}
             icon={ICON[g.section]}
@@ -608,7 +601,7 @@ export function CaseSections({
             ) : null}
           </ChecklistSection>
           {!inHome && home?.section === g.section ? undoLine : null}
-        </Assemble>
+        </React.Fragment>
       ))}
     </>
   );

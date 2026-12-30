@@ -2,7 +2,6 @@ import React, { useEffect, useLayoutEffect, useRef, useState, type PropsWithChil
 import { Animated, Platform, type ViewStyle } from "react-native";
 import { Icon } from "../ui/Icon";
 import { easing } from "../ui/easing";
-import { MotionAssemble } from "../ui/Motion";
 import { useMotionEngine } from "../ui/StaticScope";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { metrics } from "../../constants/theme";
@@ -100,16 +99,4 @@ export function FloatTravel({ f, room, across, style, children }: PropsWithChild
     }).start();
   }, [f, room, across, reduced, away]);
   return <Animated.View style={[style, { transform: [across ? { translateX: away } : { translateY: away }] }]}>{children}</Animated.View>;
-}
-
-/**
- * A case built from Capture assembles once: each section rises 6 pt and fades in, 60 ms after the one before it and never more
- * than 300 ms late (the kit's Assemble, C3.3). Off, the children are drawn as they are, with no wrapper, so the page's layout
- * is the same. The one motion round lines that hold doses, by the lead's ruling: it plays once, and no number changes in it.
- * `when` is asked as each section is first drawn and never again: the case's mark is cleared after the first show, so a section
- * that comes later, or leaves and comes back, is simply there.
- */
-export function Assemble({ when, index, children }: PropsWithChildren<{ when: () => boolean; index: number }>) {
-  const [on] = useState(when);
-  return <MotionAssemble on={on} index={index}>{children}</MotionAssemble>;
 }

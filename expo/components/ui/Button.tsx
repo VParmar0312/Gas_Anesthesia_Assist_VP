@@ -85,7 +85,8 @@ export function Button({
   capText?: boolean;
   /**
    * U3.3 fix: a borderless text button in the action colour (an iOS text button), for a second action under the one
-   * filled primary in a footer ("Log and file now" under "Log case"). Keeps the 48 pt target; not used with danger.
+   * filled primary in a footer ("Log and file now" under "Log case"). Keeps the 48 pt target. S-888 (78): with danger it is the
+   * same in the danger colour: Discard, which stands beside Crisis, and only Crisis is to look like Crisis.
    */
   plain?: boolean;
   /**
@@ -304,6 +305,7 @@ export function Button({
           // U4.6 fix 7 (typography): a chip's label of several words is left-aligned, so when it wraps its lines break
           // between words and start at one edge. One word (an ASA class) stays centred in its 48 pt chip.
           textAlign: wrap && /\s/.test(title) ? "left" : "center",
+          ...(plain && danger ? { color: t.danger } : null),
         }}
       >
         {title}

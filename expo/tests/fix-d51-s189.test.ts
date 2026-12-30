@@ -251,7 +251,8 @@ test("S-185: LogTodayButton logs only the split's ids, with its keep, and opens 
   assert.match(src, /\{groups\.today\.length >= min \? batch\(groups\.today, "today"\) : null\} \{groups\.earlier\.length \? batch\(groups\.earlier, "earlier"\) : null\}/);
   // A Log tab already mounted opens its wrap-up again for a new wrap value (WrapUp.tsx).
   const wrap = flat(fileText("features/log/WrapUp.tsx"));
-  assert.match(wrap, /const open = openFor\.wrap === wrap \? openFor\.open : !!wrap/);
+  // C3.6c (T-C3.6), table procedure: was a state that followed the parameter. Every arrival opens the holder (S-183 runs it).
+  assert.match(wrap, /useWrapOpen\(start\);/);
 });
 
 test("S-190: the weekly chart speaks full day names; the drawn letters stay", () => {

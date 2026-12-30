@@ -1,22 +1,17 @@
 /**
  * U2.4 (S-078): motion on the case page. The tokens, which tick finishes a section (it folds after foldDelayMs and is
- * felt), the one-shot that assembles a captured case once, and the rules every new animation keeps: a Reduce Motion
- * path, nothing looping, no percentage height, no Reanimated. Synthetic checklist items only.
+ * felt), a case just built that stands whole at once, and the rules every new animation keeps: a Reduce Motion path,
+ * nothing looping, no percentage height, no Reanimated. Synthetic checklist items only.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { metrics } from "../constants/theme";
-import {
-  JUST_CAPTURED_TTL_MS,
-  clearJustCaptured,
-  isJustCaptured,
-  markJustCaptured,
-  sectionsCompleted,
-} from "../features/caseMotion";
+import * as caseMotion from "../features/caseMotion";
 import type { CaseItem } from "../content/caseWorkspace";
 
+const { sectionsCompleted } = caseMotion;
 const root = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
@@ -62,25 +57,15 @@ test("U2.4: a tick that fills its section finishes it; other changes do not", ()
   assert.deepEqual(sectionsCompleted(done, [done[0], { ...done[1], done: true }], "full"), ["room"]);
 });
 
-test("U2.4: a captured case assembles on its first show only", () => {
-  // C3.3 (T-C3.3), table procedure: assembleDelay's three lines went with it. The wait of each section, and its cap of 300 ms,
-  // is the kit's: tests/tick-fold-c33.test.ts reads it from the drawn motion under both engines.
-  assert.equal(isJustCaptured("case-synthetic-1"), false);
-  markJustCaptured("case-synthetic-1");
-  assert.equal(isJustCaptured("case-synthetic-2"), false);
-  assert.equal(isJustCaptured("case-synthetic-1"), true);
-  assert.equal(isJustCaptured("case-synthetic-1"), true, "reading twice in one mount is safe");
-  clearJustCaptured("case-synthetic-2");
-  assert.equal(isJustCaptured("case-synthetic-1"), true, "clearing another case leaves this one");
-  clearJustCaptured("case-synthetic-1");
-  assert.equal(isJustCaptured("case-synthetic-1"), false, "a later show does not assemble again");
-  const page = read("features/CaseSections.tsx");
-  // C3.3 (T-C3.3), table procedure: was one answer kept for the whole visit (`const [assemble] = useState(...)`), so a section that
-  // left and came back assembled again. Each asks as it is first drawn; tests/tick-fold-c33.test.ts draws one that comes back.
-  assert.match(page, /const assembles = \(\) => isJustCaptured\(c\.id\);\s*useEffect\(\(\) => clearJustCaptured\(c\.id\), \[c\.id\]\);/);
-  assert.match(page, /<Assemble key=\{g\.section\} when=\{assembles\} index=\{index\}>/);
-  const capture = read("features/capture/CaptureSheet.tsx");
-  assert.match(capture, /if \(items\.length === 1\) markJustCaptured\(items\[0\]\.id\);/);
+// C3.6c (T-C3.6, S-888 item 31), table procedure: was "a captured case assembles on its first show only" and S-136's three tests of
+// the mark that Capture left for it (it lapsed after 5 s, was one case's alone, and was read once). The rise was over before the
+// sheet had uncovered the page, so it is taken out with its mark: no page can now move for a mark left behind by a crisis detour.
+test("S-888 (31), S-136: a case Capture just built stands whole at once: no mark is left for its page, and nothing moves its sections", () => {
+  assert.deepEqual(Object.keys(caseMotion).sort(), ["lineKeys", "sectionsCompleted"], "nothing is kept between Capture and the page");
+  for (const f of ["features/capture/CaptureSheet.tsx", "features/CaseSections.tsx", "features/case/ChecklistHeading.tsx", "features/case/CasePage.tsx"])
+    assert.doesNotMatch(read(f), /JustCaptured|<(Motion)?(Assemble|Appear|Rise)\b/, f);
+  assert.match(read("features/CaseSections.tsx"), /\{groups\.map\(\(g\) => \(\s*<React\.Fragment key=\{g\.section\}>\s*<ChecklistSection\b/);
+  assert.match(read("features/capture/CaptureSheet.tsx"), /feel\("caseBuilt"\);/, "it is still felt");
 });
 
 test("U2.4: every animation in SectionMotion has a Reduce Motion path and reads the motion tokens", () => {
@@ -88,11 +73,9 @@ test("U2.4: every animation in SectionMotion has a Reduce Motion path and reads 
   const parts = src.split(/(?=export function )/).filter((p) => p.startsWith("export function"));
   const animated = parts.filter((p) => /Animated\.timing/.test(p));
   // C2.7 (T-C2.7), table procedure: was 3; the tube's float is the fourth, under the same rules below. C3.3 (T-C3.3), table
-  // procedure: was 4; Assemble is the kit's own motion, and nothing here times it a second time.
+  // procedure: was 4. C3.6c (T-C3.6), table procedure: the one part that timed nothing was Assemble, which is gone; none is left.
   assert.equal(animated.length, 3, "TurnChevron, RailFill, FloatTravel");
-  assert.deepEqual(parts.filter((p) => !animated.includes(p)).map((p) => p.replace(/\s+/g, " ").trim()), [
-    "export function Assemble({ when, index, children }: PropsWithChildren<{ when: () => boolean; index: number }>) { const [on] = useState(when); return <MotionAssemble on={on} index={index}>{children}</MotionAssemble>; }",
-  ]);
+  assert.deepEqual(parts.filter((p) => !animated.includes(p)), []);
   for (const p of animated) {
     const name = p.slice(16, p.indexOf("("));
     assert.match(p, /useReducedMotion\(\)/, name);
@@ -130,46 +113,4 @@ test("U2.4: a finished section folds after foldDelayMs (at once with Reduce Moti
   assert.match(page, /const hold = reduced\s*\?\s*\[\]/);
   assert.match(page, /setTimeout\([\s\S]*?metrics\.motion\.foldDelayMs,\s*\);\s*return \(\) => clearTimeout\(timer\);/);
   assert.match(page, /if \(!fold\) return;\s*feel\("sectionComplete"\);/);
-});
-
-// S-136: Capture marks the case as soon as it is stored but opens it only while its form is still in front. A mark
-// left behind by a detour (crisis) must not make that case assemble when it is opened minutes later. Times are passed
-// in; nothing here waits. Each test clears the slot, which the whole file shares.
-test("S-136: a mark older than JUST_CAPTURED_TTL_MS does not assemble, and stays lapsed", () => {
-  const t0 = 1_000_000;
-  assert.equal(JUST_CAPTURED_TTL_MS, 5000);
-  markJustCaptured("case-synthetic-3", t0);
-  assert.equal(isJustCaptured("case-synthetic-3", t0 + JUST_CAPTURED_TTL_MS + 1), false, "opened late: no assembly");
-  assert.equal(isJustCaptured("case-synthetic-3", t0), false, "the lapsed mark was dropped, not kept for later");
-  // The last instant inside the window still counts.
-  markJustCaptured("case-synthetic-3", t0);
-  assert.equal(isJustCaptured("case-synthetic-3", t0 + JUST_CAPTURED_TTL_MS), true);
-  clearJustCaptured("case-synthetic-3");
-  assert.equal(isJustCaptured("case-synthetic-3", t0), false);
-});
-
-test("S-136: another case neither consumes nor clears the mark", () => {
-  const t0 = 2_000_000;
-  markJustCaptured("case-synthetic-4", t0);
-  assert.equal(isJustCaptured("case-synthetic-5", t0 + 10), false, "an unrelated case page does not assemble");
-  clearJustCaptured("case-synthetic-5");
-  assert.equal(isJustCaptured("case-synthetic-4", t0 + 20), true, "the marked case still assembles");
-  clearJustCaptured("case-synthetic-4");
-  assert.equal(isJustCaptured("case-synthetic-4", t0 + 30), false);
-});
-
-test("S-136: the marked case assembles once inside the window; a second mark replaces the first", () => {
-  const t0 = 3_000_000;
-  markJustCaptured("case-synthetic-6", t0);
-  assert.equal(isJustCaptured("case-synthetic-6", t0 + 100), true);
-  assert.equal(isJustCaptured("case-synthetic-6", t0 + 100), true, "a valid read changes nothing");
-  clearJustCaptured("case-synthetic-6");
-  assert.equal(isJustCaptured("case-synthetic-6", t0 + 200), false, "a later show does not assemble again");
-  markJustCaptured("case-synthetic-6", t0);
-  markJustCaptured("case-synthetic-7", t0 + 4000);
-  assert.equal(isJustCaptured("case-synthetic-6", t0 + 4100), false, "one slot: the first mark is gone");
-  // The second mark carries its own time: still valid past the first one's window.
-  assert.equal(isJustCaptured("case-synthetic-7", t0 + JUST_CAPTURED_TTL_MS + 1000), true);
-  clearJustCaptured("case-synthetic-7");
-  assert.equal(isJustCaptured("case-synthetic-7", t0 + 4200), false);
 });

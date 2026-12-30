@@ -8,6 +8,7 @@ import { draftFromTemplate, quickRepeat, } from "../content/acgme/quickLog";
 import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import type { FilingState } from "../content/acgme/filingStatus";
 import { fileText, source } from "./helpers/source";
+import { firstRun } from "./helpers/sheetPages";
 
 const flat = (s: string) => s.replace(/\s+/g, " ");
 const between = (s: string, from: string, to: string) => {
@@ -28,19 +29,25 @@ test("S-173: Today and Preferences are not covered whole while locked, so their 
   assert.equal(coverScreen(["(tabs)", "today", "about"], true, false), false);
 });
 
-test("S-173: the first-run card and sheet draw nothing while Gas is locked", () => {
-  const sheet = flat(fileText("features/welcome/FirstRunSheet.tsx"));
-  assert.match(sheet, /import \{ GuardedModal, useLock \} from "\.\.\/AppLock";/);
-  assert.match(sheet, /const \{ locked \} = useLock\(\);/);
-  assert.match(sheet, /if \(locked \|\| !loaded \|\| !log\.loaded \|\| !showFirstRunSheet\(p, log\.data\)\) return null;/);
-  // The hook runs on every render (before the early return), and the locked return comes before both the card
-  // (if (!open)) and the sheet (<GuardedModal).
-  const hook = sheet.indexOf("const { locked } = useLock();");
-  const gate = sheet.indexOf("if (locked ||");
-  assert.ok(hook > 0 && hook < gate, "the hook comes before the return");
-  assert.ok(gate < sheet.indexOf("if (!open)"), "the card waits on the lock");
-  assert.ok(gate < sheet.indexOf("<GuardedModal"), "the sheet waits on the lock");
-  assert.equal((sheet.match(/return null;/g) ?? []).length, 1, "one early return, the locked one");
+// C3.6c (T-C3.6), table procedure: was one `return null` for the card and the sheet alike, read in the source. The sheet can be a page
+// of its own above the lock's cover, where nothing drawn would be a blank page: it carries the cover itself (GuardedSheet). Run here.
+test("S-173: nothing of the first-run card or of its sheet's form is drawn while Gas is locked", async (t) => {
+  for (const sheet of [true, false]) {
+    const p = await firstRun(t, { sheet });
+    const form = () => p.parts().filter((x) => ["Field", "Choice", "Button", "Card", "Txt"].includes(x.type)).map((x) => x.props.label ?? x.props.title ?? x.type);
+    assert.ok(p.has("Set up"));
+    await p.lock({ locked: true, hidden: false });
+    assert.deepEqual(form(), [], "the card");
+    await p.lock({ locked: false, hidden: false });
+    await p.tap("Set up");
+    await p.type("Main site", "Synthetic General");
+    await p.lock({ locked: true, hidden: false });
+    assert.deepEqual(form(), [], "the sheet and the card under it");
+    assert.ok(sheet ? p.nav.now().at(-1) === "/first-run" : true, "and it is still open");
+    await p.lock({ locked: false, hidden: false });
+    assert.equal(p.field("Main site")!.value, "Synthetic General");
+    await p.close();
+  }
 });
 
 test("S-173: Today's training card, which fills its Main site field from the stored site, is hidden while locked", () => {

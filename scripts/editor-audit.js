@@ -341,6 +341,148 @@ async function totalsSheet(browser) {
   return said.join("; ");
 }
 
+/**
+ * T-C3.6c, Wrap up as a browser draws it. K-23a: five cases over three days are logged in two taps and one for each question. An
+ * answer and a check are there after Crisis and Back, and Close and opening it again starts anew. Its address leads to Log.
+ */
+async function wrapUp(browser) {
+  const { page, errors, go, text } = await offlinePage(browser);
+  const day = (back) => {
+    const d = new Date();
+    d.setDate(d.getDate() - back);
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+  };
+  const seed = { ...sceneSeed("demo") };
+  const lists = storage.seed(seed);
+  const lap = lists.read("pages").find((c) => c.id === "case-demo-lap-chole");
+  const asks = [{ field: "asa", question: "ASA class?", options: [] }];
+  // Five that ask one thing each, on three days, and a sixth of today that owes nothing: it is logged only once it is checked.
+  const made = ["Synthetic one", "Synthetic two", "Synthetic three", "Synthetic four", "Synthetic five", "Synthetic six"].map((procedure, i) => ({ ...structuredClone(lap), id: `case-w-${i}`, asks: i < 5 ? asks : [], draft: { ...lap.draft, procedure, caseId: `G-2222${i + 2}`, date: day(i < 5 ? i % 3 : 0) } }));
+  lists.write("pages", made);
+  const had = lists.read("log").length;
+  await page.addInitScript((map) => {
+    if (sessionStorage.getItem("seeded")) return;
+    for (const [k, v] of Object.entries(map)) localStorage.setItem(k, v);
+    sessionStorage.setItem("seeded", "1");
+  }, seed);
+  await go("/log");
+  const dialog = page.getByRole("dialog");
+  let taps = 0;
+  const tap = async (at) => (taps++, await at.click());
+  const open = () => tap(page.getByRole("button", { name: /^Wrap up: 6 open cases/ }).filter({ visible: true }));
+  const three = (name) => dialog.getByRole("button", { name: `Synthetic ${name}: ASA class? 3`, exact: true });
+  const ready = (name) => dialog.getByRole("button", { name: new RegExp(`^Synthetic ${name}.*Ready to log`) });
+  const check = dialog.getByRole("checkbox", { name: /^Log Synthetic six/ });
+  await open();
+  await three("one").click();
+  await check.click();
+  await ready("one").waitFor();
+  await dialog.getByRole("button", { name: "Crisis", exact: true }).click();
+  await page.getByRole("button", { name: /Malignant hyperthermia/ }).filter({ visible: true }).first().waitFor();
+  assert.equal(await dialog.count(), 0, "T-C3.6c: Crisis stands over Wrap up");
+  // By the tab: a browser's own Back goes out of Gas from another tab's first page.
+  await page.getByRole("tab", { name: "Log", exact: true }).click();
+  await ready("one").waitFor();
+  assert.equal(await check.isChecked(), true, "T-C3.6c: the check is there after Crisis");
+  assert.equal(await dialog.getByRole("button", { name: "Log 2 cases", exact: true }).count(), 1);
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await dialog.getByRole("button", { name: "Discard", exact: true }).click();
+  await dialog.waitFor({ state: "hidden" });
+  taps = 0;
+  await open();
+  await three("one").waitFor();
+  assert.equal(await check.isChecked(), false, "T-C3.6c: Discard drops the check");
+  for (const name of ["one", "two", "three", "four", "five"]) {
+    await tap(three(name));
+    // As fast as a resident taps: a second tap that bounces right after a case has folded is held back (S-409).
+    await page.waitForTimeout(500);
+  }
+  // S-897: a Log the phone refuses says why at the top of the form, in view, over nothing; every answer stays.
+  const log5 = dialog.getByRole("button", { name: "Log 5 cases", exact: true });
+  const refused = await storage.refuseNextWrite(page, "pages");
+  await log5.click();
+  const why = dialog.getByText(/^This phone did not save/);
+  await why.waitFor();
+  await page.waitForTimeout(400);
+  assert.ok(await refused(), "the write of the Log was never refused");
+  const [bar, reason, foot] = await Promise.all([dialog.getByRole("button", { name: "Crisis", exact: true }), why, log5].map((l) => l.boundingBox()));
+  assert.ok(reason.y >= bar.y + bar.height && reason.y + reason.height <= foot.y, `S-897: the reason from ${reason.y} to ${reason.y + reason.height}, under the bar to ${bar.y + bar.height} and over Log from ${foot.y}`);
+  await tap(log5);
+  await dialog.waitFor({ state: "hidden" });
+  await page.getByText(/^Logged 5\. File them from Ready to file\./).filter({ visible: true }).first().waitFor();
+  const log = await rows(page, "log");
+  assert.equal(taps, 7, "K-23a: two taps and one for each question");
+  assert.equal(log.length, had + 5);
+  assert.deepEqual([log.filter((c) => /^Synthetic/.test(c.procedure)).map((c) => c.asa), log.some((c) => c.procedure === "Synthetic six")], [[3, 3, 3, 3, 3], false]);
+  // The addresses that are the iPhone's own pages.
+  await go("/wrap-up");
+  await page.waitForURL(/\/log$/);
+  await text("Labor epidural").waitFor();
+  assert.equal(await dialog.count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+  return `5 cases over 3 days logged in ${taps} taps, 5 of them answers`;
+}
+
+/**
+ * T-C3.6c, About your training: Skip, Crisis and Done; what is typed is there after Crisis, Escape keeps the card, and Skip takes it
+ * away. Its address leads to Today.
+ */
+async function firstRunSheet(browser) {
+  const { page, errors, go } = await offlinePage(browser);
+  const seed = { ...sceneSeed("demo") };
+  const lists = storage.seed(seed);
+  lists.write("log", lists.read("log").slice(0, 1).map((c) => ({ ...c, sample: true })));
+  lists.write("pages", []);
+  lists.write("filing", {});
+  const key = "gas:preferences:v1", prefs = JSON.parse(seed[key]);
+  for (const k of ["trainingAsked", "residencyStart", "residencyYears", "homeSite", "homeAttending"]) delete prefs.data[k];
+  seed[key] = JSON.stringify(prefs);
+  await page.addInitScript((map) => {
+    if (sessionStorage.getItem("seeded")) return;
+    for (const [k, v] of Object.entries(map)) localStorage.setItem(k, v);
+    sessionStorage.setItem("seeded", "1");
+  }, seed);
+  const stored = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).data, key);
+  const dialog = page.getByRole("dialog");
+  const button = (name) => dialog.getByRole("button", { name, exact: true });
+  const setUp = page.getByRole("button", { name: "Set up", exact: true }).filter({ visible: true });
+  const site = dialog.getByRole("textbox", { name: "Main site (optional)" });
+  await go("/today");
+  await setUp.click();
+  await site.fill("Main OR");
+  const bar = await Promise.all(["Skip", "Crisis"].map((name) => button(name).boundingBox()));
+  const done = await button("Done").boundingBox();
+  assert.ok(bar[0].x < bar[1].x && bar.every((b) => b.height >= 44 && b.y + b.height <= 96) && done.y + done.height <= 667, "Skip leads, Crisis is last in the bar and Done is whole");
+  await button("Crisis").click();
+  await page.getByRole("button", { name: /Malignant hyperthermia/ }).filter({ visible: true }).first().waitFor();
+  assert.equal(await dialog.count(), 0, "T-C3.6c: Crisis stands over About your training");
+  await page.getByRole("tab", { name: "Today", exact: true }).click();
+  await site.waitFor();
+  assert.equal(await site.inputValue(), "Main OR", "T-C3.6c: the site is there after Crisis");
+  assert.equal((await stored()).homeSite, undefined, "and is not kept before Done");
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await setUp.waitFor();
+  await setUp.click();
+  const four = button("Program length: 4 years");
+  await four.click();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await setUp.click();
+  assert.deepEqual([await site.inputValue(), await four.getAttribute("aria-pressed")], ["Main OR", "true"], "T-C3.6c: Escape only puts About your training away: the site and the length are there again");
+  await button("Done").click();
+  await dialog.waitFor({ state: "hidden" });
+  await setUp.waitFor({ state: "hidden" });
+  const kept = await stored();
+  assert.deepEqual([kept.homeSite, kept.trainingAsked], ["Main OR", true]);
+  await go("/first-run");
+  await page.waitForURL(/\/today$/);
+  assert.equal(await dialog.count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 /** T-C3.6a, the log sheet of a synthetic case: S-887 (what must be seen is seen before Log case) and S-892 (typed words). */
 async function logSheet(browser) {
   const ID = "case-demo-lap-chole";
@@ -500,6 +642,13 @@ async function logSheet(browser) {
   await dialog.getByText("Discard your changes?").waitFor();
   const bar = await Promise.all(["Keep editing", "Discard", "Crisis"].map((name) => dialog.getByRole("button", { name, exact: true }).boundingBox()));
   assert.ok(bar.every((b, i) => b.y + b.height <= 96 && (!i || b.x >= bar[i - 1].x + bar[i - 1].width)), "Keep editing, Discard and Crisis are one row");
+  // S-888 (78): Crisis is a pill and Discard is words alone, in the danger colour.
+  const looks = await Promise.all(["Discard", "Crisis"].map((name) => dialog.getByRole("button", { name, exact: true }).evaluate((el) => {
+    const s = getComputedStyle(el), words = [...el.querySelectorAll("*")].find((x) => !x.childElementCount && x.textContent);
+    return { pill: s.backgroundColor !== "rgba(0, 0, 0, 0)" || (parseFloat(s.borderTopWidth) > 0 && s.borderTopColor !== "rgba(0, 0, 0, 0)"), ink: getComputedStyle(words).color };
+  })));
+  assert.deepEqual(looks.map((x) => x.pill), [false, true], "S-888 (78): Discard looks like Crisis");
+  assert.equal(looks[0].ink, looks[1].ink, "S-888 (78): Discard is not in the danger colour");
   await dialog.getByRole("button", { name: "Keep editing", exact: true }).click();
   assert.equal(await field.inputValue(), "Attending Q", "S-892: Escape asked, and Keep editing has the words");
   await dialog.getByRole("button", { name: "Crisis", exact: true }).click();
@@ -644,6 +793,9 @@ async function shortcuts(browser) {
     console.log(`Log sheet (S-887, S-892): ${await logSheet(browser)}; typed words asked about, kept over Crisis, dropped by Discard`);
     console.log(`Starting totals (T-C3.6b): ${await totalsSheet(browser)}; its address leads to Log`);
     console.log(`A refused Save (S-897): ${await totalsRefused(browser)}`);
+    console.log(`Wrap up (T-C3.6c, K-23a): ${await wrapUp(browser)}; answers kept over Crisis; its address leads to Log`);
+    await firstRunSheet(browser);
+    console.log("About your training (T-C3.6c): typed site kept over Crisis, Escape keeps the card, the site and the length, Done keeps the site; its address leads to Today");
     await shortcuts(browser);
     console.log(
       "Today and Log: repeated template, repeat last and plain tab return in a single session",

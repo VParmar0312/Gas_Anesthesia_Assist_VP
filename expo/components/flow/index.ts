@@ -13,5 +13,5 @@ export { CaseCard } from "./CaseCard";
 export { QuestionCard } from "./QuestionCard";
 export { LogConfirmCard, StatusRow } from "./LogConfirmCard";
 export { SwipeRow } from "./SwipeRow";
-export { Assemble, FloatTravel, RailFill, TurnChevron } from "./SectionMotion";
+export { FloatTravel, RailFill, TurnChevron } from "./SectionMotion";
 export * from "./model";

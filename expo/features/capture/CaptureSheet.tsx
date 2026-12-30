@@ -42,7 +42,6 @@ import {
 import { yearByDate } from "../../content/acgme/graduation";
 import { uniqueCaseId } from "../../content/acgme/caseModel";
 import { feel } from "../../services/haptics";
-import { markJustCaptured } from "../caseMotion";
 import {
   addMyChecklist,
   caseStaff,
@@ -419,9 +418,8 @@ function CapturePage() {
       return [...items, ...current];
     });
     forgetNote();
-    // U2.4 (S-078): the case is built. Felt here; the one case opened next assembles its sections once.
+    // U2.4 (S-078): the case is built. Felt here.
     feel("caseBuilt");
-    if (items.length === 1) markJustCaptured(items[0].id);
     setText("");
     setSettled("");
     setDestination(

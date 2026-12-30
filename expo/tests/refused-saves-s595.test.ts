@@ -341,10 +341,11 @@ test("S-596: the first-run sheet, over Today's notice, says itself that Done was
   const a = await phone(t);
   await a.data.acgmeCaseStore.update(() => [row("G-7K3Q1", TODAY, { sample: true } as never)]);
   const s = screen("features/welcome/FirstRunSheet.tsx", a.data, {
-    "features/AppLock": { ...LOCK, GuardedModal: "GuardedModal" },
     "features/TrainingSetup": DRAWN,
     "features/case/undoDelete": undoDelete,
-    "react-native-safe-area-context": { SafeAreaView: "SafeAreaView" },
+    "content/shell": { nativeSheetOn: () => false },
+    "features/AppLock": LOCK,
+    "expo-router": { useRouter: () => ({ push() {} }), useIsFocused: () => true },
     "services/useServiceDay": { useLocalDay: () => TODAY },
     "components/ui/useReducedMotion": { useReducedMotion: () => true },
     "components/ui/Row": { ACCESSIBILITY_SCALE: 1.35 },
@@ -358,20 +359,24 @@ test("S-596: the first-run sheet, over Today's notice, says itself that Done was
   const tree = draw();
   assert.deepEqual(tree.filter((n) => n.type === "Notice" && n.props.error).map(textIn), [NOT_SAVED]);
   assert.equal(tree.find((n) => n.type === "Field" && /Main site/.test(n.props.label))!.props.value, "Main OR");
-  // At the accessibility text sizes it is in the form, which scrolls; in the pinned footer it pushed Done off the screen.
-  const inForm = (x: typeof tree) => textIn(x.find((n) => n.type === "ScrollView")).includes(NOT_SAVED);
-  assert.ok(!inForm(tree));
-  textSize.scale = 3.571;
+  // It is in the form, which scrolls; in the pinned footer it pushed Done off the screen at the accessibility text sizes.
+  // C3.6c (T-C3.6), table procedure: was read off a ScrollView and a footer of its own. What scrolls is what CaseEditorSheet holds, and
+  // its footer is `actions`; the reason stands first, and the sheet is told to go to it. S-897: at every size, where it was the large ones alone.
+  const editor = (x: typeof tree) => x.find((n) => n.type === "CaseEditorSheet")!.props;
   t.after(() => (textSize.scale = 1));
-  const large = draw();
-  assert.ok(inForm(large));
-  assert.equal(large.filter((n) => n.type === "Notice").length, 1);
-  textSize.scale = 1;
+  for (const scale of [3.571, 1]) {
+    textSize.scale = scale;
+    const now = draw();
+    assert.equal(now.filter((n) => n.type === "Notice").length, 1);
+    assert.equal(editor(now).shows, "refused 1");
+    assert.equal(textIn([editor(now).children].flat()[0]), NOT_SAVED, "first in the form");
+    assert.doesNotMatch(textIn(editor(now).actions), new RegExp(NOT_SAVED.slice(0, 20)), "and not in the footer");
+  }
   refuseAll(a.raw, false);
   press(tree, "Done");
   await settle();
   assert.equal(a.data.preferencesStore.snapshot().data.homeSite, "Main OR");
-  assert.deepEqual(draw(), []);
+  assert.deepEqual(draw().map((n) => n.type).filter((x) => x !== "Fragment"), []);
 });
 
 const draft = (text: string, more: Partial<OpenCapture> = {}): OpenCapture => ({ into: "", text, saving: false, ...more });

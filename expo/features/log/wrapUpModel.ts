@@ -287,6 +287,8 @@ export const wrapUpIncludable = (card: Pick<WrapCard, "id" | "questions">, ready
  * workspace case), with its log sheet open (`log=1`: CasePage opens LogFlow for a case not yet logged).
  */
 export const wrapUpFinishHref = (id: string) => ({ pathname: "/case/[id]" as const, params: { id, log: "1" as const } });
+/** The same as an address, for the sheet to hand to the page under it (content/sheetHold.ts `done`). */
+export const wrapUpFinishPath = (id: string): string => `/case/${encodeURIComponent(id)}?log=1`;
 
 /**
  * Fix pass 5: whether a card offers its case page: a question with no chip, a name that may not be listed, or (asking

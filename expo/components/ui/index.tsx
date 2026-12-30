@@ -92,7 +92,6 @@ export { StaticScope, useStaticScope } from "./StaticScope";
 export {
   MotionAdvance,
   MotionAppear,
-  MotionAssemble,
   MotionComplete,
   MotionFill,
   MotionFold,

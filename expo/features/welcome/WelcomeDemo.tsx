@@ -1,6 +1,6 @@
 /**
  * S-010 (packet 010; 03 §6 rule 1): the first thing a clean phone offers is the product working. One tap opens Capture
- * with a synthetic sample note typed in; Build makes the case page assemble from it, on the phone. The case it makes is
+ * with a synthetic sample note typed in; Build makes the case page from it, on the phone. The case it makes is
  * a sample (U3.7): never counted, never filed, dismissed from its case page, and gone once the first real case is
  * logged.
  */

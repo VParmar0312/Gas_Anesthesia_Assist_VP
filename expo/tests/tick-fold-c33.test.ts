@@ -1,12 +1,12 @@
 /**
- * C3.3 (T-C3.3, craft program §3.4): Tick, Fold, Complete and Assemble on the case checklist. In a browser, frame by frame and
+ * C3.3 (T-C3.3, craft program §3.4): Tick, Fold and Complete on the case checklist. In a browser, frame by frame and
  * looking for words over words: scripts/motion-check.js. Here, under both engines:
  * - a row keeps to its line, so a delete, a move or an undo plays no tick and no line stands where another was swiped to;
  * - a box at rest holds nothing that moves; its first change starts from the state it had;
  * - a ticked line dims by colour alone; its dose is never handed to a motion;
  * - a finished section shows its check in the count's own room for one hold, by one timer;
  * - with Reduce Motion each is its end state on the first draw;
- * - no fold of an app page glides; the assembling sections wait 300 ms at the most, and one that comes back is simply there.
+ * - no fold of an app page glides; a case just built stands whole, and a section that comes back is simply there.
  * Synthetic data only.
  */
 import { test, type TestContext } from "node:test";
@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { createElement, Fragment, useRef, useState, type ReactNode } from "react";
+import { createElement, useRef } from "react";
 import { AX1, contrastRatio, metrics, motionSprings, palettes } from "../constants/theme";
 import { newCase, type CaseItem, type GasCase } from "../content/caseWorkspace";
 import { lineKeys } from "../features/caseMotion";
@@ -26,7 +26,7 @@ import { appStores } from "./helpers/screen";
 import { fileText, ROOT } from "./helpers/source";
 import { underReact, until } from "./helpers/underReact";
 
-const { pressMs, settleMs, staggerMs, staggerCap, foldDelayMs, fillMs } = metrics.motion;
+const { pressMs, settleMs, foldDelayMs, fillMs } = metrics.motion;
 const ENGINES: Engine[] = ["legacy", "reanimated"];
 const code = (f: string) => fileText(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const light = palettes.light;
@@ -50,7 +50,7 @@ test("S-889 (1): a line's name stays with it when a line above it goes, comes ba
 });
 
 /** The checklist of a case under React itself, with rows that write down the line each of them draws and the ticks it sees. */
-async function checklist(t: TestContext, items: CaseItem[], { reduced = false, stage = "prep" as "prep" | "room", captured = false, kept = async () => {} } = {}) {
+async function checklist(t: TestContext, items: CaseItem[], { reduced = false, stage = "prep" as "prep" | "room", kept = async () => {} } = {}) {
   const { data } = appStores(t, new Disk());
   await Promise.all(data.allStores.map(({ store }) => store.load()));
   const first = { ...newCase("c1", row("G-7K3Q1", "2026-12-29"), "name", "synthetic", now), checklist: items };
@@ -74,17 +74,7 @@ async function checklist(t: TestContext, items: CaseItem[], { reduced = false, s
     return null;
   };
   names.TodoItem = Object.assign(Row, { part: "TodoItem" });
-  /** What each section is told as it is mounted, as the kit's own Assemble asks it. */
-  const asked: string[] = [];
-  names.Assemble = Object.assign(
-    ({ when, index, children }: { when: () => boolean; index: number; children: ReactNode }) => {
-      useState(() => void asked.push(`${index} ${when() ? "assembles" : "is there"}`));
-      return createElement(Fragment, null, children);
-    },
-    { part: "Assemble" },
-  );
   const motion = real("../features/caseMotion") as typeof import("../features/caseMotion");
-  if (captured) motion.markJustCaptured("c1");
   const p = await underReact(
     t, "features/CaseSections.tsx", data,
     (m) => function Page() {
@@ -106,7 +96,7 @@ async function checklist(t: TestContext, items: CaseItem[], { reduced = false, s
     await until(() => JSON.stringify(lines()) === JSON.stringify(want));
     assert.deepEqual(lines(), want);
   };
-  return { ...p, save, ticks, swapped, asked, lines, section, button, shows };
+  return { ...p, save, ticks, swapped, lines, section, button, shows };
 }
 
 test("S-889 (1): a delete, its undo and a move beside a ticked line play no tick, and no row is given another row's line", async (t) => {
@@ -388,62 +378,42 @@ test("C3.3: every fold of the checklist and of the kit takes its new place at on
   p.close();
 });
 
-// ------------------------------------------------------------------------------------------- Assemble
+// ------------------------------------------------------------------------------------------- a case just built
 
-test("C3.3: ten sections of a case Capture just built rise 6 pt, 60 ms apart and none more than 300 ms late; the bar comes with the first", async () => {
+// C3.6c (T-C3.6, S-888 item 31), table procedure: was "ten sections of a case Capture just built rise 6 pt, 60 ms apart and none more
+// than 300 ms late; the bar comes with the first". The rise was over before Capture's sheet had uncovered the page.
+test("S-888 (31): the head and the sections of a case are whole at their first draw, on both engines, and nothing goes anywhere", async () => {
   for (const which of ENGINES) {
     const p = phone(which, false);
-    const { Assemble } = p.load("components/flow/SectionMotion");
-    const ten = Array.from({ length: 10 }, (_, index) => p.h(Assemble, { key: index, when: () => true, index }, "Words"));
-    await p.show(p.h("Page", null, ...ten));
-    assert.deepEqual(p.moves.map((m) => m.delay ?? 0), [0, 60, 120, 180, 240, 300, 300, 300, 300, 300], which);
-    assert.ok(p.moves.every((m) => m.ms === settleMs && m.from === 0 && m.to === 1));
-    assert.equal((staggerCap - 1) * staggerMs + settleMs, 460, "all there");
-    p.moves.length = 0;
-    assert.deepEqual(animated(await p.show(p.h("Page", null, p.h(Assemble, { when: () => false, index: 3 }, "Words")))), [], "any other case: no wrapper");
-    // The head of the page: the bar rises with section one, for the case that was marked and for no other.
-    for (const [id, mine] of [["case-synthetic-9", true], ["case-synthetic-8", false]] as const) {
-      const q = phone(which, false);
-      const motion = q.load("features/caseMotion");
-      motion.markJustCaptured("case-synthetic-9");
-      const { ShownCase } = q.load("features/case/usePageState");
-      const head = q.load("features/case/ChecklistHeading").ChecklistHeading;
-      await q.show(q.h(ShownCase.Provider, { value: id }, q.h(head, { progress: { done: 0, total: 4 }, segments: [{ section: "room", done: 0, total: 4 }], filed: false })));
-      assert.deepEqual(q.moves.map((m) => [m.ms, m.delay ?? 0]), mine ? [[settleMs, 0]] : [], `${which}, ${id}`);
-      motion.clearJustCaptured("case-synthetic-9");
-      q.close();
-    }
+    const head = p.load("features/case/ChecklistHeading").ChecklistHeading;
+    const { ChecklistSection } = p.load("components/flow/ChecklistSection");
+    const ten = Array.from({ length: 10 }, (_, k) => p.h(ChecklistSection, { key: k, title: `Section ${k}`, done: 0, total: 1, open: false, onOpenChange() {} }, "Words"));
+    const drawn = await p.show(p.h("Page", null, p.h(head, { progress: { done: 0, total: 4 }, segments: [{ section: "room", done: 0, total: 4 }], filed: false }), ...ten));
+    assert.deepEqual(p.moves.filter((m) => m.from !== m.to || m.delay), [], `${which}: a closed section's chevron is asked to stay where it is`);
+    assert.deepEqual(drawn.filter((n) => { const o = flat(n.props.style).opacity; return typeof o === "number" && o < 1; }), [], `${which}: none is faint`);
+    for (let k = 0; k < 10; k++) assert.ok(wordsOf(drawn).includes(`Section ${k}`), `${which}: section ${k}`);
     p.close();
   }
 });
 
-test("C3.3: Assemble plays once: only the sections of the first show; one that leaves and comes back, or comes later, is simply there", async (t) => {
+// C3.6c, table procedure: was "Assemble plays once: ... one that leaves and comes back, or comes later, is simply there". Now none is
+// ever anything but there: a section is the page's own child, with no part of the kit round it, first shown, put back or new.
+test("C3.3, S-888 (31): a section that is first shown, leaves and comes back, or comes later is simply there", async (t) => {
   const air = { phase: "Airway", section: "airway" } as const;
-  const p = await checklist(t, [line("Alpha"), line("Bravo", air)], { stage: "room", captured: true });
-  assert.deepEqual(p.asked.splice(0), ["0 assembles", "1 assembles"]);
+  const p = await checklist(t, [line("Alpha"), line("Bravo", air)], { stage: "room" });
+  const titles = () => p.parts().filter((x) => x.type === "ChecklistSection").length;
+  /** Every part of the kit on the page: one that moves what it holds would be named here. */
+  const movers = () => p.parts().map((x) => x.type).filter((x) => /Assemble|Motion|Appear|Rise|Animated/.test(String(x)));
+  assert.deepEqual([titles(), movers()], [2, []]);
   await p.step("tap", () => p.part("TodoItem", (x) => x.text === "Alpha").onToggle());
   await p.shows(["Bravo"]);
-  assert.deepEqual(p.asked, [], "the one left is not mounted again");
   await p.step("tap", () => void p.save((c) => ({ ...c, checklist: c.checklist.map((i) => ({ ...i, done: false })) })));
-  await until(() => p.asked.length);
-  assert.deepEqual(p.asked.splice(0), ["0 is there"], "back in its place");
+  await until(() => titles() === 2);
+  assert.deepEqual([titles(), movers()], [2, []], "back in its place");
   await p.step("tap", () => void p.save((c) => ({ ...c, checklist: [...c.checklist, line("Charlie", { phase: "Drugs", section: "drugs" })] })));
-  await until(() => p.asked.length);
-  assert.match(p.asked.join(), /^\d is there$/, "one that was not there before");
+  await until(() => titles() === 3);
+  assert.deepEqual([titles(), movers()], [3, []], "one that was not there before");
   await p.close();
-  // The kit's own: it asks once, as it is mounted, and what it holds is never mounted again for another answer.
-  for (const which of ENGINES) {
-    const q = phone(which, false);
-    const { Assemble } = q.load("components/flow/SectionMotion");
-    let mark = true;
-    const page = (...ids: string[]) => q.show(q.h("Page", null, ...ids.map((id, index) => q.h(Assemble, { key: id, when: () => mark, index }, id))));
-    await page("a", "b");
-    assert.equal(q.moves.length, 2, which);
-    mark = false;
-    assert.equal(animated(await page("a", "b", "c")).length, 2, `${which}: the two keep their place, the third has no wrapper`);
-    assert.equal(q.moves.length, 2, `${which}: nothing plays again`);
-    q.close();
-  }
 });
 
 // ------------------------------------------------------------------------------------------- the tube's float

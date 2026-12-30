@@ -21,10 +21,12 @@ test("U3.3 fix (native feel): the drawn sheet's Cancel is a plain text button an
   assert.deepEqual([...bar.matchAll(/<Button\s+capText\s+title="(\w+)"/g)].map((m) => m[1]), ["Discard", "Crisis"]);
   assert.equal(bar.match(/<Button\b/g)?.length, 2);
   assert.equal(bar.match(/<PressableScale\b/g)?.length, 1);
-  // No bordered (subtle, non-danger) button is left in the bar: only Discard and Crisis are subtle, both danger.
-  const subtle = [...bar.matchAll(/<Button\b[\s\S]*?\/>/g)].map((m) => m[0]).filter((b) => /\bsubtle\b/.test(b));
-  assert.equal(subtle.length, 2);
-  for (const b of subtle) assert.match(b, /\bdanger\b/);
+  // No bordered (subtle, non-danger) button is left in the bar.
+  // C3.6c (T-C3.6, S-888 item 78), table procedure: was Discard and Crisis both subtle, the same red pill side by side. Crisis alone
+  // has a pill; Discard is words in the danger colour.
+  const buttons = [...bar.matchAll(/<Button\b[\s\S]*?\/>/g)].map((m) => m[0]);
+  for (const b of buttons) assert.match(b, /\bdanger\b/);
+  assert.deepEqual(buttons.map((b) => [/title="(\w+)"/.exec(b)![1], /\bsubtle\b/.test(b), /\bplain\b/.test(b)]), [["Discard", false, true], ["Crisis", true, false]]);
   // Crisis: on the drawn sheet (every platform, iOS included) subtle danger, as the stack bar's Crisis chip
   // (components/ui/index.tsx); on the native sheet it stays filled, the bar's only filled control (U2.2 fix,
   // editor-layout.test.ts).

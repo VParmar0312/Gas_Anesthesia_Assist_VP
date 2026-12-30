@@ -551,7 +551,7 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
     "features/StepsNotSaved.tsx": 1,
     "features/ToolPanel.tsx": 3,
     "features/capture/CaptureSheet.tsx": 1,
-    "features/welcome/FirstRunSheet.tsx": 2,
+    // C3.6c (T-C3.6), table procedure: was 2, Skip and the title in a bar of its own. It is CaseEditorSheet's bar now, counted there.
   };
   const have = Object.fromEntries(["app", "components", "features"].flatMap(under).filter((f) => VIEWER.test(code(f))).map((f) => [f, count(f)]));
   assert.deepEqual(have, want);

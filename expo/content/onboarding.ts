@@ -152,6 +152,9 @@ export function caYearStart(ca: 1 | 2 | 3, years: 3 | 4, today: string): string 
   const start = Number(academicYear(today).start.slice(0, 4));
   return `${start - (ca - 1) - (years === 4 ? 1 : 0)}-07-01`;
 }
+/** T-C3.6c: the chip a stored start came from, chosen when the sheet opens again; none for another day. */
+export const caYearOf = (start: string | undefined, years: 3 | 4, today: string): string =>
+  CA_YEARS.find((_, i) => caYearStart((i + 1) as 1 | 2 | 3, years, today) === start) ?? "";
 
 /**
  * U3.7 (S-083, review fix): a main site or usual attending typed in the first-run sheet or in Preferences, kept under

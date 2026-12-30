@@ -6,7 +6,6 @@ import {
   Icon,
   MotionAdvance,
   MotionAppear,
-  MotionAssemble,
   MotionComplete,
   MotionFill,
   MotionFold,
@@ -113,9 +112,6 @@ export function MotionCatalogue() {
       </MotionFold>
       <Txt>What a fold pushes is in its new place at once</Txt>
       <MotionComplete done={on} count={<Txt>2 of 3</Txt>} check={mark(t.text)} style={{ alignSelf: "flex-start" }} testID="motion-complete" />
-      <MotionAssemble key={`assemble-${plays}`} on index={2} testID="motion-assemble">
-        <Txt>Assemble</Txt>
-      </MotionAssemble>
       <MotionAdvance id={String(plays)} testID="motion-advance">
         <Txt>{`Advance: question ${plays + 1}`}</Txt>
       </MotionAdvance>

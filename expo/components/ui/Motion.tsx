@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useEffectEvent, useRef, useState, type ComponentType, type PropsWithChildren, type ReactNode } from "react";
+import React, { createContext, useContext, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ComponentType, type PropsWithChildren, type ReactNode } from "react";
 import { Text, View, type PressableProps, type StyleProp, type TextProps, type ViewProps, type ViewStyle } from "react-native";
 import { metrics, space, type MotionCurve, type MotionSpring, type TextRole } from "../../constants/theme";
 import type { SwipeRowProps } from "../flow/SwipeRow";
@@ -260,16 +260,11 @@ export function MotionComplete({ done, count, check, onHeld, style, testID }: { 
   );
 }
 
-/** Assemble: the sections of a case built from a capture, once: each rises 6 pt and fades in, one after another. */
-export function MotionAssemble({ on, index, children, testID }: PropsWithChildren<{ on: boolean; index: number; testID?: string }>) {
-  const { Mover } = useParts();
-  if (!on) return <>{children}</>;
-  return (
-    <Mover testID={testID} from={0} to={1} by={{ ...ENTER, delayMs: wait(index) }} draw={{ opacity: [0, 1], y: [6, 0] }}>
-      {children}
-    </Mover>
-  );
-}
+/**
+ * S-888 (45): how far down what holds an Advance is scrolled, for a sheet that goes to its top as the next thing comes
+ * (features/CaseEditorSheet.tsx). What leaves is drawn that much further up, so it goes from where it was seen.
+ */
+export const ScrolledBy = createContext<{ readonly current: number } | null>(null);
 
 type Turn = { id: string; n: number; node: ReactNode; old: { n: number; node: ReactNode } | null };
 /**
@@ -282,8 +277,11 @@ type Turn = { id: string; n: number; node: ReactNode; old: { n: number; node: Re
  * `leaves={false}`: the old one goes at once and the new one rises in 160 ms, for a change of size, where what stands under it
  * is in its new place at once and the old one would lie over it. `instant`: nothing is seen on the way (a screen reader, which
  * is moved to the new question).
+ *
+ * `onHere`: the thing of this `id` stands alone now, for words outside (the sheet's title) that change with it: told before
+ * anything of that is drawn when nothing leaves, else once the old one is gone.
  */
-export function MotionAdvance({ id, gap, leaves = true, instant: told = false, children, testID }: PropsWithChildren<{ id: string; gap?: number; leaves?: boolean; instant?: boolean; testID?: string }>) {
+export function MotionAdvance({ id, gap, leaves = true, instant: told = false, onHere, children, testID }: PropsWithChildren<{ id: string; gap?: number; leaves?: boolean; instant?: boolean; onHere?: (id: string) => void; testID?: string }>) {
   const { Mover } = useParts();
   const still = useInstant();
   const instant = still || told;
@@ -296,6 +294,18 @@ export function MotionAdvance({ id, gap, leaves = true, instant: told = false, c
   if (turn !== last) setLast(turn);
   const [dropped, setDropped] = useState(-1);
   const old = turn.old?.n === dropped ? null : turn.old;
+  const here = old ? null : turn.id;
+  const tell = useEffectEvent((now: string) => onHere?.(now));
+  useLayoutEffect(() => {
+    if (here !== null) tell(here);
+  }, [here]);
+  // Read before the sheet goes to its top: an effect of what it holds runs before its own.
+  const downRef = useContext(ScrolledBy);
+  const [seen, setSeen] = useState({ n: -1, y: 0 });
+  const going = old ? old.n : -1;
+  useLayoutEffect(() => {
+    if (going >= 0 && downRef) setSeen({ n: going, y: Math.max(0, downRef.current) });
+  }, [going, downRef]);
   return (
     <View>
       {[
@@ -303,7 +313,7 @@ export function MotionAdvance({ id, gap, leaves = true, instant: told = false, c
           <Inert when={false}>{turn.node}</Inert>
         </Mover>,
         old ? (
-          <Mover key={`turn-${old.n}`} {...GOING} to={0} by={LEAVE} draw={{ opacity: [0, 1], y: [-8, 0] }} onEnd={() => setDropped(old.n)} style={{ position: "absolute", top: 0, left: 0, right: 0, gap }}>
+          <Mover key={`turn-${old.n}`} {...GOING} to={0} by={LEAVE} draw={{ opacity: [0, 1], y: [-8, 0] }} onEnd={() => setDropped(old.n)} style={{ position: "absolute", top: seen.n === going ? -seen.y : 0, left: 0, right: 0, gap }}>
             <Inert when>{old.node}</Inert>
           </Mover>
         ) : null,

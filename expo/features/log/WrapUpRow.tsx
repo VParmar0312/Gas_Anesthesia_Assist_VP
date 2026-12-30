@@ -29,7 +29,7 @@ import {
 type RowState = {
   plan: ReturnType<typeof wrapUpPlan>;
   included: ReadonlySet<string>;
-  setIncluded: React.Dispatch<React.SetStateAction<ReadonlySet<string>>>;
+  setIncluded: (change: (all: ReadonlySet<string>) => ReadonlySet<string>) => void;
   answers: Record<string, WrapAnswer[]>;
   reopened: ReadonlySet<string>;
   reopen: (id: string, on: boolean) => void;

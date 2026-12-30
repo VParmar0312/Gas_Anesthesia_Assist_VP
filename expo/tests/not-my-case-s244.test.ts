@@ -185,10 +185,12 @@ async function app(t: TestContext, pages: GasCase[]) {
     "features/log/IncludeValues": { withValues: (row: unknown) => row },
     "features/log/logBatch": logBatch,
     "features/log/WrapUpRow": DRAWN,
+    // C3.6c: drawn over the Log tab, as on the web; the page of its own is run in sheet-routes-c36c.test.ts.
+    "content/shell": { nativeSheetOn: () => false },
     "features/log/wrapUpModel": wrapUpModel,
     "features/log/wrapUpValues": wrapUpValues,
     "features/log/wrapUpWrite": wrapUpWrite,
-    "expo-router": { useIsFocused: () => true, useRouter: () => ({ push: () => {} }), useLocalSearchParams: () => ({ wrap: "1" }), useNavigation: () => ({ setParams: () => {} }) },
+    "expo-router": { useIsFocused: () => true, useRouter: () => ({ push: () => {} }), useLocalSearchParams: () => ({}), useNavigation: () => ({ setParams: () => {} }) },
   };
   const marks = screen("features/log/useNotMine.ts", data, given).module;
   const all = { ...given, "features/log/useNotMine": marks };
@@ -356,6 +358,8 @@ test("S-244: every kind of row in Wrap up has the action once, and the rule on s
   const { data, all, parts } = await app(t, pages);
   const wrap = screen("features/log/WrapUp.tsx", data, all);
   const names = (type: string) => wrap.draw("WrapUp").filter((n) => n.type === type);
+  // C3.6c (T-C3.6), table procedure: was open from the first draw by the link's parameter, which an effect takes now.
+  names("Row").find((n) => n.props.title === "Wrap up")!.props.onPress();
   assert.deepEqual(names("NotMineButton").map((n) => n.props.id), ["p1", "p2", "p3", "p4"]);
   assert.equal(names("SharedCaseRule").length, 1);
   assert.equal(names("NotMineUndo").length, 1);

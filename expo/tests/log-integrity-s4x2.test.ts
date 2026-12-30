@@ -33,6 +33,9 @@ import {
 } from "../content/logFlow";
 import { caseSubtitle, statusWord } from "../features/case/caseStatus";
 import { fileText } from "./helpers/source";
+import { appStores } from "./helpers/screen";
+import { Disk } from "./helpers/iosStorage";
+import { underReact } from "./helpers/underReact";
 
 const now = new Date("2026-12-13T12:00:00Z");
 const later = new Date("2026-12-13T13:00:00Z");
@@ -293,73 +296,41 @@ test("S-175 fix pass (states): a deleted case's page says it was removed and whe
   assert.ok(fn.indexOf("useStore(trashStore)") < fn.indexOf("return ("), "the hook is read before the one return");
 });
 
-// S-183: the WrapUp state as the component holds it: `openFor` and the route's wrap param, with the pinned line
-// `const open = openFor.wrap === wrap ? openFor.open : !!wrap`; when the source has them, the render-time line that makes
-// the state follow the param, and the effect that takes the param away once it has arrived.
-const wrapSrc = fileText("features/log/WrapUp.tsx").replace(/\s+/g, " ");
-// The hook file is new with S-183; on the old code it is absent, and both pins read false.
-const hookSrc = (() => {
-  try {
-    return fileText("features/log/useWrapOpen.ts").replace(/\s+/g, " ");
-  } catch {
-    return "";
-  }
-})();
-const follows = /if \(openFor\.wrap !== wrap\) setOpenFor\(\{ open: !!wrap \|\| openFor\.open, wrap \}\);/.test(hookSrc);
-// The screen's own navigation, so the param of this route is the one taken away (router.setParams missed it on web).
-const consumes =
-  /const navigation = useNavigation\(\);/.test(hookSrc) &&
-  /useEffect\(\(\) => \{ if \(wrap\) navigation\.setParams\(\{ wrap: undefined \} as never\); \}, \[wrap, navigation\]\);/.test(hookSrc);
-
-function wrapModel(paramCleared = consumes) {
-  let wrap: string | undefined;
-  let openFor: { open: boolean; wrap: string | undefined } = { open: false, wrap: undefined };
-  const open = () => (openFor.wrap === wrap ? openFor.open : !!wrap);
-  const render = () => {
-    if (follows && openFor.wrap !== wrap) openFor = { open: !!wrap || openFor.open, wrap };
-  };
-  return {
-    open,
-    /** router.push("/log?wrap=1") on the mounted tab: the param takes the value (unchanged if it is still there). */
-    arrive(v: string) {
-      wrap = v;
-      render();
-      const seen = open();
-      if (paramCleared && wrap) {
-        wrap = undefined; // navigation.setParams({ wrap: undefined }) after the render
-        render();
-      }
-      return seen && open();
-    },
-    close() {
-      openFor = { open: false, wrap };
-      render();
-    },
-  };
-}
-
-test("S-183: /log?wrap=1 twice on a mounted Log tab opens the wrap-up both times", () => {
-  assert.match(wrapSrc, /const open = openFor\.wrap === wrap \? openFor\.open : !!wrap/, "the pinned line stays");
-  assert.ok(follows, "the state follows the param during render");
-  assert.ok(consumes, "the wrap param is taken away once it has arrived");
-  const m = wrapModel();
-  assert.equal(m.arrive("1"), true, "first arrival opens, and stays open once the param is gone");
-  m.close();
-  assert.equal(m.open(), false, "closing closes");
-  assert.equal(m.arrive("1"), true, "second arrival with the same value opens again");
-  m.close();
-  assert.equal(m.arrive("7"), true, "a new nonce still opens (S-185)");
-  m.close();
-  assert.equal(m.open(), false);
-  // Should the param never be taken away, the sheet still opens and still closes.
-  const kept = wrapModel(false);
-  assert.equal(kept.arrive("1"), true);
-  kept.close();
-  assert.equal(kept.open(), false);
-  // WrapUp reads its state from the hook, first, above the early return, so hooks keep their order.
-  assert.match(wrapSrc, /const \{ wrap, openFor, setOpenFor \} = useWrapOpen\(\);/);
-  assert.ok(wrapSrc.indexOf("useWrapOpen();") < wrapSrc.indexOf("return null;"));
-  assert.match(hookSrc, /const \{ wrap \} = useLocalSearchParams<\{ wrap\?: string \}>\(\);/);
+// S-183: a Log tab that stays mounted opens its wrap-up at every /log?wrap= arrival.
+// C3.6c (T-C3.6), table procedure: was a model of the state `openFor` and of an effect, worked out from the source's own words. Now
+// the hook itself, under React: the parameter stays until the page takes it away, as the router's does.
+test("S-183: /log?wrap=1 twice on a mounted Log tab opens the wrap-up both times", async (t) => {
+  const { data } = appStores(t, new Disk());
+  let opened = 0, focused = true, takes = true;
+  const asked: object[] = [];
+  const navigation = { setParams: (to: { wrap?: string }) => { asked.push(to); if (takes) void p.link(to); } };
+  const p: Awaited<ReturnType<typeof underReact>> = await underReact(t, "features/log/useWrapOpen.ts", data, (m) => function Log() { m.useWrapOpen(() => void opened++); return null; }, {
+    "expo-router": { useIsFocused: () => focused, useNavigation: () => navigation },
+  });
+  await p.link({ wrap: "1" });
+  assert.deepEqual([opened, asked], [1, [{ wrap: undefined }]], "it opens once, and the parameter is taken away");
+  await p.redraw();
+  assert.equal(opened, 1, "not again because the page is drawn again");
+  await p.link({ wrap: "1" });
+  assert.equal(opened, 2, "the same value, a second time");
+  await p.link({ wrap: "7" });
+  assert.equal(opened, 3, "a new nonce (S-185)");
+  // While another page is in front it waits, so no sheet comes up over that one.
+  focused = false;
+  await p.link({ wrap: "1" });
+  assert.equal(opened, 3);
+  focused = true;
+  await p.redraw();
+  assert.equal(opened, 4);
+  // Should the parameter never be taken away, it still opens once for it.
+  takes = false;
+  await p.link({ wrap: "9" });
+  await p.redraw();
+  await p.redraw();
+  assert.equal(opened, 5);
+  await p.close();
+  // The screen's own navigation, so the param of this route is the one taken away (router.setParams missed it on the web).
+  assert.match(fileText("features/log/useWrapOpen.ts"), /const navigation = useNavigation\(\);/);
 });
 
 test("S-175 fix 2 (states): a deleted case's page restores its Trash entry with the Log tab's own restore", async () => {

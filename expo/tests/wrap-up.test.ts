@@ -26,6 +26,7 @@ import {
   wrapUpToggle,
   wrapUpIncludable,
   wrapUpFinishHref,
+  wrapUpFinishPath,
   wrapUpTypes,
   wrapUpLive,
   wrapUpApply,
@@ -248,25 +249,27 @@ test("U3.6: a day with no open case has no section; with nothing open the sheet 
   assert.doesNotMatch(footer, /title="Log a case" subtle/, "filled: the empty sheet's one primary");
   assert.doesNotMatch(src, /<EmptyState\b/, "a plain empty state: no glyph above the line");
   assert.doesNotMatch(src, /on this day|this day/, "one empty line for the one list");
-  // The bar: an error, the cases' footer, or (nothing open, once loaded) Log a case; while loading, none.
+  // The bar: the cases' footer, or (nothing open, once loaded) Log a case; while loading, none.
   assert.match(src, /const empty = storesLoaded && cards\.length === 0;/);
-  assert.match(src, /const footer = failed \|\| cards\.length > 0 \|\| empty \? \(/);
-  assert.match(src, /<CaseEditorSheet title="Wrap up" closeLabel="Close" nativeSheet=\{false\} busy=\{busy\} dirty=\{Object\.keys\(answers\)\.length > 0 \|\| included\.size > 0\}/);
+  // C3.6c (S-897), table procedure: was an error in the bar as well. Pinned there it covered the form at the largest text: it is the
+  // first thing in the form, which goes to its top for each try.
+  assert.match(src, /const footer = cards\.length > 0 \|\| empty \? \(/);
+  assert.doesNotMatch(footer.slice(0, footer.indexOf(") : undefined;")), /failed|Notice/);
+  assert.match(src, /shows=\{`try \$\{tries\}`\} actions=\{footer\} > \{failed \? <Notice key=\{tries\} error appear>\{failed\}<\/Notice> : null\}/);
+  // C3.6c (T-C3.6), table procedure: was nativeSheet={false}, and dirty by `Object.keys(answers).length > 0 || included.size > 0`.
+  // The sheet is a page of its own on the iPhone, and asks by the same answer by which its holder keeps the draft.
+  assert.match(src, /<CaseEditorSheet title="Wrap up" closeLabel="Close" nativeSheet=\{native\} busy=\{busy\} dirty=\{live && answersFor\(cards, draft\)\}/);
+  assert.match(src, /const answersFor = \(cards: readonly WrapCard\[\], \{ given, included \}: Draft\) => Object\.keys\(wrapUpLive\(cards, given\)\)\.length > 0 \|\| cards\.some\(\(c\) => included\.has\(c\.id\)\);/);
   // Each answer chip names its case and question to VoiceOver.
   assert.match(src, /label=\{`\$\{c\.title\}: \$\{q\.question\} \$\{o\}`\}/);
 });
 
 test("U3.6: the empty state's Log a case closes the wrap-up before it opens the log sheet (no sheet over a sheet)", () => {
   const src = wrapSrc();
-  assert.match(
-    src,
-    /onPress=\{\(\) => \{ (\/\/ [^}]*?)?next\.current = \{ pathname: "\/capture", params: \{ mode: "log" \} \}; setOpen\(false\); \}\}/,
-  );
-  assert.match(
-    src,
-    /useEffect\(\(\) => \{ const href = next\.current; if \(open \|\| !href\) return; next\.current = null; router\.push\(href\); \}, \[open, router\]\);/,
-  );
-  assert.equal(src.match(/router\.push\(/g)?.length, 1, "the one push waits for the sheet to close");
+  // C3.6c (T-C3.6), table procedure: was a ref `next` and an effect here that pushed once `open` was false. The holder closes the sheet
+  // and hands the page to the Log tab, which opens it when it is in front again (useAfterSheet; run in sheet-routes-c36c.test.ts).
+  assert.match(src, /onPress=\{\(\) => hold\.done\(null, "\/capture\?mode=log"\)\}/);
+  assert.doesNotMatch(src, /useRouter|router\.|<Link\b/, "the sheet itself opens nothing");
 });
 
 test("U3.6: the welcome sample never appears", () => {
@@ -394,12 +397,15 @@ test("U3.6 fix pass: a case whose last question is answered folds to one row (pr
   );
   // A single-choice answer folds a reopened case back; a technique (multi) keeps it open for the next one (fix pass 3:
   // the model's wrapUpReopenAfter, tested below).
-  assert.match(src, /feel\("answerChosen"\); (\/\/ [^\n]*? )?setReopened\(\(all\) => wrapUpReopenAfter\(all, id, q\)\);/);
+  // C3.6c (T-C3.6), table procedure: was a setReopened of its own beside setAnswers. Both are one change of the held draft.
+  assert.match(src, /feel\("answerChosen"\);[\s\S]*?return \{ given: out, reopened: wrapUpReopenAfter\(now\.reopened, id, q\) \};/);
   // No grey "Ready to log" line on an open case: the fold is the signal.
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; re-aimed so it still guards after the sweep: the line must not come back as a size or as a role.
   assert.doesNotMatch(src, /<Txt muted (?:role="\w+"|size=\{13\})> Ready to log <\/Txt>/);
   // Closing or logging forgets what was reopened.
-  assert.equal(src.match(/setReopened\(new Set\(\)\);/g)?.length, 2);
+  // C3.6c (T-C3.6), table procedure: was setReopened(new Set()) in both places. Both end the draft; sheet-routes-c36c.test.ts runs it.
+  assert.match(src, /onCancel=\{\(\) => hold\.done\(\)\}/);
+  assert.match(src, /hold\.done\(\{ text, check: held > 0 \}\);/);
 });
 
 test("U3.6 fix pass: a day's cases are rows on one grouped surface: no bordered box per case, chips the only borders", () => {
@@ -548,7 +554,9 @@ test("U3.6 rebase: a case owing nothing is not logged until its include tap; the
   // The view: the one Log logs plan.log (never plan.ready), and a case owing nothing is a check bound to `included`.
   const src = wrapSrc();
   assert.match(src, /const foot = wrapUpFooter\(plan\.log\.length, left, plan\.unchecked\.length, wrapUpOwing\(cards, answers\)\);/);
-  assert.match(src, /if \(busy \|\| !plan\.log\.length\) return;/);
+  // C3.6c (T-C3.6), table procedure: was `if (busy || !plan.log.length) return;`, by the draft as drawn. Now by the held one, so a
+  // second press before the next draw does nothing either, and nor does one on a sheet that is leaving.
+  assert.match(src, /if \(!plan\.log\.length \|\| !live \|\| hold\.draft\(\)\?\.logging\) return;/);
   // S-178 fix pass 2: the Log hands plan.log to saveToLog with wrapUpKeep, which leaves out a case changed since.
   assert.match(src, /const result = await saveToLog\(caseRecords, plan\.log, now, "ready", keep, maybeSent\);/);
   assert.match(src, /wrapUpSaid\(plan\.log\.length - changed, plan\.skipped\.length\)/);
@@ -556,7 +564,10 @@ test("U3.6 rebase: a case owing nothing is not logged until its include tap; the
   assert.match(src, /if \(wrapUpIncludable\(c, plan\.ready\)\) return \( <View key=\{c\.id\} style=\{\{ paddingHorizontal: 16 \}\}> <Check flat round label=\{`Log \$\{c\.title\}\. It owes nothing\.`\}/);
   assert.match(src, /checked=\{included\.has\(c\.id\)\} onPress=\{\(\) => \{ feel\("answerChosen"\); setIncluded\(\(all\) => wrapUpToggle\(all, c\.id\)\); \}\}/);
   // Closing or logging forgets the checks too.
-  assert.equal(src.match(/setIncluded\(new Set\(\)\);/g)?.length, 2);
+  // C3.6c (T-C3.6), table procedure: was setIncluded(new Set()) in both places. Both end the draft, and the next one starts with none.
+  assert.match(src, /onCancel=\{\(\) => hold\.done\(\)\}/);
+  assert.match(src, /hold\.done\(\{ text, check: held > 0 \}\);/);
+  assert.match(src, /const NOTHING: Draft = \{ given: \{\}, reopened: new Set\(\), included: new Set\(\), logging: null, failed: "", tries: 0 \};/);
 });
 
 test("U3.6 rebase: the list is the last seven days; an older case and a case dated after today never appear", () => {
@@ -593,21 +604,23 @@ test("U3.6 rebase: a day's header is written as dayTitleIn writes it, with the y
 // The B-20b pattern (tests/dates-load-u38.test.ts): a count or an empty line shows only after its stores have loaded.
 test("U3.6 rebase: the empty line, the Wrap up count and the attending chips wait for the workspace and the case log", () => {
   const raw = readFileSync(join(__dirname, "..", "features/log/WrapUp.tsx"), "utf8");
-  // The entry row's title is the last "Wrap up" title in the file (the sheet's own title comes first).
-  for (const text of ["Nothing to wrap up.", 'title="Wrap up"']) {
-    const at = raw.lastIndexOf(text);
-    assert.ok(at > 0, text);
-    assert.match(raw.slice(at - 260, at), /storesLoaded/, `"${text}" waits for its stores`);
-  }
+  // C3.6c (T-C3.6), table procedure: was the last "Wrap up" title of the file as well, the entry's, 260 characters after `storesLoaded`.
+  // The entry is a component of its own now, over its own cards, which there are none of before both stores have loaded.
+  const at = raw.lastIndexOf("Nothing to wrap up.");
+  assert.ok(at > 0);
+  assert.match(raw.slice(at - 260, at), /storesLoaded/, "the empty line waits for its stores");
+  const entry = raw.slice(raw.indexOf("export function WrapUp()"), raw.indexOf("export default function")).replace(/\s+/g, " ");
+  assert.match(entry, /const cards = loaded && logLoaded \? wrapUpSections\(workspace, today, names\)\.flatMap\(\(s\) => s\.cards\) : \[\];/);
+  assert.match(entry, /\{cards\.length > 0 && \( <RowGroup> <Row title="Wrap up"/);
   const src = wrapSrc();
   assert.match(src, /const \{ data: workspace, loaded \} = useStore\(workspaceStore\);/);
   assert.match(src, /const \{ data: log, loaded: logLoaded \} = useStore\(acgmeCaseStore\);/);
   assert.match(src, /const storesLoaded = loaded && logLoaded;/);
   // The cards (and so the attending chips, known names from the case log) come from the gated list only.
-  assert.match(src, /const list = storesLoaded \? workspace : \[\];/);
+  // C3.6c: while its own Log runs, the cases as they were at the tap.
+  assert.match(src, /const list = draft\.logging \?\? \(storesLoaded \? workspace : \[\]\);/);
   assert.match(src, /const sections = wrapUpSections\(list, today, names\);/);
   assert.match(src, /const names = useKnownNames\(log\);/);
-  assert.match(src, /\{storesLoaded && cards\.length > 0 && \( <RowGroup> <Row title="Wrap up"/);
   // While loading, the sheet draws the list's shape, never the empty line.
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
   assert.match(src, /\) : storesLoaded \? \( <Txt muted role="body"> Nothing to wrap up\./);
@@ -616,14 +629,16 @@ test("U3.6 rebase: the empty line, the Wrap up count and the attending chips wai
 
 test("U3.6 rebase (hierarchy): the Log tab's entry is one row on a grouped surface: icon, Wrap up, the count, a chevron", () => {
   const src = wrapSrc();
-  const entry = src.slice(src.indexOf("{storesLoaded && cards.length > 0 && ("));
+  const entry = src.slice(src.indexOf("{cards.length > 0 && ("));
   assert.match(
     entry,
     /<RowGroup> <Row title="Wrap up" icon="check" value=\{`\$\{cards\.length\}`\} numeral label=\{`Wrap up: \$\{cards\.length\} open \$\{cards\.length === 1 \? "case" : "cases"\}`\}/,
   );
   // A row, not a second outlined bar under Log a case; it opens the sheet (so Row draws its chevron).
   assert.doesNotMatch(src, /title=\{`Wrap up \(/);
-  assert.match(entry, /onPress=\{\(\) => \{ setSaid\(""\); setFailed\(""\); setOpen\(true\); \}\} \/> <\/RowGroup>/);
+  // C3.6c (T-C3.6), table procedure: was setSaid(""), setFailed("") and setOpen(true). Opening the holder takes what was said away.
+  assert.match(entry, /onPress=\{start\} \/> <\/RowGroup>/);
+  assert.match(src, /const start = \(\) => open\(\(\) => \(said && "kept" in said \? said\.kept : NOTHING\)\);/);
   assert.doesNotMatch(entry.slice(0, entry.indexOf("</RowGroup>")), /chevron=\{false\}/);
   // The count in the numeral role (tabular figures, text colour), as the weekly review draws its counts.
   const row = readFileSync(join(__dirname, "..", "components/ui/Row.tsx"), "utf8").replace(/\s+/g, " ");
@@ -761,10 +776,15 @@ test("U3.6 fix pass 5: the place the wrap-up names holds its cases: the case pag
   const src = wrapSrc();
   assert.match(
     src,
-    /<Button title="Open case page" subtle plain label=\{`Open \$\{c\.title\} to type a detail`\} hint="Closes the wrap-up and opens this case's log sheet\." onPress=\{\(\) => \{ next\.current = wrapUpFinishHref\(c\.id\); setOpen\(false\); \}\} \/>/,
+    /<Button title="Open case page" subtle plain label=\{`Open \$\{c\.title\} to type a detail`\} hint="Closes the wrap-up and opens this case's log sheet\." onPress=\{\(\) => hold\.done\(\{ kept: \{ \.\.\.draft, failed: "" \} \}, wrapUpFinishPath\(c\.id\)\)\} \/>/,
   );
+  // C3.6c (T-C3.6), table procedure: was wrapUpFinishHref given to a push here. The same page as an address, which the holder keeps.
+  for (const c of [...shown, { id: "a b/c?d" }]) {
+    const url = new URL(wrapUpFinishPath(c.id), "gas://x");
+    assert.deepEqual([url.pathname.split("/").map(decodeURIComponent), url.search], [["", "case", c.id], "?log=1"]);
+  }
   assert.match(src, /\{wrapUpTypes\(c, plan\.ready\) \? casePage\(c\) : null\}/);
-  assert.equal(src.match(/router\.push\(/g)?.length, 1);
+  assert.doesNotMatch(src, /useRouter|router\./);
   // No line on the sheet, in the footer, in the Log hint or after a log sends a case to To finish.
   assert.doesNotMatch(src, /To finish/);
   for (const line of [wrapUpFooter(0, 0).note, wrapUpSaid(2, 1), wrapUpSaid(1, 3)]) assert.doesNotMatch(line ?? "", /To finish/);
@@ -814,9 +834,10 @@ test("S-178: a case answered, then given that field from elsewhere, owes nothing
   assert.deepEqual(kept, { [two.id]: [{ field: "asa", values: ["2"] }] });
   // The view: the tapped answers are `given`; every reader uses the live `answers`.
   const src = wrapSrc();
-  assert.match(src, /const \[given, setAnswers\] = useState<Record<string, WrapAnswer\[\]>>\(\{\}\);/);
+  // C3.6c (T-C3.6), table procedure: was a state, `const [given, setAnswers] = useState(...)`; they are in the held draft now.
+  assert.match(src, /const \{ given, reopened, included, failed, tries \} = draft;/);
   assert.match(src, /const cards = sections\.flatMap\(\(s\) => s\.cards\); const answers = wrapUpLive\(cards, given\);/);
-  assert.doesNotMatch(src, /const \[answers, setAnswers\]/);
+  assert.doesNotMatch(src, /const \[answers, setAnswers\]|\banswers: \{/);
 });
 
 test("S-180: the one Log applies the answers to the stored case as the write finds it; a field written in between survives", async () => {
@@ -871,7 +892,7 @@ test("S-180: the one Log applies the answers to the stored case as the write fin
     src,
     /await editPages\(caseRecords, \(v\) => wrapUpWrite\(v, answers, now\), maybeSent\); const keep = wrapUpKeep\(plan\.cases\); const result = await saveToLog\(caseRecords, plan\.log, now, "ready", keep, maybeSent\);/,
   );
-  assert.match(src, /if \(busy \|\| !plan\.log\.length\) return;/);
+  assert.match(src, /if \(!plan\.log\.length \|\| !live \|\| hold\.draft\(\)\?\.logging\) return;/); // C3.6c, as above
 });
 
 test("S-179: a case that owes nothing shows the values the Log files, each suggested value marked Suggested", () => {

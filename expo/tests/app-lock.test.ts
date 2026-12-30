@@ -92,6 +92,8 @@ test("the resident's own record is covered; crisis, tools, calculators and the l
     ["case-plan"],
     ["account"],
     ["starting-totals"],
+    ["wrap-up"],
+    ["first-run"],
     ["dev", "seed"],
   ])
     assert.equal(isPrivateRoute(s), true, s.join("/"));
@@ -305,9 +307,11 @@ test("U2.2 (B-14b): every presentation other than a card is lock-aware", () => {
   // T-C3.6b: and each route that is one, by name.
   assert.deepEqual(
     [...files.get("app/_layout.tsx")!.matchAll(/name="([^"]+)"[^/]*?presentation: "formSheet"/g)].map((m) => m[1]),
-    ["capture", "starting-totals"],
+    // C3.6c (T-C3.6), table procedure: was without the last two. Wrap up and the first-run sheet are pages of their own too.
+    ["capture", "starting-totals", "wrap-up", "first-run"],
   );
-  assert.match(files.get("features/log/StartingTotalsSheet.tsx")!, /<CaseEditorSheet\s[^>]*?nativeSheet=\{native\}/);
+  for (const file of ["features/log/StartingTotalsSheet.tsx", "features/log/WrapUp.tsx", "features/welcome/FirstRunSheet.tsx"])
+    assert.match(files.get(file)!, /<CaseEditorSheet\s[^>]*?nativeSheet=\{native\}/, file);
 });
 
 test("U2.2 (B-14b): the guard checker flags an unguarded sheet, page sheet or stack screen", () => {
@@ -556,6 +560,9 @@ test("U2.2 fix: nothing rendered inside the Start a case sheet pushes or navigat
   assert.match(ask, /onPress=\{\(\) => exit\("\/account"\)\}/);
   // T-C3.6b: nor does Starting totals, the second sheet with a page of its own; its way in is the row on Progress.
   assert.doesNotMatch(read("features", "log", "StartingTotalsSheet.tsx"), /router\.(push|navigate)\(|useRouter/);
+  // T-C3.6c: nor Wrap up, nor the first-run sheet, whose router is asked for one thing: to put its own page away.
+  assert.doesNotMatch(read("features", "log", "WrapUp.tsx"), /router\.(push|navigate)\(|useRouter/);
+  assert.deepEqual(read("features", "welcome", "FirstRunSheet.tsx").match(/router\.\w+\(/g), ["router.back("]);
   // The replaces (a save into the case page, Fill the plan form) replace the sheet's own route and stay.
   assert.doesNotMatch(capture, /router\.dismissTo\(/);
 });
@@ -596,15 +603,16 @@ test("U2.2 (Y-11b): the root stack makes /capture a form sheet only on iOS with 
   // second sheet that is a page of its own, on the same terms: iOS with NATIVE_SHEET only, at full height.
   assert.match(
     layout,
-    /const OWN_PAGE_SHEETS = nativeSheetOn\(Platform\.OS, NATIVE_SHEET\)\s*\? \[\s*<Stack\.Screen\s+name="starting-totals"\s+key="starting-totals"\s+options=\{\{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: \[1\] \}\}\s*\/>,\s*\]\s*: null;/,
+    /const OWN_PAGE_SHEETS = nativeSheetOn\(Platform\.OS, NATIVE_SHEET\)\s*\? \[\s*<Stack\.Screen\s+name="starting-totals"\s+key="starting-totals"\s+options=\{\{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: \[1\] \}\}\s*\/>,\s*<Stack\.Screen\s+name="wrap-up"\s+key="wrap-up"\s+options=\{\{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: \[1\] \}\}\s*\/>,\s*<Stack\.Screen\s+name="first-run"\s+key="first-run"\s+options=\{\{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: \[1\] \}\}\s*\/>,\s*\]\s*: null;/,
   );
+  // C3.6c (T-C3.6), table procedure: was starting-totals alone, here and in the two counts. The two that followed it are on the same terms.
   assert.deepEqual(
     [...layout.matchAll(/<Stack\.Screen\b[^>]*?\bname="([^"]+)"/g)].map((m) => m[1]),
-    ["capture", "starting-totals", "(tabs)"],
+    ["capture", "starting-totals", "wrap-up", "first-run", "(tabs)"],
     "the only per-screen options at the root",
   );
-  assert.equal((layout.match(/<Stack\.Screen\b/g) ?? []).length, 3);
-  assert.equal((layout.match(/\bpresentation:/g) ?? []).length, 2);
+  assert.equal((layout.match(/<Stack\.Screen\b/g) ?? []).length, 5);
+  assert.equal((layout.match(/\bpresentation:/g) ?? []).length, 4);
   // Module level, outside the layout, so MotionStack's memo holds.
   assert.ok(
     layout.indexOf("const SHEET_SCREENS") <

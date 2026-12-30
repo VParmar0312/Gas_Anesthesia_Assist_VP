@@ -79,6 +79,16 @@ const OWN_PAGE_SHEETS = nativeSheetOn(Platform.OS, NATIVE_SHEET)
         key="starting-totals"
         options={{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: [1] }}
       />,
+      <Stack.Screen
+        name="wrap-up"
+        key="wrap-up"
+        options={{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: [1] }}
+      />,
+      <Stack.Screen
+        name="first-run"
+        key="first-run"
+        options={{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: [1] }}
+      />,
     ]
   : null;
 /**

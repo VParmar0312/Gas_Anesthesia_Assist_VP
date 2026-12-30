@@ -8,13 +8,14 @@
 //     own animations, so asking the browser for those sees nothing.) One moving press in the catalogue shows the reading can tell.
 //   Case page and OR (C3.3): a tick, a finished section, a section closed and opened, a line deleted and put back. At no frame does
 //     one text lie over another (scripts/text-overlap.js, read at every frame); a tick beside a deleted line does not play. A finished
-//     section's check pops on its own place, beside the title and, at large text, under it. A case built from Capture assembles, and a
-//     section that leaves and comes back in that visit does not. On OR at 430 wide the room control stands on the Crisis chip's line.
+//     section's check pops on its own place, beside the title and, at large text, under it. A case built from Capture
+//     stands whole at once, and so does a section that leaves and comes back in that visit. On OR at 430 wide the room control stands on the Crisis chip's line.
 //   Slide, Swap and Advance (C3.4): the thumb of a segmented control travels at its new width and is gone when it is there; the Log
 //     tab's new body is under a veil that goes; the case page's stages change with no dose moved or faded; in the log sheet the
 //     answered question and the next are never seen together, and in Wrap up a case folds with the ones under it in place at once.
 //     The thumb stays inside its track at every frame, also on the way back from Log and when a second segment is chosen on the way.
 //     While a card of the log sheet leaves, no second tap does anything: not one that bounces, not one on the card, not one under it.
+//     The sheet's title does not change over a card that is still seen, and a card that leaves a sheet scrolled down stays where it was seen.
 // Every frame is read inside the page (opacity, transform, size, place and colours). The gate runs it inside its "flow" step.
 // Usage: node scripts/motion-check.js expo/dist [--port 0]     (exits 1 when a check fails)
 const http = require("http");
@@ -27,7 +28,7 @@ const { sceneSeed } = require("./synthetic-lists");
 const storage = require("./case-storage");
 const waitForScreen = require("./wait-for-screen");
 const answerStarter = require("./answer-starter");
-const { serveExport, scaleText } = require("./screen-measures");
+const { serveExport, scaleText, AX5 } = require("./screen-measures");
 const args = process.argv.slice(2);
 const at = args.indexOf("--port");
 const port = at < 0 ? 0 : Number(args[at + 1]);
@@ -51,7 +52,7 @@ const check = (name, ok, got) => {
 
 /** What moves in each, and what one press of "Play the motions" does to it. `leaves`: the second press takes it away. */
 const PLAYED = {
-  appear: "opacity", "appear-glass": "shift", highlight: "opacity", tick: "scale", complete: "scale", assemble: "opacity",
+  appear: "opacity", "appear-glass": "shift", highlight: "opacity", tick: "scale", complete: "scale",
   advance: "opacity", swap: "opacity", slide: "shift", fill: "shift", roll: "shift", receipt: "opacity", seal: "scale",
 };
 /** Only the reanimated engine moves these two; the legacy one cuts them. */
@@ -385,8 +386,8 @@ async function roomRow(browser) {
   });
 }
 
-/** C3.3 (Assemble): a case really built from a note. Its sections come up once; one that leaves in the room and is undone is there. */
-async function assembles(browser) {
+/** S-888 (31): a case really built from a note stands whole at every frame it is seen; so does a section that leaves in the room and is undone. */
+async function builtWhole(browser) {
   const ctx = await browser.newContext({ viewport: { width: 402, height: 3000 }, reducedMotion: "no-preference" });
   const page = await ctx.newPage();
   const url = `http://localhost:${server.address().port}/case/new`;
@@ -417,7 +418,7 @@ async function assembles(browser) {
   };
   const faded = (all) => Object.entries(all).filter(([, o]) => o.some((v) => v < 0.99)).map(([name, o]) => `${name} from ${Math.min(...o).toFixed(2)}`);
   const built = await heads(2500, () => page.getByRole("button", { name: "Start the case", exact: true }).click());
-  check("a case built from a note: its sections assemble", faded(built).length > 1 && Object.values(built).every((o) => o.at(-1) > 0.99), faded(built).join(", ") || "none faded");
+  check("a case built from a note: every section is whole from its first frame", faded(built).length === 0 && Object.keys(built).length > 1, faded(built).join(", ") || `${Object.keys(built).length} sections`);
   await page.getByRole("tab", { name: "In room" }).first().click();
   await page.waitForTimeout(700);
   const names = () => page.$$eval('[role="button"][aria-expanded]', (b) => b.map((x) => x.getAttribute("aria-label") ?? "").filter((l) => / (done|to know)$/.test(l)).map((l) => l.split(", ")[0]));
@@ -621,6 +622,57 @@ async function tapsWhileLeaving(page, how, go) {
         check(`log sheet: ${how}: a tap ${gap} ms after an answer, ${place}, does nothing to the next question`, draft.ageBand === "3 months to <3 years" && draft.asa === 2 && asked === 1 && (asks ?? []).some((a) => a.field === "asa") && /ASA class\?/.test(there ?? ""), `${had} ms apart: age band ${draft.ageBand}, ASA ${draft.asa}, its question ${asked ? "open" : "not open"}, under the finger ${there}`);
         return true;
       });
+}
+
+/**
+ * T-C3.6c (S-888, 36 and 45). At each frame of a question's turn: the sheet's title, and how clear the leaving question is and where it
+ * stands. The title is the old one while the old card is seen; at the largest text, scrolled down, that card stays where it was.
+ */
+async function logSheetTurns(browser) {
+  for (const scale of [1, AX5])
+    await served(scale, async (base) => {
+      const page = await seededPage(browser, base, "/catalogue", { width: 375, scale });
+      await page.setViewportSize({ width: 375, height: 667 });
+      const go = async (route) => {
+        await page.goto(base + route, { waitUntil: "networkidle" });
+        await waitForScreen(page, route);
+        if (scale !== 1) await scaleText(page, scale, true);
+      };
+      const sheet = await logSheet(page, go, ["ageBand", "asa"]);
+      const where = `log sheet: text at ${scale}`;
+      const turns = [[ASKS.ageBand, /12 to <65/, "2 quick questions"], [ASKS.asa, /3/, null]];
+      if (/^ASA/.test((await sheet.getByRole("heading").allTextContents()).find((t) => /\?$/.test(t)))) turns.reverse().forEach((t, i) => (t[2] = i ? null : "2 quick questions"));
+      for (const [asked, pick, then] of turns) {
+        const answer = sheet.getByRole("radio", { name: new RegExp(`^${asked.replace("?", "\\?")} .*${pick.source}`) }).last();
+        await answer.evaluate((e) => e.scrollIntoView({ block: "center" }));
+        await page.waitForTimeout(150);
+        const reading = page.evaluate((asked) => new Promise((done) => {
+          const at = [];
+          const start = performance.now();
+          const step = () => {
+            const box = document.querySelector('[role="dialog"]');
+            const clear = (e) => { let o = 1; for (; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
+            const words = [...box.querySelectorAll("*")].filter((e) => !e.childElementCount && e.checkVisibility());
+            const old = words.find((e) => e.textContent.trim() === asked);
+            const title = words.find((e) => /quick question|^Your log entry|^Log this case|^Ready/.test(e.textContent)) ?? box.querySelector('[role="heading"]');
+            at.push({ title: title?.textContent, old: old ? clear(old) : 0, top: old?.getBoundingClientRect().top });
+            if (performance.now() - start < 900) requestAnimationFrame(step);
+            else done(at);
+          };
+          requestAnimationFrame(step);
+        }), asked);
+        await page.waitForTimeout(60);
+        await answer.evaluate((e) => e.click());
+        const at = await reading;
+        const seen = at.filter((f) => f.old > 0.02), had = at[0].title;
+        const last = at.at(-1).title;
+        check(`${where}: ${asked} answered: the title is the old one for as long as its card is seen`, had === "2 quick questions" && seen.every((f) => f.title === had) && seen.length > 3 && at.at(-1).old === 0 && (then ? last === then : last !== had), `${[...new Set(at.map((f) => `${f.title}, ${f.old > 0.02 ? "seen" : "gone"}`))].join(" | ")}`);
+        // Going, a card moves up by the 8 pt of an Advance (constants/theme.ts), and no more.
+        const tops = seen.map((f) => f.top);
+        check(`${where}: ${asked} answered: its card stays where it was seen as it goes`, Math.max(...tops) - Math.min(...tops) < 10 && seen.some((f) => f.old < 0.98) && (scale === 1 || tops[0] < 0), `from ${Math.min(...tops).toFixed(1)} to ${Math.max(...tops).toFixed(1)}, ${seen.length} frames`);
+      }
+      await page.context().close();
+    });
 }
 
 /** C3.4: Slide, Swap and Advance where they are used, on synthetic cases. */
@@ -894,7 +946,8 @@ async function main() {
       await slideAndAdvance(browser, reduced);
     }
     for (const scale of [1, 1.353, 1.7]) await checkPops(browser, scale);
-    await assembles(browser);
+    await builtWhole(browser);
+    await logSheetTurns(browser);
     await roomRow(browser);
   } finally {
     await browser.close();

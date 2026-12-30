@@ -16,14 +16,14 @@ const GAP = 12;
 /**
  * S-887 (T-C3.6a): how far down the card the last row goes that must be seen before the case is logged: one that is suggested,
  * missing or faulty. 0 when there is none, null until all of it is laid out. Each part's own height is added up, and not
- * its place read: a browser says when a box changes its size, never when it moves.
+ * its place read: a browser says when a box changes its size, never when it moves. `lines`: some stand between title and list.
  */
-function useSeenTo(rows: readonly EntryRow[], tell?: (end: number | null) => void) {
+function useSeenTo(rows: readonly EntryRow[], lines: boolean, tell?: (end: number | null) => void) {
   const leaving = useContext(Leaving);
   const [heights, setHeights] = useState<Readonly<Record<string, number>>>({});
   const last = rows.map((r) => !!(r.suggested || r.missing || r.fault)).lastIndexOf(true);
-  const parts = last < 0 ? [] : ["", "lines", ...rows.slice(0, last + 1).map((r) => r.label)];
-  const end = parts.every((name) => name in heights) ? parts.reduce((sum, name) => sum + heights[name], parts.length ? PADDING + 2 * GAP : 0) : null;
+  const parts = last < 0 ? [] : ["", ...(lines ? ["lines"] : []), ...rows.slice(0, last + 1).map((r) => r.label)];
+  const end = parts.every((name) => name in heights) ? parts.reduce((sum, name) => sum + heights[name], parts.length ? PADDING + (lines ? 2 : 1) * GAP : 0) : null;
   useLayoutEffect(() => {
     if (!leaving) tell?.(end);
   }, [end, leaving, tell]);
@@ -119,7 +119,8 @@ export function LogConfirmCard<F extends string = string>({
   };
   const warn = (text: string) => line("caution", text);
   const rows = lead ? [lead, ...fieldRows] : fieldRows;
-  const laid = useSeenTo(rows, onSeenTo);
+  const lines = !!(status || counts || needs.length || faults.length);
+  const laid = useSeenTo(rows, lines, onSeenTo);
   // U3.3 fix (native feel): an inset grouped list, fill only with no outline; hairline separators sit between rows and
   // above the first, never after the last.
   return (
@@ -146,14 +147,17 @@ export function LogConfirmCard<F extends string = string>({
       >
         {title}
       </Text>
-      <View onLayout={laid("lines")} style={{ gap: 4 }}>
-        {status ? <StatusRow {...status} /> : null}
-        {counts ? <Rise key={counts}>{line("success", counts)}</Rise> : null}
-        {needs.length
-          ? line("caution", `Still needs: ${needs.join(", ")}`)
-          : null}
-        {faults.map(warn)}
-      </View>
+      {/* S-888 (40): not drawn with nothing in it, or the gap under the title would be there twice. */}
+      {lines ? (
+        <View onLayout={laid("lines")} style={{ gap: 4 }}>
+          {status ? <StatusRow {...status} /> : null}
+          {counts ? <Rise key={counts}>{line("success", counts)}</Rise> : null}
+          {needs.length
+            ? line("caution", `Still needs: ${needs.join(", ")}`)
+            : null}
+          {faults.map(warn)}
+        </View>
+      ) : null}
       <View>
         {rows.map((row) => {
           const spoken = `${row.label}, ${row.value}${row.fault ? `, ${row.fault}` : ""}${row.suggested ? ", suggested" : ""}`;

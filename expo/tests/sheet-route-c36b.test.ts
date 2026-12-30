@@ -2,141 +2,30 @@
  * T-C3.6b (Y-11b): a sheet that is a page of its own on the iPhone, Starting totals the first. What is typed outlives every way
  * out but Save and Discard: Crisis, the app lock, the app switcher, a notification. It is in memory only, for half an hour of
  * the same day, and an erase empties it. The files run under React itself, over a stand-in for the router that keeps its
- * rules: a guarded page is not removed, and a change of pages comes after the drawing that asked for it. Synthetic data only.
+ * rules (helpers/sheetPages.ts). Synthetic data only.
  */
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import * as React from "react";
 import { metrics } from "../constants/theme";
-import { sheetCover } from "../content/appLock";
 import { forgetSheets, SHEET_HOLD_TTL_MS, sheetHold } from "../content/sheetHold";
 import { sheetTakesLink } from "../content/sheetOpener";
 import { Disk } from "./helpers/iosStorage";
-import { appStores, DRAWN, press, screen, textIn } from "./helpers/screen";
+import { appStores, press, screen, textIn } from "./helpers/screen";
+import { pages, sheetPhone } from "./helpers/sheetPages";
 import { fileText, ROOT } from "./helpers/source";
 import { underReact, until } from "./helpers/underReact";
 
-const TODAY = "2026-12-22";
 const SHEET = "/starting-totals", LOG = "/log";
 
-/** The app's pages, one over another. */
-function pages(first: string[]) {
-  let stack = [...first];
-  const did: string[] = [];
-  const guards = new Map<string, { on: boolean; asked: () => void }>();
-  const listeners = new Set<() => void>();
-  const go = (to: string[]) => {
-    const kept = stack.filter((x) => guards.get(x)?.on && !to.includes(x));
-    if (kept.length) return kept.forEach((x) => guards.get(x)!.asked());
-    stack = to;
-    listeners.forEach((f) => f());
-  };
-  /** The router takes what it was asked one drawing later. */
-  const soon = (what: string, to: () => string[]) => {
-    did.push(what);
-    setTimeout(() => go(to()), 0);
-  };
-  const router = {
-    push: (href: string) => soon(`push ${href}`, () => [...stack, href]),
-    back: () => soon("back", () => stack.slice(0, -1)),
-    replace: (href: string) => soon(`replace ${href}`, () => [...stack.slice(0, -1), href]),
-    dismissTo: (href: string) => soon(`dismissTo ${href}`, () => [LOG, href]),
-    canGoBack: () => stack.length > 1,
-  };
-  const Route = React.createContext("");
-  const useStack = () => React.useSyncExternalStore((f) => (listeners.add(f), () => void listeners.delete(f)), () => stack);
+async function phone(t: TestContext, opts: { first?: string[]; sheet?: boolean } = {}) {
+  const p = await sheetPhone(t, { file: "features/log/StartingTotalsSheet.tsx", entry: "StartingTotalsEntry", route: SHEET, ...opts });
   return {
-    did, router, Route, useStack,
-    now: () => stack,
-    pull: () => go(stack.slice(0, -1)),
-    /** Any other way back to Log, as a tap on its tab. */
-    toLog: () => go([LOG]),
-    module: {
-      useRouter: () => router,
-      useIsFocused: () => useStack().at(-1) === React.useContext(Route),
-      useNavigation: () => ({ setOptions() {} }),
-      usePreventRemove: (on: boolean, asked: () => void) => {
-        const at = React.useContext(Route);
-        React.useLayoutEffect(() => {
-          guards.set(at, { on, asked });
-          return () => void guards.delete(at);
-        });
-        return () => void guards.set(at, { on: false, asked });
-      },
-    },
-  };
-}
-
-async function phone(t: TestContext, { first = [LOG], sheet = true }: { first?: string[]; sheet?: boolean } = {}) {
-  const { data, raw } = appStores(t, new Disk());
-  await Promise.all(data.allStores.map(({ store }) => store.load()));
-  const nav = pages(first);
-  let lock = { locked: false, hidden: false };
-  const Shown = React.createContext(true);
-  const p = await underReact(
-    t,
-    "features/log/StartingTotalsSheet.tsx",
-    data,
-    (m) =>
-      function App() {
-        const stack = nav.useStack();
-        const at = (route: string, part: React.FunctionComponent) =>
-          stack.includes(route) ? React.createElement(nav.Route.Provider, { value: route, key: route }, React.createElement(part)) : null;
-        return React.createElement(React.Fragment, null, at(LOG, m.StartingTotalsEntry), at(SHEET, m.default));
-      },
-    {
-      "features/CaseEditorSheet": DRAWN,
-      // Both hosts of a sheet, as the lock leaves them: nothing of what they hold is drawn while Gas is locked or hidden.
-      "features/AppLock": {
-        GuardedSheet: ({ children }: any) => (sheetCover(lock.locked || lock.hidden, lock.hidden) === "content" ? children : null),
-        GuardedModal: ({ children }: any) => (lock.locked || lock.hidden ? null : children),
-      },
-      "content/shell": { NATIVE_SHEET: sheet, nativeSheetOn: (os: string, on: boolean) => on && os === "ios" },
-      "components/ui/Pressable": { Leaving: Shown },
-      "components/ui/Row": { ACCESSIBILITY_SCALE: 1.35 },
-      "services/useServiceDay": { useLocalDay: () => TODAY },
-      "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) },
-      "components/ui": new Proxy({ RevealContext: React.createContext(null), useTheme: () => ({}), useGlove: () => false } as Record<string, unknown>, { get: (o, k: string) => (k in o ? o[k] : k === "__esModule" ? true : k) }),
-      "components/ui/theme": { FilledButtons: React.createContext(true) },
-      "components/ui/Txt": { BAR_CAP_MARK: {}, capAt: () => ({}), largeContent: (title: string) => ({ title }) },
-      "components/ui/Button": { FOOTER_TEXT_MAX_SCALE: 1.35, FooterTextScale: { Provider: "Provider" } },
-      "components/ui/styles": { BAR_TEXT_MAX_SCALE: 1.35 },
-      "components/ui/useReducedMotion": { useReducedMotion: () => true },
-      "features/SheetFooter": { SheetFooter: "SheetFooter", SheetEdge: "SheetEdge", SheetShown: "SheetShown", Rising: "Rising", MoreBelow: "MoreBelow" },
-      "features/useFieldInView": { useTypedInView: () => ({}), useShowIn: () => () => {}, scrolled: () => ({ y: 0 }) },
-      "features/useKeyboardReveal": { useKeyboardReveal: () => ({}) },
-      "features/useSettled": { useSettled: () => true },
-      "features/useSheetGesture": { useSheetGesture: () => {} },
-      "expo-router": nav.module,
-    },
-  );
-  const settle = () => p.step("later", () => {}, 20);
-  const has = (title: string) => p.parts().some((x) => x.props.title === title);
-  const tap = async (title: string, times = 1) => {
-    const at = p.parts().find((x) => x.props.title === title && (x.props.onPress || x.props.action));
-    assert.ok(at, `${title} is there: ${p.parts().map((x) => x.props.title ?? x.props.label).filter(Boolean).join(" | ")}`);
-    await p.step("tap", () => {
-      for (let i = 0; i < times; i++) void (at.props.onPress ?? at.props.action)();
-    });
-    await settle();
-  };
-  const field = (label: string) => p.parts().find((x) => x.type === "Field" && x.props.label.startsWith(label))?.props;
-  return {
-    data, raw, nav, tap, has, field, settle,
-    open: (times?: number) => tap(data.startingTotalsStore.snapshot().data ? "ACGME totals" : "Start from your ACGME totals", times),
-    type: async (label: string, text: string) => {
-      await p.step("tap", () => field(label)!.onChange(text));
-    },
-    value: () => field("Spinal")?.value as string | undefined,
-    asks: () => p.parts().some((x) => /Discard your changes\?/.test(textIn(x as never))),
-    toast: () => p.parts().find((x) => x.type === "Toast")?.props,
-    lock: async (to: typeof lock) => {
-      lock = to;
-      await p.redraw();
-    },
-    step: p.step,
-    totals: () => data.startingTotalsStore.snapshot().data,
+    ...p,
+    open: (times?: number) => p.tap(p.data.startingTotalsStore.snapshot().data ? "ACGME totals" : "Start from your ACGME totals", times),
+    value: () => p.field("Spinal")?.value as string | undefined,
+    totals: () => p.data.startingTotalsStore.snapshot().data,
   };
 }
 
@@ -149,7 +38,7 @@ test("T-C3.6b: typed totals are there again after Crisis, and Crisis is never as
   await p.tap("Crisis");
   assert.deepEqual(p.nav.now(), [LOG, "/(tabs)/or/crisis"], "the sheet is gone with everything in it");
   assert.equal(p.field("Spinal"), undefined);
-  await p.step("later", () => p.nav.toLog());
+  await p.step("later", () => p.nav.toHome());
   await p.open();
   assert.deepEqual(p.nav.now(), [LOG, SHEET]);
   assert.equal(p.value(), "31");
@@ -177,7 +66,7 @@ test("T-C3.6b: typed totals outlive the lock, the app switcher, and a notificati
   await p.step("later", () => assert.ok(sheetTakesLink("/case/c1")));
   await p.settle();
   assert.deepEqual(p.nav.now(), [LOG, "/case/c1"]);
-  await p.step("later", () => p.nav.toLog());
+  await p.step("later", () => p.nav.toHome());
   await p.open();
   assert.equal(p.value(), "31");
 });
@@ -376,7 +265,9 @@ test("S-897: a button in the footer of a sheet of iOS's own says why it failed i
   const files = ["app", "features"].flatMap((dir) =>
     readdirSync(`${ROOT}/${dir}`, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx")).map((f) => `${dir}/${f}`));
   const native = files.filter((f) => f !== "features/CaseEditorSheet.tsx" && /^[^/*\n]*\snativeSheet(?=[=\s/>])(?! = )(?!=\{false\})/m.test(fileText(f)));
-  assert.deepEqual(native.sort(), ["features/capture/CaptureSheet.tsx", "features/log/StartingTotalsSheet.tsx"]);
+  // C3.6c (T-C3.6), table procedure: was without Wrap up and the first-run sheet, which are native sheets too. Theirs have no AsyncButton:
+  // that their reasons are in the form is run in sheet-routes-c36c.test.ts and refused-saves-s595.test.ts.
+  assert.deepEqual(native.sort(), ["features/capture/CaptureSheet.tsx", "features/log/StartingTotalsSheet.tsx", "features/log/WrapUp.tsx", "features/welcome/FirstRunSheet.tsx"]);
   // Those that stand in the form, where a notice of their own scrolls with it.
   const inForm = ["Clear these totals", "Turn off suggestions"];
   for (const f of native)

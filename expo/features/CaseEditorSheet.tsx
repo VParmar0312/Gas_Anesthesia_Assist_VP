@@ -11,6 +11,8 @@ import {
   AccessibilityInfo,
   Keyboard,
   KeyboardAvoidingView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Platform,
   StyleSheet,
   Text,
@@ -24,6 +26,7 @@ import { type Href, useRouter } from "expo-router";
 import { Button, RevealContext, Row, Txt, useGlove, useTheme } from "../components/ui";
 import { FilledButtons } from "../components/ui/theme";
 import { BAR_CAP_MARK, capAt, largeContent } from "../components/ui/Txt";
+import { ScrolledBy } from "../components/ui/Motion";
 import { Leaving } from "../components/ui/Pressable";
 import { StaticScope } from "../components/ui/StaticScope";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
@@ -140,6 +143,7 @@ export function CaseEditorSheet({
   toast,
   banner,
   onCancel,
+  onEscape,
   dirty,
   busy = false,
   closeLabel = "Cancel",
@@ -161,6 +165,9 @@ export function CaseEditorSheet({
   toast?: React.ReactNode;
   banner?: React.ReactNode;
   onCancel: () => void;
+  /** T-C3.6c: VoiceOver's escape gesture, Android's Back and a browser's Escape, where these are not the leading button's: on the
+   * first run that is Skip, which answers for good, and they only put the sheet away, as a pull down does. */
+  onEscape?: () => void;
   dirty: boolean;
   busy?: boolean;
   /** S-004: a sheet that holds no draft (a calculator opened from a case) closes with "Close". */
@@ -224,6 +231,11 @@ export function CaseEditorSheet({
   const showIn = useShowIn(scrollRef);
   // Its button is whole once no more than the space under it is out of sight.
   const under = useMoreBelow(scrollRef, 2 * space.md, typed);
+  // S-888 (45): how far down the sheet is, told as it scrolls: as `shows` changes a browser has cut it to what is there now.
+  const down = useRef(0);
+  const follow = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    down.current = e.nativeEvent.contentOffset.y;
+  };
   // U2.2: always called; false on the drawn sheet, so the web never gets a beforeunload prompt from it.
   const allowLeave = useSheetGuard(
     blockSheetDismiss({ nativeSheet, guard, busy }),
@@ -345,6 +357,12 @@ export function CaseEditorSheet({
     Keyboard.dismiss();
     onCancel();
   };
+  const escape = () => {
+    if (!onEscape || dirty || confirm) return cancel();
+    if (busy) return;
+    Keyboard.dismiss();
+    onEscape();
+  };
   const question = (
     <View ref={askRef} accessible accessibilityLiveRegion="polite" style={{ paddingHorizontal: space.lg, paddingVertical: space.md }}>
       <Txt bold>Discard your changes?</Txt>
@@ -454,11 +472,12 @@ export function CaseEditorSheet({
           </Text>
         </PressableScale>
         {confirm ? (
+          // S-888 (78): the danger colour and no pill, so that only Crisis beside it looks like Crisis.
           <Button
             capText
             title="Discard"
             danger
-            subtle
+            plain
             disabled={busy}
             onPress={
               nativeSheet
@@ -512,7 +531,11 @@ export function CaseEditorSheet({
   const loose = !pinned && !confirm && toast ? <View style={{ paddingHorizontal: space.lg }}>{toast}</View> : null;
   // S-892: while it asks, and as Crisis opens, the form is on its way out: a field that loses the focus sends nothing
   // (components/flow/QuestionCard.tsx).
-  const form = <Leaving.Provider value={confirm || left}>{children}</Leaving.Provider>;
+  const form = (
+    <Leaving.Provider value={confirm || left}>
+      <ScrolledBy.Provider value={shows === undefined ? null : down}>{children}</ScrolledBy.Provider>
+    </Leaving.Provider>
+  );
   const measure = (w: number, h: number) =>
     setSize((prev) =>
       prev.width === w && prev.height === h ? prev : { width: w, height: h },
@@ -541,7 +564,7 @@ export function CaseEditorSheet({
               style={{ flex: 1, marginBottom: keyboardOffset ? 0 : 1 }}
             >
               <View
-                onAccessibilityEscape={cancel}
+                onAccessibilityEscape={escape}
                 style={{
                   flex: 1,
                   width: "100%",
@@ -561,6 +584,10 @@ export function CaseEditorSheet({
                 <ScrollView
                   {...reveal}
                   style={{ flex: 1 }}
+                  onScroll={(e) => {
+                    follow(e);
+                    reveal.onScroll?.(e);
+                  }}
                   keyboardDismissMode="interactive"
                   keyboardShouldPersistTaps="handled"
                   contentContainerStyle={{ paddingBottom: space.md }}
@@ -600,7 +627,7 @@ export function CaseEditorSheet({
       visible
       accessibilityLabel={title}
       animationType={reduced ? "none" : "slide"}
-      onRequestClose={cancel}
+      onRequestClose={escape}
       onShow={onShown}
       supportedOrientations={["portrait", "landscape"]}
     >
@@ -662,7 +689,7 @@ export function CaseEditorSheet({
             <View
               ref={sheetRef}
               accessibilityViewIsModal
-              onAccessibilityEscape={cancel}
+              onAccessibilityEscape={escape}
               style={{
                 flex: 1,
                 width: "100%",
@@ -680,6 +707,11 @@ export function CaseEditorSheet({
                 ref={scrollRef}
                 {...typed}
                 {...(seenTo === undefined ? null : under.props)}
+                scrollEventThrottle={16}
+                onScroll={(e) => {
+                  follow(e);
+                  if (seenTo !== undefined) under.props.onScroll(e);
+                }}
                 style={{ flex: 1 }}
                 tabIndex={Platform.OS === "web" ? 0 : undefined}
                 keyboardDismissMode={

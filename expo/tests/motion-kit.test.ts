@@ -27,8 +27,10 @@ const CASES: { part: string; first: Record<string, unknown>; then: Record<string
   { part: "MotionHighlight", first: { on: false, ground: "red" }, then: { on: true, ground: "red" }, asks: [{ how: "timing", ms: pressMs, to: 1 }], ends: { opacity: 1 } },
   { part: "MotionTick", first: { done: false, fill: "red" }, then: { done: true, fill: "red" }, asks: [{ how: "timing", ms: pressMs }, { how: "spring", spring: motionSprings.pop.stiffness }], ends: { opacity: 1, transform: [{ scale: 1 }] } },
   { part: "MotionComplete", first: { done: false, count: "2 of 3", check: "done" }, then: { done: true, count: "2 of 3", check: "done" }, asks: [{ how: "spring", spring: motionSprings.pop.stiffness, from: 0 }], ends: { opacity: 1, transform: [{ scale: 1 }] } },
-  { part: "MotionAssemble", first: { on: true, index: 2 }, then: { on: true, index: 2 }, asks: [{ how: "timing", ms: settleMs, delay: 2 * staggerMs }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
-  { part: "MotionAssemble", first: { on: true, index: 30 }, then: { on: true, index: 30 }, asks: [{ how: "timing", ms: settleMs, delay: (staggerCap - 1) * staggerMs }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
+  // C3.6c (T-C3.6), table procedure: was MotionAssemble at 2 and at 30, which is gone. The wait of the one after another, and its
+  // cap, is now asked of the fill, its one user.
+  { part: "MotionFill", first: { name: "n", f: 0.25, ink: "red", index: 2 }, then: { name: "n", f: 0.75, ink: "red", index: 2 }, asks: [{ how: "timing", ms: fillMs, delay: 2 * staggerMs }], ends: { transform: [{ translateY: "25%" }] } },
+  { part: "MotionFill", first: { name: "n", f: 0.25, ink: "red", index: 30 }, then: { name: "n", f: 0.75, ink: "red", index: 30 }, asks: [{ how: "timing", ms: fillMs, delay: (staggerCap - 1) * staggerMs }], ends: { transform: [{ translateY: "25%" }] } },
   // C3.4 (T-C3.4), table procedure: the next question waited for nothing and came in 160 ms, over the leaving one; it now waits
   // until that one is gone, and both end within 240 ms.
   { part: "MotionAdvance", first: { id: "a" }, then: { id: "b" }, asks: [{ how: "timing", ms: exitMs, delay: exitMs, from: 0, to: 1 }, { how: "timing", ms: exitMs, delay: undefined, from: 1, to: 0 }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
@@ -297,9 +299,8 @@ function movesOf(text: string): { moves: string[]; renamed: string[] } {
  */
 const HELD_BEFORE: Record<string, { moves: string[]; why: string }> = {
   "app/(tabs)/plan/index.tsx": { moves: ["Appear"], why: "round the Get ready rows, five links with no number of the clinic; the plans' panel stands outside it" },
-  // The one named exception (ruled 29 Dec 2026): these lines do hold doses and their chips a weight. The plan's section 3.4 names
-  // Assemble; it plays once, waits at most 300 ms, and no number changes while it plays.
-  "features/CaseSections.tsx": { moves: ["Assemble"], why: "HOLDS DOSES: a checklist's sections rise and fade in once, for a case Capture just built (U2.4, C3.3)" },
+  // C3.6c (T-C3.6, S-888 item 31), table procedure: features/CaseSections.tsx was the one named exception, for Assemble. It is gone,
+  // so a file whose lines hold doses holds no motion at all.
 };
 /** Who uses a motion of content without being named, which file of clinical numbers holds any motion, and who renames one. */
 function movedNumbers(text: (f: string) => string) {

@@ -311,12 +311,14 @@ test("S-611: a calculator opened in a case, and Next from one number to the next
 });
 
 for (const pro of [false, true])
-  test(`S-611: the first-run sheet, which starts below the top of the window, ${pro ? "over a home indicator" : "on the iPhone SE"}`, async (t) => {
+  // C3.6c (T-C3.6), table procedure: was a page sheet with a bar and a scroll area of its own, 40 under the top. It is CaseEditorSheet
+  // now, laid out as every drawn sheet; the page of its own on the iPhone scrolls as Start a case's does (keyboard-reveal-s138).
+  test(`S-611: the first-run sheet ${pro ? "over a home indicator" : "on the iPhone SE"}`, async (t) => {
     const data = await stores(t);
     await data.acgmeCaseStore.update(() => [{ ...row("G-22222"), sample: true }]);
     await data.preferencesStore.update((v) => ({ ...v, role: "resident" as const }));
-    const p = onPhone(t, data, { sheet: 40, top: 92, foot: 80 }, "features/welcome/FirstRunSheet.tsx", "FirstRunSheet", {}, {
-      "features/AppLock": { GuardedModal: "GuardedModal", Private: "Private", useLock: () => ({ locked: false }) }, "features/TrainingSetup": DRAWN,
+    const p = onPhone(t, data, DRAWER, "features/welcome/FirstRunSheet.tsx", "FirstRunSheet", {}, {
+      "features/AppLock": { GuardedModal: "GuardedModal", Private: "Private", useLock: () => ({ locked: false }) }, "features/TrainingSetup": DRAWN, "content/shell": { nativeSheetOn: () => false },
     }, pro ? PRO : {});
     press(p.draw(), "Set up");
     press(p.draw(), "Enter the exact start date");

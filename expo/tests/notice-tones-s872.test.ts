@@ -258,6 +258,7 @@ test("S-872: Wrap up: cases to check on the ACGME list first are a caution; logg
       ...day,
       "features/log/logBatch": logBatch,
       "features/log/WrapUpRow": DRAWN,
+      "content/shell": { nativeSheetOn: () => false },
       "features/log/wrapUpModel": wrapUpModel,
       "features/log/wrapUpValues": wrapUpValues,
       "features/log/wrapUpWrite": wrapUpWrite,

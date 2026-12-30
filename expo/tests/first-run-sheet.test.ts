@@ -129,8 +129,10 @@ test("U3.7 review fix: a site or attending typed in the first-run sheet or in Pr
   for (const bad of ["MRN 12345678", "pt Smith", "Main OR 03/14/2026"])
     assert.match(homeName(bad).problem ?? "", /looks like patient information/, bad);
   const sheet = flat("features", "welcome", "FirstRunSheet.tsx");
-  assert.match(sheet, /const kept = \{ site: homeName\(site\), attending: homeName\(p\.role === "student" \? "" : attending\) \};/);
-  assert.match(sheet, /if \(refused\) return setProblem\(refused\);/);
+  assert.match(sheet, /const kept = \{ site: homeName\(site\), attending: homeName\(role === "student" \? "" : attending\) \};/);
+  // C3.6c (T-C3.6), table procedure: was `if (refused) return setProblem(refused);`. The reason is in the held draft, so it is there
+  // after Crisis too, and at the largest text the form moves to it; drawn in sheet-routes-c36c.test.ts.
+  assert.match(sheet, /const wrong = kept\.site\.problem \?\? kept\.attending\.problem; if \(wrong\) return refuse\(wrong\);/);
   assert.match(sheet, /homeSite: kept\.site\.value, homeAttending: kept\.attending\.value, trainingAsked: true,/);
   // Preferences, You: both fields, saved on leaving the field or Return, through the same rules (review fix: the
   // sheet's "Change them later in Preferences" is true).
@@ -150,7 +152,7 @@ test("U3.7 review fix: a site or attending typed in the first-run sheet or in Pr
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
   assert.match(sheet, /<Txt muted role="body"> Optional\. Fills your first case for you\. <\/Txt>/);
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
-  assert.match(sheet, /<Txt muted role="secondary"> Later: site and attending in Preferences, year on the Log tab\. <\/Txt> <\/ScrollView>/);
+  assert.match(sheet, /<Txt muted role="secondary"> Later: site and attending in Preferences, year on the Log tab\. <\/Txt> <\/CaseEditorSheet>/);
   assert.doesNotMatch(sheet, /Change them later in Preferences|Preferences and the Log tab change any of it/);
   // S-169: Today's "About your training" card keeps its main site through the same rules: a record-number-like site is
   // refused with the sheet's reason, drawn as the sheet draws it, directly under the Main site field; a plain one is kept.
@@ -171,7 +173,8 @@ test("U3.7 review fix: a site or attending typed in the first-run sheet or in Pr
   assert.equal(save.match(/preferencesStore\.update/g)?.length, 1, "one store write in saveSite");
   assert.ok(save.indexOf("preferencesStore.update") > refused, "the write is after the refused branch's return");
   assert.doesNotMatch(save, /homeSite: site\b/, "the typed text is never stored as is");
-  assert.match(sheet, /<Notice error>\{problem\}<\/Notice>/, "the sheet's own refusal line, the one the card copies");
+  // C3.6c (S-897), table procedure: was the same words with neither a key nor a fade; each try is a reason of its own now.
+  assert.match(sheet, /\{problem \? <Notice key=\{refused\} error appear>\{problem\}<\/Notice> : null\}/, "the sheet's own refusal line, the one the card copies");
 });
 
 test("U3.7: homeAttending is guarded in the preferences store like homeSite", () => {
@@ -184,46 +187,33 @@ test("U3.7: homeAttending is guarded in the preferences store like homeSite", ()
   assert.equal(prefs.validate({ ...base, homeAttending: "x".repeat(81) }), false);
 });
 
-test("U3.7: the sheet is a lock-guarded modal with the labels the check scripts dismiss by", () => {
+// C3.6c (T-C3.6), table procedure: was "the sheet is a lock-guarded modal with ...", which read a modal, a bar, a scroll area and a focus
+// of its own in this file. It is CaseEditorSheet now, both ways, whose own tests hold the lock guard (app-lock.test.ts), the bar with
+// the leading button, the title a header and Crisis last (sheet-bar-u33, one-sheet-c36), the scroll area and the focus.
+test("U3.7: the sheet is the one sheet of the app, lock-guarded, with the labels the check scripts dismiss by", () => {
   const sheet = flat("features", "welcome", "FirstRunSheet.tsx");
-  // B-14b: a native page sheet hides under the lock cover only through GuardedModal (tests/app-lock.test.ts).
-  assert.match(sheet, /<GuardedModal accessibilityLabel="About your training" visible presentationStyle="pageSheet"/);
-  // Review fix (S-041, D-74): the sheet never opens by itself over Today's Crisis chip and tab bar. Today shows a card
-  // in its list; only Set up opens the sheet, and a swipe down closes it back to the card.
-  assert.match(sheet, /const \[open, setOpen\] = useState\(false\);/);
-  assert.equal((sheet.match(/setOpen\(true\)/g) ?? []).length, 1);
-  // C1.4 (T-C1.4), table procedure: the Txt here was written `bold size=\{17\}`; the same 17/25 at 600, now through the cardTitle role.
+  assert.match(sheet, /<CaseEditorSheet title="About your training" closeLabel="Skip" nativeSheet=\{native\}/);
+  assert.doesNotMatch(sheet, /<Modal\b|GuardedModal|GuardedSheet|<ScrollView|maxFontSizeMultiplier|<Heading>/, "nothing of a sheet of its own is left");
+  // Review fix (S-041, D-74): the sheet never opens by itself over Today's Crisis chip and tab bar. Today shows a card in its list;
+  // only Set up opens the sheet.
   // C2.2 (round 3 read), table procedure: Skip was `subtle`; a dismissal under the filled button is text only, as on the first question.
-  assert.match(sheet, /if \(!open\) return \( <Card tone="slate"> <Txt role="cardTitle"> About your training <\/Txt>[\s\S]*?<Button title="Set up" onPress=\{openSheet\} \/> <Button plain title="Skip" onPress=\{skip\} \/> <\/Card> \);/);
-  assert.ok(sheet.indexOf("if (!open)") < sheet.indexOf("<GuardedModal"), "the card comes first; the sheet only when open");
-  assert.match(sheet, /onRequestClose=\{close\}/);
-  assert.match(sheet, /onAccessibilityEscape=\{close\}/);
-  assert.doesNotMatch(sheet, /<Modal\b/);
-  // An iOS sheet's title bar: Skip is the leading text button, the title a header; one teal Done is pinned below and
-  // the footer holds nothing else (review fix: no second full-width bar).
-  assert.match(sheet, /<PressableScale accessibilityRole="button" onPress=\{skip\}[\s\S]{0,300}?\}\} > <Text maxFontSizeMultiplier=\{BAR_TEXT_MAX_SCALE\} style=\{\{ \.\.\.textRoles\.body, color: theme\.accent \}\} > Skip <\/Text>/);
-  assert.match(sheet, /<Text ref=\{title\} \{\.\.\.TITLE_FOCUS\} accessibilityRole="header"[^>]*> About your training <\/Text>/);
-  assert.ok(sheet.indexOf("> Skip </Text>") < sheet.indexOf("About your training </Text>"), "Skip leads the bar");
-  assert.ok(sheet.indexOf("About your training </Text>") < sheet.indexOf("<ScrollView"), "the bar sits above the scroll");
+  assert.match(sheet, /<Card tone="slate"> <Txt role="cardTitle"> About your training <\/Txt>[\s\S]*?<Button title="Set up" onPress=\{\(\) => open\(\(\) => \(said \? \{ \.\.\.said, problem: "" \} : NOTHING\)\)\} \/> <Button plain title="Skip" onPress=\{[^}]*?preferencesStore\.update\(SKIPPED\)[^}]*?\{\}\)\} \/> <\/Card>/);
+  assert.equal((sheet.match(/\bopen\(/g) ?? []).length, 1, "the one way in");
+  // One teal Done is pinned below and the footer holds no other button (review fix: no second full-width bar). Skip leads the bar.
   assert.equal((sheet.match(/<Button title="Done" onPress=\{done\} \/>/g) ?? []).length, 1);
-  const modal = sheet.slice(sheet.indexOf("<GuardedModal"));
-  assert.doesNotMatch(modal, /<Button[^>]*title="Skip"/);
-  assert.doesNotMatch(sheet, /<Heading>/);
-  // Web only: the focusable scroll area draws no browser focus ring round the whole sheet; nothing else loses its ring.
-  assert.match(sheet, /const NO_FOCUS_RING = \{ outlineStyle: "none" \} as unknown as ViewStyle;/);
-  assert.match(sheet, /tabIndex=\{Platform\.OS === "web" \? 0 : undefined\}[^<]*style=\{Platform\.OS === "web" \? NO_FOCUS_RING : undefined\}/);
-  // Review fix (colour): the sheet opens with focus on its title (focusable from script only, tabIndex -1, no ring),
-  // never on Skip, which the browser ringed in blue. Controls keep their focus rings.
-  assert.match(sheet, /const TITLE_FOCUS = Platform\.OS === "web" \? \(\{ tabIndex: -1 \} as object\) : \{\};/);
-  assert.match(sheet, /<Text ref=\{title\} \{\.\.\.TITLE_FOCUS\} accessibilityRole="header"[^>]*Platform\.OS === "web" \? NO_FOCUS_RING : undefined,/);
-  assert.match(sheet, /useEffect\(\(\) => \{ \/\/ [^\n]*?if \(open && Platform\.OS === "web"\) \(title\.current as unknown as \{ focus\?: \(\) => void \} \| null\)\?\.focus\?\.\(\); \}, \[open\]\);/);
-  assert.equal((sheet.match(/NO_FOCUS_RING/g) ?? []).length, 3, "defined once, used twice: the scroll area and the title");
+  const page = sheet.slice(sheet.indexOf("<CaseEditorSheet"));
+  // C3.6c (S-897), table procedure: was the reason of a refusal over Done below the accessibility sizes. The footer is Done alone.
+  assert.match(page, /actions=\{<Button title="Done" onPress=\{done\} \/>\}/);
+  assert.doesNotMatch(page, /<Button[^>]*title="Skip"/);
+  // The other ways out answer nothing: the card stays, and what was changed is handed back for the next Set up.
+  assert.match(page, /dirty=\{false\} onCancel=\{skip\} onEscape=\{native \? \(\) => router\.back\(\) : \(\) => hold\.done\(draft\)\}/);
   // Skip and Done both end it (trainingAsked); Done keeps the site and attending.
   // S-596: through `keep`, which says in the sheet when the phone refused the write.
-  assert.match(sheet, /const skip = \(\) => keep\(\(v\) => \(\{ \.\.\.v, trainingAsked: true \}\)\);/);
-  assert.match(sheet, /void preferencesStore\.update\(change\)\.catch\(\(e\) => setProblem\(refusedText\(e\)\)\);/);
+  assert.match(sheet, /const SKIPPED = <P extends object>\(v: P\) => \(\{ \.\.\.v, trainingAsked: true \}\);/);
+  assert.match(sheet, /const skip = \(\) => void keep\(\(v\) => SKIPPED\(withChosen\(v\)\)\)\.then\(\(kept\) => kept && hold\.done\(\)\);/);
+  assert.match(sheet, /preferencesStore\.update\(change\)\.then\( \(\) => true, \(e\) => \{ refuse\(refusedText\(e\)\); return false; \}, \);/);
   // The role writes the depth as the Today card does; the CA chip writes the residency start through caYearStart.
-  assert.match(sheet, /withTrainingDepth\(\{ \.\.\.v, role: role as typeof v\.role \}, today\)/);
+  assert.match(sheet, /withTrainingDepth\(\{ \.\.\.v, role: chosen as typeof v\.role \}, today\)/);
   // Fix pass 2 (density): one-word role chips ("Resident"), as Preferences' Home workspace reads, so the three fit one
   // row at 375 pt.
   assert.match(sheet, /display=\{roleChip\}/);
@@ -234,19 +224,18 @@ test("U3.7: the sheet is a lock-guarded modal with the labels the check scripts 
   assert.doesNotMatch(sheet, /Suggested|review|Claude|Anthropic|OpenAI/i);
 });
 
-test("U3.7 fix pass 3: Set up copies the stored site and attending in, so Done never writes an empty one over them", () => {
+// C3.6c (T-C3.6), table procedure: was two states that one function filled at Set up, by their setters' count. A field shows what is
+// stored as it is now, and only what was changed here is held; that Done writes nothing over a stored answer, also one stored while a
+// draft is held, is run in sheet-routes-c36c.test.ts.
+test("U3.7 fix pass 3: the sheet shows the stored site and attending as they are now, so Done never writes an empty or older one over them", () => {
   const sheet = flat("features", "welcome", "FirstRunSheet.tsx");
-  // Today mounts the sheet before the preferences load, and its tab stays mounted while Preferences changes the main
-  // site and usual attending; state read on the first render would be "" or old, and Done writes kept.site.value.
-  assert.match(sheet, /homeSite: usePreference\("homeSite"\), homeAttending: usePreference\("homeAttending"\),/);
-  assert.match(sheet, /const \[site, setSite\] = useState\(""\); const \[attending, setAttending\] = useState\(""\);/);
-  assert.doesNotMatch(sheet, /useState\(p\.home(Site|Attending)/, "never seeded once from the first render");
-  // The one way in (Set up) copies both in as they are now, before the sheet shows.
-  assert.match(sheet, /const openSheet = \(\) => \{ setSite\(p\.homeSite \?\? ""\); setAttending\(p\.homeAttending \?\? ""\); setProblem\(""\); setOpen\(true\); \};/);
-  assert.equal((sheet.match(/onPress=\{openSheet\}/g) ?? []).length, 1);
-  assert.equal((sheet.match(/setOpen\(true\)/g) ?? []).length, 1, "no other way opens the sheet");
-  assert.equal((sheet.match(/\bsetSite\(/g) ?? []).length, 2, "openSheet and the field only");
-  assert.equal((sheet.match(/\bsetAttending\(/g) ?? []).length, 2, "openSheet and the field only");
+  // Today mounts the card before the preferences load, and its tab stays mounted while Preferences changes them; state read on
+  // the first render would be "" or old, and Done writes kept.site.value.
+  assert.match(sheet, /const NOTHING: Draft = \{ changed: \{\}, exact: false, dates: NO_DATES, problem: "", refused: 0 \};/, "a new draft copies nothing");
+  assert.match(sheet, /const \{ data \} = useStore\(preferencesStore\); const \{ role, homeSite = "", homeAttending = "", residencyStart, residencyYears \} = data; const mine = unsaved\(draft, data\);/);
+  assert.match(sheet, /const \{ site = homeSite, attending = homeAttending, length = [^}]*\} = mine;/);
+  assert.doesNotMatch(sheet, /useState\(/, "nothing typed is kept in the page");
+  assert.deepEqual(sheet.match(/\banswer\("\w+", \w+\)/g), ['answer("site", v)', 'answer("attending", v)', 'answer("ca", v)', 'answer("length", v)'], "each control alone changes its own");
 });
 
 test("U3.7: Today mounts the sheet, and the use question waits while it asks", () => {

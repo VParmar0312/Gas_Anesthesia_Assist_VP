@@ -204,13 +204,14 @@ test("C2.6: /capture keeps its sheet, or its page where there is none; the stack
   for (const sheet of [true, false]) {
     const draw = rootStack(t, false, sheet);
     // C3.6b (T-C3.6), table procedure: was ["capture", "(tabs)"]; Starting totals is the second sheet with a page of its own.
-    const names = sheet ? ["capture", "starting-totals", "(tabs)"] : ["(tabs)"];
+    // C3.6c (T-C3.6), table procedure: was without wrap-up and first-run, which are pages of their own too.
+    const names = sheet ? ["capture", "starting-totals", "wrap-up", "first-run", "(tabs)"] : ["(tabs)"];
     const first = draw("(tabs)");
     const over = draw("(tabs)", "capture");
     for (const { screens, own } of [first, over]) {
       assert.deepEqual(screens, names, "the same screens, in the same order");
       assert.deepEqual(own("capture"), sheet ? SHEET : undefined);
-      assert.deepEqual(own("starting-totals"), sheet ? SHEET : undefined);
+      for (const page of ["starting-totals", "wrap-up", "first-run"]) assert.deepEqual(own(page), sheet ? SHEET : undefined, page);
     }
     assert.equal(over.front().presentation, sheet ? "formSheet" : undefined);
     assert.equal(over.front().animation, "default");

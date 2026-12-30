@@ -68,10 +68,9 @@ exception is the year's picture (`features/log/YearInGas.tsx`): an image that as
 | A line is ticked | The box fills and its check pops from 0.6; unticked, both fade. The words turn muted at once | 90 ms, `enter`, and the `pop` spring; out 90 ms, `exit` | at once | `MotionTick` in `components/flow/TodoItem.tsx` |
 | The last line of a section is ticked | A check pops where the count stood and stays 600 ms (`foldDelayMs`), then the section folds. From AX1 the count stays | `pop` spring | folds at once, no check | `MotionComplete` in `components/flow/ChecklistSection.tsx` |
 | A section or a fold opens or closes | What is under it takes its new place at once; the content fades in and the chevron turns | 160 ms, `enter`; 200 ms, `move` | at once | `MotionFold`, `Appear` |
-| A case built from a note is first shown | Its bar and sections rise 6 pt and fade in, one after another, once | 160 ms, `enter`, 60 ms apart, none more than 300 ms late | at once | `MotionAssemble` through `Assemble` in `components/flow/SectionMotion.tsx` |
 | A segment is chosen | One thumb travels to it, at the new width from the start and never outside the track; it is there only on the way. No haptic. Stacked or wrapped, the segment is filled at once | `move` spring | at once | `MotionSlide` in `components/ui/Segmented.tsx` |
 | Cases and Progress on the Log tab | The new body is there at once under a veil in the page's colour, which goes. Off from font scale 1.35. The case page's body is cut, as it holds doses | 180 ms, `enter` | at once | `MotionSwap` in `app/(tabs)/log/index.tsx` |
-| A question of the log sheet is answered, or a row of the entry is opened or left | The old card goes up 8 pt and out; when it is gone the next one rises 8 pt. The old one takes the touches on it and does nothing; the new one takes none until it can be seen. VoiceOver is moved to the new question, and while it runs nothing moves. The sheet goes to its top in the same frame, with no animation, so the next question or the entry starts at its first line; four questions or more together stay where they are | 120 ms, `exit`, then 120 ms, `enter` | at once | `MotionAdvance` in `features/LogFlow.tsx` |
+| A question of the log sheet is answered, or a row of the entry is opened or left | The old card goes up 8 pt and out; when it is gone the next one rises 8 pt. The old one takes the touches on it and does nothing; the new one takes none until it can be seen. VoiceOver is moved to the new question, and while it runs nothing moves. The sheet goes to its top in the same frame, with no animation, so the next question or the entry starts at its first line; four questions or more together stay where they are The sheet's title is that of the card that is seen: it changes once the old one has gone (`onHere`). In a sheet that is scrolled down the old card leaves from where it was seen (`ScrolledBy`). | 120 ms, `exit`, then 120 ms, `enter` | at once | `MotionAdvance` in `features/LogFlow.tsx` |
 | "Log case is below" is pressed | The sheet scrolls down by 0.6 of a view, no further than its end. The words come and go with no motion | the system's scroll | at once | `features/useMoreBelow.ts`, `MoreBelow` in `features/SheetFooter.tsx` |
 | The log sheet's footer appears | No motion. It takes no press for 500 ms (BOUNCE_MS), each time it appears, and none for 800 ms from when the sheet starts to slide up | at once | the 500 ms alone | `features/SheetFooter.tsx` |
 | Four questions or more | One form: the answered one goes at once and the others close up | at once | at once | `features/LogFlow.tsx` |
@@ -101,7 +100,7 @@ Rules for new work:
   - the springs, which end when they settle: a press let go (`press`), a receipt and a segment's thumb (`move`; the receipt was read
     at about 400 ms), a check that pops (`pop`), a row let go in a swipe (`toss`);
   - Hold, whose fill follows a held finger: 500 ms, `linear`;
-  - the two moments that play once: Assemble (each section 160 ms, 60 ms apart, at most 6: 460 ms in all) and Seal (`pop`).
+  - the one moment that plays once: Seal (`pop`). A case built from a note stands whole at once (T-C3.6c); its haptic stays.
 
   `sweepMs` (480 ms) is in no exception, so nothing uses it.
 - Every timing names its curve. Nothing loops, plays by itself or moves with the scroll (`tests/touch-c32.test.ts`).
@@ -123,6 +122,9 @@ Starting totals (T-C3.6b) is the system's own sheet on the iPhone, at full heigh
 haptic. On the web and Android it is drawn, with the slide every drawn sheet has. A row that takes the focus changes its title to 600
 and its box's edge to the accent at once, and no row changes height. After Clear the sheet goes first; "ACGME totals cleared." then
 stands on Progress.
+Wrap up and About your training (T-C3.6c) are the system's own sheets on the iPhone too, with no motion of ours, and drawn on the web and Android.
+A refused Log, Done or Skip takes the form to its top at once and its reason fades in there.
+
 A refused Save (S-897) scrolls once, to the row it is about, at once under Reduce Motion; its reason fades in there. Nothing moves the form again
 while it is typed in.
 

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { row } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
 import { appStores, DRAWN, press, screen } from "./helpers/screen";
+import { firstRun } from "./helpers/sheetPages";
 
 const START = "Residency start (YYYY-MM-DD)";
 const LENGTH = "Program length";
@@ -18,7 +19,7 @@ async function open(t: TestContext) {
       Private: ({ children, fallback = { type: "UnlockCard", props: {} } }: any) => (lock.locked ? fallback : children),
       GuardedModal: "GuardedModal",
     },
-    "expo-router": { useRouter: () => ({ push: () => {} }) },
+    "expo-router": { useRouter: () => ({ push: () => {} }), useIsFocused: () => true },
     "services/useServiceDay": { useLocalDay: () => "2026-12-23" },
   };
   return { data, lock, modules };
@@ -55,27 +56,28 @@ test("S-532: a form with no owner's state starts from the residency on file and 
   assert.deepEqual(draw().filter((n) => n.props.label).map((n) => n.props.value), ["2025-07-01", "4 years"]);
 });
 
+// C3.6c (T-C3.6), table procedure: was drawn without React, over a stub that drew nothing at all while locked. Now both sheets, under it.
 test("S-532: the first-run sheet keeps an exact start and length typed before the lock", async (t) => {
-  const { data, lock, modules } = await open(t);
-  await data.acgmeCaseStore.update(() => [{ ...row("G-22222"), sample: true }]);
-  const sheet = screen("features/welcome/FirstRunSheet.tsx", data, { ...modules, "features/TrainingSetup": DRAWN });
-  const draw = () => sheet.draw("FirstRunSheet");
-  // The sheet's own "Program length" stands above the form's.
-  const last = (label: string) => draw().filter((n) => n.props.label === label).at(-1)!.props;
-  press(draw(), "Set up");
-  press(draw(), "Enter the exact start date");
-  last(START).onChange("2025-08-15");
-  last(LENGTH).onChange("4 years");
-  lock.locked = true;
-  assert.deepEqual(draw(), []);
-  lock.locked = false;
-  assert.deepEqual([last(START).value, last(LENGTH).value], ["2025-08-15", "4 years"]);
+  for (const sheet of [true, false]) {
+    const p = await firstRun(t, { sheet });
+    // The sheet's own "Program length" stands above the form's.
+    const last = (label: string) => p.parts().filter((n) => n.props.label === label).at(-1)!.props;
+    await p.tap("Set up");
+    await p.tap("Enter the exact start date");
+    await p.step("tap", () => last(START).onChange("2025-08-15"));
+    await p.step("tap", () => last(LENGTH).onChange("4 years"));
+    await p.lock({ locked: true, hidden: false });
+    assert.equal(p.parts().some((n) => n.props.label === START), false);
+    await p.lock({ locked: false, hidden: false });
+    assert.deepEqual([last(START).value, last(LENGTH).value], ["2025-08-15", "4 years"]);
+    await p.close();
+  }
 });
 
 test("the first-run sheet's exact start date takes the program length chosen above it, and starts empty each time", async (t) => {
   const { data, modules } = await open(t);
   await data.acgmeCaseStore.update(() => [{ ...row("G-22222"), sample: true }]);
-  const sheet = screen("features/welcome/FirstRunSheet.tsx", data, { ...modules, "features/TrainingSetup": DRAWN });
+  const sheet = screen("features/welcome/FirstRunSheet.tsx", data, { ...modules, "features/TrainingSetup": DRAWN, "content/shell": { nativeSheetOn: () => false } });
   const draw = () => sheet.draw("FirstRunSheet");
   const field = (label: string) => draw().filter((n) => n.props.label === label).map((n) => n.props);
   press(draw(), "Set up");

@@ -12,6 +12,7 @@ import type { Residency } from "./acgme/pace";
 import { DELETED_FROM_LOG, NO_ENTRY, WITHOUT_ENTRY } from "./acgme/trash";
 import { asksCategory, deriveStatus, owed, suggestedFields, type GasCase } from "./caseWorkspace";
 import {
+  LOG_ORDER,
   logMode,
   logQuestions,
   unaskable,
@@ -27,9 +28,14 @@ export interface LogStep {
   stage: "ask" | "confirm";
   /** In view now: one card at a time for up to three questions, all of them as a form for four or more. */
   shown: LogQuestion[];
-  /** Position of the first shown question among those still unanswered, for "1 of 3". */
+  /**
+   * How many questions there are, for the title and the card alike (S-888, 36): one card at a time, all that this opening of the
+   * sheet has asked, so after "1 of 2" comes "2 of 2"; in a form, those still unanswered. `index`: the place of the first shown.
+   */
   index: number;
   total: number;
+  /** Every question that this opening of the sheet has asked, answered or not, in their order. */
+  asked: LogField[];
   mode: "none" | "cards" | "form";
 }
 
@@ -40,19 +46,24 @@ export function logStep(
   skipped: readonly LogField[],
   /** The layout the sheet opened with. It is kept, so answering the fourth-last question does not turn a form into cards. */
   started?: "cards" | "form",
+  /** `asked` as this gave it before the last answer. */
+  before: readonly LogField[] = [],
 ): LogStep {
   const all = logQuestions(c, context);
+  const fields = all.map((q) => q.field);
+  const asked = [...before, ...fields.filter((f) => !before.includes(f))].sort((a, b) => LOG_ORDER.indexOf(a) - LOG_ORDER.indexOf(b));
   const open = all.filter((q) => !skipped.includes(q.field));
   // The form or cards choice is made on everything still unanswered, so skipping does not change the layout.
   const now = logMode(all);
   const mode = now === "none" ? now : (started ?? now);
   if (!open.length)
-    return { stage: "confirm", shown: [], index: 0, total: all.length, mode };
+    return { stage: "confirm", shown: [], index: 0, total: all.length, asked, mode };
   return {
     stage: "ask",
     shown: mode === "form" ? open : open.slice(0, 1),
-    index: all.indexOf(open[0]),
-    total: all.length,
+    index: (mode === "form" ? fields : asked).indexOf(open[0].field),
+    total: mode === "form" ? all.length : asked.length,
+    asked,
     mode,
   };
 }
@@ -171,11 +182,11 @@ export function confirmSummary(c: GasCase): ConfirmSummary {
 }
 
 /**
- * The sheet's title: how many questions are left, or that the case is ready. S-177 fix: while the entry shows a fault
+ * The sheet's title: how many questions there are, or that the case is ready. S-177 fix: while the entry shows a fault
  * no question settles (`faults`, a label that is not a Gas label), the title says there is something to fix, not
  * "Ready to log".
  */
-export function logTitle(step: LogStep, logged: boolean, faults = 0): string {
+export function logTitle(step: Pick<LogStep, "stage" | "total">, logged: boolean, faults = 0): string {
   if (step.stage === "confirm" && faults)
     return faults === 1 ? "One thing to fix" : `${faults} things to fix`;
   if (step.stage === "confirm")

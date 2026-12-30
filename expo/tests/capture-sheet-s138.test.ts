@@ -131,7 +131,8 @@ test("S-138 (7): on the native sheet Cancel and Crisis stay on one row, their te
   // C2.R (S-863 item 13), table procedure: was `capText={nativeSheet}` on both; the drawn sheet caps them too (at the
   // largest text its bar was four stacked rows on an iPhone SE), so the cap no longer depends on the sheet.
   assert.match(editor, /<Button\s+capText\s+title="Crisis"\s+danger\s+onPress=/);
-  assert.match(editor, /<Button\s+capText\s+title="Discard"\s+danger\s+subtle/);
+  // C3.6c (T-C3.6, S-888 item 78), table procedure: was `danger subtle`, the look of Crisis beside it. No pill at all.
+  assert.match(editor, /<Button\s+capText\s+title="Discard"\s+danger\s+plain\s+disabled/);
   assert.doesNotMatch(editor, /capText=\{/);
   const bar = editor.slice(editor.indexOf("const bar = ("), editor.indexOf("const pinned = "));
   assert.ok(bar.length > 0, "the bar is found");

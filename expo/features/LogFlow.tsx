@@ -117,7 +117,10 @@ export function LogFlow({
     const m = logStep(c, context, []).mode;
     return m === "none" ? undefined : m;
   });
-  const step = logStep(c, context, skipped, started);
+  // S-888 (36): every question of this opening, so the title and the card count the same ones.
+  const [asked, setAsked] = useState<readonly LogField[]>([]);
+  const step = logStep(c, context, skipped, started, asked);
+  if (step.asked.length !== asked.length) setAsked(step.asked);
   const summary = confirmSummary(c);
   const save = (
     change: (x: GasCase) => GasCase,
@@ -301,14 +304,20 @@ export function LogFlow({
   const half = (name: string) => ({ half: answerHold.get(c.id, name), onHalf: (h: HalfAnswer) => answerHold.put(c.id, name, h) });
   const listening = useScreenReader();
   const holds = reopened.length ? changing(editing!) : step.stage === "ask" && step.mode === "form" ? "form" : shown[0];
+  // S-177 fix (copy): while the entry shows a fault no question settles, the title says so, not "Ready to log".
+  const title = reopened.length ? "Change the entry" : logTitle(step, !!c.loggedAt, sent ? 0 : summary.faults.length);
+  // S-888 (36): the title is that of what can be seen, so it changes once the thing before has left.
+  const turn = `${c.id}-${holds}`;
+  const [here, setHere] = useState(turn);
+  const [titled, setTitled] = useState(title);
+  if (here === turn && titled !== title) setTitled(title);
   // While a reopened question is on screen there is no log button, as while a question is asked.
   const logButton = reopened.length ? undefined : step.stage === "confirm" ? (
     <AsyncButton title={summary.action} action={finish} disabled={busy} />
   ) : undefined;
   return (
     <CaseEditorSheet
-      // S-177 fix (copy): while the entry shows a fault no question settles, the title says so, not "Ready to log".
-      title={reopened.length ? "Change the entry" : logTitle(step, !!c.loggedAt, sent ? 0 : summary.faults.length)}
+      title={here === turn ? title : titled}
       dirty={unsent}
       // S-250: every answer and the Emergency switch are saved as they change, so nothing is cancelled here.
       closeLabel="Close"
@@ -357,7 +366,7 @@ export function LogFlow({
           <Notice error>{failed}</Notice>
         </View>
       ) : null}
-      <MotionAdvance id={`${c.id}-${holds}`} gap={space.md} instant={listening}>
+      <MotionAdvance id={turn} gap={space.md} instant={listening} onHere={setHere}>
       {reopened.length ? (
         <>
           {reopened.map((q) => (

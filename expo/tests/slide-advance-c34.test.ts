@@ -471,9 +471,9 @@ test("C3.4: Wrap up folds a case to its row: one Advance for each case, and Voic
   const wrap = screen(
     "features/log/WrapUp.tsx", data,
     {
-      ...own, "react-native": native("ios", read, false), "features/moveReader": mover("ios", read), "features/log/IncludeValues": { withValues: (x: unknown) => x }, "features/log/WrapUpRow": DRAWN,
+      ...own, "react-native": native("ios", read, false), "features/moveReader": mover("ios", read), "features/log/IncludeValues": { withValues: (x: unknown) => x }, "features/log/WrapUpRow": DRAWN, "content/shell": { nativeSheetOn: () => false },
       "services/useServiceDay": { useLocalDay: () => TODAY },
-      "expo-router": { useIsFocused: () => true, useRouter: () => ({ push() {} }), useLocalSearchParams: () => ({ wrap: "1" }), useNavigation: () => ({ setParams() {} }) },
+      "expo-router": { useIsFocused: () => true, useRouter: () => ({ push() {} }), useLocalSearchParams: () => ({}), useNavigation: () => ({ setParams() {} }) },
     },
     (tree) => {
       for (const n of tree)
@@ -485,6 +485,8 @@ test("C3.4: Wrap up folds a case to its row: one Advance for each case, and Voic
   );
   const draw = () => wrap.draw("WrapUp");
   const looks = () => draw().filter((n) => n.type === "MotionAdvance").map((n) => [n.key, n.props.id, n.props.leaves]);
+  // C3.6c (T-C3.6), table procedure: was open from the first draw by the link's parameter; now by its row, as the link's effect does.
+  draw().find((n) => n.type === "Row" && n.props.title === "Wrap up")!.props.onPress();
   assert.deepEqual(looks(), [["a", "open", false], ["b", "open", false]]);
   assert.deepEqual(read, [], "not as it opens");
   const chip = (name: RegExp) => draw().find((n) => name.test(n.props.label ?? ""))!.props.onPress();

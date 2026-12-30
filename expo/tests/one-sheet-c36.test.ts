@@ -330,7 +330,9 @@ test("S-887: the log sheet says when another question or the entry takes the pla
   // Asked in turn, each question is another; four or more are one form, which stays where it is as one is answered.
   const src = fileText("features/LogFlow.tsx").replace(/\s+/g, " ");
   assert.match(src, /const holds = reopened\.length \? changing\(editing!\) : step\.stage === "ask" && step\.mode === "form" \? "form" : shown\[0\];/);
-  assert.match(src, /<MotionAdvance id=\{`\$\{c\.id\}-\$\{holds\}`\}/);
+  // C3.6c (T-C3.6, S-888 item 36), table procedure: was the same words in the tag itself. The sheet's title waits for this name.
+  assert.match(src, /const turn = `\$\{c\.id\}-\$\{holds\}`;/);
+  assert.match(src, /<MotionAdvance id=\{turn\} gap=\{space\.md\} instant=\{listening\} onHere=\{setHere\}>/);
   assert.match(src, / shows=\{holds\} /);
 });
 

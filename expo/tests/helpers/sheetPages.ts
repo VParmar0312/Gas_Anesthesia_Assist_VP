@@ -1,0 +1,162 @@
+/**
+ * T-C3.6b, moved here by T-C3.6c for the sheets that followed: a sheet that is a page of its own on the iPhone, run under React
+ * itself with the page that opens it, over a stand-in for the router that keeps its rules: a guarded page is not removed, and a
+ * change of pages comes after the drawing that asked for it. The lock and the app switcher draw nothing of what a sheet holds.
+ */
+import assert from "node:assert/strict";
+import * as React from "react";
+import type { TestContext } from "node:test";
+import { sheetCover } from "../../content/appLock";
+import { Disk } from "./iosStorage";
+import { row } from "./cases";
+import { appStores, DRAWN, textIn, textSize } from "./screen";
+import { underReact } from "./underReact";
+
+const LOG = "/log";
+
+/** The app's pages, one over another. */
+export function pages(first: string[], home = LOG) {
+  let stack = [...first];
+  const did: string[] = [];
+  const guards = new Map<string, { on: boolean; asked: () => void }>();
+  const listeners = new Set<() => void>();
+  const go = (to: string[]) => {
+    const kept = stack.filter((x) => guards.get(x)?.on && !to.includes(x));
+    if (kept.length) return kept.forEach((x) => guards.get(x)!.asked());
+    stack = to;
+    listeners.forEach((f) => f());
+  };
+  /** The router takes what it was asked one drawing later. */
+  const soon = (what: string, to: () => string[]) => {
+    did.push(what);
+    setTimeout(() => go(to()), 0);
+  };
+  const router = {
+    push: (href: string) => soon(`push ${href}`, () => [...stack, href]),
+    back: () => soon("back", () => stack.slice(0, -1)),
+    replace: (href: string) => soon(`replace ${href}`, () => [...stack.slice(0, -1), href]),
+    dismissTo: (href: string) => soon(`dismissTo ${href}`, () => [home, href]),
+    canGoBack: () => stack.length > 1,
+  };
+  const Route = React.createContext("");
+  const useStack = () => React.useSyncExternalStore((f) => (listeners.add(f), () => void listeners.delete(f)), () => stack);
+  return {
+    did, router, Route, useStack,
+    now: () => stack,
+    pull: () => go(stack.slice(0, -1)),
+    /** Any other way back to the page that opens it, as a tap on its tab. */
+    toHome: () => go([home]),
+    module: {
+      useRouter: () => router,
+      useIsFocused: () => useStack().at(-1) === React.useContext(Route),
+      useNavigation: () => ({ setOptions() {} }),
+      usePreventRemove: (on: boolean, asked: () => void) => {
+        const at = React.useContext(Route);
+        React.useLayoutEffect(() => {
+          guards.set(at, { on, asked });
+          return () => void guards.delete(at);
+        });
+        return () => void guards.set(at, { on: false, asked });
+      },
+    },
+  };
+}
+
+/** The words of a stand-in for the kit, and what a screen of this kind needs of it. */
+export const kit = (more: object = {}) =>
+  new Proxy({ RevealContext: React.createContext(null), useTheme: () => ({ tones: { teal: {} } }), useGlove: () => false, useRoleStyle: () => ({}), useRoleProps: () => ({}), ...more } as Record<string, unknown>, { get: (o, k: string) => (k in o ? o[k] : k === "__esModule" ? true : k) });
+/** The component of `file` named `entry` on the page `home`, and its default one as the page `route`. */
+export async function sheetPhone(
+  t: TestContext,
+  { file, entry, route, home = LOG, first = [home], sheet = true, modules = {}, before }: {
+    file: string; entry: string; route: string; home?: string; first?: string[]; sheet?: boolean; modules?: Record<string, object>;
+    before?: (data: typeof import("../../services/data")) => Promise<unknown>;
+  },
+) {
+  const { data, raw } = appStores(t, new Disk());
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  await before?.(data);
+  const nav = pages(first, home);
+  let lock = { locked: false, hidden: false };
+  const p = await underReact(
+    t,
+    file,
+    data,
+    (m) =>
+      function App() {
+        const stack = nav.useStack();
+        const at = (on: string, part: React.FunctionComponent) =>
+          stack.includes(on) ? React.createElement(nav.Route.Provider, { value: on, key: on }, React.createElement(part)) : null;
+        return React.createElement(React.Fragment, null, at(home, m[entry]), at(route, m.default));
+      },
+    {
+      "features/CaseEditorSheet": DRAWN,
+      // Both hosts of a sheet, as the lock leaves them: nothing of what they hold is drawn while Gas is locked or hidden.
+      "features/AppLock": {
+        useLock: () => lock,
+        Private: ({ children, fallback = null }: any) => (lock.locked ? fallback : children),
+        GuardedSheet: ({ children }: any) => (sheetCover(lock.locked || lock.hidden, lock.hidden) === "content" ? children : null),
+        GuardedModal: ({ children }: any) => (lock.locked || lock.hidden ? null : children),
+      },
+      "content/shell": { NATIVE_SHEET: sheet, nativeSheetOn: (os: string, on: boolean) => on && os === "ios" },
+      "components/ui/Pressable": { Leaving: React.createContext(true) },
+      "components/ui/Motion": { ScrolledBy: React.createContext(null) },
+      "components/ui/Row": { ACCESSIBILITY_SCALE: 1.35 },
+      "services/useServiceDay": { useLocalDay: () => "2026-12-22" },
+      "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) },
+      "components/ui": kit(),
+      "components/ui/theme": { FilledButtons: React.createContext(true) },
+      "components/ui/Txt": { BAR_CAP_MARK: {}, capAt: () => ({}), largeContent: (title: string) => ({ title }) },
+      "components/ui/Button": { FOOTER_TEXT_MAX_SCALE: 1.35, FooterTextScale: { Provider: "Provider" } },
+      "components/ui/styles": { BAR_TEXT_MAX_SCALE: 1.35 },
+      "components/ui/useReducedMotion": { useReducedMotion: () => true },
+      "features/SheetFooter": { SheetFooter: "SheetFooter", SheetEdge: "SheetEdge", SheetShown: "SheetShown", Rising: "Rising", MoreBelow: "MoreBelow" },
+      "features/useFieldInView": { useTypedInView: () => ({}), useShowIn: () => () => {}, scrolled: () => ({ y: 0 }) },
+      "features/useKeyboardReveal": { useKeyboardReveal: () => ({}) },
+      "features/useSettled": { useSettled: () => true },
+      "features/useSheetGesture": { useSheetGesture: () => {} },
+      "expo-router": nav.module,
+      ...modules,
+    },
+  );
+  const settle = () => p.step("later", () => {}, 20);
+  const has = (title: string) => p.parts().some((x) => x.props.title === title);
+  const tap = async (title: string, times = 1) => {
+    const at = p.parts().find((x) => x.props.title === title && (x.props.onPress || x.props.action));
+    assert.ok(at, `${title} is there: ${p.parts().map((x) => x.props.title ?? x.props.label).filter(Boolean).join(" | ")}`);
+    await p.step("tap", () => {
+      for (let i = 0; i < times; i++) void (at.props.onPress ?? at.props.action)();
+    });
+    await settle();
+  };
+  const field = (label: string) => p.parts().find((x) => x.type === "Field" && x.props.label.startsWith(label))?.props;
+  return {
+    data, raw, nav, tap, has, field, settle, parts: p.parts, step: p.step,
+    type: async (label: string, text: string) => {
+      await p.step("tap", () => field(label)!.onChange(text));
+    },
+    asks: () => p.parts().some((x) => /Discard your changes\?/.test(textIn(x as never))),
+    toast: () => p.parts().find((x) => x.type === "Toast")?.props,
+    lock: async (to: typeof lock) => {
+      lock = to;
+      await p.redraw();
+    },
+    close: p.close,
+  };
+}
+
+/** The first-run sheet over Today, once the welcome sample is logged. `scale`: the text size. */
+export const firstRun = (t: TestContext, { before, scale = 1, ...opts }: Partial<Parameters<typeof sheetPhone>[1]> & { scale?: number } = {}) => {
+  textSize.scale = scale;
+  t.after(() => void (textSize.scale = 1));
+  return sheetPhone(t, {
+    file: "features/welcome/FirstRunSheet.tsx", entry: "FirstRunSheet", route: "/first-run", home: "/today",
+    modules: { "features/TrainingSetup": DRAWN, "features/case/undoDelete": { refusedText: (e: Error) => e.message } },
+    ...opts,
+    before: async (data) => {
+      await data.acgmeCaseStore.update(() => [{ ...row("G-22222"), sample: true } as never]);
+      await data.preferencesStore.update((v) => ({ ...v, role: "resident" as const }));
+      await before?.(data);
+    },
+  });
+};

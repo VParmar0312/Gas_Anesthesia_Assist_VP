@@ -61,7 +61,8 @@ test("U2.3 (D-60): purple and rose appear only where they mean Suggested, crisis
     // SwipeRow: the destructive swipe action (type and default).
     "components/flow/SwipeRow.tsx": 2,
     // Button: the danger (destructive) variant's fill, line, ink and solid fill (t.danger).
-    "components/ui/Button.tsx": 4,
+    // C3.6c (T-C3.6, S-888 item 78), table procedure: was 4; the fifth is the words of a danger button with no pill (Discard).
+    "components/ui/Button.tsx": 5,
     // Appear: the error alert's fill, its bar on a crisis page (t.danger) and its mark. Owner question (U2.3): kept rose by
     // default. C2.3 (T-C2.3), table procedure: was 2; the third is the octagon that tells an error from a caution by shape.
     "components/ui/Appear.tsx": 3,
@@ -757,7 +758,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/attending/MessageAttending.tsx: <Notice caution={note.lost}> {note.said}",
       "features/case/CaseNotes.tsx: <Notice caution={said.includes(REMOVED_ON_PHONE)}> {said}",
       "features/case/SaveAsMine.tsx: <Notice appear caution={saved.removed}> {saved.note}",
-      "features/log/WrapUp.tsx: <Notice appear caution={toCheck}> {said}",
+      "features/log/WrapUp.tsx: <Notice appear caution={logged.check}> {logged.text}",
     ],
     // Slate: a confirmation ("CSV exported.", "Signed in.", "Local notes saved.", "Rotation added.", a tap answer
     // with its undo) or information (the pediatric workspace, AI features off, the catalogue's sample). S-872: a failure
@@ -1082,8 +1083,8 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // Control (U3.7 review fix, S-083): the sample case row's trailing Dismiss text button (its word only; the row's
     // words and icon are slate).
     "features/case/SampleRow.tsx": 1,
-    // Control (U3.7 review fix, S-083): the first-run sheet's title bar Skip text button, as iOS draws a bar button.
-    "features/welcome/FirstRunSheet.tsx": 1,
+    // C3.6c (T-C3.6), table procedure: the first-run sheet was here with 1, for a Skip of its own in a bar of its own. Its leading
+    // button is CaseEditorSheet's now, the kit's, as every sheet's is.
     // Control (U4.8 fix, hierarchy, S-092): the "Clear shared values" text link at the end of a calculator's first
     // shared-value chip row (its word only; the chip and its value are the text colour, its time muted).
     "features/SharedValueChips.tsx": 1,

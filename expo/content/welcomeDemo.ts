@@ -1,6 +1,6 @@
 /**
  * S-010 (packet 010; 03 §6 rule 1, "screen one is the product"): on a clean phone, Today offers a sample note that
- * Capture opens already typed in; one tap on Build makes the case page assemble from it. The note is synthetic and
+ * Capture opens already typed in; one tap on Build makes the case page from it. The note is synthetic and
  * fixed here (no patient, no real name), and a build from it never goes to the case builder (no network call): the
  * on-device reading does all of it (features/capture/CaptureSheet.tsx).
  */
