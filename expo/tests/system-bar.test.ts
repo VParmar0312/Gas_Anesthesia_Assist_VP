@@ -855,7 +855,14 @@ async function drawnByReact(t: TestContext, dark: boolean) {
   const later = setTimeout;
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const root = web.createRoot(place);
-  const step = async (f: () => void) => (f(), await new Promise((done) => later(done, 15)));
+  // The 15 ms alone is no proof that React has drawn: on a machine that stalls, the timer comes before React's own turns, which
+  // it takes by setImmediate. So its turns are waited for too.
+  const turn = setImmediate;
+  const step = async (f: () => void) => {
+    f();
+    await new Promise((done) => later(done, 15));
+    for (let i = 0; i < 10; i++) await new Promise((done) => turn(done));
+  };
   await step(() => root.render(React.createElement(Page)));
   let draws = 0;
   return {
