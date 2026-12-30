@@ -1,7 +1,7 @@
 import React, { PropsWithChildren, useState } from "react";
 import { Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { PressableScale } from "../ui/PressableScale";
-import { Appear, useGlove, useTheme } from "../ui";
+import { Appear, MotionTick, useGlove, useTheme } from "../ui";
 import { Icon } from "../ui/Icon";
 import { AX1, lineFor, metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
@@ -107,7 +107,9 @@ export function TodoItem({
               accessibilityHint={onLongPress ? "Hold to edit" : undefined}
               style={{ ...line}}
             >
-              <View
+              <MotionTick
+                done={checked}
+                fill={r.action.ink}
                 style={{
                   width: MARK,
                   height: MARK,
@@ -115,13 +117,11 @@ export function TodoItem({
                   borderRadius: 8,
                   borderWidth: 2,
                   borderColor: checked ? r.action.ink : t.muted,
-                  backgroundColor: checked ? r.action.ink : t.surface,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  backgroundColor: t.surface,
                 }}
               >
-                {checked ? <Icon name="tick" size={16} color={t.onAccent} weight="semibold" /> : null}
-              </View>
+                <Icon name="tick" size={16} color={t.onAccent} weight="semibold" />
+              </MotionTick>
               {body}
             </PressableScale>
           ) : (

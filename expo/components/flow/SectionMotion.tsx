@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState, type PropsWithChildren, type RefObj
 import { Animated, Platform, type ViewStyle } from "react-native";
 import { Icon } from "../ui/Icon";
 import { easing } from "../ui/easing";
+import { MotionAssemble } from "../ui/Motion";
 import { useMotionEngine } from "../ui/StaticScope";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { metrics } from "../../constants/theme";
-import { assembleDelay } from "../../features/caseMotion";
 
 /**
  * U2.4 (S-078, ops/design/MOTION-HAPTICS.md): the case sections' motion, on React Native's own Animated (B-06i keeps
@@ -102,29 +102,13 @@ export function FloatTravel({ f, room, across, style, children }: PropsWithChild
 }
 
 /**
- * A case built from Capture assembles once: each section fades in after index × staggerMs. Off, the children are
- * drawn as they are, with no wrapper, so the page's layout is the same as before. On with Reduce Motion the wrapper
- * stays and is fully opaque at once: nothing fades.
+ * A case built from Capture assembles once: each section rises 6 pt and fades in, 60 ms after the one before it and never more
+ * than 300 ms late (the kit's Assemble, C3.3). Off, the children are drawn as they are, with no wrapper, so the page's layout
+ * is the same. The one motion round lines that hold doses, by the lead's ruling: it plays once, and no number changes in it.
+ * `when` is asked as each section is first drawn and never again: the case's mark is cleared after the first show, so a section
+ * that comes later, or leaves and comes back, is simply there.
  */
-export function Assemble({ on, index, children }: PropsWithChildren<{ on: boolean; index: number }>) {
-  const still = useMotionEngine() === null;
-  const reduced = useReducedMotion() || still;
-  const animate = on && !reduced;
-  const [opacity] = useState(() => new Animated.Value(animate ? 0 : 1));
-  useEffect(() => {
-    if (!animate) {
-      opacity.setValue(1);
-      return;
-    }
-    Animated.timing(opacity, {
-      toValue: 1,
-      delay: assembleDelay(index, metrics.motion.staggerMs),
-      duration: metrics.motion.settleMs,
-      easing: easing("enter"),
-      useNativeDriver: native,
-    }).start();
-    // `on` is fixed for a mount (the case page reads it once), so this runs on the first show only.
-  }, [animate, index, opacity]);
-  if (!on) return <>{children}</>;
-  return <Animated.View style={{ opacity }}>{children}</Animated.View>;
+export function Assemble({ when, index, children }: PropsWithChildren<{ when: () => boolean; index: number }>) {
+  const [on] = useState(when);
+  return <MotionAssemble on={on} index={index}>{children}</MotionAssemble>;
 }

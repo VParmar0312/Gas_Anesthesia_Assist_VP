@@ -163,7 +163,8 @@ test("U4.2: in the OR tab's in-room view the checklist lines are larger, for glo
   const sections = fileText("features/CaseSections.tsx");
   assert.match(sections, /const large = place === "or";/);
   assert.match(sections, /onOpenChange=\{\(v\) => setOpen\(g\.section, v\)\}\s*large=\{large\}/);
-  assert.match(sections, /rich=\{<Highlighted text=\{it\.text\} tone="slate" size=\{large \? 17 : 16\} \/>\}\s*large=\{large\}/);
+  // C3.3 (T-C3.3), table procedure: was the same without `dim`; a ticked line's ink is the muted one (tests/tick-fold-c33.test.ts).
+  assert.match(sections, /rich=\{<Highlighted text=\{it\.text\} tone="slate" size=\{large \? 17 : 16\} dim=\{it\.done\} \/>\}\s*large=\{large\}/);
   const item = fileText("components/flow/TodoItem.tsx");
   assert.match(item, /const min = glove \|\| large \? metrics\.gloveTarget : metrics\.target;/);
   assert.match(item, /large\s*\?\s*\{ \.\.\.textRoles\.body, fontSize: typeScale\.body\.size, lineHeight: typeScale\.body\.line \}/);

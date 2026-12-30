@@ -4,7 +4,7 @@
  * schemes, with increased contrast and in glove mode. Not linked from the tabs; open /catalogue in the web preview.
  * The audits (a11y, screenshots, states) visit it. Sample text is neutral: no clinical values.
  */
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import Constants from "expo-constants";
 import {
@@ -65,7 +65,7 @@ import { InfoSheet } from "../components/ui/InfoSheet";
 import { SystemSymbol } from "../components/ui/Symbol";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
 import { largeContent } from "../components/ui/Txt";
-import { AX1, radius, stack, typeScale, type TextRole, type Tone } from "../constants/theme";
+import { AX1, metrics, radius, stack, typeScale, type TextRole, type Tone } from "../constants/theme";
 import { EntryRow } from "../features/Discovery";
 import { MotionCatalogue } from "../features/dev/MotionCatalogue";
 import { TouchCatalogue } from "../features/dev/TouchCatalogue";
@@ -117,8 +117,23 @@ export default function Catalogue() {
   const [answer, setAnswer] = useState("");
   const [answered, setAnswered] = useState("Yes");
   const [switched, setSwitched] = useState(true);
-  const tick = (i: number) => setTicks((x) => x.map((v, j) => (j === i ? !v : v)));
+  const tick = (i: number) => {
+    const next = ticks.map((v, j) => (j === i ? !v : v));
+    setTicks(next);
+    setFinishing(next.every(Boolean));
+  };
   const doneCount = ticks.filter(Boolean).length;
+  // C3.3: the sample finishes as a case's section does: its last tick, the check for foldDelayMs, the fold.
+  const [folded, setFolded] = useState(false);
+  const [finishing, setFinishing] = useState(false);
+  useEffect(() => {
+    if (!finishing) return;
+    const timer = setTimeout(() => {
+      setFinishing(false);
+      setFolded(true);
+    }, metrics.motion.foldDelayMs);
+    return () => clearTimeout(timer);
+  }, [finishing]);
   return (
     <Screen
       title="Components"
@@ -628,6 +643,12 @@ export default function Catalogue() {
         next="Second sample item"
         sources="Source one · Source two"
         defaultOpen
+        open={folded ? false : undefined}
+        onOpenChange={() => {
+          setFolded(false);
+          setFinishing(false);
+        }}
+        finishing={finishing}
       >
         <TodoItem text="First sample item, from the note" from="note" checked={ticks[0]} onToggle={() => tick(0)} />
         <TodoItem

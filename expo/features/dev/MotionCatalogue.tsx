@@ -28,6 +28,30 @@ import {
 import { metrics, space, textRoles } from "../../constants/theme";
 
 const noop = () => {};
+/**
+ * The rows left when one is taken away. Under the reanimated engine they glide to their new places, all together; what stands
+ * under them does not move, because the room of the one that went stays at the end. First on the page, so nothing that changes
+ * its size stands above: a glide is measured from the page's edge.
+ */
+function RowsThatGlide({ gone }: { gone: boolean }) {
+  const first = <Txt>Row one goes</Txt>;
+  return (
+    <View style={{ gap: space.sm }}>
+      {gone ? null : first}
+      <MotionFold glide testID="motion-fold">
+        <Txt>Row two takes its place</Txt>
+      </MotionFold>
+      <MotionFold glide>
+        <Txt>Row three follows</Txt>
+      </MotionFold>
+      {gone ? (
+        <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ opacity: 0 }}>
+          {first}
+        </View>
+      ) : null}
+    </View>
+  );
+}
 const target = { minHeight: metrics.target, justifyContent: "center", paddingHorizontal: 16 } as const;
 
 /**
@@ -51,6 +75,7 @@ export function MotionCatalogue() {
           setPlays(plays + 1);
         }}
       />
+      <RowsThatGlide key={`rows-${Math.floor(plays / 2)}`} gone={on} />
       <MotionAppear shown={on} testID="motion-appear">
         <Txt>Appear and Leave</Txt>
       </MotionAppear>
@@ -77,10 +102,8 @@ export function MotionCatalogue() {
       <MotionFold open={on} gap={space.sm} body={<Txt>What the fold holds.</Txt>}>
         <Txt>Fold</Txt>
       </MotionFold>
-      <MotionFold testID="motion-fold">
-        <Txt>What a fold pushes</Txt>
-      </MotionFold>
-      <MotionComplete done={on} count={<Txt>2 of 3</Txt>} check={mark(t.text)} testID="motion-complete" />
+      <Txt>What a fold pushes is in its new place at once</Txt>
+      <MotionComplete done={on} count={<Txt>2 of 3</Txt>} check={mark(t.text)} style={{ alignSelf: "flex-start" }} testID="motion-complete" />
       <MotionAssemble key={`assemble-${plays}`} on index={2} testID="motion-assemble">
         <Txt>Assemble</Txt>
       </MotionAssemble>

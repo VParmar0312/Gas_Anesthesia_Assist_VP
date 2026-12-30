@@ -14,71 +14,72 @@
  */
 const OVER = 2; // px
 
-const textOverlaps = (page) =>
-  page.evaluate((OVER) => {
-    const W = window.innerWidth, H = window.innerHeight;
-    // A text that takes no touches is still drawn, so the hit test must see it.
-    const all = document.createElement("style");
-    all.textContent = "*{pointer-events:auto!important}";
-    document.head.append(all);
-    const cut = (r, el) => {
-      let box = { l: Math.max(r.left, 0), t: Math.max(r.top, 0), r: Math.min(r.right, W), b: Math.min(r.bottom, H) };
-      for (let a = el; a && a !== document.body; a = a.parentElement) {
-        const s = getComputedStyle(a);
-        if (s.overflowX === "visible" && s.overflowY === "visible") continue;
-        const c = a.getBoundingClientRect();
-        if (s.overflowX !== "visible") box = { ...box, l: Math.max(box.l, c.left), r: Math.min(box.r, c.right) };
-        if (s.overflowY !== "visible") box = { ...box, t: Math.max(box.t, c.top), b: Math.min(box.b, c.bottom) };
-      }
-      return box;
-    };
-    const lines = [];
-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-      const el = n.parentElement;
-      if (!n.textContent.trim() || !el || el.closest("script,style,noscript")) continue;
-      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-      const range = document.createRange();
-      range.selectNodeContents(n);
-      for (const r of range.getClientRects()) {
-        const box = cut(r, el);
-        if (box.r - box.l > OVER && box.b - box.t > OVER) lines.push({ el, box, text: n.textContent.trim().replace(/\s+/g, " ").slice(0, 50) });
-      }
+/** Runs in the page. scripts/motion-check.js runs it at every frame of a motion (C3.3). */
+const overlapsInPage = (OVER) => {
+  const W = window.innerWidth, H = window.innerHeight;
+  // A text that takes no touches is still drawn, so the hit test must see it.
+  const all = document.createElement("style");
+  all.textContent = "*{pointer-events:auto!important}";
+  document.head.append(all);
+  const cut = (r, el) => {
+    let box = { l: Math.max(r.left, 0), t: Math.max(r.top, 0), r: Math.min(r.right, W), b: Math.min(r.bottom, H) };
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+      const c = a.getBoundingClientRect();
+      if (s.overflowX !== "visible") box = { ...box, l: Math.max(box.l, c.left), r: Math.min(box.r, c.right) };
+      if (s.overflowY !== "visible") box = { ...box, t: Math.max(box.t, c.top), b: Math.min(box.b, c.bottom) };
     }
-    const opaque = (el) => {
-      const s = getComputedStyle(el);
-      const c = /^rgba?\(([^)]*)\)$/.exec(s.backgroundColor);
-      const alpha = c ? Number(c[1].split(",")[3] ?? 1) : 1;
-      return alpha * Number(s.opacity) > 0.95;
-    };
-    const found = new Map();
-    lines.sort((a, b) => a.box.t - b.box.t);
-    for (let i = 0; i < lines.length; i++) {
-      for (let j = i + 1; j < lines.length && lines[j].box.t < lines[i].box.b - OVER; j++) {
-        const A = lines[i], B = lines[j];
-        if (A.el.contains(B.el) || B.el.contains(A.el)) continue;
-        const l = Math.max(A.box.l, B.box.l), r = Math.min(A.box.r, B.box.r);
-        const t = Math.max(A.box.t, B.box.t), b = Math.min(A.box.b, B.box.b);
-        if (r - l <= OVER || b - t <= OVER) continue;
-        // From the top down: what is opaque over the lower text, up to and with the upper one's own ground, hides it.
-        const stack = document.elementsFromPoint((l + r) / 2, (t + b) / 2);
-        const at = [A.el, B.el].map((e) => stack.indexOf(e));
-        // Neither under the point: another screen or a bar lies over both.
-        if (at[0] < 0 && at[1] < 0 && stack.some(opaque)) continue;
-        const under = Math.max(...at);
-        const lower = at[0] === under ? A.el : B.el;
-        if (stack.slice(0, under).some((e) => opaque(e) && !e.contains(lower))) continue;
-        const key = `${A.text}|${B.text}`;
-        const had = found.get(key);
-        const px = { a: A.text, b: B.text, w: Math.round(r - l), h: Math.round(b - t) };
-        if (!had || had.w * had.h < px.w * px.h) found.set(key, px);
-      }
+    return box;
+  };
+  const lines = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement;
+    if (!n.textContent.trim() || !el || el.closest("script,style,noscript")) continue;
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) {
+      const box = cut(r, el);
+      if (box.r - box.l > OVER && box.b - box.t > OVER) lines.push({ el, box, text: n.textContent.trim().replace(/\s+/g, " ").slice(0, 50) });
     }
-    all.remove();
-    return [...found.values()].slice(0, 12);
-  }, OVER);
+  }
+  const opaque = (el) => {
+    const s = getComputedStyle(el);
+    const c = /^rgba?\(([^)]*)\)$/.exec(s.backgroundColor);
+    const alpha = c ? Number(c[1].split(",")[3] ?? 1) : 1;
+    return alpha * Number(s.opacity) > 0.95;
+  };
+  const found = new Map();
+  lines.sort((a, b) => a.box.t - b.box.t);
+  for (let i = 0; i < lines.length; i++) {
+    for (let j = i + 1; j < lines.length && lines[j].box.t < lines[i].box.b - OVER; j++) {
+      const A = lines[i], B = lines[j];
+      if (A.el.contains(B.el) || B.el.contains(A.el)) continue;
+      const l = Math.max(A.box.l, B.box.l), r = Math.min(A.box.r, B.box.r);
+      const t = Math.max(A.box.t, B.box.t), b = Math.min(A.box.b, B.box.b);
+      if (r - l <= OVER || b - t <= OVER) continue;
+      // From the top down: what is opaque over the lower text, up to and with the upper one's own ground, hides it.
+      const stack = document.elementsFromPoint((l + r) / 2, (t + b) / 2);
+      const at = [A.el, B.el].map((e) => stack.indexOf(e));
+      // Neither under the point: another screen or a bar lies over both.
+      if (at[0] < 0 && at[1] < 0 && stack.some(opaque)) continue;
+      const under = Math.max(...at);
+      const lower = at[0] === under ? A.el : B.el;
+      if (stack.slice(0, under).some((e) => opaque(e) && !e.contains(lower))) continue;
+      const key = `${A.text}|${B.text}`;
+      const had = found.get(key);
+      const px = { a: A.text, b: B.text, w: Math.round(r - l), h: Math.round(b - t) };
+      if (!had || had.w * had.h < px.w * px.h) found.set(key, px);
+    }
+  }
+  all.remove();
+  return [...found.values()].slice(0, 12);
+};
+const textOverlaps = (page) => page.evaluate(overlapsInPage, OVER);
 
-module.exports = { textOverlaps };
+module.exports = { textOverlaps, overlapsInPage, OVER };
 
 /** [name, page body, number of findings]. The two planted faults must be found, and nothing else. */
 const PLANTED = [

@@ -76,6 +76,7 @@ import { feel } from "../services/haptics";
 import {
   clearJustCaptured,
   isJustCaptured,
+  lineKeys,
   sectionsCompleted,
 } from "./caseMotion";
 
@@ -153,6 +154,9 @@ export function CaseSections({
   const depth = prefs.caseDepth ?? "full";
   // S-004: the depth filters what is drawn; the case keeps every item and the heading counts all of them (D-12).
   const { groups } = view;
+  // C3.3: a row keeps to its line, so what a line's own row was doing never shows on another (S-889 item 1). Named from the whole
+  // list, so of two alike the second is still the second when the room has put the first away.
+  const rowKeys = lineKeys(c.checklist);
   const firstOpen = groups.find((g) => g.done < g.total)?.section;
   const reduced = useReducedMotion();
   // U2.4: which sections are open. The first unfinished one opens by itself; a tap overrides that until the first
@@ -214,11 +218,10 @@ export function CaseSections({
     setOpened((o) => ({ ...o, [x]: v }));
     if (!v) setHolding((h) => h.filter((y) => y !== x));
   };
-  // U2.4: a case Capture just built assembles once, on this first show; never again.
-  const [assemble] = useState(() => isJustCaptured(c.id));
-  useEffect(() => {
-    if (assemble) clearJustCaptured(c.id);
-  }, [assemble, c.id]);
+  // U2.4: a case Capture just built assembles once, on this first show; never again. Each section asks for the mark as it is
+  // first drawn, and this clears it once those are up: one that comes later or comes back finds none (C3.3).
+  const assembles = () => isJustCaptured(c.id);
+  useEffect(() => clearJustCaptured(c.id), [c.id]);
   // S-052 (owner, run 137): Edit list shows Edit and Delete on every item of a section, ticked or not; holding a
   // tickable item opens its edit directly. Every action is reachable by a tap (B-10).
   const [editingList, setEditingList] = useState<string | null>(null);
@@ -427,7 +430,7 @@ export function CaseSections({
       ) : null}
       {home ? null : undoLine}
       {groups.map((g, index) => (
-        <Assemble key={g.section} on={assemble} index={index}>
+        <Assemble key={g.section} when={assembles} index={index}>
           <ChecklistSection
             title={g.title}
             icon={ICON[g.section]}
@@ -441,6 +444,7 @@ export function CaseSections({
             onOpenChange={(v) => setOpen(g.section, v)}
             large={large}
             filed={view.filed}
+            finishing={holding.includes(g.section)}
           >
             {/* U3.3 third fix pass (density): a text button, so no bordered box sits inside the section's card. */}
             {/* C2.P (papercuts-c2r 6): at the edge the words under it start at: the button's own padding and line stand outside
@@ -486,7 +490,7 @@ export function CaseSections({
               const prev = g.items[n - 1];
 
               return (
-                <React.Fragment key={it.k}>
+                <React.Fragment key={rowKeys[it.k]}>
                   {nextLine === it.k ? undoLine : null}
                   {!prev || itemBasis(c, prev, pairs) !== basis ? (
                     <BasisLine basis={basis} />
@@ -498,7 +502,7 @@ export function CaseSections({
                   >
                     <TodoItem
                       text={it.text}
-                      rich={<Highlighted text={it.text} tone="slate" size={large ? 17 : 16} />}
+                      rich={<Highlighted text={it.text} tone="slate" size={large ? 17 : 16} dim={it.done} />}
                       large={large}
                       from={it.provenance}
                       kind={hasCheckbox(it) ? "do" : "know"}

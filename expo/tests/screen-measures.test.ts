@@ -123,7 +123,11 @@ test("s5-a (U5.2): a refused save shows its reason in the form, not in the pinne
 });
 
 test("s5-a (S-013): from AX1 the OR tab's Crisis chip has its row to itself, and a drug page's tools stack", () => {
-  assert.match(flat("app", "(tabs)", "or", "index.tsx"), /<View style=\{crisisFirst\(fontScale\) \? \{ width: "100%" \} : \{ flexGrow: 1, width: 140 \}\}>\{children\}/);
+  // C3.3 (T-C3.3), table procedure: was `width: 140`. The control beside it ends 12 pt further in (S-888, 14), and at 430 wide it
+  // dropped under the chip with both settings named; scripts/motion-check.js reads the row there.
+  const or = flat("app", "(tabs)", "or", "index.tsx");
+  assert.match(or, /<View style=\{crisisFirst\(fontScale\) \? \{ width: "100%" \} : \{ flexGrow: 1, width: CHIP_BASE \}\}>\{children\}/);
+  assert.match(or, /const CHIP_BASE = 128;/);
   assert.match(flat("features", "Discovery.tsx"), /export function RelatedRow\(\{ entry \}: \{ entry: Entry \}\) \{ const \{ fontScale \} = useWindowDimensions\(\); return <EntryRow entry=\{entry\} lines=\{stackedRow\(fontScale\) \? TITLE_LINES : undefined\} \/>;/);
   for (const [n, ...file] of [[1, "features", "DrugDetail.tsx"], [1, "app", "library", "[id].tsx"], [2, "features", "case", "CaseReading.tsx"], [1, "app", "my-checklists", "index.tsx"]] as [number, ...string[]][])
     assert.equal(flat(...file).split("<RelatedRow key={e.id} entry={e} />").length - 1, n, file.join("/"));

@@ -5,7 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { AX1, contrastRatio, lineFor, metrics, palettes, radius } from "../constants/theme";
+import { AX1, contrastRatio, lineFor, metrics, palettes, radius, space } from "../constants/theme";
 import { nativeBinary, type Drawn } from "./helpers/nativeBinary";
 import { fileText } from "./helpers/source";
 
@@ -76,9 +76,16 @@ test("papercut 4: beside its title a section's count is in its button, before th
   assert.match(src, /<Fraction done=\{done\} total=\{total\} silent \/>/);
 });
 
-test("papercut 5: Display's chevron stands over the prep line's: its own side padding hangs past the page's edge", () => {
+test("papercut 5, S-888 (14): Display's chevron, the prep line's and a section's stand one under another, below AX1 and from it", () => {
+  // C3.3 (T-C3.3), table procedure: was `marginRight: -<its own side padding>`, which put Display's at the page's edge with the
+  // prep line's, 12 pt right of the sections'. How far in from the page's edge each now ends:
   const control = /style=\{\{ left: under \? -4 : 0,.*?paddingHorizontal: (\d+),/.exec(flat("app/(tabs)/or/index.tsx"))!;
-  assert.match(control[0], new RegExp(`marginRight: -${control[1]},`));
+  const own = /marginRight: \(fontScale >= AX1 \? 0 : space\.md\) - (\d+),/.exec(control[0]);
+  assert.ok(own, control[0]);
+  assert.equal(own[1], control[1], "less its own side padding");
+  assert.match(flat("features/case/CasePrep.tsx"), /paddingRight: fontScale >= AX1 \? 0 : space\.md,/);
+  const section = flat("components/flow/ChecklistSection.tsx");
+  assert.match(section, new RegExp(`padding: ${space.md}, // S-424[^{]*\\.\\.\\.\\(bare \\? \\{ paddingHorizontal: (\\d+), marginHorizontal: -\\1 \\} : null\\),`));
 });
 
 test("papercut 6: beside its words a tick box takes their first line's height, so its middle is that line's; not on a crisis route", async () => {

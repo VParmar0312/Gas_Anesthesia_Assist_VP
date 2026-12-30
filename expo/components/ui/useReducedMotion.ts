@@ -14,7 +14,7 @@ let known: boolean | null = null;
 const readers = new Set<(v: boolean) => void>();
 let stop = () => {};
 function listen(): () => void {
-  let changed = false;
+  let changed = false; // or over: an answer is no longer wanted
   const set = (v: boolean) => {
     known = v;
     for (const read of readers) read(v);
@@ -27,7 +27,11 @@ function listen(): () => void {
     changed = true;
     set(v);
   });
-  return () => sub.remove();
+  return () => {
+    // S-888 (16): the first answer may still be on its way when the last reader has gone, and a new one has heard since.
+    changed = true;
+    sub.remove();
+  };
 }
 function join(read: (v: boolean) => void): () => void {
   if (!readers.size) stop = listen();

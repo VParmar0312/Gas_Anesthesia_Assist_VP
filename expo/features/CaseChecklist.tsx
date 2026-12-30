@@ -39,6 +39,7 @@ export function Highlighted({
   before,
   accessibilityLabel: line,
   column,
+  dim = false,
 }: {
   text: string;
   tone: Tone;
@@ -66,6 +67,12 @@ export function Highlighted({
   accessibilityLabel?: string;
   /** S-474: the width the text has, where the page knows it, so that a dose too long for it breaks before its unit. */
   column?: number;
+  /**
+   * C3.3: a ticked line of a case's checklist: every ink in it is the muted one, never an opacity (S-036). It keeps its
+   * weights and figures, and changes at once: a dose is never handed to a motion. In increased contrast muted is the text's
+   * own colour, so there the box alone says it.
+   */
+  dim?: boolean;
 }) {
   const t = useTheme();
   // C1.3: at accessibility sizes the line is the width this text was laid out in (useMeasuredRoom). Not on a crisis
@@ -97,7 +104,8 @@ export function Highlighted({
           // S-008 rule 3: a number keeps its width (tabular figures), as in a NumberChip.
           style={{
             fontWeight: "600",
-            color: t.tones[tone].ink,
+            // Slate says nothing and is close to the muted ink, which says done: there an open line's dose has the ink of its words.
+            color: dim ? t.muted : tone === "slate" ? t.text : t.tones[tone].ink,
             fontVariant: ["tabular-nums"],
           }}
         >
@@ -118,7 +126,7 @@ export function Highlighted({
       onLayout={numeral === true ? undefined : onLayout}
       numberOfLines={numberOfLines}
       {...capAt(wordFitCap(numbers, column ?? 0, size))}
-      style={{ color: t.text, fontSize: size, lineHeight: lineFor(size) }}
+      style={{ color: dim ? t.muted : t.text, fontSize: size, lineHeight: lineFor(size) }}
       accessibilityLabel={Platform.OS === "web" ? undefined : accessibilityLabel}
     >
       {lead ? <Text>{draw(lead)}</Text> : null}

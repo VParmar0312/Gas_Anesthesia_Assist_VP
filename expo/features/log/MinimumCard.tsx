@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { PanelRows, Progress } from "../../components/ui/clinical";
 import { Appear, Button, Card, Row, Txt, usePageWidth } from "../../components/ui";
-import { textRoles } from "../../constants/theme";
+import { radius, textRoles } from "../../constants/theme";
 import { guidanceFor, servicesLine } from "../../content/acgme/guidance";
 import { majorityShort, majorityWords, needWords, openCheck, openNotKnown, openOwed } from "../../content/acgme/pace";
 import type { Template } from "../../content/acgme/quickLog";
@@ -51,33 +51,36 @@ export const MinimumCard = memo(function MinimumCard({
   onStarter: (id: string) => void;
 }) {
   return (
-    <Card>
-      <Progress label={r.title} value={r.completed} total={r.minimum} start={r.fromAcgme?.count} owed={openOwed(r)} known={r.status !== "unsure"} labelMaxScale={titleScale} />
-      {r.fromAcgme && <Txt role="secondary">{startLine(r.fromAcgme, r.completed, today)}</Txt>}
-      <Txt muted role="secondary">
-        {paceLine(r, yearCount)}
-      </Txt>
-      {planned ? (
-        <Txt role="secondary" bold>
-          {planned}
+    // C3.3: it cuts at its corner, as the weekly review's do: a held row of its list is as wide as the card.
+    <View style={{ borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" }}>
+      <Card>
+        <Progress label={r.title} value={r.completed} total={r.minimum} start={r.fromAcgme?.count} owed={openOwed(r)} known={r.status !== "unsure"} labelMaxScale={titleScale} />
+        {r.fromAcgme && <Txt role="secondary">{startLine(r.fromAcgme, r.completed, today)}</Txt>}
+        <Txt muted role="secondary">
+          {paceLine(r, yearCount)}
         </Txt>
-      ) : null}
-      {rotation ? <Txt role="secondary">{rotation}</Txt> : null}
-      <View style={large || target ? { gap: 8 } : { flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {r.status === "met" ? null : (
-          <Button subtle title="Find cases" label={`Find cases: ${r.title}`} expanded={open} onPress={() => onOpen(r.id)} />
-        )}
-        <TargetControl
-          row={r}
-          editing={!!target}
-          input={target?.input ?? ""}
-          onInput={(input) => onTarget({ ruleId: r.ruleId, input })}
-          onEdit={() => onTarget({ ruleId: r.ruleId, input: String(r.minimum) })}
-          onDone={() => onTarget(null)}
-        />
-      </View>
-      {open && r.status !== "met" ? <WhatFills row={r} templates={templates} onStarter={onStarter} /> : null}
-    </Card>
+        {planned ? (
+          <Txt role="secondary" bold>
+            {planned}
+          </Txt>
+        ) : null}
+        {rotation ? <Txt role="secondary">{rotation}</Txt> : null}
+        <View style={large || target ? { gap: 8 } : { flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {r.status === "met" ? null : (
+            <Button subtle title="Find cases" label={`Find cases: ${r.title}`} expanded={open} onPress={() => onOpen(r.id)} />
+          )}
+          <TargetControl
+            row={r}
+            editing={!!target}
+            input={target?.input ?? ""}
+            onInput={(input) => onTarget({ ruleId: r.ruleId, input })}
+            onEdit={() => onTarget({ ruleId: r.ruleId, input: String(r.minimum) })}
+            onDone={() => onTarget(null)}
+          />
+        </View>
+        {open && r.status !== "met" ? <WhatFills row={r} templates={templates} onStarter={onStarter} /> : null}
+      </Card>
+    </View>
   );
 });
 

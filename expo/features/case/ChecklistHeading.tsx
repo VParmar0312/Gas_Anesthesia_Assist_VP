@@ -1,20 +1,24 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { Heading, useRoleProps, useRoleStyle, useTheme } from "../../components/ui";
-import { FlowBar, Fraction } from "../../components/flow";
+import { Assemble, FlowBar, Fraction } from "../../components/flow";
 import { AX1, space } from "../../constants/theme";
+import { isJustCaptured } from "../caseMotion";
 import type { CaseView } from "./caseView";
+import { ShownCase } from "./usePageState";
 
 /**
  * C2.7 (T-C2.7): the head of a case's checklist: its word, how much is done, over the sections' own counts (12 in), and the
  * whole checklist as one FlowBar. One element for VoiceOver, "Checklist, 5 of 17 done"; the bar repeats it, so it is hidden.
  * From AX1 the count stands under the word and there is no bar, as a card there has no rail.
+ * C3.3: the bar of a case Capture just built comes with its first section. CaseSections, drawn after it, clears the mark.
  */
 export function ChecklistHeading({ progress: { done, total }, segments, filed }: Pick<CaseView, "progress" | "segments" | "filed">) {
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
   const title = useRoleStyle("sectionTitle");
   const titleProps = useRoleProps("sectionTitle");
+  const shown = useContext(ShownCase);
   if (!total) return <Heading>Checklist</Heading>;
   const large = fontScale >= AX1;
   return (
@@ -32,7 +36,11 @@ export function ChecklistHeading({ progress: { done, total }, segments, filed }:
         </Text>
         <Fraction done={done} total={total} quiet />
       </View>
-      {large ? null : <FlowBar segments={segments} filed={filed} />}
+      {large ? null : (
+        <Assemble when={() => !!shown && isJustCaptured(shown)} index={0}>
+          <FlowBar segments={segments} filed={filed} />
+        </Assemble>
+      )}
     </View>
   );
 }

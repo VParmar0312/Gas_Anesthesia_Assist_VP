@@ -18,6 +18,7 @@ import { Button } from "./Button";
 import { CautionGlyph, CrisisLook, OnSurface } from "./Card";
 import { easing } from "./easing";
 import { Icon, scaledIconSize } from "./Icon";
+import { MotionFold } from "./Motion";
 import { PressableScale } from "./PressableScale";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
@@ -286,9 +287,10 @@ export function Accordion({
   const cap = large ? titleFitCap((peers ?? [title]).join(" "), room, textRoles.body.fontSize) : undefined;
   const label = <Txt bold maxScale={cap}>{title}</Txt>;
   const firstLine = textRoles.body.lineHeight * Math.min(fontScale, cap ?? fontScale);
+  // C3.3: a Fold. What is under it takes its new place at once; the body fades in and the chevron turns.
   if (disclosure)
     return (
-      <View style={{ gap: 8 }}>
+      <MotionFold gap={8}>
         <PressableScale
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
@@ -307,10 +309,10 @@ export function Accordion({
           <Icon name={open ? "chevron-up" : "chevron-down"} color={t.tones[tone].ink} scale={fontScale} />
         </PressableScale>
         {open && <Appear gap={space.md}>{children}</Appear>}
-      </View>
+      </MotionFold>
     );
   return (
-    <View style={{ gap: 8 }}>
+    <MotionFold gap={8}>
       <PressableScale
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -364,7 +366,7 @@ export function Accordion({
         </View>
       </PressableScale>
       {open && <Appear gap={space.md}>{children}</Appear>}
-    </View>
+    </MotionFold>
   );
 }
 export function AsyncButton({

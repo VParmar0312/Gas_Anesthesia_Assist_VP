@@ -33,6 +33,28 @@ test("C3.1: sixty readers of Reduce Motion are one question and one listener; ea
   bin.close();
 });
 
+test("S-888 (16): an answer that comes after its asker has gone does not undo what a later reader heard", async () => {
+  const bin = nativeBinary({ present: [] });
+  const answers: ((v: boolean) => void)[] = [];
+  const heard = new Set<(v: boolean) => void>();
+  (bin.importPackage("react-native") as Record<string, unknown>).AccessibilityInfo = {
+    isReduceMotionEnabled: () => new Promise<boolean>((done) => answers.push(done)),
+    addEventListener: (_: string, tell: (v: boolean) => void) => (heard.add(tell), { remove: () => void heard.delete(tell) }),
+  };
+  const { useReducedMotion } = bin.load("components/ui/useReducedMotion");
+  const Reader = () => bin.h("Reader", { reduced: useReducedMotion() });
+  await bin.render(bin.h("Page", null, bin.h(Reader)));
+  bin.close();
+  assert.equal(heard.size, 0, "the first reader is gone, and its answer has not come");
+  await bin.render(bin.h("Page", null, bin.h(Reader)));
+  assert.equal(answers.length, 2);
+  for (const tell of heard) tell(true);
+  answers[0](false);
+  await new Promise((done) => setImmediate(done));
+  assert.equal((await bin.render(bin.h("Page", null, bin.h(Reader))))[1].props.reduced, true, "Reduce Motion was turned on since");
+  bin.close();
+});
+
 test("C3.1: a change that comes before the first answer is the newer of the two", async () => {
   const bin = nativeBinary({ present: [] });
   let tell: (v: boolean) => void = () => {};

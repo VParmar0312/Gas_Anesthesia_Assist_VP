@@ -166,14 +166,35 @@ export function MotionHighlight({ on, ground, radius = 0, children, testID }: Pr
   );
 }
 
-/** Tick: the box fills and its check (the child) pops. Drawn at its state when first shown. Never on a crisis page. */
-export function MotionTick({ done, fill, style, children, testID }: PropsWithChildren<{ done: boolean; fill: string; style?: StyleProp<ViewStyle>; testID?: string }>) {
-  const { Mover } = useParts();
-  const to = done ? 1 : 0;
+type TickProps = PropsWithChildren<{ done: boolean; fill: string; style?: StyleProp<ViewStyle>; testID?: string }>;
+const BOX = { alignItems: "center", justifyContent: "center", overflow: "hidden" } as const;
+/**
+ * Tick: the box fills and its check (the child) pops. Drawn at its state when first shown, as a plain box: a case page has
+ * twenty, so the two that move are mounted by the first change of `done`. Never on a crisis page.
+ */
+export function MotionTick(props: TickProps) {
+  const { done, fill, style, children } = props;
+  const [turn, setTurn] = useState({ done, n: 0 });
+  const now = turn.done === done ? turn : { done, n: turn.n + 1 };
+  if (now !== turn) setTurn(now);
+  if (now.n) return <Ticking {...props} n={now.n} />;
   return (
-    <View {...HIDDEN} style={[{ alignItems: "center", justifyContent: "center", overflow: "hidden" }, style]}>
-      <Mover to={to} by={{ ms: pressMs, curve: "enter" }} draw={{ opacity: [0, 1] }} style={{ ...COVER, backgroundColor: fill }} />
-      <Mover testID={testID} to={to} by={done ? { spring: "pop" } : { ms: pressMs, curve: "exit" }} draw={{ opacity: [0, 1], scale: [0.6, 1] }}>
+    <View {...HIDDEN} style={[BOX, style, done && { backgroundColor: fill }]}>
+      {done ? children : null}
+    </View>
+  );
+}
+/** `n`: which change this is, the first of them 1. */
+function Ticking({ done, n, fill, style, children, testID }: TickProps & { n: number }) {
+  const { Mover } = useParts();
+  const instant = useInstant();
+  // Once the fill has come the box is of that colour itself, so nothing of its ground shows at the inside of its line.
+  const [filled, setFilled] = useState(0);
+  const way = { from: done ? 0 : 1, to: done ? 1 : 0 };
+  return (
+    <View {...HIDDEN} style={[BOX, style, done && (instant || filled === n) && { backgroundColor: fill }]}>
+      <Mover {...way} by={{ ms: pressMs, curve: done ? "enter" : "exit" }} draw={{ opacity: [0, 1] }} onEnd={() => setFilled(n)} style={{ ...COVER, backgroundColor: fill }} />
+      <Mover {...way} testID={testID} by={done ? { spring: "pop" } : { ms: pressMs, curve: "exit" }} draw={{ opacity: [0, 1], scale: [0.6, 1] }}>
         {children}
       </Mover>
     </View>
@@ -187,25 +208,32 @@ export function MotionInk(props: InkProps) {
 }
 
 /**
- * Fold: a body that opens under its header (the children), and whatever stands under it. The reanimated engine moves every
- * MotionFold from its old place to its new one, so each thing that a fold pushes or a removed row lets up is in one. The
- * legacy engine cuts the layout and fades the body in.
+ * Fold: a body that opens under its header (the children). Everything takes its new place at once, on both engines, and what
+ * opened fades in there (`body`, or an Appear among the children) as the header's chevron turns.
+ *
+ * `glide`: under the reanimated engine this box goes from its old place to its new one instead, for the rows left when one is
+ * taken away. What does not glide with it is in its new place at once, so for 200 ms the words of one would lie over the
+ * other: only where all that stands under the change glides too, and never where a line holds a dose. No app page does
+ * (tests/tick-fold-c33.test.ts); scripts/motion-check.js looks for words over words at every frame.
  */
-export function MotionFold({ open = false, body, gap, children, testID }: PropsWithChildren<{ open?: boolean; body?: ReactNode; gap?: number; testID?: string }>) {
+export function MotionFold({ open = false, body, gap, glide = false, style, children, testID }: PropsWithChildren<{ open?: boolean; body?: ReactNode; gap?: number; glide?: boolean; style?: StyleProp<ViewStyle>; testID?: string }>) {
   const { Fold } = useParts();
+  const Box = glide ? Fold : View;
   return (
-    <Fold testID={testID} style={{ gap }}>
+    <Box testID={testID} style={[{ gap }, style]}>
       {children}
       {open && body != null ? <MotionAppear gap={gap}>{body}</MotionAppear> : null}
-    </Fold>
+    </Box>
   );
 }
 
 /**
  * Complete: a section's last tick. The count gives way to a check that pops, and `onHeld` is called after the hold, for the
- * fold (at once with nothing to see). A section that is complete when first shown draws its check and calls nothing.
+ * fold (at once with nothing to see). A section that is complete when first shown draws its check and calls nothing. The
+ * check is hidden from VoiceOver: the header's own name says how much is done. It pops about its own middle, so in a column that
+ * stretches what it holds the caller's `style` gives it its own width; as wide as the column, it would slide in from the side.
  */
-export function MotionComplete({ done, count, check, onHeld, testID }: { done: boolean; count: ReactNode; check: ReactNode; onHeld?: () => void; testID?: string }) {
+export function MotionComplete({ done, count, check, onHeld, style, testID }: { done: boolean; count: ReactNode; check: ReactNode; onHeld?: () => void; style?: StyleProp<ViewStyle>; testID?: string }) {
   const { Mover } = useParts();
   const instant = useInstant();
   const [first, setFirst] = useState(done);
@@ -224,7 +252,7 @@ export function MotionComplete({ done, count, check, onHeld, testID }: { done: b
   }, [done]);
   if (!done) return <>{count}</>;
   return (
-    <Mover testID={testID} from={first ? 1 : 0} to={1} by={{ spring: "pop" }} draw={{ opacity: [0, 1], scale: [0.6, 1] }}>
+    <Mover {...HIDDEN} testID={testID} from={first ? 1 : 0} to={1} by={{ spring: "pop" }} draw={{ opacity: [0, 1], scale: [0.6, 1] }} style={style}>
       {check}
     </Mover>
   );

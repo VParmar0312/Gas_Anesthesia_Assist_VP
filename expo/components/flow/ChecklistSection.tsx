@@ -1,7 +1,7 @@
 import React, { PropsWithChildren, useState } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { PressableScale } from "../ui/PressableScale";
-import { Appear, useGlove, useTheme } from "../ui";
+import { Appear, MotionComplete, MotionFold, useGlove, useTheme } from "../ui";
 import { Icon, type IconName } from "../ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { useNumeralFace } from "../ui/NumeralFace";
@@ -17,7 +17,8 @@ import { TurnChevron } from "./SectionMotion";
 /**
  * A collapsible part of the case to-do with its progress (04 §5.2). Collapsed, it shows the next unchecked item as
  * one line; open, it shows its TodoItems and one sources line. Renders nothing when it has no items. No height
- * animation, so Reduce Motion needs no separate path; the content fades in through Appear, which honours it.
+ * animation, so Reduce Motion needs no separate path; the content fades in through Appear, which honours it. C3.3: a Fold
+ * that never glides, on either engine: its lines hold doses, and nothing on the page may pass over them.
  * U2.4: the chevron turns and the rail fills through components/flow/SectionMotion.tsx, which honour it too.
  * C2.7: the tube stands beside the header at the header's own height, open or closed (S-050): beside an open list its
  * float, at 0 done, stood at the list's end, off the screen.
@@ -36,6 +37,7 @@ export function ChecklistSection({
   onOpenChange,
   large = false,
   filed = false,
+  finishing = false,
   children,
 }: PropsWithChildren<{
   title: string;
@@ -56,6 +58,8 @@ export function ChecklistSection({
   large?: boolean;
   /** C2.7: a section of a filed case, which is past counting: its tube keeps its level, with no float. */
   filed?: boolean;
+  /** C3.3 (Complete): its last line was just ticked and it is held open; until it folds, a check that pops stands for the count. */
+  finishing?: boolean;
 }>) {
   const t = useTheme();
   // C1.3: a count takes the screen's numeral face (NumeralFace).
@@ -73,8 +77,24 @@ export function ChecklistSection({
   const r = roles(t);
   const ink = complete ? r.success.ink : t.text;
   // Progress is included in the spoken button label. The fraction is a visual duplicate.
+  const fraction = <Fraction done={done} total={total} silent />;
   const count = total ? (
-    <Fraction done={done} total={total} silent />
+    <MotionComplete
+      // At the largest sizes the count is the section's only progress, so it stays.
+      done={finishing && complete && !bare}
+      // Under the title the column would stretch it, and it would pop from the column's middle.
+      style={stacked ? { alignSelf: "flex-start" } : undefined}
+      count={fraction}
+      check={
+        // In the count's own room, so nothing beside it moves.
+        <View style={{ alignSelf: "flex-start", alignItems: "center", justifyContent: "center" }}>
+          <View style={{ opacity: 0 }}>{fraction}</View>
+          <View style={{ position: "absolute" }}>
+            <Icon name="tick" color={r.success.ink} weight="semibold" scale={fontScale} />
+          </View>
+        </View>
+      }
+    />
   ) : (
     <Text
       accessible={false}
@@ -116,7 +136,7 @@ export function ChecklistSection({
           full={filed && complete}
         />
       )}
-      <View style={{ flex: 1, gap: 4 }}>
+      <MotionFold gap={4} style={{ flex: 1 }}>
         {/* S-886 (4): in a row the count is part of the button, before its chevron, as a Row's value is. */}
         <View style={{ flexDirection: stacked ? "column" : "row", alignItems: stacked ? "stretch" : "center", gap: stacked ? 0 : 8 }}>
           <PressableScale
@@ -192,7 +212,7 @@ export function ChecklistSection({
             </View>
           </Appear>
         ) : null}
-      </View>
+      </MotionFold>
     </View>
   );
 }

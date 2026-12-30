@@ -129,7 +129,11 @@ test("S-009: v1 tool screens use the page frame (title in the page, bar title on
 test("S-215 fix: the OR crisis fold is a quiet disclosure row; no other fold changes", () => {
   const appear = fileText("components/ui/Appear.tsx").replace(/\s+/g, " ");
   const accordion = appear.slice(appear.indexOf("export function Accordion"), appear.indexOf("export function AsyncButton"));
-  const row = accordion.slice(accordion.indexOf("if (disclosure)"), accordion.indexOf("return ( <View style={{ gap: 8 }}> <Pressable", accordion.indexOf("if (disclosure)") + 20));
+  // C3.3 (T-C3.3), table procedure: the other form began `<View style={{ gap: 8 }}>`; both are the kit's Fold now, and the end of
+  // the quiet row has to be found.
+  const from = accordion.indexOf("if (disclosure)"), to = accordion.indexOf("return ( <MotionFold gap={8}> <Pressable", from + 30);
+  assert.ok(from > 0 && to > from, "the quiet row, and the other form after it");
+  const row = accordion.slice(from, to);
   assert.ok(accordion.includes("disclosure = false,"), "opt-in, off by default");
   assert.ok(row.includes("<Txt bold>{title}</Txt>"), "the name is the title alone, no +/− sign");
   assert.ok(row.includes('<Icon name={open ? "chevron-up" : "chevron-down"} color={t.tones[tone].ink} scale={fontScale} />'));

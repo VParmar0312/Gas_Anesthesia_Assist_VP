@@ -6,6 +6,10 @@
 //     held down change at once; so do the v1.0.0 list and a protocol with a step ticked (the v1 card's own press aside, D-12):
 //     every piece of the page is read at every frame, and none is ever seen between its two looks. (Neither engine uses the browser's
 //     own animations, so asking the browser for those sees nothing.) One moving press in the catalogue shows the reading can tell.
+//   Case page and OR (C3.3): a tick, a finished section, a section closed and opened, a line deleted and put back. At no frame does
+//     one text lie over another (scripts/text-overlap.js, read at every frame); a tick beside a deleted line does not play. A finished
+//     section's check pops on its own place, beside the title and, at large text, under it. A case built from Capture assembles, and a
+//     section that leaves and comes back in that visit does not. On OR at 430 wide the room control stands on the Crisis chip's line.
 // Every frame is read inside the page (opacity, transform, size, place and colours). The gate runs it inside its "flow" step.
 // Usage: node scripts/motion-check.js expo/dist [--port 0]     (exits 1 when a check fails)
 const http = require("http");
@@ -13,6 +17,11 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
 
+const { overlapsInPage, OVER } = require("./text-overlap");
+const { sceneSeed } = require("./synthetic-lists");
+const waitForScreen = require("./wait-for-screen");
+const answerStarter = require("./answer-starter");
+const { serveExport, scaleText } = require("./screen-measures");
 const args = process.argv.slice(2);
 const at = args.indexOf("--port");
 const port = at < 0 ? 0 : Number(args[at + 1]);
@@ -134,7 +143,291 @@ async function heldWatch(page, locator) {
     await page.mouse.up();
   });
 }
+/**
+ * C3.3. Runs in the page, for `ms`: at each frame every two texts that lie over each other, the checks inside the checkboxes (how
+ * clear and how large each is, the press of the whole line aside), and the head of the section named. `only`: of texts that match.
+ */
+const watchWords = ({ find, OVER, ms, section, only }) =>
+  new Promise((done) => {
+    const overlaps = eval(`(${find})`);
+    const over = {}, checks = new Map(), heads = [];
+    let frames = 0;
+    const start = performance.now();
+    const step = () => {
+      frames++;
+      for (const o of overlaps(OVER)) if (!only || (new RegExp(only).test(o.a) && new RegExp(only).test(o.b))) over[`"${o.a}" / "${o.b}" ${o.w} x ${o.h}`] ??= Math.round(performance.now() - start);
+      for (const box of document.querySelectorAll('[role="checkbox"]')) {
+        const name = box.getAttribute("aria-label") || box.textContent.trim();
+        let opacity = 1, scale = 1;
+        const svg = box.querySelector("svg");
+        for (let e = svg; e && e !== box; e = e.parentElement) {
+          const s = getComputedStyle(e);
+          opacity *= Number(s.opacity);
+          if (e !== svg && s.transform !== "none") scale *= new DOMMatrix(s.transform).a;
+        }
+        if (!checks.has(name)) checks.set(name, new Set());
+        checks.get(name).add(svg ? `${opacity.toFixed(2)} ${scale.toFixed(2)}` : "none");
+      }
+      const head = section && [...document.querySelectorAll('[role="button"][aria-expanded]')].find((b) => (b.getAttribute("aria-label") ?? "").startsWith(`${section}, `));
+      if (head) {
+        const after = [...document.querySelectorAll('[role="button"][aria-expanded]')].filter((b) => / done$/.test(b.getAttribute("aria-label") ?? ""));
+        const next = after[after.indexOf(head) + 1];
+        heads.push({ at: performance.now() - start, open: head.getAttribute("aria-expanded") === "true", marks: head.querySelectorAll("svg").length, next: next ? Math.round(next.getBoundingClientRect().top + scrollY - head.getBoundingClientRect().top - scrollY) : null });
+      }
+      if (performance.now() - start < ms) requestAnimationFrame(step);
+      else done({ frames, over: Object.entries(over).map(([k, at]) => `${k} at ${at} ms`), checks: [...checks].map(([name, set]) => ({ name, looks: [...set] })), heads });
+    };
+    requestAnimationFrame(step);
+  });
+async function wordsWhile(page, { ms, section, only }, act) {
+  const got = page.evaluate(watchWords, { find: overlapsInPage.toString(), OVER, ms, section, only });
+  await page.waitForTimeout(60);
+  await act();
+  return got;
+}
+
+/** C3.3: Tick, Fold and Complete where they are used, on a synthetic case. */
+async function caseLines(browser, reduced, route) {
+  const how = `${route.replace(/\/case\/.*/, "/case")}: ${reduced ? "Reduce Motion" : "motion on"}`;
+  const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, reducedMotion: reduced ? "reduce" : "no-preference" });
+  await ctx.addInitScript((seed) => {
+    if (sessionStorage.getItem("seeded")) return;
+    for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    sessionStorage.setItem("seeded", "1");
+  }, sceneSeed("demo"));
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`http://localhost:${server.address().port}${route}`, { waitUntil: "networkidle" });
+  await waitForScreen(page, route);
+  await page.waitForTimeout(700);
+  const read = [];
+  const apart = (what, got) => read.push(got.frames) && check(`${how}: ${what}: no text over another at any frame`, got.over.length === 0 && got.frames > 8, `${got.over.slice(0, 3).join("; ") || "none"}; ${got.frames} frames`);
+  // The page scrolls under a finger alone: every place below is measured from the section's own head.
+  const boxes = page.getByRole("checkbox");
+  const nameOf = (box) => box.evaluate((e) => e.getAttribute("aria-label") || e.textContent.trim());
+  const open = page.locator('[role="button"][aria-expanded="true"][aria-label$=" done"]').first();
+  const section = (await open.getAttribute("aria-label")).split(", ")[0];
+  const head = page.locator(`[role="button"][aria-label^="${section}, "]`);
+  // OR takes a ticked line away at once, so there the first line left is always the next to tick.
+  const leaves = route === "/or";
+  // On the case page the second line, so that the line deleted below stands above it: only then does a ticked line change place.
+  const line = boxes.nth(leaves ? 0 : 1);
+  await line.scrollIntoViewIfNeeded();
+  const first = await nameOf(line);
+  const ticked = await wordsWhile(page, { ms: 700, section }, () => line.click());
+  apart("a line ticked", ticked);
+  const looks = ticked.checks.find((c) => c.name === first)?.looks ?? [];
+  if (!leaves) {
+    check(`${how}: the tick is ${reduced ? "there at once" : "seen on its way"}`, reduced ? looks.length > 0 && looks.length <= 2 : looks.length > 3, looks.join(", "));
+    check(`${how}: and ends whole`, (looks.at(-1) ?? "").split(" ").length === 2 && looks.at(-1).split(" ").every((n) => Math.abs(n - 1) < 0.02), looks.at(-1));
+    check(`${how}: no other line's check plays`, ticked.checks.every((c) => c.name === first || c.looks.length === 1), JSON.stringify(ticked.checks.filter((c) => c.looks.length > 1).map((c) => c.name)));
+  }
+  // The section closed and opened again: what is under it is in one of two places, with nothing between.
+  for (const [what, was] of [["closed", true], ["opened", false]]) {
+    const got = await wordsWhile(page, { ms: 600, section }, () => head.click());
+    apart(`a section ${what}`, got);
+    const places = [...new Set(got.heads.map((h) => h.next))];
+    check(`${how}: a section ${what}: the next one is in its new place at once`, got.heads[0]?.open === was && got.heads.at(-1).open === !was && places.length === 2, places.join(", "));
+  }
+  if (!leaves) {
+    // The line above the ticked one goes, and comes back: no check plays.
+    await page.getByRole("button", { name: /^Edit list/ }).first().click();
+    const del = page.getByRole("button", { name: /^Delete “/ }).first();
+    await del.scrollIntoViewIfNeeded();
+    const went = await wordsWhile(page, { ms: 700 }, () => del.click());
+    apart("a line deleted", went);
+    const undo = page.getByRole("button", { name: "Undo delete" });
+    const back = await wordsWhile(page, { ms: 700 }, () => undo.click());
+    apart("and put back", back);
+    for (const [what, got] of [["deleted", went], ["put back", back]])
+      check(`${how}: a line ${what}: no check plays`, got.checks.length > 1 && got.checks.every((c) => c.looks.length === 1), JSON.stringify(got.checks.filter((c) => c.looks.length > 1)));
+    await page.getByRole("button", { name: /^Done editing: / }).first().click();
+    await page.waitForTimeout(300);
+  }
+  // Every line of the section but one, then the last, seen by itself.
+  const left = async () => {
+    const [n, of] = (await head.getAttribute("aria-label")).match(/\d+/g).map(Number);
+    return of === undefined ? 0 : of - n;
+  };
+  for (let guard = 0; (await left()) > 1 && guard < 30; guard++) {
+    await page.locator('[role="checkbox"][aria-checked="false"]').first().click();
+    await page.waitForTimeout(450);
+  }
+  const last = page.locator('[role="checkbox"][aria-checked="false"]').first();
+  await last.scrollIntoViewIfNeeded();
+  const end = await wordsWhile(page, { ms: 1500, section }, () => last.click());
+  apart("a section finished", end);
+  if (leaves) check(`${how}: a finished section leaves at once`, (await head.count()) === 0 && end.heads.length > 0 && end.heads.at(-1).at < 500, `last seen at ${Math.round(end.heads.at(-1)?.at)} ms`);
+  const whole = end.heads.filter((h) => h.marks === Math.max(...end.heads.map((x) => x.marks)));
+  const folded = end.heads.find((h) => !h.open);
+  if (!leaves && reduced) check(`${how}: a finished section folds at once, with no check in the count's place`, !!folded && whole.length === end.heads.length, `${whole.length} of ${end.heads.length} frames`);
+  else if (!leaves) {
+    const held = folded ? whole.at(-1).at - whole[0].at : 0;
+    check(`${how}: a finished section shows its check while it is held, then folds`, whole.length < end.heads.length && held > 350 && held < 1000 && !end.heads.at(-1).open, `${Math.round(held)} ms, ${whole.length} of ${end.heads.length} frames`);
+  }
+  // The reading can tell: words laid over a line of the page for a few frames are seen.
+  const planted = await wordsWhile(page, { ms: 400 }, () => page.evaluate(() => {
+    const seen = (b) => b.width > 40 && b.top > innerHeight / 4 && b.bottom < innerHeight / 2;
+    const line = [...document.querySelectorAll("#root div")].find((d) => !d.childElementCount && d.textContent.trim() && seen(d.getBoundingClientRect()) && d.checkVisibility());
+    const b = line.getBoundingClientRect();
+    const over = Object.assign(document.createElement("div"), { textContent: "Planted words" });
+    Object.assign(over.style, { position: "fixed", left: `${b.left}px`, top: `${b.top}px`, zIndex: 9999 });
+    document.body.append(over);
+    setTimeout(() => over.remove(), 150);
+  }));
+  check(`${how}: a text put over another for 150 ms is seen`, planted.over.length > 0, `${planted.frames} frames`);
+  check(`${how}: no page error`, errors.length === 0, errors[0]);
+  console.log(`${how}: frames read in each part: ${read.join(", ")}`);
+  await ctx.close();
+}
 const distinct = (frames, key) => [...new Set((frames ?? []).map((f) => (typeof f[key] === "number" ? Math.round(f[key] * 1000) / 1000 : f[key])))];
+
+/** Its own server, at a text size, for what is read at another size than the rest. */
+async function served(scale, use) {
+  const own = serveExport(dist, scale);
+  await new Promise((up) => own.listen(0, up));
+  try {
+    return await use(`http://localhost:${own.address().port}`);
+  } finally {
+    own.close();
+  }
+}
+/** A page of the synthetic case, seeded once, with these preferences on top. */
+async function seededPage(browser, base, route, { width, scale = 1, reduced = false, prefs = {} }) {
+  const seed = { ...sceneSeed("demo") };
+  const key = Object.keys(seed).find((k) => /preferences/.test(k));
+  const kept = JSON.parse(seed[key]);
+  seed[key] = JSON.stringify(kept.data ? { ...kept, data: { ...kept.data, ...prefs } } : { ...kept, ...prefs });
+  const ctx = await browser.newContext({ viewport: { width, height: 874 }, reducedMotion: reduced ? "reduce" : "no-preference" });
+  await ctx.addInitScript((all) => {
+    if (sessionStorage.getItem("seeded")) return;
+    for (const [k, v] of Object.entries(all)) localStorage.setItem(k, v);
+    sessionStorage.setItem("seeded", "1");
+  }, seed);
+  const page = await ctx.newPage();
+  await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
+  await waitForScreen(page, route);
+  await page.waitForTimeout(600);
+  if (scale !== 1) await scaleText(page, scale, true);
+  return page;
+}
+
+/** C3.3 (Complete): where the check of a finished section stands at each frame of its pop: its middle stays, so it never slides in. */
+async function checkPops(browser, scale) {
+  await served(scale, async (base) => {
+    const page = await seededPage(browser, base, "/case/case-demo-lap-chole", { width: 375, scale });
+    const open = page.locator('[role="button"][aria-expanded="true"][aria-label$=" done"]').first();
+    const section = (await open.getAttribute("aria-label")).split(", ")[0];
+    const head = page.locator(`[role="button"][aria-label^="${section}, "]`);
+    const unticked = page.locator('[role="checkbox"][aria-checked="false"]').first();
+    for (let guard = 0; guard < 30; guard++) {
+      const [n, of] = (await head.getAttribute("aria-label")).match(/\d+/g).map(Number);
+      if (of - n <= 1) break;
+      await unticked.click();
+      await page.waitForTimeout(450);
+    }
+    await unticked.scrollIntoViewIfNeeded();
+    const reading = page.evaluate(
+      (section) =>
+        new Promise((done) => {
+          const at = [];
+          const start = performance.now();
+          const step = () => {
+            const head = [...document.querySelectorAll('[role="button"][aria-expanded]')].find((b) => (b.getAttribute("aria-label") ?? "").startsWith(`${section}, `));
+            // The check stands in the count's own room: an svg in a box laid over it, in the header.
+            const svg = [...head.parentElement.querySelectorAll("svg")].find((s) => {
+              for (let e = s.parentElement; e && e !== head.parentElement; e = e.parentElement) if (getComputedStyle(e).position === "absolute") return true;
+              return false;
+            });
+            if (svg) {
+              const [b, h] = [svg.getBoundingClientRect(), head.getBoundingClientRect()];
+              at.push({ x: b.left + b.width / 2 - h.left, width: b.width });
+            }
+            if (performance.now() - start < 1000) requestAnimationFrame(step);
+            else done(at);
+          };
+          requestAnimationFrame(step);
+        }),
+      section,
+    );
+    await page.waitForTimeout(60);
+    await unticked.click();
+    const at = await reading;
+    const xs = at.map((a) => a.x), widths = at.map((a) => a.width);
+    const moved = Math.max(...xs) - Math.min(...xs);
+    check(`/case: text at ${scale}: a finished section's check pops on its own place`, at.length > 8 && Math.max(...widths) > Math.min(...widths) * 1.2 && moved < 2, `its middle moves ${moved.toFixed(1)} px, ${Math.min(...widths).toFixed(1)} to ${Math.max(...widths).toFixed(1)} px wide, ${at.length} frames`);
+    await page.context().close();
+  });
+}
+
+/** C3.3 (S-888, 14): the room control with both settings named, at 430 wide: on the Crisis chip's line, its chevron 32 pt in. */
+async function roomRow(browser) {
+  await served(1, async (base) => {
+    for (const orDim of ["on", "off"]) {
+      const page = await seededPage(browser, base, "/or", { width: 430, reduced: true, prefs: { glove: "on", orDim } });
+      const chip = await page.getByRole("button", { name: /^Crisis/ }).first().boundingBox();
+      const control = page.getByRole("button", { name: `Glove mode on, OR-dim ${orDim}` });
+      const box = await control.boundingBox();
+      const chevron = await control.locator("svg").last().boundingBox();
+      const right = Math.round(430 - chevron.x - chevron.width);
+      check(`/or at 430 wide, glove mode on and OR-dim ${orDim}: the control stands on the Crisis chip's line`, box.x >= chip.x + chip.width && Math.abs(box.y + box.height / 2 - chip.y - chip.height / 2) < 2 && right === 32, `chip ${chip.width.toFixed(0)} wide at y ${chip.y.toFixed(0)}, control at x ${box.x.toFixed(0)}, y ${box.y.toFixed(0)}, chevron ${right} in`);
+      await page.context().close();
+    }
+  });
+}
+
+/** C3.3 (Assemble): a case really built from a note. Its sections come up once; one that leaves in the room and is undone is there. */
+async function assembles(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 402, height: 3000 }, reducedMotion: "no-preference" });
+  const page = await ctx.newPage();
+  const url = `http://localhost:${server.address().port}/case/new`;
+  await page.goto(url, { waitUntil: "networkidle" });
+  await answerStarter(page).catch(() => {});
+  await page.goto(url, { waitUntil: "networkidle" });
+  await page.getByLabel("Note or board").fill("Lap chole");
+  await page.waitForTimeout(400);
+  /** How clear each section's head is at each frame it is on the page. */
+  const heads = (ms, act) => {
+    const got = page.evaluate((ms) => new Promise((done) => {
+      const seen = {};
+      const start = performance.now();
+      const step = () => {
+        for (const b of document.querySelectorAll('[role="button"][aria-expanded]')) {
+          const name = b.getAttribute("aria-label") ?? "";
+          if (!/ (done|to know)$/.test(name)) continue;
+          let opacity = 1;
+          for (let e = b; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
+          (seen[name.split(", ")[0]] ??= []).push(opacity);
+        }
+        if (performance.now() - start < ms) requestAnimationFrame(step);
+        else done(seen);
+      };
+      requestAnimationFrame(step);
+    }), ms);
+    return page.waitForTimeout(60).then(act).then(() => got);
+  };
+  const faded = (all) => Object.entries(all).filter(([, o]) => o.some((v) => v < 0.99)).map(([name, o]) => `${name} from ${Math.min(...o).toFixed(2)}`);
+  const built = await heads(2500, () => page.getByRole("button", { name: "Start the case", exact: true }).click());
+  check("a case built from a note: its sections assemble", faded(built).length > 1 && Object.values(built).every((o) => o.at(-1) > 0.99), faded(built).join(", ") || "none faded");
+  await page.getByRole("tab", { name: "In room" }).first().click();
+  await page.waitForTimeout(700);
+  const names = () => page.$$eval('[role="button"][aria-expanded]', (b) => b.map((x) => x.getAttribute("aria-label") ?? "").filter((l) => / (done|to know)$/.test(l)).map((l) => l.split(", ")[0]));
+  const before = await names();
+  for (let guard = 0; (await names()).length === before.length && guard < 20; guard++) {
+    await page.locator('[role="checkbox"][aria-checked="false"]').first().click();
+    await page.waitForTimeout(800);
+  }
+  const left = await names();
+  const gone = before.filter((n) => !left.includes(n));
+  // The message with Undo comes about 1.5 s after the tick: wait for it, so that the reading sees the section after it is back.
+  const undo = page.getByRole("button", { name: /^Undo/ }).last();
+  await undo.waitFor();
+  const back = await heads(900, () => undo.click());
+  const frames = back[gone[0]]?.length ?? 0;
+  check("a case built from a note: a section that left and came back is simply there", gone.length === 1 && frames > 8 && faded(back).length === 0, `${gone.join()}: ${faded(back).join(", ") || (frames ? "whole" : "not back")}, ${frames} frames`);
+  await ctx.close();
+}
 
 async function open(browser, reducedMotion) {
   const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, reducedMotion });
@@ -225,6 +518,13 @@ async function main() {
       await page.waitForTimeout(1200);
       const whole = await page.evaluate(() => ["appear", "receipt", "tick", "advance", "swap"].map((n) => [...document.querySelectorAll(`[data-testid="motion-${n}"]`)].map((e) => getComputedStyle(e).opacity).join()));
       check(`${how}: three taps in a row end in the last state`, whole.every((o) => o === "1") && (await page.getByText(/^Advance: question/).count()) === 1 && (await page.getByText(/^Swap: the/).count()) === 1, JSON.stringify(whole));
+      // C3.3: the rows that glide do not pass over one another.
+      const play = page.getByRole("button", { name: "Play the motions" });
+      if ((await page.getByText("Row one goes").count()) === 1 && (await page.locator('[data-testid="motion-appear"]').count())) await play.click();
+      await play.evaluate((e) => e.scrollIntoView({ block: "center" }));
+      await page.waitForTimeout(900);
+      const rows = await wordsWhile(page, { ms: 700, only: "^Row " }, () => play.click());
+      check(`${how}: the rows that glide never lie over one another`, rows.over.length === 0 && rows.frames > 8, `${rows.over[0]}; ${rows.frames} frames`);
       check(`${how}: no page error`, page.errors.length === 0, page.errors[0]);
       // The reading can tell: the same hold on the catalogue's own Press is seen on its way.
       const moved = await heldWatch(page, page.locator('[data-testid="motion-press"]'));
@@ -272,7 +572,11 @@ async function main() {
         }
       }
       await page.context().close();
+      for (const route of ["/case/case-demo-lap-chole", "/or"]) await caseLines(browser, reduced, route);
     }
+    for (const scale of [1, 1.353, 1.7]) await checkPops(browser, scale);
+    await assembles(browser);
+    await roomRow(browser);
   } finally {
     await browser.close();
     server.close();

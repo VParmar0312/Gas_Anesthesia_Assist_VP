@@ -63,7 +63,11 @@ exception is the year's picture (`features/log/YearInGas.tsx`): an image that as
 | A message on the OR tab's case leaves | Nothing: the next one may be there, and two would cover the Crisis row (D-74) | at once | at once | `features/case/CasePage.tsx`, `features/log/NotMine.tsx` |
 | A notice that answers a tap; an opened fold | Opacity 0 → 1 | 160 ms, `enter` | at once | `Appear`, `Notice appear` |
 | A page whose loading shape was drawn first | Opacity 0 → 1, once. What was read in time is simply there | 160 ms, `enter` | at once | `useShapeDrawn`, Screen `arrived`: Account only |
-| A chevron turns; a rail fills; a built case assembles | Turn; fill; fade, one section after another | 200 ms, `move`; 240 ms, `enter`; 160 ms, `enter`, 60 ms apart | at once | `components/flow/SectionMotion.tsx`, `Appear.tsx` |
+| A chevron turns; a rail fills | Turn; fill | 200 ms, `move`; 240 ms, `enter` | at once | `components/flow/SectionMotion.tsx`, `Appear.tsx` |
+| A line is ticked | The box fills and its check pops from 0.6; unticked, both fade. The words turn muted at once | 90 ms, `enter`, and the `pop` spring; out 90 ms, `exit` | at once | `MotionTick` in `components/flow/TodoItem.tsx` |
+| The last line of a section is ticked | A check pops where the count stood and stays 600 ms (`foldDelayMs`), then the section folds. From AX1 the count stays | `pop` spring | folds at once, no check | `MotionComplete` in `components/flow/ChecklistSection.tsx` |
+| A section or a fold opens or closes | What is under it takes its new place at once; the content fades in and the chevron turns | 160 ms, `enter`; 200 ms, `move` | at once | `MotionFold`, `Appear` |
+| A case built from a note is first shown | Its bar and sections rise 6 pt and fade in, one after another, once | 160 ms, `enter`, 60 ms apart, none more than 300 ms late | at once | `MotionAssemble` through `Assemble` in `components/flow/SectionMotion.tsx` |
 | v1.0.0 crisis card press (D-12, kept) | Scale 1 → 0.96 → 1 | 60 ms in, 100 ms out | none | `app/appstore/crisis/index.tsx` |
 | Sliders (weight, age) | The thumb follows the finger | live | live (it is the input) | `components/ui/AdaptiveSlider.tsx` |
 
@@ -81,6 +85,9 @@ Rules for new work:
 - A control presses through `PressableScale`; it draws no `pressed` style of its own.
 - What appears for a tap leaves by `MotionLeave`. Whoever stops drawing it needs no timer.
 - A loading shape hands over with a fade only on a page with no clinical number on it.
+- No text lies over another at any frame of a motion. A Fold glides (`glide`) only where all that stands under the change glides
+  with it, and never where a line holds a dose; no app page does. A removed checklist row cuts.
+- On a checklist the muted ink means done, so nothing in a line that is not ticked is drawn in it or close to it, its dose least of all.
 - A screen uses the named motions (`components/ui/Motion.tsx`), never the engine or React Native's Animated.
 
 ## 3. Haptics

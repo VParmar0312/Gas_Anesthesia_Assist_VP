@@ -332,7 +332,7 @@ test("C1.1 (design rule 12): the kit never imports components/motion, components
  * procedure (program §4.4): without it, there was nothing above, and the kit moved. Now the legacy engine is installed
  * above both, as the root layout does, so the drawing inside a StaticScope is the stronger one: the scope takes it away.
  */
-async function drawKit(part: "Button" | "Check" | "Row" | "Toast" | "Icon" | "Appear" | "Rise", props: Record<string, unknown>, still: boolean | "no engine") {
+async function drawKit(part: "Button" | "Check" | "Row" | "Toast" | "Icon" | "Appear" | "Rise" | "Accordion", props: Record<string, unknown>, still: boolean | "no engine") {
   const bin = nativeBinary({
     present: ["SymbolModule"],
     given: {
@@ -340,7 +340,7 @@ async function drawKit(part: "Button" | "Check" | "Row" | "Toast" | "Icon" | "Ap
       "services/haptics": { feel: () => {} },
     },
   });
-  const file = part === "Rise" ? "Appear" : part;
+  const file = part === "Rise" || part === "Accordion" ? "Appear" : part;
   const Part = bin.load(`components/ui/${file}`)[part];
   const { StaticScope, MotionScopeContext, PaletteContext } = { ...bin.load("components/ui/StaticScope"), ...bin.load("components/ui/theme") };
   const inner = bin.h(Part, props);
@@ -362,6 +362,10 @@ const KIT_PARTS: [Parameters<typeof drawKit>[0], Record<string, unknown>, string
   // C3.1: a message that fades in and a line that rises.
   ["Appear", { children: "Saved." }, "Saved."],
   ["Rise", { children: "Counts toward airway." }, "Counts toward airway."],
+  // S-853, C3.3 (a new guard, not a changed one): both forms of the kit's fold, closed and open. Its body and its chevron.
+  ["Accordion", { title: "All crisis protocols", children: "Every protocol." }, "All crisis protocols"],
+  ["Accordion", { title: "All crisis protocols", defaultOpen: true, children: "Every protocol." }, "Every protocol."],
+  ["Accordion", { title: "More", disclosure: true, defaultOpen: true, children: "The rest." }, "The rest."],
 ];
 
 test("C1.1 (design rule 12): inside a StaticScope, Button, Check, Row, Symbol and Toast mount no animated component", async () => {
@@ -385,6 +389,7 @@ test("C1.1 (design rule 12): inside a StaticScope, Button, Check, Row, Symbol an
   assert.deepEqual(animated(typesOf(await drawKit("Toast", KIT_PARTS[4][1], false))), ["Animated.View", "Animated(Pressable)"]);
   for (const part of ["Appear", "Rise"] as const)
     assert.deepEqual(animated(typesOf(await drawKit(part, KIT_PARTS.find((k) => k[0] === part)![1], false))), ["Animated.View"], part);
+  assert.deepEqual(animated(typesOf(await drawKit("Accordion", { title: "More", defaultOpen: true, children: "The rest." }, false))), ["Animated(Pressable)", "Animated.View", "Animated.View"], "a fold's header, chevron and body");
   for (const part of ["Row", "Icon"] as const)
     assert.deepEqual(animated(typesOf(await drawKit(part, KIT_PARTS.find((k) => k[0] === part)![1], false))), [], `${part} holds nothing that moves at rest`);
   // The SF Symbol itself is drawn, with no effect asked of it.

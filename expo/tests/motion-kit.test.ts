@@ -14,102 +14,9 @@ import { join } from "node:path";
 import ts from "typescript";
 import { metrics, motionCurves, motionSprings, palettes } from "../constants/theme";
 import type { MotionDraw } from "../components/ui/Motion";
-import { nativeBinary, typesOf, wordsOf, type Drawn } from "./helpers/nativeBinary";
+import { animated, flat, lookOf, phone, type Move } from "./helpers/motionPhone";
+import { nativeBinary, wordsOf } from "./helpers/nativeBinary";
 import { fileText, ROOT } from "./helpers/source";
-
-type Move = { how: string; to: number; ms?: number; delay?: number; spring?: number; from: number };
-type Engine = "none" | "legacy" | "reanimated";
-
-/** Reanimated as names and plain values: what the engine file asks of it, and what it was asked to do. */
-function fakeReanimated(moves: Move[]) {
-  type Shared = { v: number; get: () => number; set: (x: unknown) => void };
-  const ask = (move: Omit<Move, "from">, done?: (f: boolean) => void) => ({ move, done });
-  const views = new Proxy({} as Record<string, unknown>, { get: (_, k) => `Reanimated.${String(k)}` });
-  return {
-    __esModule: true,
-    default: views,
-    createAnimatedComponent: (of: { name: string }) => `Reanimated(${of.name})`,
-    cubicBezier: (...p: number[]) => p.join(),
-    Easing: { linear: "linear", bezier: (...p: number[]) => p.join() },
-    ReduceMotion: { Never: "never" },
-    LinearTransition: { duration: (ms: number) => ({ easing: () => ({ reduceMotion: () => ({ ms }) }) }) },
-    useAnimatedStyle: (f: () => unknown) => f(),
-    useSharedValue: undefined as unknown as (v: number) => Shared,
-    withTiming: (to: number, c: { duration: number }, done?: (f: boolean) => void) => ask({ how: "timing", to, ms: c.duration }, done),
-    withSpring: (to: number, c: { stiffness: number }, done?: (f: boolean) => void) => ask({ how: "spring", to, spring: c.stiffness }, done),
-    withDelay: (delay: number, m: { move: Move }) => ({ ...m, move: { ...m.move, delay } }),
-    shared: (v: number): Shared => {
-      const s: Shared = {
-        v,
-        get: () => s.v,
-        set: (x) => {
-          if (typeof x === "number") return void (s.v = x);
-          const { move, done } = x as { move: Move; done?: (f: boolean) => void };
-          moves.push({ ...move, from: s.v });
-          s.v = move.to;
-          done?.(true);
-        },
-      };
-      return s;
-    },
-  };
-}
-
-/** The kit's motion file on an iPhone, under an engine. */
-function phone(which: Engine, reduced: boolean) {
-  const moves: Move[] = [];
-  const re = fakeReanimated(moves);
-  const bin = nativeBinary({
-    present: [],
-    given: {
-      "services/data": { usePreference: () => "standard", useStoreSelect: () => false, preferencesStore: {} },
-      "services/haptics": { feel: () => {} },
-      "components/ui/useReducedMotion": { useReducedMotion: () => reduced },
-      "components/flow/SwipeRow": { SwipeRow: "SwipeRow" },
-      "react-native-reanimated": re,
-      "react-native-worklets": { scheduleOnRN: (f: (...a: unknown[]) => void, ...a: unknown[]) => f(...a) },
-      "react-native-gesture-handler": { GestureDetector: "GestureDetector", usePanGesture: (c: unknown) => c },
-    },
-  });
-  const react = bin.importPackage("react") as { useRef: (v: unknown) => { current: any } };
-  re.useSharedValue = (v) => (react.useRef(null).current ??= re.shared(v));
-  // React Native's Animated, with a value that keeps its number and draws a straight line.
-  const native = bin.importPackage("react-native") as { Animated: Record<string, unknown>; Easing: unknown };
-  const { Animated } = native;
-  native.Easing = { linear: "linear", bezier: (...points: number[]) => points.join() };
-  class Value {
-    constructor(public v: number) {}
-    setValue(v: number) {
-      this.v = v;
-    }
-    stopAnimation() {}
-    interpolate({ outputRange: [a, b] }: { outputRange: (string | number)[] }) {
-      if (typeof a === "number") return a + ((b as number) - a) * this.v;
-      return `${parseFloat(a) + (parseFloat(String(b)) - parseFloat(a)) * this.v}%`;
-    }
-  }
-  const go = (how: string) => (value: Value, c: { toValue: number; duration?: number; delay?: number; stiffness?: number }) => ({
-    start: (done?: (r: { finished: boolean }) => void) => {
-      moves.push({ how, to: c.toValue, from: value.v, ...(c.duration === undefined ? {} : { ms: c.duration }), ...(c.stiffness ? { spring: c.stiffness } : {}), ...(c.delay ? { delay: c.delay } : {}) });
-      value.v = c.toValue;
-      done?.({ finished: true });
-    },
-  });
-  Object.assign(Animated, { Value, timing: go("timing"), spring: go("spring") });
-  const kit = bin.load("components/ui/Motion");
-  const { MotionScopeContext, StaticScope } = bin.load("components/ui/StaticScope");
-  const { PaletteContext } = bin.load("components/ui/theme");
-  const engine = which === "none" ? null : bin.load(which === "legacy" ? "components/motion/engine" : "components/motion/engine.reanimated").engine;
-  const wrap = (el: unknown) =>
-    bin.h(PaletteContext.Provider, { value: palettes.light }, bin.h(MotionScopeContext.Provider, { value: { engine, still: false } }, el));
-  return {
-    ...bin, kit, engine, moves, StaticScope,
-    draw: (part: string, props: Record<string, unknown>, ...children: unknown[]) => bin.render(wrap(bin.h(kit[part], props, ...children)) as never),
-  };
-}
-const flat = (style: unknown): Record<string, any> => Object.assign({}, ...[style].flat(Infinity).filter(Boolean));
-const animated = (tree: Drawn[]) => typesOf(tree).filter((t) => /^(Animated|Reanimated)/.test(t));
-const lookOf = (tree: Drawn[], id: string) => flat(tree.find((n) => n.props.testID === id)?.props.style);
 
 /** Every named motion from its first state to its second; what is asked for; what is then drawn on the element of the id. */
 const { pressMs, exitMs, settleMs, swapMs, fillMs, staggerMs, staggerCap } = metrics.motion;
@@ -158,7 +65,10 @@ test("C3.1: an installed engine draws with its own parts, and a StaticScope belo
     const p = phone(which, false);
     assert.equal(p.engine.name, which);
     const el = p.h(p.load("components/ui/PressableScale").PressableScale, { onPress: () => {} }, p.h(p.kit.MotionInk, { color: "red" }, "Ink"));
-    assert.ok(animated(await p.draw("MotionFold", {}, el)).length >= (which === "legacy" ? 1 : 3), which);
+    // C3.3 (T-C3.3), table procedure: was "at least 1 or 3" of a MotionFold with no props, which the engine drew. A Fold is a
+    // plain box unless it is told to glide.
+    assert.deepEqual(animated(await p.draw("MotionFold", {}, el)).length, which === "legacy" ? 1 : 2, `${which}: the press and the ink`);
+    assert.deepEqual(animated(await p.draw("MotionFold", { glide: true }, el)).length, which === "legacy" ? 1 : 3, `${which}: and the box, told to glide`);
     const still = await p.draw("MotionFold", {}, "x").then(() => p.render(p.h(p.StaticScope, null, p.h(p.kit.MotionFold, {}, el))));
     assert.deepEqual(animated(still), []);
     assert.equal(wordsOf(still), "Ink");
@@ -378,8 +288,9 @@ function movesOf(text: string): { moves: string[]; renamed: string[] } {
  */
 const HELD_BEFORE: Record<string, { moves: string[]; why: string }> = {
   "app/(tabs)/plan/index.tsx": { moves: ["Appear"], why: "round the Get ready rows, five links with no number of the clinic; the plans' panel stands outside it" },
-  // Not a clean case: the lines of the assembled sections do hold doses and their chips a weight (U2.4, older than this unit). The lead rules.
-  "features/CaseSections.tsx": { moves: ["Assemble"], why: "HOLDS DOSES: a checklist's sections fade in once, for a case Capture just built (U2.4)" },
+  // The one named exception (ruled 29 Dec 2026): these lines do hold doses and their chips a weight. The plan's section 3.4 names
+  // Assemble; it plays once, waits at most 300 ms, and no number changes while it plays.
+  "features/CaseSections.tsx": { moves: ["Assemble"], why: "HOLDS DOSES: a checklist's sections rise and fade in once, for a case Capture just built (U2.4, C3.3)" },
 };
 /** Who uses a motion of content without being named, which file of clinical numbers holds any motion, and who renames one. */
 function movedNumbers(text: (f: string) => string) {

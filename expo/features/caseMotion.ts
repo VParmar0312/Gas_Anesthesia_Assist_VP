@@ -40,9 +40,21 @@ export function sectionsCompleted(
     .map((g) => g.section);
 }
 
-/** The delay before the section at `index` fades in when a captured case assembles. */
-export const assembleDelay = (index: number, staggerMs: number): number =>
-  Math.max(0, index) * staggerMs;
+/**
+ * C3.3 (S-889 item 1): a name for each line of a case that stays with the line: its words and where it came from, not its
+ * place in the list. With the place for a name, the line under a deleted, moved or restored one was drawn by that one's row: it
+ * stood where the row had been swiped to and played a tick nobody made. Two lines that are the same in all are told apart by
+ * their order. A line given new words is a new row.
+ */
+export function lineKeys(items: readonly Pick<CaseItem, "text" | "phase" | "source" | "from">[]): string[] {
+  const seen = new Map<string, number>();
+  return items.map(({ text, phase, source, from }) => {
+    const name = JSON.stringify([text, phase, source, from]);
+    const n = seen.get(name) ?? 0;
+    seen.set(name, n + 1);
+    return n ? `${name} ${n}` : name;
+  });
+}
 
 // One slot: the case Capture just built and is opening, with the time it was marked. Read on the case page's first
 // mount and cleared once read. It also lapses on its own (S-136): Capture opens the case only while its form is still

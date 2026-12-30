@@ -89,7 +89,7 @@ const timings = (text: string) =>
     for (let depth = 1; depth && i < text.length; i++) depth += text[i] === "(" ? 1 : text[i] === ")" ? -1 : 0;
     return text.slice(m.index!, i);
   });
-const LOOPS = /\bAnimated\.loop\b|\bwithRepeat\b|\biterations: (-1|Infinity)|\binfinite\b/;
+const LOOPS = /\bAnimated\.loop\b|\bwithRepeat\b|\biterations: (-1|Infinity)|\binfinite\b|\brepeating\b/;
 
 test("T-C3.2: every timing names a curve, and nothing loops", () => {
   // v1.0.0's own press on the crisis list is as it was (D-12).
@@ -97,10 +97,12 @@ test("T-C3.2: every timing names a curve, and nothing loops", () => {
   const all = mine.flatMap((f) => timings(code(f)).map((call) => ({ f, call })));
   assert.ok(all.length >= 5, `timings: ${all.length}`);
   assert.deepEqual(all.filter(({ call }) => !/\beasing\b/.test(call)).map(({ f, call }) => `${f}: ${call}`), []);
-  assert.deepEqual(ours.filter((f) => LOOPS.test(code(f))), []);
+  // The word list of the note cleaner holds one of these words, "repeating", and moves nothing: that word alone is passed over there.
+  const read = (f: string) => (f === "utils/gasWords.ts" ? code(f).replace(/\brepeating\b/, "") : code(f));
+  assert.deepEqual(ours.filter((f) => LOOPS.test(read(f))), []);
   // It can tell.
   assert.equal(timings("Animated.timing(v, { toValue: f(1), duration: 3 }).start()")[0], "Animated.timing(v, { toValue: f(1), duration: 3 })");
-  for (const line of ["Animated.loop(x)", "withRepeat(x)", "{ iterations: -1 }"]) assert.match(line, LOOPS);
+  for (const line of ["Animated.loop(x)", "withRepeat(x)", "{ iterations: -1 }", 'effect={{ type: "pulse", repeating: true }}']) assert.match(line, LOOPS);
   // The kit's curve is the token's.
   const { easing } = nativeBinary({ present: [] }).load("components/ui/easing");
   for (const c of ["enter", "exit", "move"] as const) assert.equal(easing(c), motionCurves[c].join(), c);
@@ -542,6 +544,17 @@ test("S-888 (3): a RowGroup in a card has the corner concentric with the card's;
   assert.equal(await corner([]), 22);
   assert.equal(await corner([["components/ui/Card", "Card"]]), nestedRadius(16));
   assert.equal(await corner([["components/ui/theme", "CrisisLook", { value: true }], ["components/ui/Card", "Card"]]), 12);
+});
+
+test("C3.3: a minimum's card on Progress cuts at its corner, so a held row of its list does not draw past it", async (t) => {
+  const { data } = appStores(t, new Disk());
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  const s = screen("features/log/MinimumCard.tsx", data);
+  const row = { id: "m", ruleId: "m", title: "Cesarean delivery", completed: 1, minimum: 20, status: "unsure", pr: "", owed: 0 };
+  const [outer] = s.draw("MinimumCard", { row, yearCount: 1, today: "2026-12-29", large: false, target: null, onTarget: () => {}, planned: "", rotation: "", templates: [], open: true, onOpen: () => {}, onStarter: () => {} });
+  const { borderRadius, overflow } = flat(outer.props.style);
+  assert.deepEqual([outer.type, borderRadius, overflow, (outer.props.children as { type: string }).type], ["View", 22, "hidden", "Card"]);
+  s.close();
 });
 
 test("S-888 (3): the weekly review's rows run flush with their card, so they draw no surface or corner of their own", async (t) => {

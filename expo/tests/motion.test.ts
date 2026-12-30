@@ -10,7 +10,6 @@ import { join } from "node:path";
 import { metrics } from "../constants/theme";
 import {
   JUST_CAPTURED_TTL_MS,
-  assembleDelay,
   clearJustCaptured,
   isJustCaptured,
   markJustCaptured,
@@ -63,10 +62,9 @@ test("U2.4: a tick that fills its section finishes it; other changes do not", ()
   assert.deepEqual(sectionsCompleted(done, [done[0], { ...done[1], done: true }], "full"), ["room"]);
 });
 
-test("U2.4: sections assemble at index × staggerMs, and a captured case assembles on its first show only", () => {
-  assert.equal(assembleDelay(0, metrics.motion.staggerMs), 0);
-  assert.equal(assembleDelay(3, metrics.motion.staggerMs), 180);
-  assert.equal(assembleDelay(-1, metrics.motion.staggerMs), 0);
+test("U2.4: a captured case assembles on its first show only", () => {
+  // C3.3 (T-C3.3), table procedure: assembleDelay's three lines went with it. The wait of each section, and its cap of 300 ms,
+  // is the kit's: tests/tick-fold-c33.test.ts reads it from the drawn motion under both engines.
   assert.equal(isJustCaptured("case-synthetic-1"), false);
   markJustCaptured("case-synthetic-1");
   assert.equal(isJustCaptured("case-synthetic-2"), false);
@@ -77,9 +75,10 @@ test("U2.4: sections assemble at index × staggerMs, and a captured case assembl
   clearJustCaptured("case-synthetic-1");
   assert.equal(isJustCaptured("case-synthetic-1"), false, "a later show does not assemble again");
   const page = read("features/CaseSections.tsx");
-  assert.match(page, /const \[assemble\] = useState\(\(\) => isJustCaptured\(c\.id\)\)/);
-  assert.match(page, /if \(assemble\) clearJustCaptured\(c\.id\);/);
-  assert.match(page, /<Assemble key=\{g\.section\} on=\{assemble\} index=\{index\}>/);
+  // C3.3 (T-C3.3), table procedure: was one answer kept for the whole visit (`const [assemble] = useState(...)`), so a section that
+  // left and came back assembled again. Each asks as it is first drawn; tests/tick-fold-c33.test.ts draws one that comes back.
+  assert.match(page, /const assembles = \(\) => isJustCaptured\(c\.id\);\s*useEffect\(\(\) => clearJustCaptured\(c\.id\), \[c\.id\]\);/);
+  assert.match(page, /<Assemble key=\{g\.section\} when=\{assembles\} index=\{index\}>/);
   const capture = read("features/capture/CaptureSheet.tsx");
   assert.match(capture, /if \(items\.length === 1\) markJustCaptured\(items\[0\]\.id\);/);
 });
@@ -88,17 +87,20 @@ test("U2.4: every animation in SectionMotion has a Reduce Motion path and reads 
   const src = read("components/flow/SectionMotion.tsx");
   const parts = src.split(/(?=export function )/).filter((p) => p.startsWith("export function"));
   const animated = parts.filter((p) => /Animated\.timing/.test(p));
-  // C2.7 (T-C2.7), table procedure: was 3; the tube's float is the fourth, under the same rules below.
-  assert.equal(animated.length, 4, "TurnChevron, RailFill, FloatTravel, Assemble");
+  // C2.7 (T-C2.7), table procedure: was 3; the tube's float is the fourth, under the same rules below. C3.3 (T-C3.3), table
+  // procedure: was 4; Assemble is the kit's own motion, and nothing here times it a second time.
+  assert.equal(animated.length, 3, "TurnChevron, RailFill, FloatTravel");
+  assert.deepEqual(parts.filter((p) => !animated.includes(p)).map((p) => p.replace(/\s+/g, " ").trim()), [
+    "export function Assemble({ when, index, children }: PropsWithChildren<{ when: () => boolean; index: number }>) { const [on] = useState(when); return <MotionAssemble on={on} index={index}>{children}</MotionAssemble>; }",
+  ]);
   for (const p of animated) {
     const name = p.slice(16, p.indexOf("("));
     assert.match(p, /useReducedMotion\(\)/, name);
-    assert.match(p, /if \((reduced|!animate)[^)]*\) \{\s*\w+\.setValue\(/, `${name}: set at once`);
-    assert.match(p, /duration: metrics\.motion\.(expandMs|fillMs|settleMs)/, name);
+    assert.match(p, /if \(reduced[^)]*\) \{\s*\w+\.setValue\(/, `${name}: set at once`);
+    assert.match(p, /duration: metrics\.motion\.(expandMs|fillMs)/, name);
   }
   assert.match(src, /outputRange: \["0deg", "180deg"\]/);
   assert.match(src, /transformOrigin: "bottom", transform: \[\{ scaleY: scale \}\]/);
-  assert.match(src, /const animate = on && !reduced;/);
 });
 
 test("U2.4: nothing loops on the case page, and no fill is a percentage height (S-050)", () => {

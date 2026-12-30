@@ -23,7 +23,7 @@ import { FactLine } from "../../../components/ui/FactLine";
 import { StaticScope } from "../../../components/ui/StaticScope";
 import { useFactLines } from "../../../components/ui/useFactLines";
 import { CaseCard } from "../../../components/flow/CaseCard";
-import { metrics, type OrDimSetting } from "../../../constants/theme";
+import { AX1, metrics, space, type OrDimSetting } from "../../../constants/theme";
 import { crisisEntries } from "../../../content/catalog";
 import { v1CrisisHref, v1OnlyCrisisEntries } from "../../../content/crisisList";
 import { logView } from "../../../content/onboarding";
@@ -374,6 +374,11 @@ function NotMineWhileDeleting({ id }: { id: string }) {
 
 /** The Crisis chip's least height: a control that starts this far down the row stands under it. */
 const CHIP_LEAST = 48;
+/**
+ * The least width of the Crisis chip beside the control. "Crisis" is whole on one line in it at every size below AX1, and on a
+ * 430-pt phone the control stands beside it with glove mode and OR-dim both named (8 pt to spare).
+ */
+const CHIP_BASE = 128;
 /** U4.2 (S-086): the room control's settings, in the order the open panel lists them. */
 const DIM_SETTINGS: readonly OrDimSetting[] = ["auto", "on", "off"];
 const GLOVE_SETTINGS = ["off", "on"] as const;
@@ -399,8 +404,8 @@ function RoomRow({ children }: { children: React.ReactNode }) {
   const nativeShell = useNativeShellPossible();
   const words = roomWords(glove, dim);
   // C2.P (papercuts-c2r 19): on a line of its own under the chip the control starts at the page's edge, as the words above and
-  // under it do. `left` moves it and changes nothing else; its -4 pt end margin (S-886, 5) gives the chip beside it 4 pt more,
-  // and so the row breaks under the chip 4 pt later.
+  // under it do. `left` moves it and changes nothing else. Its end margin (S-886, 5; S-888, 14) takes 12 pt more of the row than it
+  // did, so the chip may be 12 pt narrower before the row breaks (CHIP_BASE), and it breaks where it always did.
   const [under, setUnder] = useState(false);
   return (
     <View style={{ gap: 8 }}>
@@ -415,7 +420,7 @@ function RoomRow({ children }: { children: React.ReactNode }) {
         {/* s5-a (U5.1): from AX1 the chip has the whole row; beside "Display" on a Pro Max it broke as "Crisi / s". */}
         {/* S-247: both are widths, not a flexBasis: React Native keeps the first basis it works out, so on an iPhone Duo the
             chip stayed as wide as the window, and after the largest text it kept the whole row (C2.R). */}
-        <View style={crisisFirst(fontScale) ? { width: "100%" } : { flexGrow: 1, width: 140 }}>{children}</View>
+        <View style={crisisFirst(fontScale) ? { width: "100%" } : { flexGrow: 1, width: CHIP_BASE }}>{children}</View>
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={words.replace(" · ", ", ")}
@@ -426,8 +431,8 @@ function RoomRow({ children }: { children: React.ReactNode }) {
           onLayout={(e) => setUnder(e.nativeEvent.layout.y >= CHIP_LEAST)}
           style={{
             left: under ? -4 : 0,
-            // S-886 (5): its side padding hangs past the page's edge, so its chevron stands over the prep line's.
-            marginRight: -4,
+            // S-886 (5), S-888 (14): its chevron stands over the prep line's: 12 pt in, and at the page's edge from AX1.
+            marginRight: (fontScale >= AX1 ? 0 : space.md) - 4,
             minHeight: glove ? metrics.gloveTarget : 44,
             flexDirection: "row",
             alignItems: "center",

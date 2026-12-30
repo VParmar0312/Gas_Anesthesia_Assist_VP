@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 import { Txt, useTheme } from "../../components/ui";
 import { Icon } from "../../components/ui/Icon";
 import type { Pair } from "../../content/acgme/spelling";
@@ -7,6 +7,7 @@ import type { AttendingPrefs } from "../../content/attendingPrefs";
 import { casePrep, prepSummary, type PrepId } from "../../content/casePrep";
 import type { GasCase } from "../../content/caseWorkspace";
 import { PressableScale } from "../../components/ui/PressableScale";
+import { AX1, space } from "../../constants/theme";
 import { BoardAsksInline, boardAskNames } from "./BoardAsks";
 import { prepLeftLine } from "./caseView";
 
@@ -35,6 +36,7 @@ export function CasePrep({
   asks?: React.ReactNode;
 }) {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const lines = casePrep(c, prefs, pairs);
   const left = lines.filter((l) => !l.done).length;
@@ -51,6 +53,8 @@ export function CasePrep({
           alignItems: "center",
           gap: 8,
           minHeight: 48,
+          // S-888 (14): its chevron stands over the sections', whose words begin this far inside their surface (none from AX1).
+          paddingRight: fontScale >= AX1 ? 0 : space.md,
         }}
       >
         <View style={{ flex: 1 }}>
