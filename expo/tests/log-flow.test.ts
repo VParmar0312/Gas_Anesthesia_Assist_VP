@@ -585,7 +585,8 @@ test("U3.3 review fix: reopening Anesthesia starts with the case's techniques ch
   assert.ok(late?.options.includes(last), "the seventh technique is shown");
   assert.deepEqual(late?.picked, ["General", last], "and chosen");
   const card = fs.readFileSync(path.join(__dirname, "..", "components", "flow", "QuestionCard.tsx"), "utf8");
-  assert.match(card, /const \[picked, setPicked\] = useState<string\[\]>\(\(\) => \[\.\.\.\(q\.picked \?\? \[\]\)\]\);/);
+  // C3.6a (T-C3.6), table procedure: was `[...(q.picked ?? [])]`. What was half chosen before the lock or Crisis comes first (S-866).
+  assert.match(card, /const \[picked, setPicked\] = useState<string\[\]>\(\(\) => \[\.\.\.\(half\?\.picked \?\? q\.picked \?\? \[\]\)\]\);/);
   // An asked question (logQuestions) never sets picked: nothing is pre-selected there.
   const asked = logStep(gas({ anesthesia: [] }), {}, []);
   assert.equal(asked.stage, "ask");

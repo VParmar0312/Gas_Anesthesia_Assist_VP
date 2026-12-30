@@ -12,6 +12,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  StyleSheet,
   Text,
   useWindowDimensions,
   View,
@@ -19,27 +20,34 @@ import {
 import { ScrollView } from "../components/ui/ScrollView";
 import { PressableScale } from "../components/ui/PressableScale";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { type Href, usePreventRemove, useRouter } from "expo-router";
+import { type Href, useRouter } from "expo-router";
 import { Button, RevealContext, Row, Txt, useGlove, useTheme } from "../components/ui";
-import { capAt, largeContent } from "../components/ui/Txt";
+import { FilledButtons } from "../components/ui/theme";
+import { BAR_CAP_MARK, capAt, largeContent } from "../components/ui/Txt";
+import { Leaving } from "../components/ui/Pressable";
 import { StaticScope } from "../components/ui/StaticScope";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { FOOTER_TEXT_MAX_SCALE, FooterTextScale } from "../components/ui/Button";
 import { BAR_TEXT_MAX_SCALE } from "../components/ui/styles";
-import { AX1, metrics, radius, space, typeScale } from "../constants/theme";
+import { AX1, leading, metrics, radius, space, typeScale } from "../constants/theme";
 import {
   blockSheetDismiss,
   editorLayout,
+  mayPin,
   savingAnnouncement,
+  titleLines,
 } from "../content/editorLayout";
 import { registerSheetLeave } from "../content/sheetOpener";
 import { GuardedModal, GuardedSheet } from "./AppLock";
 import { NumberFields } from "./NumberFields";
 import { textWidth } from "../utils/factLines";
-import { useTypedInView } from "./useFieldInView";
+import { scrolled, useTypedInView } from "./useFieldInView";
 import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
+import { useSheetGuard } from "./useSheetGuard";
+import { useJustLeft } from "./useJustLeft";
+import { SheetEdge, SheetFooter, SheetShown } from "./SheetFooter";
 
 /**
  * U2.2 fix (Y-11b): how a page inside the editor opens another page. A page pushed from a presented native sheet opens
@@ -80,7 +88,7 @@ const webPage = () =>
 /**
  * U3.3 third fix pass (native feel), the drawn sheet on the web only. As the sheet opens, react-native-web's modal focus
  * trap moves focus to the sheet's first control, Cancel, and a browser draws its focus ring there when the page has had
- * no pointer input yet (a sheet opened from a link), so Cancel opened boxed and unlike Expand. This runs first (it is
+ * no pointer input yet (a sheet opened from a link), so Cancel opened boxed. This runs first (it is
  * inside the trap, whose own effect runs after its children's): unless a field already took focus (autoFocus), the
  * sheet's title takes it, as a dialog's heading (its box has tabindex -1: reachable by script, not a Tab stop; it is no
  * control and its style draws no ring). The trap then sees focus inside and leaves it; Tab goes on to the fields and
@@ -117,10 +125,11 @@ function SheetFirstFocus({
   return null;
 }
 
-/** B-15b. A form with two explicit heights. Never dismiss a draft on a
- * backdrop tap. Keep the actual draft with its owner across lock and return.
+/** B-15b. Never dismiss a draft on a backdrop tap. Keep the actual draft with its owner across lock and return.
  * U2.2 (Y-11b): with `nativeSheet` the route itself is an iOS form sheet (app/_layout.tsx), so this draws the page
- * only: no backdrop, banner or Expand. A swipe down while `guard` holds is blocked and asks first (`onBlocked`). */
+ * only: no backdrop or banner. A swipe down while `guard` holds is blocked and asks first (`onBlocked`).
+ * T-C3.6a: one bar, one footer and one discard question for both. The bar is one row and never scrolls: Close or Cancel, the
+ * title, Crisis; while it asks, Keep editing, Discard, Crisis, with the question under it and the form and footer put away. */
 export function CaseEditorSheet({
   title,
   children,
@@ -137,10 +146,14 @@ export function CaseEditorSheet({
   onLeave,
   staysFor,
   onShown,
+  atOnce = false,
+  seenTo,
+  shows,
+  losing = "Only the edits in this window will be lost. Saved cases stay unchanged.",
 }: PropsWithChildren<{
   title: string;
   actions?: React.ReactNode;
-  /** S-244, the drawn sheet: a Toast kept in view, above `actions` or, where those scroll, pinned by itself. */
+  /** S-244: a Toast kept in view, above `actions` or, where those scroll, pinned by itself. */
   toast?: React.ReactNode;
   banner?: React.ReactNode;
   onCancel: () => void;
@@ -158,8 +171,19 @@ export function CaseEditorSheet({
   onLeave?: () => void;
   /** S-231: true for a link to this same page (another mode of it): the native sheet stays up and only switches. */
   staysFor?: (href: string) => boolean;
-  /** S-573, the drawn sheet: it is on the screen, again after the lock, so its first field can take the cursor. */
+  /** S-573: it is on the screen, again after the lock, so its first field can take the cursor. */
   onShown?: () => void;
+  /** Start a case only: it takes taps at once, with no wait for the second tap of a double one (S-313). */
+  atOnce?: boolean;
+  /**
+   * S-887: how far down `children` all goes that must be seen before `actions` are used; null until it is laid out. The
+   * footer is pinned only when that is whole in the first view, else it stands after the last row. Left out: as it fits.
+   */
+  seenTo?: number | null;
+  /** S-887: names what `children` are now; when that changes, what takes the place is shown from its top (the log's entry). */
+  shows?: string;
+  /** S-892: what the discard question says is lost, where that is not every edit in the sheet. */
+  losing?: string;
 }>) {
   const theme = useTheme();
   const safe = useSafeAreaInsets();
@@ -171,21 +195,28 @@ export function CaseEditorSheet({
   // Its bar then sat under the clock, where iOS takes the taps, so Cancel did nothing: it starts below the status bar.
   const [firstPage] = useState(() => nativeSheet && !router.canGoBack());
   const [size, setSize] = useState({ width, height });
-  const [expanded, setExpanded] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [left, leave] = useJustLeft();
   const [sheetHeight, setSheetHeight] = useState(0);
-  // S-313: the drawn sheet opens under the finger, so for BOUNCE_MS its body and footer take no taps (the second tap on
+  const [barHeight, setBarHeight] = useState(0);
+  const [footHeight, setFootHeight] = useState(0);
+  // S-313: the sheet opens under the finger, so for BOUNCE_MS its body and footer take no taps (the second tap on
   // "Case done · log it" turned Emergency on). Cancel and Crisis in the bar work at once.
-  const settled = useSettled(nativeSheet);
+  const settled = useSettled(atOnce);
   // U3.3 third fix pass: the drawn sheet's title and box, for its first focus on the web (SheetFirstFocus).
   const titleRef = useRef<ComponentRef<typeof View>>(null);
+  // T-C3.6a: the title's words and the discard question, for VoiceOver.
+  const wordsRef = useRef<ComponentRef<typeof Text>>(null);
+  const askRef = useRef<ComponentRef<typeof View>>(null);
   const sheetRef = useRef<ComponentRef<typeof View>>(null);
   // S-530: the drawn sheet's scroll view; Next on the number pad brings the next field into it.
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   // S-611: and the field being typed in stands above the keyboard, as on a page (the native sheet has `reveal`, below).
-  const typed = useTypedInView(scrollRef);
+  // The discard question opens at its first line; Keep editing goes back to where the form was (`formAt`).
+  const formAt = useRef(0);
+  const typed = useTypedInView(scrollRef, 0, shows, { on: confirm, from: formAt });
   // U2.2: always called; false on the drawn sheet, so the web never gets a beforeunload prompt from it.
-  const allowLeave = usePreventRemove(
+  const allowLeave = useSheetGuard(
     blockSheetDismiss({ nativeSheet, guard, busy }),
     () => {
       Keyboard.dismiss();
@@ -214,17 +245,20 @@ export function CaseEditorSheet({
     reduced,
     sheetTop: keyboardOffset,
     hold: confirm,
+    shows,
   });
-  const { inset, resizable, pinActions, scrollHeader } = editorLayout(
+  const layout = editorLayout(
     size.width,
     size.height,
     fontScale,
     glove,
-    expanded,
+    !!banner,
   );
+  const { inset, scrollHeader } = layout;
   /**
-   * U2.2 fix: from the native sheet, crisis and links leave the sheet. react-native-screens shows a screen pushed after
-   * a presented sheet under that sheet (RNSScreenStack updateContainer), so a push would open the page behind it.
+   * U2.2 fix: from the native sheet, crisis and links leave the sheet. S-836 (1): with this router (expo-router 58) a page
+   * pushed from a form sheet is shown as a modal over it, and one that sets its header's options is drawn again without end
+   * ("Maximum update depth exceeded"; before that it opened under the sheet). So nothing is pushed from here.
    * The owner holds its draft first (onLeave; content/captureHold.ts), then the guard is let go, so a dirty draft never
    * blocks crisis; dismissTo pops the sheet and opens the page. The next open of the sheet gives the draft back.
    * S-138 (2), accepted as it is: dismissTo pops back to the tabs, so a case page under the sheet (Start a case opened
@@ -262,110 +296,153 @@ export function CaseEditorSheet({
         : undefined,
     [nativeSheet],
   );
-  // C2.P (papercuts-c2r 14): at the largest text "Start a case" took two lines, which pushed the first field under the
-  // keyboard, so the sheet opened scrolled past them. A title is drawn on one line where that leaves it at least as large as
-  // the words under it.
+  // T-C3.6a: the title stands in the middle of the bar, between Close and Crisis, at every text size. The place on either side is
+  // as wide as Crisis, so that it is the middle. One that needs more than two lines there (a calculator's) stays in the page.
+  // S-108: where no button is filled (the OR tab's case), Close is no colour either, as the kit's plain button.
+  const link = useContext(FilledButtons) ? theme.accent : theme.text;
+  const barScale = Math.min(fontScale, BAR_TEXT_MAX_SCALE);
+  const page = Math.min(size.width, metrics.contentWidth);
+  const side = Math.ceil(textWidth("Crisis", (glove ? typeScale.body.size : typeScale.callout.size) * barScale)) + 2 * space.lg + 2;
+  const inBar = titleLines(title, page - 2 * (space.lg + side + space.xs), typeScale.body.size * barScale) <= 2;
+  // C2.P (papercuts-c2r 14): in the page, at the largest text, a title is drawn on one line where that leaves it at least as
+  // large as the words under it, so that the first field is not pushed under the keyboard.
   const titleRoom = Math.min(size.width, metrics.contentWidth) - 2 * space.lg;
   const oneLine = Math.floor((titleRoom / textWidth(title, typeScale.title2.size)) * 100) / 100;
   const fitted =
     fontScale >= AX1 && oneLine < fontScale && oneLine * typeScale.title2.size >= fontScale * typeScale.callout.size;
   const titleFit = fitted ? { ...capAt(oneLine), ...largeContent(title) } : null;
+  // S-887: the entry's rows are measured from the top of what the sheet holds, a side's padding down its body. The log sheet's own
+  // titles all fit the bar; under one in the page nothing is known of the rows' places, so the footer is not pinned.
+  const pinActions =
+    layout.pinActions &&
+    (seenTo === undefined || inBar) &&
+    mayPin(seenTo == null ? seenTo : space.lg + seenTo, size.height - (nativeSheet ? 0 : inset), barHeight, footHeight);
+  // Line 23 of the judge's brief: VoiceOver goes to the question as it appears, and back to the form's title on Keep editing.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current === confirm) return;
+    asked.current = confirm;
+    if (confirm) Keyboard.dismiss();
+    const to = confirm ? askRef.current : wordsRef.current;
+    if (to && Platform.OS !== "web") AccessibilityInfo.sendAccessibilityEvent(to, "focus");
+  }, [confirm]);
   const cancel = () => {
     if (busy) return;
+    if (!confirm) formAt.current = scrolled(scrollRef.current).y;
+    // S-892: the keyboard goes once it asks (the effect above): a browser tells the field that it lost the focus at once, and an
+    // answer that is typed in a question would be saved by the way out.
+    if (dirty) return setConfirm(!confirm);
     Keyboard.dismiss();
-    if (dirty) setConfirm(!confirm);
-    else onCancel();
+    onCancel();
   };
   const question = (
-    <View accessibilityLiveRegion="polite">
+    <View ref={askRef} accessible accessibilityLiveRegion="polite" style={{ paddingHorizontal: space.lg, paddingVertical: space.md }}>
       <Txt bold>Discard your changes?</Txt>
       <Txt muted role="body">
-        Only the edits in this window will be lost. Saved cases stay
-        unchanged.
+        {losing}
       </Txt>
+    </View>
+  );
+  // U3.3 third fix pass: the heading takes the web's first focus (SheetFirstFocus). On the web its box is a script-only focus
+  // target (tabindex -1, no Tab stop) and, being no control, draws no ring.
+  const heading = (
+    <View
+      ref={titleRef}
+      tabIndex={Platform.OS === "web" ? -1 : undefined}
+      style={[Platform.OS === "web" ? { outlineStyle: "solid", outlineWidth: 0 } : undefined, inBar ? { flex: 1 } : undefined]}
+    >
+      {inBar ? (
+        <Text
+          ref={wordsRef}
+          accessibilityRole="header"
+          {...capAt(BAR_TEXT_MAX_SCALE)}
+          {...largeContent(title)}
+          style={{
+            fontSize: typeScale.body.size,
+            lineHeight: leading(typeScale.body.size, barScale, false),
+            fontWeight: "600",
+            textAlign: "center",
+            color: theme.text,
+          }}
+        >
+          {title}
+        </Text>
+      ) : (
+        <Text
+          ref={wordsRef}
+          accessibilityRole="header"
+          {...titleFit}
+          style={{
+            fontSize: typeScale.title2.size,
+            lineHeight: typeScale.title2.line,
+            fontWeight: "600",
+            color: theme.text,
+          }}
+        >
+          {title}
+        </Text>
+      )}
     </View>
   );
   const bar = (
     <View
+      onLayout={({ nativeEvent }) => setBarHeight(nativeEvent.layout.height)}
       style={{
-        gap: space.sm,
         paddingHorizontal: space.lg,
         // S-138 (7) native check, last pass: iOS draws the native sheet's grabber 5 pt below the sheet's top, 5 pt tall
-        // (Gas SE capture: rows 70-79 px of 2x, sheet top at 60 px), over the middle of this row (Discard while it
-        // asks). The row starts 16 pt down, 6 pt clear of it. The drawn sheet has no grabber and keeps 8 pt.
+        // (Gas SE capture: rows 70-79 px of 2x, sheet top at 60 px), over the middle of this row. The row starts 16 pt
+        // down, 6 pt clear of it. The drawn sheet has no grabber and keeps 8 pt.
         paddingTop: nativeSheet ? space.lg : space.sm,
         paddingBottom: space.sm,
-        backgroundColor: theme.surface,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderColor: theme.separator,
+        backgroundColor: theme.bg,
       }}
     >
-      {/* S-138 (7) native check, D-74: the native sheet draws the question under its pinned row (below), so Keep
-          editing, Discard and Crisis never scroll off at the largest text size. The drawn sheet keeps it here. */}
-      {confirm && !nativeSheet && question}
-      {/* S-138 (7): on the native sheet the bar is one row (Cancel and Crisis never stack at the largest text size);
-          its text is capped like the stack's bar (BAR_TEXT_MAX_SCALE), Cancel shrinks first, and Crisis and Discard
-          keep the kit's 48 pt target (the glove target in glove mode). The drawn sheet may still wrap; since C2.R its text
-          has the same cap (S-863 item 13: Close and Crisis stacked over the top third of an iPhone SE). */}
-      <View
-        style={{
-          flexDirection: "row",
-          flexWrap: nativeSheet ? "nowrap" : "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: space.xs,
-        }}
-      >
-        {nativeSheet ? (
-          // U2.2 fix: inside the native sheet Cancel is a plain bar button (text only, as iOS draws it), so the Crisis
-          // chip is the only filled control in the bar. 44 pt target, the glove target in glove mode.
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityState={{ disabled: busy }}
-            aria-disabled={busy}
-            disabled={busy}
-            busy={busy}
-            onPress={cancel}
-            // C1.3: the bar's capped words are shown large on a long press with Larger Text on.
-            {...largeContent(confirm ? "Keep editing" : closeLabel)}
-            style={{
+      {/* S-138 (7), T-C3.6a: one row at every text size, on both sheets, over what scrolls (D-74: Crisis never scrolls off). Its
+          text is capped like the stack's bar (BAR_TEXT_MAX_SCALE), Cancel shrinks first, and Crisis and Discard keep the
+          kit's 48 pt target (the glove target in glove mode). */}
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.xs }}>
+        {/* U2.2 fix, U3.3 fix (native feel): Cancel is a plain bar button (text only, as iOS draws it), so it never reads as a
+            selected chip. 44 pt target or more, the glove target in glove mode. */}
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy }}
+          aria-disabled={busy}
+          disabled={busy}
+          busy={busy}
+          onPress={cancel}
+          // C1.3: the bar's capped words are shown large on a long press with Larger Text on.
+          {...largeContent(confirm ? "Keep editing" : closeLabel)}
+          {...BAR_CAP_MARK}
+          style={[
+            {
               minHeight: glove ? metrics.gloveTarget : 44,
-              minWidth: 44,
+              // As wide as Crisis, with the side it takes back.
+              minWidth: side + space.xs,
               // S-138 (7): in the one-row bar Cancel ("Keep editing") is the one that gives way and truncates, so
               // Crisis (the kit Button's default flexShrink 0) always stays whole on screen.
               flexShrink: 1,
               justifyContent: "center",
               paddingHorizontal: space.xs,
-              // C2.P (papercuts-c2r 15): its own side stands outside the column, so its word starts where the title does.
+              // C2.P (papercuts-c2r 15): its own side stands outside the column, so its word starts where the page's do.
               marginLeft: -space.xs,
+            },
+            Platform.OS === "web" && { outlineColor: link },
+          ]}
+        >
+          <Text
+            maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE}
+            numberOfLines={1}
+            style={{
+              fontSize: typeScale.body.size,
+              lineHeight: typeScale.body.line,
+              color: link,
             }}
           >
-            <Text
-              maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE}
-              numberOfLines={1}
-              style={{
-                fontSize: typeScale.body.size,
-                lineHeight: typeScale.body.line,
-                color: theme.accent,
-              }}
-            >
-              {confirm ? "Keep editing" : closeLabel}
-            </Text>
-          </PressableScale>
-        ) : (
-          // U3.3 fix (native feel): on the drawn sheet too, Cancel is a text button in the action colour (no border),
-          // so it never reads as a selected chip; the kit's 48 pt target is kept. The drawn sheet is on every platform,
-          // iOS included: the log sheet, Quick Log, case tools and Suggestions open it (no nativeSheet).
-          // C2.P (papercuts-c2r 15): the button's own side and line stand outside the column, so its word starts where the
-          // title does. The margin is this control's, never the row's: one that wraps under it starts on the column.
-          <View style={{ marginLeft: -(space.lg + 1) }}>
-            <Button
-              title={confirm ? "Keep editing" : closeLabel}
-              plain
-              capText
-              disabled={busy}
-              onPress={cancel}
-            />
-          </View>
-        )}
+            {confirm ? "Keep editing" : closeLabel}
+          </Text>
+        </PressableScale>
         {confirm ? (
           <Button
             capText
@@ -383,66 +460,54 @@ export function CaseEditorSheet({
                 : onCancel
             }
           />
-        ) : resizable && !nativeSheet ? (
-          <Button
-            title={expanded ? "Shrink" : "Expand"}
-            hint="Changes the height of the editor"
-            plain
-            capText
-            expanded={expanded}
-            onPress={() => setExpanded(!expanded)}
-          />
+        ) : inBar ? (
+          heading
         ) : null}
-        {/* C3.1: static, so it never depends on the motion engine. */}
-        <StaticScope>
-          <Button
-            capText
-            title="Crisis"
-            danger
-            onPress={() => {
-              Keyboard.dismiss();
-              setConfirm(false);
-              if (nativeSheet) return leaveSheet("/(tabs)/or/crisis");
-              // S-041, D-74: the crisis list itself, as the stack header's Crisis button.
-              router.push("/(tabs)/or/crisis");
-            }}
-            // U3.3 fix (native feel), the drawn sheet only, on every platform, iOS included (the log sheet, Quick Log,
-            // case tools and Suggestions open it without nativeSheet): the same chip as the stack bar's Crisis
-            // (components/ui/index.tsx: subtle danger, a rose tint with rose text), so it never outranks the sheet's one
-            // filled primary in the footer. Only the native sheet (Start a case and capture, nativeSheet) is unchanged:
-            // its Crisis stays the bar's only filled control (U2.2 fix, editor-layout.test.ts).
-            subtle={!nativeSheet}
-          />
-        </StaticScope>
+        <View style={{ minWidth: side, alignItems: "flex-end" }}>
+          {/* C3.1: static, so it never depends on the motion engine. */}
+          <StaticScope>
+            <Button
+              capText
+              title="Crisis"
+              danger
+              onPress={() => {
+                Keyboard.dismiss();
+                setConfirm(false);
+                if (nativeSheet) return leaveSheet("/(tabs)/or/crisis");
+                leave();
+                router.push("/(tabs)/or/crisis");
+              }}
+              // S-041, D-74: it opens the crisis list itself. U3.3 fix (native feel), the drawn sheet: the same tinted chip as
+              // the stack bar's Crisis (components/ui/index.tsx), so it never outranks the footer's one filled primary. On
+              // the native sheet it is the bar's only filled control (U2.2 fix, editor-layout.test.ts).
+              subtle={!nativeSheet}
+            />
+          </StaticScope>
+        </View>
       </View>
     </View>
   );
+  // The native sheet keeps it above the keyboard unless the space is too short for the header too (B-15b).
+  const pinned = nativeSheet && seenTo === undefined ? pinActions || !scrollHeader : pinActions;
   const footer =
     actions && !confirm ? (
-      <View
-        pointerEvents={settled ? "auto" : "none"}
-        style={{
-          gap: space.sm,
-          paddingHorizontal: space.lg,
-          paddingVertical: space.md,
-          borderTopWidth: 1,
-          borderColor: theme.line,
-          backgroundColor: theme.surface,
-        }}
-      >
-        {pinActions ? toast : null}
+      <SheetFooter atOnce={atOnce} height={setFootHeight}>
+        {pinned ? toast : null}
         <FooterTextScale.Provider value={nativeSheet ? FOOTER_TEXT_MAX_SCALE : undefined}>
           {actions}
         </FooterTextScale.Provider>
-      </View>
+      </SheetFooter>
     ) : null;
+  /** The message where the footer is not pinned, or there is none. */
+  const loose = !pinned && !confirm && toast ? <View style={{ paddingHorizontal: space.lg }}>{toast}</View> : null;
+  // S-892: while it asks, and as Crisis opens, the form is on its way out: a field that loses the focus sends nothing
+  // (components/flow/QuestionCard.tsx).
+  const form = <Leaving.Provider value={confirm || left}>{children}</Leaving.Provider>;
   const measure = (w: number, h: number) =>
     setSize((prev) =>
       prev.width === w && prev.height === h ? prev : { width: w, height: h },
     );
   if (nativeSheet) {
-    // The footer stays pinned above the keyboard unless the space is too short for the header (B-15b).
-    const pinned = pinActions || !scrollHeader;
     return (
       <GuardedSheet onLeave={letGo}>
         <SheetExitContext.Provider value={leaveSheet}>
@@ -454,6 +519,8 @@ export function CaseEditorSheet({
               setSheetHeight((prev) => (prev === h ? prev : h));
             }}
           >
+            {/* S-530: Next and Done over a number pad, as on the drawn sheet. */}
+            <NumberFields scroll={reveal.ref ?? scrollRef}>
             <KeyboardAvoidingView
               behavior={Platform.OS === "ios" ? "padding" : undefined}
               keyboardVerticalOffset={keyboardOffset}
@@ -483,24 +550,14 @@ export function CaseEditorSheet({
                 {bar}
                 <ScrollView
                   {...reveal}
-                  style={confirm ? { flexShrink: 1 } : { flex: 1 }}
+                  style={{ flex: 1 }}
                   keyboardDismissMode="interactive"
                   keyboardShouldPersistTaps="handled"
                   contentContainerStyle={{ paddingBottom: space.md }}
                 >
-                  {confirm && (
-                    <View
-                      style={{
-                        paddingHorizontal: space.lg,
-                        paddingVertical: space.sm,
-                        backgroundColor: theme.surface,
-                      }}
-                    >
-                      {question}
-                    </View>
-                  )}
+                  {confirm && question}
                   <View
-                    pointerEvents={busy || confirm ? "none" : "auto"}
+                    pointerEvents={busy || confirm || !settled ? "none" : "auto"}
                     accessibilityElementsHidden={confirm}
                     importantForAccessibility={
                       confirm ? "no-hide-descendants" : "auto"
@@ -511,25 +568,17 @@ export function CaseEditorSheet({
                       display: confirm ? "none" : "flex",
                     }}
                   >
-                    <Text
-                      accessibilityRole="header"
-                      {...titleFit}
-                      style={{
-                        fontSize: typeScale.title2.size,
-                        lineHeight: typeScale.title2.line,
-                        fontWeight: "600",
-                        color: theme.text,
-                      }}
-                    >
-                      {title}
-                    </Text>
-                    <RevealContext.Provider value={reveal.show ?? null}>{children}</RevealContext.Provider>
+                    {inBar ? null : heading}
+                    <RevealContext.Provider value={reveal.show ?? null}>{form}</RevealContext.Provider>
                   </View>
                   {!pinned && footer}
                 </ScrollView>
                 {pinned && footer}
+                {loose}
               </View>
             </KeyboardAvoidingView>
+            </NumberFields>
+            <SheetShown tell={onShown} />
           </SafeAreaView>
         </SheetExitContext.Provider>
       </GuardedSheet>
@@ -552,8 +601,8 @@ export function CaseEditorSheet({
           backgroundColor: banner ? theme.hero : "rgba(12,18,32,0.55)",
         }}
       >
-        {/* S-248: the sheet ends above the home bar, so the strip under it takes the sheet's colour (the pinned
-            footer's, else its ground) instead of showing the page behind. Nothing on the web (no inset). */}
+        {/* S-248: the sheet ends above the home bar, so the strip under it takes the sheet's colour, its footer's too,
+            instead of showing the page behind. Nothing on the web (no inset). */}
         {safe.bottom > 0 && (
           <View
             pointerEvents="none"
@@ -571,7 +620,7 @@ export function CaseEditorSheet({
                 flex: 1,
                 width: "100%",
                 maxWidth: metrics.contentWidth,
-                backgroundColor: pinActions && footer ? theme.surface : theme.bg,
+                backgroundColor: theme.bg,
               }}
             />
           </View>
@@ -582,17 +631,11 @@ export function CaseEditorSheet({
         >
           <View
             style={{ flex: 1, justifyContent: "flex-end" }}
-            onLayout={({ nativeEvent: { layout } }) => {
-              const w = Math.round(layout.width),
-                h = Math.round(layout.height);
-              setSize((prev) =>
-                prev.width === w && prev.height === h
-                  ? prev
-                  : { width: w, height: h },
-              );
-            }}
+            onLayout={({ nativeEvent: { layout } }) =>
+              measure(Math.round(layout.width), Math.round(layout.height))
+            }
           >
-            {!confirm && banner && inset > 0 ? (
+            {banner && inset > 0 ? (
               <View
                 style={{
                   height: inset,
@@ -609,23 +652,22 @@ export function CaseEditorSheet({
               accessibilityViewIsModal
               onAccessibilityEscape={cancel}
               style={{
-                flex: confirm ? undefined : 1,
-                maxHeight: "100%",
+                flex: 1,
                 width: "100%",
                 maxWidth: metrics.contentWidth,
                 alignSelf: "center",
-                marginTop: banner || confirm ? 0 : inset,
+                marginTop: banner ? 0 : inset,
                 overflow: "hidden",
                 backgroundColor: theme.bg,
-                borderTopLeftRadius: inset || confirm ? radius.card : 0,
-                borderTopRightRadius: inset || confirm ? radius.card : 0,
+                borderTopLeftRadius: inset ? radius.card : 0,
+                borderTopRightRadius: inset ? radius.card : 0,
               }}
             >
-              {!scrollHeader && !confirm && bar}
+              {bar}
               <ScrollView
                 ref={scrollRef}
                 {...typed}
-                style={confirm ? { flexShrink: 1 } : { flex: 1 }}
+                style={{ flex: 1 }}
                 tabIndex={Platform.OS === "web" ? 0 : undefined}
                 keyboardDismissMode={
                   Platform.OS === "web"
@@ -637,7 +679,7 @@ export function CaseEditorSheet({
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ paddingBottom: space.md }}
               >
-                {(scrollHeader || confirm) && bar}
+                {confirm && question}
                 <View
                   pointerEvents={busy || confirm || !settled ? "none" : "auto"}
                   accessibilityElementsHidden={confirm}
@@ -650,37 +692,16 @@ export function CaseEditorSheet({
                     display: confirm ? "none" : "flex",
                   }}
                 >
-                  {/* U3.3 third fix pass: the heading takes the web's first focus (SheetFirstFocus). On the web its box is
-                      a script-only focus target (tabindex -1, no Tab stop) and, being no control, draws no ring. */}
-                  <View
-                    ref={titleRef}
-                    tabIndex={Platform.OS === "web" ? -1 : undefined}
-                    style={
-                      Platform.OS === "web"
-                        ? { outlineStyle: "solid", outlineWidth: 0 }
-                        : undefined
-                    }
-                  >
-                    <Text
-                      accessibilityRole="header"
-                      {...titleFit}
-                      style={{
-                        fontSize: typeScale.title2.size,
-                        lineHeight: typeScale.title2.line,
-                        fontWeight: "600",
-                        color: theme.text,
-                      }}
-                    >
-                      {title}
-                    </Text>
-                  </View>
+                  {inBar ? null : heading}
                   <SheetFirstFocus title={titleRef} sheet={sheetRef} />
-                  {children}
+                  {form}
                 </View>
-                {!pinActions && footer}
+                {!pinned && footer}
               </ScrollView>
-              {pinActions && footer}
-              {!pinActions && !confirm && toast ? <View style={{ paddingHorizontal: space.lg }}>{toast}</View> : null}
+              {pinned && footer}
+              {loose}
+              {/* In the dark its ground is close to that of the page behind it. */}
+              {theme.dark && inset ? <SheetEdge /> : null}
               {/* S-138 (6): the web's way to speak "Saving…": a polite live region, off screen, empty until a save. */}
               {Platform.OS === "web" ? (
                 <Text

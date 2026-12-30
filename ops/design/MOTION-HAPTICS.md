@@ -71,7 +71,8 @@ exception is the year's picture (`features/log/YearInGas.tsx`): an image that as
 | A case built from a note is first shown | Its bar and sections rise 6 pt and fade in, one after another, once | 160 ms, `enter`, 60 ms apart, none more than 300 ms late | at once | `MotionAssemble` through `Assemble` in `components/flow/SectionMotion.tsx` |
 | A segment is chosen | One thumb travels to it, at the new width from the start and never outside the track; it is there only on the way. No haptic. Stacked or wrapped, the segment is filled at once | `move` spring | at once | `MotionSlide` in `components/ui/Segmented.tsx` |
 | Cases and Progress on the Log tab | The new body is there at once under a veil in the page's colour, which goes. Off from font scale 1.35. The case page's body is cut, as it holds doses | 180 ms, `enter` | at once | `MotionSwap` in `app/(tabs)/log/index.tsx` |
-| A question of the log sheet is answered, or a row of the entry is opened or left | The old card goes up 8 pt and out; when it is gone the next one rises 8 pt. The old one takes the touches on it and does nothing; the new one takes none until it can be seen. VoiceOver is moved to the new question, and while it runs nothing moves | 120 ms, `exit`, then 120 ms, `enter` | at once | `MotionAdvance` in `features/LogFlow.tsx` |
+| A question of the log sheet is answered, or a row of the entry is opened or left | The old card goes up 8 pt and out; when it is gone the next one rises 8 pt. The old one takes the touches on it and does nothing; the new one takes none until it can be seen. VoiceOver is moved to the new question, and while it runs nothing moves. The sheet goes to its top in the same frame, with no animation, so the next question or the entry starts at its first line; four questions or more together stay where they are | 120 ms, `exit`, then 120 ms, `enter` | at once | `MotionAdvance` in `features/LogFlow.tsx` |
+| The log sheet's footer appears | No motion. It takes no press for 500 ms (BOUNCE_MS), each time it appears | at once | at once | `features/SheetFooter.tsx` |
 | Four questions or more | One form: the answered one goes at once and the others close up | at once | at once | `features/LogFlow.tsx` |
 | A case in Wrap up folds to its row, or opens again | What is under it takes its place at once; the new look rises 8 pt | 160 ms, `enter` | at once | `MotionAdvance leaves={false}` in `features/log/WrapUpRow.tsx` |
 | v1.0.0 crisis card press (D-12, kept) | Scale 1 → 0.96 → 1 | 60 ms in, 100 ms out | none | `app/appstore/crisis/index.tsx` |
@@ -110,6 +111,12 @@ Rules for new work:
   with it, and never where a line holds a dose; no app page does. A removed checklist row cuts.
 - On a checklist the muted ink means done, so nothing in a line that is not ticked is drawn in it or close to it, its dose least of all.
 - A screen uses the named motions (`components/ui/Motion.tsx`), never the engine or React Native's Animated.
+
+### Sheets (T-C3.6a)
+
+The bar, the footer and the discard question appear and go with no motion and no haptic of their own. The question starts at its
+first line, and Keep editing puts the form back where it was, both in the same frame. Every sheet's body takes no press for
+BOUNCE_MS (500 ms) on opening, except Start a case. Close, Cancel and Crisis never wait.
 
 ## 3. Haptics
 

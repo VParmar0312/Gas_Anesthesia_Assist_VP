@@ -169,7 +169,10 @@ test("papercut 14: at the largest text the sheet's title keeps to one line, so t
   assert.match(src, /const titleRoom = Math\.min\(size\.width, metrics\.contentWidth\) - 2 \* space\.lg;/);
   assert.match(src, /fontScale >= AX1 && oneLine < fontScale && oneLine \* typeScale\.title2\.size >= fontScale \* typeScale\.callout\.size;/);
   assert.match(src, /const titleFit = fitted \? \{ \.\.\.capAt\(oneLine\), \.\.\.largeContent\(title\) \} : null;/);
-  assert.equal(src.match(/accessibilityRole="header" \{\.\.\.titleFit\}/g)?.length, 2, "both sheets");
+  // C3.6a (T-C3.6), table procedure: was 2, one in each sheet's own title. There is one title, drawn by both; in the page it has the fit.
+  assert.match(src, /\) : \( <Text ref=\{wordsRef\} accessibilityRole="header" \{\.\.\.titleFit\}/);
+  assert.equal(src.match(/\{inBar \? null : heading\}/g)?.length, 2, "both sheets");
+  // "Start a case" itself is in the bar now, so the field starts higher still than the number below, which stays as the floor.
   // Read off the native capture of a 402 pt wide iPhone at AX5: 403 pt from the bar to the keyboard; the field, 180 pt tall, was
   // at 314 under a title of two 100 pt lines.
   const [page, view, field] = [402, 403, 180];
@@ -185,12 +188,13 @@ test("papercut 15, S-866 item 12: Cancel's word starts at the column; Paste, off
   const src = flat("features/CaseEditorSheet.tsx");
   const row = src.slice(src.indexOf("const bar = ("), src.indexOf('title="Crisis"'));
   assert.match(row, /flexShrink: 1, justifyContent: "center", paddingHorizontal: space\.xs, \/\/[^{}]*? marginLeft: -space\.xs,/, "the native Cancel takes its own side back");
-  assert.match(row, /<View style=\{\{ marginLeft: -\(space\.lg \+ 1\) \}\}> <Button title=\{confirm \? "Keep editing" : closeLabel\} plain capText disabled=\{busy\} onPress=\{cancel\} \/> <\/View>/, "and so does the drawn one");
-  // The row itself has no margin: on the drawn sheet it wraps, and a control on its second line (Crisis) would start off the screen.
-  const rowStyle = /<View style=\{\{ (flexDirection: "row", flexWrap: nativeSheet[^{}]*)\}\}/.exec(row);
+  // C3.6a (T-C3.6), table procedure: was that, and the same in the drawn sheet's own Cancel; there is one Cancel, and one margin in the bar.
+  assert.equal(row.match(/onPress=\{cancel\}/g)?.length, 1);
+  // The row itself has no margin.
+  const rowStyle = /<View style=\{\{ (flexDirection: "row"[^{}]*)\}\}/.exec(row);
   assert.ok(rowStyle, "the bar's row");
   assert.doesNotMatch(rowStyle[1], /margin|left:|transform/i);
-  assert.equal(row.match(/\bmargin\w*:/g)?.length, 2, "the first control's two forms, and nothing else in the bar");
+  assert.equal(row.match(/\bmargin\w*:/g)?.length, 1, "the first control, and nothing else in the bar");
   const box = pasteButtonBox(1, 44, 343);
   const icon = (box.width - 60.3) / 2 - pasteBoxInset(box, space.lg);
   assert.ok(Math.abs(pasteIconStart(1, box, space.lg) - icon) < 0.01 && icon > 5);

@@ -100,3 +100,19 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   page's surface, and after a cold start on the OR tab it was not (S-894): the lift ran Edit and ticked the line. A press under which
   a drag began does nothing (`Dragged`, components/ui/Pressable.tsx), counted as the drag begins and not by a draw.
 - S-893, found by the reviewer and older than the unit: opening a line's editor now arms the bounce guard.
+
+## 30 Dec 2026, C3.6a as built
+
+- One bar for both kinds of sheet, on the page's ground: Close, the title in the middle, Crisis. A title that needs more than two
+  lines there stays in the page. There is no Expand and no Shrink: the drawn sheet has one height.
+- Log case is pinned only while every suggested, missing or faulty row is whole in the first view. Otherwise it stands after the
+  last row: on the SE with a suggested attending it is one scroll away. It takes no press for 500 ms each time it appears.
+- What is typed and not sent, or half chosen, in the log sheet is held in memory by case and question for half an hour of the same
+  day (`content/answerHold.ts`). Close, the escape gesture and Android's back ask; Crisis and the lock keep it; an erase and Discard
+  forget it. The drawn sheets have no drag down and no scrim tap, so those two cannot ask.
+- Lead's ruling, after the reviewer: Crisis closes the keyboard, the field lost the focus and its unfinished words were saved as the
+  case's answer: half a name could become the ACGME attending. Now they are held, and are no answer until sent
+  (`features/useJustLeft.ts`). A tap elsewhere in the sheet still saves a valid answer, as Z-02b asks.
+- The discard question opens at its first line at every text size, and Keep editing goes back to the same place.
+- Left as they are, for the owner to overrule: Log case after the last row on the SE; Quick Log's counting lines staying over the
+  keyboard (about 130 pt of form left on the SE).

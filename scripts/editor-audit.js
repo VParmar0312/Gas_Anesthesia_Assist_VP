@@ -4,6 +4,10 @@ const assert = require("node:assert/strict");
 const offlinePage = require("./offline-page");
 const answerStarter = require("./answer-starter");
 const storage = require("./case-storage");
+const { sceneSeed } = require("./synthetic-lists");
+const fs = require("node:fs");
+const path = require("node:path");
+const { scaleText, AX5 } = require("./screen-measures");
 const rows = (page, part) => storage.readOr(page, part, []);
 
 async function firstCase(browser, reverse) {
@@ -125,10 +129,13 @@ async function interaction(browser) {
   const dialog = await inspectDialog(page, "Confirm case");
   const site = dialog.getByLabel("Site (as on your ACGME list)");
   const footer = dialog.getByRole("button", { name: "Save and finish later" });
-  const before = (await site.boundingBox()).y;
-  await tap("Expand");
-  await text("Shrink").waitFor();
-  assert.ok((await site.boundingBox()).y < before);
+  // T-C3.6a: was Expand, then a check that the first field had moved up. There is one height, and the field is as high in it
+  // as it was after Expand: the bar with the title in it, and nothing over the form.
+  assert.equal(await dialog.getByRole("button", { name: /^(Expand|Shrink)$/ }).count(), 0, "no Expand on any sheet");
+  const [crisis, title] = [await dialog.getByRole("button", { name: "Crisis", exact: true }).boundingBox(), await dialog.getByRole("heading", { name: "Confirm case" }).boundingBox()];
+  assert.ok(crisis.y + crisis.height <= 96, `Crisis ends at ${crisis.y + crisis.height}`);
+  assert.ok(title.y >= crisis.y - 1 && title.y + title.height <= crisis.y + crisis.height + 1, "the title is in the bar");
+  assert.ok(Math.abs(title.x + title.width / 2 - 375 / 2) <= 1, "in the middle of it");
   await site.pressSequentially("Main OR");
   await page.keyboard.press("Escape");
   await text("Discard your changes?").waitFor();
@@ -141,11 +148,24 @@ async function interaction(browser) {
     box.y >= 0 && box.y + box.height <= 667,
     "save control visible during editing",
   );
+  // T-C3.6a: over the iPhone SE's keyboard (667 less 260) the button that saves is in view while a field is typed in.
+  await page.setViewportSize({ width: 375, height: 407 });
+  // The sheet lays itself out for the new height a frame later; until then it is drawn as it was.
+  await page.waitForTimeout(400);
+  const over = await footer.evaluate((el) => {
+    // Not only because the form is at its end: it does not scroll with the form.
+    for (let up = el.parentElement; up; up = up.parentElement) if (/auto|scroll/.test(getComputedStyle(up).overflowY)) return "in the form";
+    const { top, bottom } = el.getBoundingClientRect();
+    return top >= 0 && bottom <= 407 ? "in view" : `from ${top} to ${bottom}`;
+  });
+  assert.equal(over, "in view", "the button that saves, over an iPhone SE's keyboard");
   await page.setViewportSize({ width: 667, height: 320 });
   // The action moves from the pinned area into the scroll content after layout.
-  await dialog
-    .getByRole("button", { name: "Shrink", exact: true })
-    .waitFor({ state: "detached" });
+  await page.waitForFunction(() => {
+    const save = [...document.querySelectorAll('[role="dialog"] [role="button"]')].find((b) => /^Save and finish later/.test(b.getAttribute("aria-label") ?? b.textContent));
+    for (let el = save?.parentElement; el; el = el.parentElement) if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return true;
+    return false;
+  });
   await footer.scrollIntoViewIfNeeded();
   assert.equal(await site.inputValue(), "Main OR");
   assert.equal(await dialog.getByLabel(/Private note/).inputValue(), "Example");
@@ -187,6 +207,154 @@ async function interaction(browser) {
   await sample.waitFor({ state: "hidden" });
   assert.deepEqual(errors, []);
   await page.close();
+}
+
+/** T-C3.6a, the log sheet of a synthetic case: S-887 (what must be seen is seen before Log case) and S-892 (typed words). */
+async function logSheet(browser) {
+  const ID = "case-demo-lap-chole";
+  const open = async (size, change, scale = 1) => {
+    const { page, errors, go } = await offlinePage(browser);
+    if (scale !== 1) {
+      // The app reads this text size, as screen-measures.js gives it over HTTP.
+      const dist = path.resolve(process.argv[2] || "expo/dist");
+      let told = 0;
+      await page.route(/\.js$/, (route) => {
+        const js = fs.readFileSync(path.join(dist, decodeURIComponent(new URL(route.request().url()).pathname)), "utf8");
+        return route.fulfill({ contentType: "application/javascript", body: js.replace(/\.window=\{fontScale:1,/g, () => (told++, `.window={fontScale:${scale},`)) });
+      });
+      page.once("load", () => assert.ok(told, "the export's font scale was not found"));
+    }
+    await page.setViewportSize(size);
+    const seed = { ...sceneSeed("demo") };
+    const lists = storage.seed(seed);
+    lists.write("pages", lists.read("pages").map((c) => (c.id === ID ? change(c) : c)));
+    await page.addInitScript((map) => {
+      if (sessionStorage.getItem("seeded")) return;
+      for (const [k, v] of Object.entries(map)) localStorage.setItem(k, v);
+      sessionStorage.setItem("seeded", "1");
+    }, seed);
+    await go(`/case/${ID}`);
+    const button = (name) => page.getByRole("button", { name }).filter({ visible: true }).first();
+    const again = () => button(/^Case done/).click();
+    if (scale !== 1) {
+      await button(/^Case done/).waitFor();
+      await scaleText(page, scale, true);
+    }
+    await again();
+    const dialog = page.getByRole("dialog");
+    await dialog.waitFor();
+    return { page, errors, dialog, button, again };
+  };
+  const suggested = (c) => ({
+    ...c,
+    history: [...c.history, { at: c.createdAt, input: "synthetic", added: "Suggested attending", fields: [{ field: "attending", before: "", after: c.draft.attending, suggested: true }] }],
+  });
+  const at = [];
+  for (const [size, pinned] of [[{ width: 375, height: 667 }, false], [{ width: 402, height: 874 }, true]]) {
+    const { page, errors, dialog } = await open(size, suggested);
+    const row = dialog.getByRole("button", { name: /^Change Attending/ });
+    const log = dialog.getByRole("button", { name: "Log case", exact: true });
+    await log.waitFor();
+    await page.waitForTimeout(500);
+    const [a, b] = [await row.boundingBox(), await log.boundingBox()];
+    assert.ok(a.y + a.height <= b.y + 0.5, `S-887 at ${size.width}: Log case (from ${b.y}) stands over the suggested attending (to ${a.y + a.height})`);
+    assert.equal(b.y + b.height <= size.height, pinned, `S-887 at ${size.width}: Log case ${pinned ? "is" : "is not"} in the first view`);
+    at.push(`${size.width}: the attending to ${Math.round(a.y + a.height)}, Log case from ${Math.round(b.y)}`);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  // The entry after a question, answered from its last option: it stands at its top, not as far down as the question was.
+  for (const fields of [["procedure"], ["procedure", "attending"]]) {
+    const { page, errors, dialog } = await open({ width: 375, height: 667 }, (c) => ({
+      ...c,
+      asks: [{ field: "category", question: "Procedure category?", options: [] }],
+      history: [...c.history, { at: c.createdAt, input: "synthetic", added: "Suggested", fields: fields.map((field) => ({ field, before: "", after: c.draft[field], suggested: true })) }],
+    }));
+    const down = () => dialog.evaluate((el) => Math.max(...[...el.querySelectorAll("*")].map((x) => x.scrollTop)));
+    await page.waitForTimeout(600);
+    await dialog.getByRole("button", { name: / Other$/ }).click();
+    const last = dialog.getByRole("radio").last();
+    await page.waitForTimeout(600);
+    await last.scrollIntoViewIfNeeded();
+    const was = await down();
+    assert.ok(was > 100, `S-887: the question is too short to tell anything (${was})`);
+    await last.click();
+    const log = dialog.getByRole("button", { name: "Log case", exact: true });
+    await log.waitFor();
+    await page.waitForTimeout(600);
+    assert.equal(await down(), 0, "S-887: the entry after a question stands at its top");
+    // By what is read out: a row that opens no question (the procedure's) is no button.
+    const [crisis, button, ...seen] = await Promise.all([
+      dialog.getByRole("button", { name: "Crisis", exact: true }).boundingBox(),
+      log.boundingBox(),
+      ...fields.map((f) => dialog.getByLabel(new RegExp(`^(Change )?${f}, .*, suggested$`, "i")).boundingBox()),
+    ]);
+    for (const row of seen) assert.ok(row.y >= crisis.y + crisis.height && row.y + row.height <= button.y + 0.5, `S-887: a suggested row from ${row.y} to ${row.y + row.height}, the bar to ${crisis.y + crisis.height}, Log case from ${button.y}`);
+    at.push(`after a question ${Math.round(was)} down: ${fields.join(" and ")} to ${Math.round(seen.at(-1).y + seen.at(-1).height)}, Log case from ${Math.round(button.y)}`);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  const unanswered = (c) => ({ ...c, draft: { ...c.draft, attending: "" }, asks: [] });
+  // At the largest text the question is taller than the sheet: scrolled down to the field, it opens at its first line all the same.
+  {
+    const { page, errors, dialog } = await open({ width: 375, height: 667 }, unanswered, AX5);
+    const field = dialog.getByRole("textbox");
+    await page.waitForTimeout(600);
+    if (!(await field.count())) await dialog.getByRole("button", { name: / Other$/ }).click();
+    await field.pressSequentially("Attending Q");
+    const body = (to) =>
+      dialog.evaluate((el, to) => {
+        const area = [...el.querySelectorAll("*")].find((x) => /auto|scroll/.test(getComputedStyle(x).overflowY) && x.getBoundingClientRect().height > 0);
+        if (to) area.scrollTop = area.scrollHeight - area.clientHeight - to;
+        const { top, bottom } = area.getBoundingClientRect();
+        return { down: area.scrollTop, end: area.scrollHeight - area.clientHeight, top, bottom };
+      }, to);
+    // Short of its end: the title, back in the bar, is given its large size here only after it is drawn, and until then the bar is
+    // 7 px lower and the page ends that much sooner. A phone draws it at its size at once.
+    const was = await body(40);
+    assert.ok(was.down > 200, `the question is too short to tell anything (${was.down})`);
+    await page.waitForTimeout(200);
+    await page.keyboard.press("Escape");
+    const heading = dialog.getByText("Discard your changes?");
+    await heading.waitFor();
+    await page.waitForTimeout(300);
+    const [asks, box] = [await body(), await heading.boundingBox()];
+    assert.ok(asks.end > 0, "the discard question fits, so it tells nothing");
+    assert.equal(asks.down, 0, "the discard question opens at its first line, largest text, iPhone SE");
+    assert.ok(box.y >= asks.top && box.y + box.height <= asks.bottom, `"Discard your changes?" from ${box.y} to ${box.y + box.height}, in view from ${asks.top} to ${asks.bottom}`);
+    await dialog.getByRole("button", { name: "Keep editing", exact: true }).click();
+    await field.waitFor();
+    await page.waitForTimeout(400);
+    const back = (await body()).down;
+    assert.ok(Math.abs(back - was.down) <= 1, `Keep editing: ${back} down, was ${was.down}`);
+    at.push(`largest text, ${Math.round(was.down)} down: asked at its first line (${Math.round(box.y)} to ${Math.round(box.y + box.height)}), then ${Math.round(back)} down again`);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  const { page, errors, dialog, button, again } = await open({ width: 375, height: 667 }, unanswered);
+  const field = dialog.getByRole("textbox");
+  if (!(await field.count())) await dialog.getByRole("button", { name: / Other$/ }).click();
+  await field.pressSequentially("Attending Q");
+  await page.keyboard.press("Escape");
+  await dialog.getByText("Discard your changes?").waitFor();
+  const bar = await Promise.all(["Keep editing", "Discard", "Crisis"].map((name) => dialog.getByRole("button", { name, exact: true }).boundingBox()));
+  assert.ok(bar.every((b, i) => b.y + b.height <= 96 && (!i || b.x >= bar[i - 1].x + bar[i - 1].width)), "Keep editing, Discard and Crisis are one row");
+  await dialog.getByRole("button", { name: "Keep editing", exact: true }).click();
+  assert.equal(await field.inputValue(), "Attending Q", "S-892: Escape asked, and Keep editing has the words");
+  await dialog.getByRole("button", { name: "Crisis", exact: true }).click();
+  await button(/Malignant hyperthermia/).waitFor();
+  await page.goBack();
+  await field.waitFor();
+  assert.equal(await field.inputValue(), "Attending Q", "S-866: the words are there after Crisis");
+  await page.keyboard.press("Escape");
+  await dialog.getByRole("button", { name: "Discard", exact: true }).click();
+  await dialog.waitFor({ state: "hidden" });
+  await again();
+  await dialog.waitFor();
+  if (await field.count()) assert.equal(await field.inputValue(), "", "S-892: discarded");
+  assert.deepEqual(errors, []);
+  await page.close();
+  return at.join("; ");
 }
 
 async function shortcuts(browser) {
@@ -301,6 +469,7 @@ async function shortcuts(browser) {
     console.log(
       "Editors: accessible dialogs, height, typing, keyboard escape, rotation, discard, date, Crisis return and catalogue",
     );
+    console.log(`Log sheet (S-887, S-892): ${await logSheet(browser)}; typed words asked about, kept over Crisis, dropped by Discard`);
     await shortcuts(browser);
     console.log(
       "Today and Log: repeated template, repeat last and plain tab return in a single session",

@@ -638,8 +638,10 @@ test("B06: Emergency follows the typed class when the ASA answer is changed, in 
   assert.deepEqual(savedFields("asa", off, on), ["asa", "emergency"]);
   assert.deepEqual(savedFields("asa", on, on), ["asa"]);
   assert.deepEqual(savedFields("site", off, on), ["site"]);
+  // C3.6a (T-C3.6), table procedure: was `void save(to, …);`. The same two saves, given to `sending`, which holds the words again
+  // when the phone refuses them (S-892).
   assert.equal(
-    fileText("features/LogFlow.tsx").match(/void save\(to, \(before, after\) => savedFields\(field, before, after\)\);/g)?.length,
+    fileText("features/LogFlow.tsx").match(/\bsending\((?:field|changing\(field\)), \(\) => save\(to, \(before, after\) => savedFields\(field, before, after\)\)\);/g)?.length,
     2,
   );
 });

@@ -38,17 +38,21 @@ const REVEAL_MARGIN = 12;
  * question goes (Keep editing) the area returns to where it was, within the content's new height.
  * S-167: `show` puts a node (the Day row a chip opens under the keyboard) in the focused field's place until it is called
  * with null, as Screen's reveal does, also while the keyboard is down (S-619); one too tall shows its top. It goes to the scroll view with the rest, which ignores it.
+ * S-887: `shows` names what the area holds. Once it holds something else, that is shown from its top, at once; the field
+ * that had the focus then (`left`), on its way out, no longer moves the area.
  */
 export function useKeyboardReveal({
   enabled,
   reduced,
   sheetTop,
   hold = false,
+  shows,
 }: {
   enabled: boolean;
   reduced: boolean;
   sheetTop: number;
   hold?: boolean;
+  shows?: string;
 }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const track = useRef<ScrollTrack>({ offset: 0, target: null });
@@ -63,6 +67,8 @@ export function useKeyboardReveal({
   // The focused field's height when it was last measured, to tell typing (the field grows) from other changes.
   const last = useRef<{ input: unknown; height: number } | null>(null);
   const shown = useRef<ComponentRef<typeof View> | null>(null);
+  const holds = useRef(shows);
+  const left = useRef<unknown>(null);
   // Read inside callbacks that run after a render; kept current without re-subscribing.
   const latest = useRef({ reduced, sheetTop });
   useEffect(() => {
@@ -89,7 +95,7 @@ export function useKeyboardReveal({
     }
     const input = shown.current ?? TextInput.State.currentlyFocusedInput();
     const inner = view.getInnerViewRef();
-    if (!input || !inner || (keyboardTop.current === null && !shown.current)) return;
+    if (!input || input === left.current || !inner || (keyboardTop.current === null && !shown.current)) return;
     // Fails (and does nothing) when the focused field is not inside this scroll area.
     input.measureLayout(
       inner,
@@ -190,6 +196,16 @@ export function useKeyboardReveal({
       saved.current = null;
     }
   }, [enabled, hold]);
+
+  useLayoutEffect(() => {
+    if (holds.current === shows) return;
+    holds.current = shows;
+    if (!enabled) return;
+    left.current = TextInput.State.currentlyFocusedInput();
+    restore.current = null;
+    track.current = trackScroll(track.current, { kind: "scrollTo", y: 0 });
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [enabled, shows]);
 
   if (!enabled) return {};
   const user = (e: NativeSyntheticEvent<NativeScrollEvent>) => {

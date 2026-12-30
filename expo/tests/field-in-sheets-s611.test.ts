@@ -198,15 +198,15 @@ function endsAtKeyboard(p: Phone, height: number, button?: string) {
 }
 
 /**
- * Every field: tapped with no keyboard yet, then with it up, one after another, down and back up. `button`: the pinned one;
- * `up`: with the keyboard up, as on the smallest phone it goes to the end of the sheet instead (content/editorLayout.ts).
+ * Every field: tapped with no keyboard yet, then with it up, one after another, down and back up. `button`: the pinned one,
+ * with the keyboard up too, on the smallest phone as well (T-C3.6a, content/editorLayout.ts).
  */
-function everyField(p: Phone, button?: string, up: string | false | undefined = button) {
+function everyField(p: Phone, button?: string) {
   const labels = p.labels(), last = labels.at(-1)!;
   assert.equal(p.pinned(), button);
   p.focus(last);
   p.keyboard(p.usual);
-  endsAtKeyboard(p, p.usual, up || undefined);
+  endsAtKeyboard(p, p.usual, button);
   p.inView(last);
   for (const label of [...labels, ...labels.slice().reverse()]) {
     p.focus(label);
@@ -250,7 +250,8 @@ for (const pro of [false, true])
   test(`S-611: quick log on ${pro ? "a phone with a home indicator, Save right above the keyboard" : "the iPhone SE"}: every field comes up over the keyboard`, async (t) => {
     const p = await openQuickLog(t, pro ? PRO : {});
     assert.equal(p.labels().length, 5);
-    everyField(p, "Save and finish later", pro && "Save and finish later");
+    // C3.6a (T-C3.6), table procedure: was `pro && …`: on the SE the button left for the end of the sheet as the keyboard came up.
+    everyField(p, "Save and finish later");
     growing(p, NOTE);
   });
 
@@ -261,7 +262,8 @@ test("S-611: starting totals: every number, and Next brings the one after it", a
   const [day, ...numbers] = p.labels();
   assert.match(day, /^Day ACGME showed these/);
   assert.equal(numbers.length, 15);
-  everyField(p, "Save totals", false);
+  // C3.6a (T-C3.6), table procedure: was `false` with the keyboard up, here and in the test below; it stays in view.
+  everyField(p, "Save totals");
   p.keyboard(KEYBOARD);
   p.focus(numbers[0]);
   for (let i = 1; i < numbers.length; i++) {
@@ -275,7 +277,7 @@ test("S-611: starting totals: every number, and Next brings the one after it", a
 test("S-611: what an attending asks for: the field comes up as the sheet opens, and grows above the keyboard", async (t) => {
   const afterLog = { subscribe: () => () => {}, snapshot: () => ({ caseId: "1", attending: "Attending A", text: "", open: true }), leave: () => {}, change: () => {} };
   const p = onPhone(t, await stores(t), DRAWER, "features/attending/AskAfterLog.tsx", "AskAfterLog", { caseId: "1" }, { "services/afterLog": { afterLog } });
-  everyField(p, "Save preference", false);
+  everyField(p, "Save preference");
   growing(p, "Something Attending A asks for");
 });
 

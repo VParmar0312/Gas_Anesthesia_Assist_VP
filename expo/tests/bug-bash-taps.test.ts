@@ -90,11 +90,15 @@ test("S-276: the answer on the case is the chosen one when its question is reope
   }
 });
 
-test("S-313: the drawn sheet waits before it takes a tap; Crisis in its bar does not", () => {
+// C3.6a (T-C3.6), table procedure: was `useSettled(nativeSheet)`, so a native sheet took the second tap of a double one. Every
+// sheet waits now but Start a case, which says so (atOnce); the footer has its own wait, each time it appears (S-887).
+test("S-313: a sheet waits before it takes a tap; Crisis in its bar does not", () => {
   const sheet = fileText("features/CaseEditorSheet.tsx");
-  assert.match(sheet, /const settled = useSettled\(nativeSheet\);/);
-  assert.match(sheet, /pointerEvents=\{settled \? "auto" : "none"\}/);
-  assert.match(sheet, /pointerEvents=\{busy \|\| confirm \|\| !settled \? "none" : "auto"\}/);
+  assert.match(sheet, /const settled = useSettled\(atOnce\);/);
+  const footer = fileText("features/SheetFooter.tsx");
+  assert.match(footer, /const settled = useSettled\(atOnce\);/);
+  assert.match(footer, /pointerEvents=\{settled \? "auto" : "none"\}/);
+  assert.equal(sheet.match(/pointerEvents=\{busy \|\| confirm \|\| !settled \? "none" : "auto"\}/g)?.length, 2, "the body of both");
   assert.equal(sheet.match(/\bsettled\b/g)?.length, 3, "the bar with Cancel and Crisis does not read it");
   assert.match(fileText("features/useSettled.ts"), /setTimeout\(\(\) => setSettled\(true\), BOUNCE_MS\)/);
 });

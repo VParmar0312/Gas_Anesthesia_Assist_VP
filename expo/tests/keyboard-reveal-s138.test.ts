@@ -170,7 +170,7 @@ function barHeights() {
   const scale = Number(/^export const BAR_TEXT_MAX_SCALE = ([\d.]+);$/m.exec(styles)?.[1]);
   assert.equal(buttonMin, metrics.target, "the kit button's floor is the 48 pt target");
   const editor = read("features", "CaseEditorSheet.tsx");
-  const bar = editor.slice(editor.indexOf("const bar = ("), editor.indexOf("{confirm && !nativeSheet && question}"));
+  const bar = editor.slice(editor.indexOf("const bar = ("), editor.indexOf("const pinned = "));
   const top = /paddingTop: nativeSheet \? space\.(\w+) : space\.sm,/.exec(bar)?.[1] as keyof typeof space | undefined;
   assert.ok(top && top in space, "the native bar's top padding is a step of the space scale");
   assert.match(bar, /paddingBottom: space\.sm,/);
@@ -261,7 +261,7 @@ test("S-138 (7): only the iOS native sheet's scroll area is wired; the drawn she
   assert.match(editor, /import \{ useKeyboardReveal \} from "\.\/useKeyboardReveal";/);
   assert.match(
     editor,
-    /const reveal = useKeyboardReveal\(\{\s*enabled: nativeSheet && Platform\.OS === "ios",\s*reduced,\s*sheetTop: keyboardOffset,\s*hold: confirm,\s*\}\);/,
+    /const reveal = useKeyboardReveal\(\{\s*enabled: nativeSheet && Platform\.OS === "ios",\s*reduced,\s*sheetTop: keyboardOffset,\s*hold: confirm,\s*shows,\s*\}\);/,
   );
   // A hook: called before the first return, so the hook order never changes.
   assert.ok(editor.indexOf("useKeyboardReveal({") < editor.indexOf("return ("));
@@ -273,12 +273,18 @@ test("S-138 (7): only the iOS native sheet's scroll area is wired; the drawn she
   assert.match(native, /\{bar\}\s*<ScrollView\s+\{\.\.\.reveal\}/);
   assert.equal((native.match(/\bbar\}/g) ?? []).length, 1, "one bar on the native sheet, outside the scroll");
   assert.doesNotMatch(native, /confirm && bar|scrollHeader\) && bar|scrollHeader && !confirm && bar/);
-  assert.match(drawn, /\{!scrollHeader && !confirm && bar\}/);
-  assert.match(drawn, /\{\(scrollHeader \|\| confirm\) && bar\}/);
+  // C3.6a (T-C3.6), table procedure: was `!scrollHeader && !confirm && bar` above the scroll and the same bar in it otherwise.
+  // The drawn sheet's bar is above its scroll too, whatever its height, asking or not (D-74).
+  assert.match(drawn, /\{bar\}\s*<ScrollView\s+ref=\{scrollRef\}/);
+  assert.equal((drawn.match(/\bbar\}/g) ?? []).length, 1, "one bar on the drawn sheet, outside the scroll");
   assert.equal((editor.match(/\{\.\.\.reveal\}/g) ?? []).length, 1);
   assert.doesNotMatch(drawn, /reveal/);
   // Owner decision GAS2-U16-1 (a): the title is not capped or shrunk at accessibility sizes.
-  const title = native.slice(native.indexOf('accessibilityRole="header"'), native.indexOf("{title}"));
+  // C3.6a (T-C3.6), table procedure: was read from the native branch. The title in the page, one element for both sheets; one that
+  // fits the bar (seldom not) stands there, capped as the bar's words are, with the large content viewer.
+  assert.match(native, /\{inBar \? null : heading\}/);
+  const page = editor.slice(editor.indexOf(") : (", editor.indexOf("{inBar ? (")), editor.indexOf("const bar = ("));
+  const title = page.slice(page.indexOf('accessibilityRole="header"'), page.indexOf("{title}"));
   assert.doesNotMatch(title, /maxFontSizeMultiplier|numberOfLines|adjustsFontSizeToFit/);
   assert.match(title, /fontSize: typeScale\.title2\.size,/);
 
@@ -317,7 +323,8 @@ test("S-138 (7): only the iOS native sheet's scroll area is wired; the drawn she
   // Every scrollTo of the hook is recorded as the target first.
   const scrollTos = hook.match(/scrollTo\(\{/g) ?? [];
   const recorded = hook.match(/track\.current = trackScroll\(track\.current, \{ kind: "scrollTo", y(: 0)? \}\);\s*(scroll\.current\?|view)\.scrollTo\(\{/g) ?? [];
-  assert.equal(scrollTos.length, 3);
+  // C3.6a (S-887), table procedure: was 3. The fourth shows what takes a question's place from its top.
+  assert.equal(scrollTos.length, 4);
   assert.equal(recorded.length, scrollTos.length);
 });
 
@@ -347,23 +354,23 @@ test("S-138 (7) native check, D-74: on the native sheet Keep editing, Discard an
     (editor.match(/Only the edits in this window will be lost\. Saved cases stay\s+unchanged\./g) ?? []).length,
     1,
   );
-  assert.match(editor, /const question = \(\s*<View accessibilityLiveRegion="polite">\s*<Txt bold>Discard your changes\?<\/Txt>/);
-  // In the bar the question shows only on the drawn sheet, above the row as before; the row keeps its order.
-  const bar = editor.slice(editor.indexOf("const bar = ("), editor.indexOf("const footer ="));
-  assert.match(bar, /\{confirm && !nativeSheet && question\}/);
+  assert.match(editor, /const question = \(\s*<View ref=\{askRef\} accessible accessibilityLiveRegion="polite" style=\{\{ paddingHorizontal: space\.lg, paddingVertical: space\.md \}\}>\s*<Txt bold>Discard your changes\?<\/Txt>/);
+  // C3.6a (T-C3.6), table procedure: was, on the drawn sheet, the question in the bar above its row, and both in the scroll. The bar
+  // holds the three buttons on both sheets, and the question is the first thing under it.
+  const bar = editor.slice(editor.indexOf("const bar = ("), editor.indexOf("const pinned = "));
+  assert.doesNotMatch(bar, /question/);
   const order = ['"Keep editing"', 'title="Discard"', 'title="Crisis"'].map((t) => bar.indexOf(t));
   assert.ok(order.every((i, n) => i > 0 && (n === 0 || i > order[n - 1])), "Keep editing, Discard, Crisis");
-  assert.ok(bar.indexOf("question") < bar.indexOf('flexWrap: nativeSheet ? "nowrap" : "wrap",'));
   // On the native sheet the row is outside the scroll (above), and the question is the scroll's first child.
   const native = editor.slice(editor.indexOf("if (nativeSheet) {"), editor.indexOf("<GuardedModal"));
   assert.match(
     native,
-    /contentContainerStyle=\{\{ paddingBottom: space\.md \}\}\s*>\s*\{confirm && \(\s*<View\s+style=\{\{\s*paddingHorizontal: space\.lg,\s*paddingVertical: space\.sm,\s*backgroundColor: theme\.surface,\s*\}\}\s*>\s*\{question\}\s*<\/View>\s*\)\}/,
+    /contentContainerStyle=\{\{ paddingBottom: space\.md \}\}\s*>\s*\{confirm && question\}/,
   );
   assert.ok(native.indexOf("{bar}") < native.indexOf("<ScrollView"));
-  assert.ok(native.indexOf("{question}") > native.indexOf("<ScrollView"));
-  // The drawn sheet (web /capture, Android) is unchanged: the question and row inside its bar, in its scroll when asking.
+  assert.ok(native.indexOf("{confirm && question}") > native.indexOf("<ScrollView"));
+  // The drawn sheet: the same.
   const drawn = editor.slice(editor.indexOf("<GuardedModal"));
-  assert.match(drawn, /\{\(scrollHeader \|\| confirm\) && bar\}/);
-  assert.doesNotMatch(drawn, /question/);
+  assert.ok(drawn.indexOf("{bar}") > 0 && drawn.indexOf("{bar}") < drawn.indexOf("<ScrollView"));
+  assert.match(drawn, /contentContainerStyle=\{\{ paddingBottom: space\.md \}\}\s*>\s*\{confirm && question\}/);
 });

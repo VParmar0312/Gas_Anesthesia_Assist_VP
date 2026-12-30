@@ -1,7 +1,8 @@
 /**
  * S-005 (packet 005): ask-to-finish logging. One sheet asks only for what the ACGME draft still owes, as one-tap
  * questions (one card at a time for up to three, together for four or more), then shows every field and what the
- * case counts toward, with one button. Answers are saved as they are given, so closing the sheet loses nothing.
+ * case counts toward, with one button. Answers are saved as they are given. S-892: what is typed and not sent, or half
+ * chosen, is no answer yet: Close asks before it is lost, and Crisis and the app lock keep it (content/answerHold.ts).
  * Gas never fills an ACGME field by itself here (E-27, D-22); a logged case is filed only by the resident (D-13).
  *
  * U3.3 (S-005, S-102): every row of the entry reopens its question in the same sheet; the answer goes back to the
@@ -12,12 +13,16 @@
  * C3.4 (Advance): once an answer is saved its question leaves and the next one, or the entry, rises, and VoiceOver is moved to
  * it. While VoiceOver runs nothing moves. Four questions or more are one form: an answered one leaves at once and the rest
  * close up, as a fold does, so no question is ever drawn over another.
+ *
+ * S-887: each question, and the entry, starts at the top of the sheet, however far down the one before it was answered. So does
+ * the entry after a reopened row: the answer may have changed what is owed or faulty above that row.
  */
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { useRouter } from "expo-router";
 import { View, useWindowDimensions } from "react-native";
 import { AsyncButton, Button, MotionAdvance, Notice, Txt } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
+import { spot } from "../utils/tapGuard";
 import { useScreenReader } from "../components/ui/useScreenReader";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
 import { rowFill, space } from "../constants/theme";
@@ -32,6 +37,7 @@ import { afterLog } from "../services/afterLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { isWordField } from "../content/acgme/caseWords";
 import type { GasCase } from "../content/caseWorkspace";
+import { answerHold, type HalfAnswer, isUnsent } from "../content/answerHold";
 import {
   answerLogQuestion,
   changeLogAnswer,
@@ -64,6 +70,9 @@ import {
 import { typedProblem } from "../content/typedFields";
 import { logSheetRows } from "./log/wrapUpValues";
 
+/** The name a reopened row's question is known by, here and where its half answer is held. */
+const changing = (field: string) => `change-${field}`;
+
 export function LogFlow({
   c,
   acgme,
@@ -81,6 +90,12 @@ export function LogFlow({
   const [failed, setFailed] = useState("");
   // U3.3: the field whose question a tapped row reopened; null shows the entry.
   const [editing, setEditing] = useState<EntryField | null>(null);
+  // S-887: how far down the entry must be seen, and how tall the refusal over it is.
+  const [seenTo, setSeenTo] = useState<number | null>(null);
+  const [refusal, setRefusal] = useState(0);
+  // S-892: what is typed and not sent; what an earlier opening left goes with its half hour.
+  useState(() => answerHold.forgetLapsed());
+  useSyncExternalStore(answerHold.subscribe, answerHold.snapshot);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const { fontScale } = useWindowDimensions();
@@ -115,13 +130,27 @@ export function LogFlow({
       change,
       fields,
       maybeSent,
-    ).catch(() => setFailed("Could not save this answer. Try again."));
+    ).then(
+      () => true,
+      () => {
+        setFailed("Could not save this answer. Try again.");
+        return false;
+      },
+    );
+  };
+  /** The answer is sent, so nothing of it is held; one the phone refused is, as it was. */
+  const sending = (question: string, saved: () => Promise<boolean>) => {
+    const was = answerHold.get(c.id, question);
+    answerHold.drop(c.id, question);
+    void saved().then((done) => {
+      if (!done && was) answerHold.put(c.id, question, was);
+    });
   };
   const answer = (field: LogField, values: string[]) => {
     feel("answerChosen");
     const at = new Date();
     const to = (x: GasCase) => answerLogQuestion(x, field, values, at);
-    void save(to, (before, after) => savedFields(field, before, after));
+    sending(field, () => save(to, (before, after) => savedFields(field, before, after)));
   };
   const change = (field: EntryField, values: string[]) => {
     feel("answerChosen");
@@ -129,12 +158,21 @@ export function LogFlow({
     const at = new Date();
     if (isWordField(field)) {
       setFailed("");
-      return void writeWords(caseRecords, caseId, field, values, maybeSent, at)
-        .then((done) => done || setFailed(NOT_CHANGED))
-        .catch(() => setFailed("Could not save this answer. Try again."));
+      return sending(changing(field), () =>
+        writeWords(caseRecords, caseId, field, values, maybeSent, at).then(
+          (done) => {
+            if (!done) setFailed(NOT_CHANGED);
+            return !!done;
+          },
+          () => {
+            setFailed("Could not save this answer. Try again.");
+            return false;
+          },
+        ),
+      );
     }
     const to = (x: GasCase) => changeLogAnswer(x, field, values, at, homeResidency());
-    void save(to, (before, after) => savedFields(field, before, after));
+    sending(changing(field), () => save(to, (before, after) => savedFields(field, before, after)));
   };
   // "Log and file now" is offered only for a complete case that would be in Ready to file the moment it is logged.
   const fileable =
@@ -251,11 +289,18 @@ export function LogFlow({
   );
   // C3.4: what the sheet holds now, one name for each thing that takes the place of another.
   const shown = reopened.length
-    ? reopened.map((q) => `change-${q.field}`)
+    ? reopened.map((q) => changing(q.field))
     : step.stage === "ask" ? step.shown.map((q) => q.field) : ["entry"];
   const heading = useReadNext(shown);
+  // S-892: the questions on the screen by the name each is held under. Closing asks while one has something not sent.
+  const open: { name: string; was?: readonly string[] }[] = reopened.length
+    ? reopened.map((q) => ({ name: changing(q.field), was: q.picked }))
+    : step.stage === "ask" ? step.shown.map((q) => ({ name: q.field })) : [];
+  const unsent = open.some(({ name, was }) => isUnsent(answerHold.get(c.id, name), was));
+  const drop = () => open.forEach(({ name }) => answerHold.drop(c.id, name));
+  const half = (name: string) => ({ half: answerHold.get(c.id, name), onHalf: (h: HalfAnswer) => answerHold.put(c.id, name, h) });
   const listening = useScreenReader();
-  const holds = reopened.length ? `change-${editing}` : step.stage === "ask" && step.mode === "form" ? "form" : shown[0];
+  const holds = reopened.length ? changing(editing!) : step.stage === "ask" && step.mode === "form" ? "form" : shown[0];
   // While a reopened question is on screen there is no log button, as while a question is asked.
   const logButton = reopened.length ? undefined : step.stage === "confirm" ? (
     <AsyncButton title={summary.action} action={finish} disabled={busy} />
@@ -264,10 +309,18 @@ export function LogFlow({
     <CaseEditorSheet
       // S-177 fix (copy): while the entry shows a fault no question settles, the title says so, not "Ready to log".
       title={reopened.length ? "Change the entry" : logTitle(step, !!c.loggedAt, sent ? 0 : summary.faults.length)}
-      dirty={false}
+      dirty={unsent}
       // S-250: every answer and the Emergency switch are saved as they change, so nothing is cancelled here.
       closeLabel="Close"
-      onCancel={() => onClose()}
+      // S-892: so Discard drops an unfinished answer alone. Not "sent": in Gas that is a case sent to ACGME.
+      losing="Only an answer you have not finished will be lost. Answers already given are saved."
+      onCancel={() => {
+        drop();
+        onClose();
+      }}
+      // S-887: Log case is pinned only over an entry whose suggested, missing and faulty rows are all in the first view.
+      shows={holds}
+      seenTo={seenTo === null ? null : seenTo + (failed ? refusal + space.md : 0)}
       actions={
         // U3.3 fix (density): "Log and file now" sits beside the one filled primary in the pinned footer, half width
         // each, as a text button, and only when the case can be filed now; so the footer keeps its one-button height
@@ -296,15 +349,20 @@ export function LogFlow({
         ) : undefined
       }
     >
-      {failed ? <Notice error>{failed}</Notice> : null}
+      {failed ? (
+        <View onLayout={(e) => setRefusal(e.nativeEvent.layout.height)}>
+          <Notice error>{failed}</Notice>
+        </View>
+      ) : null}
       <MotionAdvance id={`${c.id}-${holds}`} gap={space.md} instant={listening}>
       {reopened.length ? (
         <>
           {reopened.map((q) => (
             <QuestionCard
-              key={`change-${q.field}`}
+              key={changing(q.field)}
               q={q}
-              heading={heading(`change-${q.field}`)}
+              heading={heading(changing(q.field))}
+              {...half(changing(q.field))}
               onAnswer={(values) => change(q.field, values)}
               problem={(typed) => reopenProblem(q.field, typed)}
             />
@@ -312,7 +370,11 @@ export function LogFlow({
           <Button
             title="Keep it as it is"
             subtle
-            onPress={() => setEditing(null)}
+            onPress={() => {
+              spot.changed();
+              drop();
+              setEditing(null);
+            }}
           />
         </>
       ) : step.stage === "ask" ? (
@@ -321,13 +383,17 @@ export function LogFlow({
             key={q.field}
             q={q}
             heading={heading(q.field)}
+            {...half(q.field)}
             position={
               step.mode === "cards" && step.total > 1
                 ? `${step.index + 1} of ${step.total}`
                 : undefined
             }
             onAnswer={(values) => answer(q.field, values)}
-            onSkip={() => setSkipped((s) => [...s, q.field])}
+            onSkip={() => {
+              answerHold.drop(c.id, q.field);
+              setSkipped((s) => [...s, q.field]);
+            }}
             problem={typedProblem}
           />
         ))
@@ -335,6 +401,7 @@ export function LogFlow({
         <>
           <LogConfirmCard
             heading={heading("entry")}
+            onSeenTo={setSeenTo}
             title={c.draft.procedure?.trim() || "This case"}
             // S-191 (D-51): each airway, line, monitor or procedure still suggested, first and marked Suggested, then the
             // confirmation rows, so the Log button logs none unseen.

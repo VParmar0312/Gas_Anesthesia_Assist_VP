@@ -94,6 +94,8 @@ export function useFieldInView({ scroll, top, band }: {
     return {
       show: () => soon(false),
       leave,
+      /** The field is off the page: not even typing brings it back. */
+      drop: () => void (field.current = null),
       props: Platform.OS === "ios" ? {
         onFocus: () => {
           field.current = null;
@@ -122,17 +124,51 @@ export function useFieldInView({ scroll, top, band }: {
   }, [scroll, top, band]);
 }
 
+/** How far down a scroll view is, and how far down it goes. */
+export function scrolled(view: ComponentRef<typeof ScrollView> | null) {
+  const content = view?.getInnerViewRef();
+  if (!view || !content) return { y: 0, end: 0 };
+  const [frame, page] = [view, content].map((node) => (node as unknown as Node).getBoundingClientRect());
+  return { y: Math.max(0, frame.top - page.top), end: Math.max(0, page.height - frame.height) };
+}
+
 /**
  * S-611, S-612: the same for a scroll view that nothing is drawn over, as in the sheets Gas draws and on the v1.0.0 pages:
  * its frame ends at the keyboard or at the button pinned there. Its props go on the scroll view; none on the web or Android.
+ * What takes the place of all it holds is shown from its top, at once and before it is drawn, on the web too:
+ * S-887: `shows` names what the scroll view holds. Once it holds something else, a field of what was there, on its way out
+ * with the focus, no longer moves it.
+ * T-C3.6a: `ask.on`: the discard question stands in the form's place. Once it is gone the form is back at `ask.from`, as on
+ * the native sheet (useKeyboardReveal's `hold`). The sheet reads that (`scrolled`) before it asks: by the time the question is
+ * laid out a browser has cut the offset down to the question's height.
  */
-export function useTypedInView(scroll: RefObject<ComponentRef<typeof ScrollView> | null>, top = 0) {
+export function useTypedInView(
+  scroll: RefObject<ComponentRef<typeof ScrollView> | null>,
+  top = 0,
+  shows?: string,
+  ask?: { on: boolean; from: RefObject<number> },
+) {
   const reduced = useReducedMotion();
   const band = useRef({ under: 0, animated: false });
   useLayoutEffect(() => {
     band.current.animated = !reduced;
   }, [reduced]);
   const typed = useFieldInView({ scroll, top, band });
+  const shown = useRef(shows);
+  useLayoutEffect(() => {
+    if (shown.current === shows) return;
+    shown.current = shows;
+    typed.leave();
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [scroll, shows, typed]);
+  const on = !!ask?.on, from = ask?.from;
+  const asked = useRef(on);
+  useLayoutEffect(() => {
+    if (asked.current === on) return;
+    asked.current = on;
+    if (on) typed.drop();
+    scroll.current?.scrollTo({ y: on ? 0 : Math.min(from?.current ?? 0, scrolled(scroll.current).end), animated: false });
+  }, [scroll, on, from, typed]);
   // As the keyboard comes up iOS still has the scroll view near its full height, and would stop the scroll short of the last
   // fields (S-625 is the same prop on a Screen). No blank is left: a field and its margin end before the page does.
   return typed.props && { ...typed.props, onLayout: typed.show, scrollToOverflowEnabled: true };

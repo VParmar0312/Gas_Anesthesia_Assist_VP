@@ -12,13 +12,15 @@ import path from "node:path";
 
 const read = (...p: string[]) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
 
-test("U3.3 fix (native feel): the drawn sheet's Cancel and Expand are plain text buttons and its Crisis is the bar's tinted chip, iOS included", () => {
+test("U3.3 fix (native feel): the drawn sheet's Cancel is a plain text button and its Crisis is the bar's tinted chip, iOS included", () => {
   const editor = read("features", "CaseEditorSheet.tsx");
-  const bar = editor.slice(editor.indexOf("const bar = ("), editor.indexOf("const footer ="));
+  const bar = editor.slice(editor.indexOf("const bar = ("), editor.indexOf("const pinned = "));
   assert.ok(bar.length > 100, "the bar is found");
-  // Cancel on the drawn sheet, Expand (the native sheet's Cancel is its own text Pressable, editor-layout.test.ts).
-  assert.match(bar, /<Button\s+title=\{confirm \? "Keep editing" : closeLabel\}\s+plain\b/);
-  assert.match(bar, /<Button\s+title=\{expanded \? "Shrink" : "Expand"\}\s+hint="Changes the height of the editor"\s+plain\b/);
+  // C3.6a (T-C3.6), table procedure: was a kit Button of its own for the drawn sheet's Cancel, and Expand. The bar's Cancel is the native
+  // sheet's text control on both (editor-layout.test.ts), and there is no Expand: only Discard and Crisis are buttons here.
+  assert.deepEqual([...bar.matchAll(/<Button\s+capText\s+title="(\w+)"/g)].map((m) => m[1]), ["Discard", "Crisis"]);
+  assert.equal(bar.match(/<Button\b/g)?.length, 2);
+  assert.equal(bar.match(/<PressableScale\b/g)?.length, 1);
   // No bordered (subtle, non-danger) button is left in the bar: only Discard and Crisis are subtle, both danger.
   const subtle = [...bar.matchAll(/<Button\b[\s\S]*?\/>/g)].map((m) => m[0]).filter((b) => /\bsubtle\b/.test(b));
   assert.equal(subtle.length, 2);
@@ -54,10 +56,13 @@ test("U3.3 third fix pass (native feel): the drawn sheet opens with focus on its
   const native = editor.slice(editor.indexOf("<GuardedSheet"), editor.indexOf("<GuardedModal"));
   assert.doesNotMatch(native, /SheetFirstFocus|ref=\{titleRef\}|ref=\{sheetRef\}/, "the native sheet is unchanged");
   assert.match(drawn, /<View\s+ref=\{sheetRef\}\s+accessibilityViewIsModal/);
+  // C3.6a (T-C3.6), table procedure: was read inside the drawn branch, over the form. The same box, one for both sheets, in the bar
+  // or, for a title too long for it, in the page over the form.
+  assert.match(drawn, /\{inBar \? null : heading\}\s*<SheetFirstFocus title=\{titleRef\} sheet=\{sheetRef\} \/>\s*\{form\}/);
+  assert.match(editor, /\) : inBar \? \(\s*heading\s*\) : null\}/);
   assert.match(
-    drawn,
-    /<View\s+ref=\{titleRef\}\s+tabIndex=\{Platform\.OS === "web" \? -1 : undefined\}\s+style=\{\s*Platform\.OS === "web"\s*\?\s*\{ outlineStyle: "solid", outlineWidth: 0 \}\s*: undefined\s*\}\s*>\s*<Text\s+accessibilityRole="header"/,
+    editor,
+    /<View\s+ref=\{titleRef\}\s+tabIndex=\{Platform\.OS === "web" \? -1 : undefined\}\s+style=\{\[Platform\.OS === "web" \? \{ outlineStyle: "solid", outlineWidth: 0 \} : undefined, inBar \? \{ flex: 1 \} : undefined\]\}\s*>\s*\{inBar \? \(\s*<Text\s+ref=\{wordsRef\}\s+accessibilityRole="header"/,
   );
-  assert.match(drawn, /\{title\}\s*<\/Text>\s*<\/View>\s*<SheetFirstFocus title=\{titleRef\} sheet=\{sheetRef\} \/>\s*\{children\}/);
   assert.equal((editor.match(/<SheetFirstFocus\b/g) ?? []).length, 1);
 });

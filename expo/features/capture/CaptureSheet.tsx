@@ -717,6 +717,7 @@ function CapturePage() {
         onCancel={() => setConsent(false)}
         dirty={false}
         nativeSheet={sheet}
+        atOnce={sheet}
         // The draft lives on the page behind this one: a swipe down returns to it instead of dropping it.
         guard={sheet && draftDirty}
         onBlocked={() => setConsent(false)}
@@ -743,6 +744,7 @@ function CapturePage() {
         onCancel={cancel}
         dirty={false}
         nativeSheet={sheet}
+        atOnce={sheet}
         onLeave={holdDraft}
         staysFor={staysFor}
       >
@@ -767,6 +769,7 @@ function CapturePage() {
       dirty={draftDirty}
       onCancel={cancel}
       nativeSheet={sheet}
+      atOnce={sheet}
       onLeave={holdDraft}
       staysFor={staysFor}
       // On the native sheet the save buttons sit in the pinned footer, above the keyboard.

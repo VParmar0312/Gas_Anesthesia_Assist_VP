@@ -18,6 +18,9 @@ test("S-236: on iOS a bar button's face is drawn whole inside its 44 pt target; 
 test("S-250: the log sheet saves as it goes, so its way out says Close, not Cancel", () => {
   const src = fileText("features/LogFlow.tsx").replace(/\s+/g, " ");
   const sheet = src.slice(src.indexOf("<CaseEditorSheet"), src.indexOf("actions={", src.indexOf("<CaseEditorSheet")));
-  assert.match(sheet, /dirty=\{false\}/);
+  // C3.6a (T-C3.6), table procedure: was `dirty={false}`, and words typed and not sent were lost at Close (S-892). Only those are
+  // asked about: what is saved as it goes never is.
+  assert.match(sheet, /dirty=\{unsent\}/);
+  assert.match(src, /const unsent = open\.some\(\(\{ name, was \}\) => isUnsent\(answerHold\.get\(c\.id, name\), was\)\);/);
   assert.match(sheet, /closeLabel="Close"/);
 });

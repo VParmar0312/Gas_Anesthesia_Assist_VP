@@ -1,25 +1,61 @@
+import { space } from "../constants/theme";
+import { textWidth } from "../utils/factLines";
+
 /** The measured space excludes the safe area and any keyboard inset.
  * Reflow the footer into the scroll area before it crowds out the form.
- * Never change the user's chosen size just because a keyboard appeared. */
+ * T-C3.6a: one height, the iPhone's own at full height; there is no Expand. Of the page behind, the drawn sheet leaves a strip,
+ * or room for `banner` over it. */
 export function editorLayout(
   width: number,
   height: number,
   fontScale: number,
   glove: boolean,
-  expanded: boolean,
+  banner: boolean,
 ) {
   const target = glove ? 64 : 48;
   const largeType = fontScale > 1.3;
   const compact = height < 520 || largeType;
-  const resizable = !compact && width >= 360 && (!glove || width >= 390);
-  const inset =
-    resizable && !expanded ? Math.min(96, Math.round(height * 0.12)) : 0;
+  const strip = !compact && width >= 360 && (!glove || width >= 390);
+  const inset = strip ? (banner ? Math.min(96, Math.round(height * 0.12)) : space.xl) : 0;
   return {
     inset,
-    resizable,
-    pinActions: !largeType && height - inset >= 2 * target + 320,
+    // With the bar and a footer of one button drawn, room for a field, its label and the start of the next: also on an iPhone SE
+    // over its keyboard (387 pt, 374 with the number pad and its Next and Done), so the button that saves is in view while typing.
+    pinActions: !largeType && height - inset >= 2 * target + 244,
     scrollHeader: height < 240 || (largeType && height < 420),
   };
+}
+
+/** T-C3.6a: how many lines a title takes in a bar with this much room, broken at its spaces; Infinity when a word does not fit. */
+export function titleLines(title: string, room: number, size: number): number {
+  let lines = 1;
+  let line = "";
+  for (const word of title.split(" ")) {
+    if (textWidth(word, size) > room) return Infinity;
+    const longer = line ? `${line} ${word}` : word;
+    if (textWidth(longer, size) <= room) line = longer;
+    else {
+      lines++;
+      line = word;
+    }
+  }
+  return lines;
+}
+
+/** The least a pinned footer leaves of the form: a field with its label (97 pt), and the space over it. */
+const LEAST_FORM = 120;
+
+/**
+ * S-887 (T-C3.6a): whether the pinned button may stand over this entry: only when all that must be seen (`end`, down the body) is
+ * whole in what a pinned footer leaves of the sheet. `end` undefined: nothing of the kind; null: not laid out yet, so not
+ * pinned. The room is always the pinned one, however the footer is drawn now, so the answer never turns itself round.
+ * No sheet pins a footer so tall (Quick Log's, with what the case counts toward) that a field and its label do not fit over it.
+ */
+export function mayPin(end: number | null | undefined, sheet: number, bar: number, footer: number): boolean {
+  const measured = bar > 0 && footer > 0;
+  const room = sheet - bar - footer;
+  if (measured && room < LEAST_FORM) return false;
+  return end === undefined || (end !== null && measured && end <= room);
 }
 
 /**

@@ -10,6 +10,7 @@ import { metrics, roles, rowFill, textRoles, typeScale } from "../../constants/t
 import { ProvenanceTag } from "./ProvenanceTag";
 import { chooseAnswer, onlyThisLabel } from "./model";
 import { spot } from "../../utils/tapGuard";
+import type { HalfAnswer } from "../../content/answerHold";
 
 export interface Question {
   field: string;
@@ -46,6 +47,8 @@ export interface Question {
  * A typed answer saves when the field loses focus, on Return, or with "Use"; while text is typed, "Skip for now"
  * is not offered, so typed text is never dropped (Z-02b).
  * C3.4: once answered, the card is on its way out for a moment (MotionAdvance): the field it still holds answers nothing.
+ * S-892: nor while its sheet asks whether to discard it. What is typed or half chosen is told to `onHalf` as it changes, and
+ * `half` gives it back to a card drawn anew, after the app lock or Crisis.
  */
 export function QuestionCard({
   q,
@@ -54,6 +57,8 @@ export function QuestionCard({
   onSkip,
   problem,
   heading,
+  half,
+  onHalf,
 }: {
   q: Question;
   /** "1 of 3"; omitted when the questions are shown together. */
@@ -64,6 +69,8 @@ export function QuestionCard({
   problem?: (typed: string) => string | undefined;
   /** C3.4: the question's own words, for the sheet to move VoiceOver to. */
   heading?: Ref<ComponentRef<typeof Text>>;
+  half?: HalfAnswer;
+  onHalf?: (half: HalfAnswer) => void;
 }) {
   const t = useTheme();
   // C1.3: a count takes the screen's numeral face (NumeralFace).
@@ -72,23 +79,35 @@ export function QuestionCard({
   const r = roles(t);
   const { fontScale } = useWindowDimensions();
   const stacked = fontScale >= ACCESSIBILITY_SCALE;
-  const [other, setOther] = useState(false);
-  const [picked, setPicked] = useState<string[]>(() => [...(q.picked ?? [])]);
-  const [typed, setTyped] = useState("");
+  const [other, openOther] = useState(half?.other ?? false);
+  const [picked, setPicked] = useState<string[]>(() => [...(half?.picked ?? q.picked ?? [])]);
+  const [typed, writeTyped] = useState(half?.typed ?? "");
   const typedField = !q.allowed;
   const rest = (q.allowed ?? []).filter((v) => !q.options.includes(v));
   const options = other ? [...q.options, ...rest] : q.options;
   const text = typed.trim();
   const refused = text ? problem?.(text) : undefined;
   const leaving = useContext(Leaving);
+  const hold = (change: Partial<HalfAnswer>) => {
+    if (!leaving) onHalf?.({ typed, picked, other, ...change });
+  };
+  const setOther = (on: boolean) => {
+    openOther(on);
+    hold({ other: on });
+  };
+  const setTyped = (words: string) => {
+    writeTyped(words);
+    hold({ typed: words });
+  };
   const commitTyped = () => {
-    if (leaving) return;
-    if (text && !refused) onAnswer([text]);
+    if (leaving || !text || refused) return;
+    spot.changed();
+    onAnswer([text]);
   };
   const choose = (v: string, how: "toggle" | "only") => {
     const next = chooseAnswer(q, picked, v, how);
     setPicked(next.picked);
-    if (!next.answer) return;
+    if (!next.answer) return hold({ picked: next.picked });
     // S-416: the next question, or the entry, takes this one's place; "Other" below puts an answer where it was.
     spot.changed();
     onAnswer(next.answer);
@@ -267,7 +286,10 @@ export function QuestionCard({
         <Button
           title="Done"
           disabled={!picked.length && !q.mayBeEmpty}
-          onPress={() => onAnswer(picked)}
+          onPress={() => {
+            spot.changed();
+            onAnswer(picked);
+          }}
         />
       ) : null}
       {onSkip && !text ? (
@@ -275,7 +297,10 @@ export function QuestionCard({
           title="Skip for now"
           label={`Skip for now: ${q.question}`}
           subtle
-          onPress={onSkip}
+          onPress={() => {
+            spot.changed();
+            onSkip();
+          }}
         />
       ) : null}
     </View>

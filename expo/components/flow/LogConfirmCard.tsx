@@ -1,14 +1,36 @@
-import React, { type ComponentRef, type Ref } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { type ComponentRef, type Ref, useContext, useLayoutEffect, useState } from "react";
+import { type LayoutChangeEvent, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Button, PressableScale, SwitchRow, useTheme } from "../ui";
 import { Rise } from "../ui/Appear";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
+import { Leaving } from "../ui/Pressable";
 import { Icon } from "../ui/Icon";
 import { roles, rowFill, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 
 /** The card's padding: how far a held row's ground goes past the row, to the card's sides. */
 const PADDING = 16;
+/** Between the card's title, its lines and its list. */
+const GAP = 12;
+
+/**
+ * S-887 (T-C3.6a): how far down the card the last row goes that must be seen before the case is logged: one that is suggested,
+ * missing or faulty. 0 when there is none, null until all of it is laid out. Each part's own height is added up, and not
+ * its place read: a browser says when a box changes its size, never when it moves.
+ */
+function useSeenTo(rows: readonly EntryRow[], tell?: (end: number | null) => void) {
+  const leaving = useContext(Leaving);
+  const [heights, setHeights] = useState<Readonly<Record<string, number>>>({});
+  const last = rows.map((r) => !!(r.suggested || r.missing || r.fault)).lastIndexOf(true);
+  const parts = last < 0 ? [] : ["", "lines", ...rows.slice(0, last + 1).map((r) => r.label)];
+  const end = parts.every((name) => name in heights) ? parts.reduce((sum, name) => sum + heights[name], parts.length ? PADDING + 2 * GAP : 0) : null;
+  useLayoutEffect(() => {
+    if (!leaving) tell?.(end);
+  }, [end, leaving, tell]);
+  return (name: string) =>
+    tell &&
+    (({ nativeEvent: { layout } }: LayoutChangeEvent) => setHeights((was) => (was[name] === layout.height ? was : { ...was, [name]: layout.height })));
+}
 
 /** A row of the entry's grouped list. */
 export type EntryRow<F extends string = string> = {
@@ -45,6 +67,7 @@ export function LogConfirmCard<F extends string = string>({
   emergency,
   status,
   heading,
+  onSeenTo,
 }: {
   title: string;
   rows: readonly EntryRow<F>[];
@@ -65,6 +88,8 @@ export function LogConfirmCard<F extends string = string>({
   status?: { title: string; detail?: string };
   /** C3.4: the title's own words, for the sheet to move VoiceOver to. */
   heading?: Ref<ComponentRef<typeof Text>>;
+  /** S-887: told how far down the card the last row goes that must be seen (useSeenTo). */
+  onSeenTo?: (end: number | null) => void;
 }) {
   const t = useTheme();
   const r = roles(t);
@@ -94,12 +119,13 @@ export function LogConfirmCard<F extends string = string>({
   };
   const warn = (text: string) => line("caution", text);
   const rows = lead ? [lead, ...fieldRows] : fieldRows;
+  const laid = useSeenTo(rows, onSeenTo);
   // U3.3 fix (native feel): an inset grouped list, fill only with no outline; hairline separators sit between rows and
   // above the first, never after the last.
   return (
     <View
       style={{
-        gap: 12,
+        gap: GAP,
         padding: PADDING,
         borderRadius: 22,
         // C3.2: a held last row's ground reaches the sides, and would pass the corner by under a point.
@@ -109,6 +135,7 @@ export function LogConfirmCard<F extends string = string>({
     >
       <Text
         ref={heading}
+        onLayout={laid("")}
         accessibilityRole="header"
         style={{
           color: t.text,
@@ -119,7 +146,7 @@ export function LogConfirmCard<F extends string = string>({
       >
         {title}
       </Text>
-      <View style={{ gap: 4 }}>
+      <View onLayout={laid("lines")} style={{ gap: 4 }}>
         {status ? <StatusRow {...status} /> : null}
         {counts ? <Rise key={counts}>{line("success", counts)}</Rise> : null}
         {needs.length
@@ -182,6 +209,7 @@ export function LogConfirmCard<F extends string = string>({
             key={row.label}
             accessible={!field && !row.action}
             accessibilityLabel={field || row.action ? undefined : spoken}
+            onLayout={laid(row.label)}
             style={{
               flexDirection: "row",
               alignItems: stack ? "flex-start" : "center",

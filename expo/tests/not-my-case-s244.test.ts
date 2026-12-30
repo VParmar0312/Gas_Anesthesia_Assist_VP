@@ -298,8 +298,10 @@ test("S-244: Undo is in the screen's pinned footer on Today and on OR, once, and
   // Wrap up: the sheet's own footer scrolls away at the large sizes, so the sheet keeps the toast in view itself.
   const sheet = source("features/CaseEditorSheet.tsx");
   assert.match(source("features/log/WrapUp.tsx"), /const undo = <NotMineUndo \/>;[\s\S]*toast=\{undo\}/);
-  assert.match(sheet, /\{pinActions \? toast : null\}\s*<FooterTextScale\.Provider/);
-  assert.match(sheet, /<\/ScrollView>\s*\{pinActions && footer\}\s*\{!pinActions && !confirm && toast \?/);
+  // C3.6a (T-C3.6), table procedure: was `pinActions` for both, in the drawn sheet alone. The native sheet dropped the message.
+  assert.match(sheet, /\{pinned \? toast : null\}\s*<FooterTextScale\.Provider/);
+  assert.match(sheet, /const loose = !pinned && !confirm && toast \?/);
+  assert.equal(sheet.match(/<\/ScrollView>\s*\{pinned && footer\}\s*\{loose\}/g)?.length, 2, "both sheets");
   const page = source("features/case/CasePage.tsx");
   // C2.4 (T-C2.4, D-74), table procedure: was `<NotMineUndo />`, twice. `or` keeps it off the Crisis row at the largest text.
   assert.deepEqual(drawn("features/case/CasePage.tsx", "features/case/CasePrep.tsx"), ["<NotMineUndo or />"]);

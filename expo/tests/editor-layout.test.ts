@@ -10,6 +10,7 @@ import {
   holdCapture,
   releaseCapture,
 } from "../content/captureHold";
+import { space } from "../constants/theme";
 import { SAMPLE_NOTE, isSampleBuild } from "../content/welcomeDemo";
 
 const read = (...p: string[]) =>
@@ -25,18 +26,21 @@ test("B-15b: small phones, large text and keyboards leave room for the form", ()
     assert.equal(large.inset, 0);
     assert.equal(large.pinActions, false);
     assert.equal(editorLayout(320, 568, 1, glove, false).pinActions, true);
-    assert.equal(editorLayout(320, 568, 1, glove, false).resizable, false);
+    // C3.6a (T-C3.6), table procedure: was `resizable` false here; no size of phone or sheet has an Expand to offer now.
+    assert.equal("resizable" in editorLayout(320, 568, 1, glove, false), false);
   }
 });
 
-test("B-15b: two explicit heights retain a visible action on a tall phone", () => {
+// C3.6a (T-C3.6), table procedure: was two heights, 96 pt or less from the top and, after Expand, 0. There is one, as tall as the
+// iPhone's own sheet: only the strip of the page behind it, or the room of a banner over it. The action is pinned in both.
+test("B-15b, C3.6a: the one height retains a visible action on a tall phone", () => {
   for (const glove of [true, false]) {
     const sheet = editorLayout(393, 760, 1, glove, false);
-    assert.ok(sheet.inset > 0 && sheet.inset <= 96);
-    assert.ok(sheet.resizable && sheet.pinActions);
-    const expanded = editorLayout(393, 760, 1, glove, true);
-    assert.equal(expanded.inset, 0);
-    assert.ok(expanded.pinActions);
+    assert.equal(sheet.inset, space.xl);
+    assert.ok(sheet.pinActions);
+    const banner = editorLayout(393, 760, 1, glove, true);
+    assert.ok(banner.inset > sheet.inset && banner.inset <= 96);
+    assert.ok(banner.pinActions);
   }
 });
 
@@ -65,18 +69,22 @@ test("U2.2 (Y-11b): a dirty native sheet asks before it goes; Discard lets it go
   const src = read("features", "CaseEditorSheet.tsx");
   assert.match(
     src,
-    /import \{ type Href, usePreventRemove, useRouter \} from "expo-router";/,
+    /import \{ type Href, useRouter \} from "expo-router";/,
   );
+  // C3.6a (T-C3.6), table procedure: was usePreventRemove called in this file. features/useSheetGuard.ts calls it, with the same
+  // condition, and turns it on again after a leave that was not carried out (S-836 (3); its behaviour: tests/one-sheet-c36.test.ts).
+  assert.match(src, /import \{ useSheetGuard \} from "\.\/useSheetGuard";/);
+  assert.match(read("features", "useSheetGuard.ts"), /const allow = usePreventRemove\(prevent && !letGo, onBlocked\);/);
   assert.match(src, /nativeSheet = false,\s*guard = dirty,\s*onBlocked,/);
   // Called on every render, before any return, so the hook order never changes.
-  const hook = src.indexOf("const allowLeave = usePreventRemove(");
+  const hook = src.indexOf("const allowLeave = useSheetGuard(");
   assert.ok(
     hook > 0 && hook < src.indexOf("return ("),
     "usePreventRemove comes before the first return",
   );
   assert.match(
     src,
-    /const allowLeave = usePreventRemove\(\s*blockSheetDismiss\(\{ nativeSheet, guard, busy \}\),\s*\(\) => \{\s*Keyboard\.dismiss\(\);\s*if \(onBlocked\) onBlocked\(\);\s*else setConfirm\(true\);\s*\},?\s*\);/,
+    /const allowLeave = useSheetGuard\(\s*blockSheetDismiss\(\{ nativeSheet, guard, busy \}\),\s*\(\) => \{\s*Keyboard\.dismiss\(\);\s*if \(onBlocked\) onBlocked\(\);\s*else setConfirm\(true\);\s*\},?\s*\);/,
   );
   // Discard on the native sheet turns the prevention off first, then leaves; the drawn sheet calls onCancel as before.
   assert.match(
@@ -88,7 +96,9 @@ test("U2.2 (Y-11b): a dirty native sheet asks before it goes; Discard lets it go
     src.indexOf("if (nativeSheet) {"),
     src.indexOf("<GuardedModal"),
   );
-  assert.match(sheet, /const pinned = pinActions \|\| !scrollHeader;/);
+  // C3.6a (T-C3.6), table procedure: was `pinActions || !scrollHeader`, inside the native branch. The same for every native sheet
+  // but one that says what must be seen first (seenTo, S-887), and no drawn one.
+  assert.match(src, /const pinned = nativeSheet && seenTo === undefined \? pinActions \|\| !scrollHeader : pinActions;/);
   assert.match(
     sheet,
     /<GuardedSheet onLeave=\{letGo\}>\s*<SheetExitContext\.Provider value=\{leaveSheet\}>\s*<SafeAreaView/,
@@ -102,11 +112,8 @@ test("U2.2 (Y-11b): a dirty native sheet asks before it goes; Discard lets it go
     /banner|rgba\(/,
     "no backdrop or banner on the native sheet",
   );
-  assert.match(
-    src,
-    /\) : resizable && !nativeSheet \? \(/,
-    "no Expand on the native sheet",
-  );
+  // C3.6a (T-C3.6), table procedure: was "no Expand on the native sheet"; there is none on either.
+  assert.doesNotMatch(src, /"Expand"|"Shrink"|\bresizable\b|\bexpanded\b/, "no Expand on any sheet");
   assert.match(src, /return \(\s*<GuardedModal\s+transparent\s+visible/);
 });
 
@@ -148,31 +155,29 @@ test("U2.2 (Y-11b): Start a case passes the sheet to all three of its pages and 
 test("U2.2 fix: in the native sheet Cancel is a plain bar button; the Crisis chip is the bar's only filled control", () => {
   const src = read("features", "CaseEditorSheet.tsx");
   const close = src.slice(
-    src.indexOf("{nativeSheet ? ("),
+    src.indexOf("const bar = ("),
     src.indexOf('title="Discard"'),
   );
+  // C3.6a (T-C3.6), table procedure: was looked for in the native half of the bar, then a kit Button for the drawn sheet's
+  // Cancel (`plain capText`). One bar, one Cancel: the native one, on both.
   // Text only: a Pressable with no fill and no border, the 44 pt target (the glove target in glove mode).
   assert.match(
     close,
-    /\{nativeSheet \? \([\s\S]*?<PressableScale\s+accessibilityRole="button"[\s\S]*?busy=\{busy\}\s+onPress=\{cancel\}/,
+    /<PressableScale\s+accessibilityRole="button"\s+accessibilityState=\{\{ disabled: busy \}\}\s+aria-disabled=\{busy\}\s+disabled=\{busy\}\s+busy=\{busy\}\s+onPress=\{cancel\}/,
   );
   assert.match(
     close,
-    /minHeight: glove \? metrics\.gloveTarget : 44,\s*minWidth: 44,/,
+    // Was `minWidth: 44`: as wide as Crisis (`side`, 77 pt or more), so that the title between them is in the middle.
+    /minHeight: glove \? metrics\.gloveTarget : 44,\s*(?:\/\/[^\n]*\s*)*minWidth: side \+ space\.xs,/,
   );
-  assert.doesNotMatch(
-    close.slice(0, close.indexOf(") : (")),
-    /backgroundColor|borderWidth|borderColor/,
-  );
-  assert.match(close, /color: theme\.accent/);
+  const own = close.slice(close.indexOf("<PressableScale"), close.indexOf("</PressableScale>"));
+  assert.ok(own.length > 200, "Cancel was found");
+  assert.doesNotMatch(own, /backgroundColor|borderWidth|borderColor/);
+  // Was `color: theme.accent`: the same, but where no button is filled (S-108), as the kit's plain button on the drawn sheet had it.
+  assert.match(own, /color: link,/);
+  assert.match(src, /const link = useContext\(FilledButtons\) \? theme\.accent : theme\.text;/);
   assert.match(close, /\{confirm \? "Keep editing" : closeLabel\}/);
-  // The drawn sheet's Cancel is a kit text button (U3.3 fix, native feel: `plain`, no fill and no border).
-  assert.match(
-    close,
-    // C2.R (S-863 item 13), table procedure: was `plain disabled`; its text has the bar's cap. C2.P (papercuts-c2r 15), table
-    // procedure: was the Button alone; the same Button, in a View that takes back its own side and line.
-    /\) : \(\s*(?:\/\/[^\n]*\s*)*<View style=\{\{ marginLeft: -\(space\.lg \+ 1\) \}\}>\s*<Button\s+title=\{confirm \? "Keep editing" : closeLabel\}\s+plain\s+capText\s+disabled=\{busy\}\s+onPress=\{cancel\}\s*\/>\s*<\/View>\s*\)\}/,
-  );
+  assert.equal((src.match(/onPress=\{cancel\}/g) ?? []).length, 1, "one Cancel for both sheets");
 });
 
 test("U2.2 fix: Start a case shows one filled action; the start-from rows are list rows, Suggestions a neutral chip (U3.2)", () => {
@@ -394,9 +399,11 @@ test("S-248: the drawn sheet paints the strip under the home bar in its own colo
   assert.match(src, /const safe = useSafeAreaInsets\(\);/);
   assert.match(
     drawn,
-    /<SafeAreaView [^]*?\{safe\.bottom > 0 && \( <View pointerEvents="none" style=\{\{ position: "absolute", left: safe\.left, right: safe\.right, bottom: 0, height: safe\.bottom,[^]*?maxWidth: metrics\.contentWidth, backgroundColor: pinActions && footer \? theme\.surface : theme\.bg,[^]*?\)\} <KeyboardAvoidingView/,
-    "behind the sheet, as tall as the inset, as wide as the sheet, in the footer's colour or the sheet's ground",
+    /<SafeAreaView [^]*?\{safe\.bottom > 0 && \( <View pointerEvents="none" style=\{\{ position: "absolute", left: safe\.left, right: safe\.right, bottom: 0, height: safe\.bottom,[^]*?maxWidth: metrics\.contentWidth, backgroundColor: theme\.bg,[^]*?\)\} <KeyboardAvoidingView/,
+    "behind the sheet, as tall as the inset, as wide as the sheet, in the sheet's ground",
   );
+  // C3.6a (T-C3.6), table procedure: was the white of a pinned footer, else the ground. The footer is on the ground now.
+  assert.match(read("features", "SheetFooter.tsx"), /backgroundColor: theme\.bg,/);
 });
 
 test("S-156: the native sheet's footer buttons stop growing at twice the size, so the note being typed stays in view", () => {

@@ -61,6 +61,9 @@ async function audit(browser) {
     el.click();
     el.click();
   });
+  // T-C3.6a: the sheet starts higher, and the message's button now comes up where the last answer was tapped. A tap there
+  // within BOUNCE_MS of the change is one finger bouncing (utils/tapGuard.ts), so the script waits, as a reader would.
+  await page.waitForTimeout(600);
   await tap("File now on ACGME");
   const cases = await rows();
   assert.equal(cases.length, 2);

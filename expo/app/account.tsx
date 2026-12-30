@@ -38,6 +38,7 @@ import {
   signOut,
   verifyCode,
 } from "../services/account";
+import { answerHold } from "../content/answerHold";
 import { afterLog } from "../services/afterLog";
 import { captureNote } from "../services/captureNote";
 import { allStores, gasStorage, scheduleStore } from "../services/data";
@@ -144,6 +145,7 @@ export default function AccountScreen() {
                     erasePhone: async () => {
                       await scheduleStore.load();
                       afterLog.forget();
+                      answerHold.forget();
                       const k = keychain();
                       await eraseGas(gasStorage, {
                         stores: [...allStores.map(({ store }) => store), captureNote],
