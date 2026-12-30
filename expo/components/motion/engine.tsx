@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Animated, Platform, Text, View } from "react-native";
 import { motionSprings } from "../../constants/theme";
-import { SwipeRow } from "../flow/SwipeRow";
+import { PanSwipe } from "../flow/SwipeRow";
 import type { FoldProps, InkProps, MotionBy, MotionDraw, MotionEngine, MoverProps } from "../ui/Motion";
 import { easing } from "../ui/easing";
 import { Pressable } from "../ui/Pressable";
@@ -85,4 +85,4 @@ const Fold = (props: FoldProps) => <View {...props} />;
 
 /** Which engine a bundle holds (scripts/engine-check.js): each engine file has its own words, and a bundle holds one of them. */
 export const ENGINE_MARK = "gas motion engine: legacy";
-export const engine: MotionEngine = { name: "legacy", Mover, Ink, Fold, Swipe: SwipeRow };
+export const engine: MotionEngine = { name: "legacy", Mover, Ink, Fold, Swipe: PanSwipe };

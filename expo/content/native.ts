@@ -18,7 +18,11 @@ export const NATIVE_KEEP_AWAKE: boolean = false; // C5.4
  * any iOS it is drawn on, with Crisis and the tab labels measured at 3:1 or more after such changes on the simulators.
  */
 export const NATIVE_BAR_ITEMS: boolean = false;
-export const NATIVE_PREVIEW_LINK: boolean = false; // C3.5 (spike S4: never on a private row)
+/**
+ * C3.5: a menu on the Library's results (components/shell/RowMenu.ios.tsx), with no preview; never on a private row, and none
+ * while Gas is locked or not in front (spike S4b).
+ */
+export const NATIVE_PREVIEW_LINK: boolean = true;
 export const NATIVE_DATE_FIELD: boolean = false; // S-202
 export const NATIVE_IMAGE_EFFECTS: boolean = false; // deferred: no unit of C3 draws one (replace, draw on; the kit's bounce is expo-symbols', components/ui/Symbol.ios.tsx)
 export const NATIVE_SHARING: boolean = false; // C10 (PDF export, recap image)

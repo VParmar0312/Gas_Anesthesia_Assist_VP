@@ -264,7 +264,7 @@ test("C1.1 (spike S4): a private row is always the plain link; a link with nothi
   assert.doesNotMatch(read("components/native/PreviewLink.ios.tsx"), /AppleZoom|withAppleZoom/, "no zoom transition (S4: no-go)");
 });
 
-test("C1.1: one file of the app draws a native pair, the bar's (C2.5), and the kit never reaches the folder", () => {
+test("C1.1: two files of the app draw a native pair, the bar's (C2.5) and the results' menu (C3.5), and the kit never reaches the folder", () => {
   const walk = (dir: string): string[] =>
     readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : [],
@@ -273,6 +273,7 @@ test("C1.1: one file of the app draws a native pair, the bar's (C2.5), and the k
     .flatMap(walk)
     .filter((f) => /components\/native|["']\.\.?\/native\//.test(read(f)));
   // C2.5 (T-C2.5), table procedure: was []; the shell installs the bar's items, and the kit asks its own context.
-  assert.deepEqual(users, ["components/shell/SystemBar.ios.tsx"]);
+  // C3.5 (T-C3.5), table procedure: was the bar's alone; the shell installs the menu of the Library's results the same way.
+  assert.deepEqual(users.sort(), ["components/shell/RowMenu.ios.tsx", "components/shell/SystemBar.ios.tsx"]);
   assert.deepEqual(users.filter((f) => f.startsWith("components/ui/")), []);
 });

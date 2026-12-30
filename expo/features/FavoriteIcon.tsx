@@ -29,6 +29,23 @@ export function FavoriteRefused({ id }: { id: string }) {
 }
 
 /**
+ * Saves or removes a page, says so by touch, and keeps what the phone refused for whoever shows it (FavoriteRefused). True once it
+ * is written: a control that does not turn as the star does must then say it in words (design rule: never by touch alone).
+ */
+export async function switchFavorite(id: string): Promise<boolean> {
+  setRefused("", "");
+  try {
+    await toggleFavorite(id);
+    feel("draftSaved");
+    return true;
+  } catch (e) {
+    feel("saveFailed");
+    setRefused(id, refusedText(e));
+    return false;
+  }
+}
+
+/**
  * C2.5: the page's star, for the React icon below and for the system's own bar item (Screen's `barActions`): what it says,
  * whether the page is saved and what a press does. Null while the app is locked (B-14) and until the saved pages are read.
  */
@@ -51,16 +68,8 @@ export function useStarItem(id: string): BarAction | null {
     onPress: async () => {
       if (busy) return;
       setBusy(true);
-      setRefused("", "");
-      try {
-        await toggleFavorite(id);
-        feel("draftSaved");
-      } catch (e) {
-        feel("saveFailed");
-        setRefused(id, refusedText(e));
-      } finally {
-        setBusy(false);
-      }
+      await switchFavorite(id);
+      setBusy(false);
     },
   };
 }

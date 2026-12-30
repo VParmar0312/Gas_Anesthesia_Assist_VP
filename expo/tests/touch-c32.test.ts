@@ -119,14 +119,15 @@ test("T-C3.2: every haptic, in one table: what it plays, and who plays it", () =
     templateSaved: "light", draftSaved: "light", sectionComplete: "light", caseBuilt: "light", backupMade: "light",
     answerChosen: "selection", swipeArmed: "selection", detentCrossed: "selection", stepChanged: "selection",
   });
-  // Where each is played. Two wait for the gesture they belong to: swipeArmed for C3.5, detentCrossed for C3.6.
-  const LATER: Record<string, string> = { swipeArmed: "C3.5", detentCrossed: "C3.6" };
+  // Where each is played. One waits for the gesture it belongs to: detentCrossed for C3.6. C3.5 took swipeArmed off this list.
+  const LATER: Record<string, string> = { detentCrossed: "C3.6" };
   const played = (e: string) => ours.filter((f) => !f.startsWith("features/dev/") && new RegExp(`\\bfeel\\(\\s*[^)]*"${e}"`).test(code(f)));
   for (const e of hapticEvents)
     if (e in LATER) assert.deepEqual(played(e), [], `${e} is wired by ${LATER[e]}, which takes it off this list`);
     else assert.ok(played(e).length > 0, `${e} is played somewhere`);
   assert.deepEqual(played("backupMade"), ["services/backup.ts"]);
   assert.deepEqual(played("stepChanged"), ["components/ui/AdaptiveSlider.tsx"]);
+  assert.deepEqual(played("swipeArmed"), ["components/flow/swipeTurn.ts"]);
   // The owner's default: a tick on a checklist line has none.
   for (const f of ["components/ui/Check.tsx", "components/flow/TodoItem.tsx"]) assert.doesNotMatch(code(f), /\bfeel\(/, f);
 });
@@ -500,6 +501,8 @@ test("T-C3.2: every message leaves by the kit, but the two on the OR tab, which 
   const places: Record<string, string> = {
     "app/(tabs)/plan/index.tsx": "MessageFooter", "app/attending/[id].tsx": "MessageFooter", "features/attending/AskAfterLog.tsx": "MotionLeave",
     "features/log/QuickLog.tsx": "MotionLeave", "features/log/StartingTotalsSheet.tsx": "MotionLeave", "features/log/NotMine.tsx": "MotionLeave", "features/case/CasePage.tsx": "MotionLeave",
+    // C3.5: what a result's own menu did, said by the Library.
+    "features/library/StarSaid.tsx": "MessageFooter",
   };
   // Receipt.tsx draws the message QuickLog.tsx places. A receipt drawn over the lists goes with its card.
   const draws = ours.filter((f) => !f.startsWith("components/ui/") && !f.startsWith("features/dev/") && f !== "app/catalogue.tsx" && /<Toast\b/.test(code(f)));

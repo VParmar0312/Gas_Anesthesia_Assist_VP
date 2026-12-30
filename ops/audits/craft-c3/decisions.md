@@ -87,3 +87,12 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   armed as a control starts to leave. All three stay: a bounce on Change ASA changed a saved answer without them.
 - Swap is a veil in the page's colour over the new body, never two bodies. The case page's body is cut, as it holds doses.
 - On the web a section head is named as it is drawn ("0/3 done"); the iPhone keeps "0 of 3 done".
+
+## 30 Dec 2026, C3.5 as built
+
+- Both engines draw one panel and ask one owner (`swipeTurn.ts`) whether a drag may act. The engine only moves the row.
+- A row swiped to the left goes on out and its line is cut; it comes back after 400 ms if its line is still there (a refused save).
+- S-835: the pushed case page on an iPhone has no action to the right.
+- The system's menu stands on the Library's results alone, with Save or Remove favorite, no preview and no zoom. It goes when Gas is
+  hidden or locked. `NATIVE_PREVIEW_LINK` is true only if the simulator run shows that; else it goes back to false.
+- S-893, found by the reviewer and older than the unit: opening a line's editor now arms the bounce guard.

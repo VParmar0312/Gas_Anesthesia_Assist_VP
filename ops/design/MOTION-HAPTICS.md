@@ -76,6 +76,19 @@ exception is the year's picture (`features/log/YearInGas.tsx`): an image that as
 | A case in Wrap up folds to its row, or opens again | What is under it takes its place at once; the new look rises 8 pt | 160 ms, `enter` | at once | `MotionAdvance leaves={false}` in `features/log/WrapUpRow.tsx` |
 | v1.0.0 crisis card press (D-12, kept) | Scale 1 → 0.96 → 1 | 60 ms in, 100 ms out | none | `app/appstore/crisis/index.tsx` |
 | Sliders (weight, age) | The thumb follows the finger | live | live (it is the input) | `components/ui/AdaptiveSlider.tsx` |
+| A swiped row | The row follows the finger. Let go past 72 pt to the left it goes on out and its line is cut; to the right, or short of 72 pt, it returns | out 120 ms, `exit`; back 160 ms, `move` (legacy), or the `move` spring, `toss` when let go fast (reanimated) | it follows the finger and is back at once | `components/flow/SwipeRow.tsx`, `components/motion/engine.reanimated.tsx` |
+
+Swiped rows:
+
+- Behind the row stand the action's glyph and word. From AX1 the glyph stands alone, larger, so that the sign is whole in the
+  72 pt after which the panel turns solid.
+- A drag acts once, when the finger is let go past the threshold on the row it took. A second finger, the system taking the
+  touch, the swipe being turned off, the row leaving, or Gas going to the back puts the row at its place and does nothing
+  (`components/flow/swipeTurn.ts`).
+- The bounce guard counts from where and when the finger was let go. In a browser the page keeps its up and down scroll: a new
+  gesture on gesture-handler says `touchAction` in its own config.
+- On an iPhone the pushed case page has no action to the right, where the system goes back. Edit is there by a hold, by Edit
+  list and as a VoiceOver action.
 
 Rules for new work:
 
@@ -110,13 +123,13 @@ Crisis pages play none.
 | `caseUndone` | Warning notification | Undo of a save | The receipt goes |
 | `filingMismatch` | Warning notification | The read-back does not agree | The read-back notice |
 | `saveFailed` | Error notification | A save, an undo or an action failed (Y-07a) | The error at the action, or Today's storage notice |
-| `templateSaved`, `draftSaved` | Light impact | A template, a draft, a favorite, a line added to a case | Its message, or the star |
+| `templateSaved`, `draftSaved` | Light impact | A template, a draft, a favorite, a line added to a case | Its message, or the star; from a result's menu, "Saved to Favorites" or "Removed from Favorites" on the Library page |
 | `sectionComplete` | Light impact | The last line of a checklist section | The full rail, and the fold |
 | `caseBuilt` | Light impact | Capture made a case | The case page |
 | `backupMade` | Light impact | A backup file was handed over; never for a share sheet that was closed | "Backup exported …" |
 | `answerChosen` | Selection tick | An answer in the log sheet or Wrap up | The answer leaves the sheet |
 | `stepChanged` | Selection tick | Each step of the glove stepper that changes the value | The value |
-| `swipeArmed` | Selection tick | The swipe passed the point where letting go acts. Not played yet: C3.5 | The row's panel |
+| `swipeArmed` | Selection tick | The swipe passed the point where letting go acts; once a side in one drag | The row's panel turns solid |
 | `detentCrossed` | Selection tick | A sheet passed one of its heights. Not played yet: C3.6 | The sheet |
 
 Not given a haptic, on purpose: a tick on a checklist line or a crisis step (the check mark changes, and a buzz per step is

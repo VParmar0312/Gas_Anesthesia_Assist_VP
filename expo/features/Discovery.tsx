@@ -2,6 +2,8 @@ import React, { createContext, useContext, useDeferredValue, useEffect, useMemo,
 import { logView } from "../content/onboarding";
 import { useLock, Private } from "./AppLock";
 import { useCaseRouter } from "./case/usePageCase";
+import { StarSaid } from "./library/StarSaid";
+import { showsStar, useRowMenu } from "./library/useRowMenu";
 import { CrisisWay } from "./CrisisWay";
 import { StaticScope } from "../components/ui/StaticScope";
 import { usePagedCount } from "../components/ui/usePagedCount";
@@ -115,6 +117,7 @@ export function EntryRow({
   href,
   hideKind = false,
   lines,
+  holds = false,
 }: {
   entry: Entry;
   onOpen?: () => void;
@@ -132,9 +135,13 @@ export function EntryRow({
    * above the text, no chevron, so the text has the row's whole width. S-731: that holds for every row, cut or not.
    */
   lines?: number;
+  /** C3.5: held down, the row may give its page's star as the system's menu (features/library/useRowMenu.ts). Never a personal row. */
+  holds?: boolean;
 }) {
   const { locked } = useLock();
   const { fontScale } = useWindowDimensions();
+  const { Menu } = useRowMenu();
+  const menu = Menu !== null && holds && !href && showsStar(entryRoute(entry));
   const router = useCaseRouter(),
     t = useTheme(),
     // U2.3 (S-077, D-60): rose only for a crisis protocol; every other row is slate and told apart by its icon.
@@ -155,8 +162,10 @@ export function EntryRow({
         onOpen?.();
         if (href) return router.push(href);
         if (!locked) void recordRecent(entry.id).catch(() => {});
-        router.push(entryRoute(entry));
+        // A row with a menu is a link: the link opens the page after this.
+        if (!menu) router.push(entryRoute(entry));
       }}
+      role={menu ? "button" : undefined}
       scale={!flat}
       highlight={flat ? bleed : undefined}
       // C1.2: the boxed row is a fill and no line in light and dark (the 4 pt tone bar went with the line: the row's icon
@@ -215,6 +224,12 @@ export function EntryRow({
       )}
     </PressableScale>
   );
+  if (menu)
+    return (
+      <Menu id={entry.id} href={entryRoute(entry)}>
+        {row}
+      </Menu>
+    );
   // C3.1: a row that opens a crisis page is static wherever it stands, "Crisis protocols" among the tools too.
   return <CrisisWay to={href ?? entryRoute(entry)}>{row}</CrisisWay>;
 }
@@ -781,6 +796,7 @@ function SearchPage() {
         Content is bundled for offline access. External sources require a
         connection.
       </Txt>
+      <StarSaid />
     </Screen>
   );
 }
@@ -922,6 +938,7 @@ function ResultRow({ entry, query }: { entry: Entry; query: string }) {
       onOpen={() => {
         if (!locked) void recordSearch(query).catch(() => {});
       }}
+      holds
     />
   );
 }

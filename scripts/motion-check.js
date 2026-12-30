@@ -803,7 +803,8 @@ async function main() {
         places.push(Math.round((await row.boundingBox()).x - rest0.x));
       }
       await touch("touchEnd", 156);
-      await page.waitForTimeout(700);
+      // C3.5: a row whose line stays is out for 400 ms and then comes back (components/flow/swipeTurn.ts, RETURN_MS).
+      await page.waitForTimeout(1200);
       const back = Math.round((await row.boundingBox()).x - rest0.x);
       check(`swipe: ${how}: follows the finger, acts once and is back in place`, places.at(-1) < -100 && new Set(places).size > 4 && back === 0 && (await page.getByText("Swipe left: 1").count()) === 1, `${places} then ${back}, ${await row.textContent()}`);
       // Press and Hold: a finger that stays down.

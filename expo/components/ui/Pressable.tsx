@@ -7,6 +7,11 @@ import { spot } from "../../utils/tapGuard";
  * but a keyboard still holds the focus on a leaving Undo, and Return would run it a second time.
  */
 export const Leaving = createContext(false);
+/**
+ * C3.5: true round what a drag has taken from the finger's press (components/motion/engine.reanimated.tsx). React Native ends
+ * the press when its own responder moves on, and iOS when gesture-handler's gesture begins; in a browser nothing does.
+ */
+export const Dragged = createContext(false);
 
 /**
  * S-409 to S-416: React Native's Pressable, and the only one Gas draws: a touch that `spot` refused (utils/tapGuard.ts)

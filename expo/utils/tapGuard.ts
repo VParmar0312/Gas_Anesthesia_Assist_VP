@@ -74,6 +74,13 @@ export function spotGuard(clock: () => number = () => performance.now()) {
     refused: () => refused,
     /** The last tap that counted. */
     last: () => tap,
+    /**
+     * C3.5: the last tap became a drag, and its finger was let go here, now. The second tap of a bounce lands where the finger
+     * was lifted, not where it came down, and a slow drag is more than a second old by then.
+     */
+    lifted(x: number, y: number) {
+      tap = { x, y, at: clock() };
+    },
     /** `by`: the tap that made the change, when it may no longer be the last one. A change a while after it is not its. */
     changed(by: Tap | null = tap) {
       const at = clock();

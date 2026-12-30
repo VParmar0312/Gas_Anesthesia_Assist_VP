@@ -10,6 +10,7 @@ import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { MotionProvider } from "../components/motion";
 import { useOrChrome } from "../components/shell/orChrome";
 import { SystemBar } from "../components/shell/SystemBar";
+import { RowMenu } from "../components/shell/RowMenu";
 import { useSiriImport } from "../features/SiriInbox";
 import { useCaptureNote } from "../features/useCaptureNote";
 import { useFilingReminder } from "../features/FilingReminder";
@@ -138,6 +139,8 @@ function Layout() {
   return (
     // C2.5: the system's own bar items (components/ui/BarSystem.tsx), off for now: NATIVE_BAR_ITEMS, content/native.ts.
     <SystemBar>
+    {/* C3.5: the iPhone's own menu on the Library's results (features/library/useRowMenu.ts). */}
+    <RowMenu>
     {/* C3.1: the engine this build was made with. It draws no view of its own; every crisis page turns it off. */}
     <MotionProvider>
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }} {...bounceGuard}>
@@ -157,6 +160,7 @@ function Layout() {
       </ThemeProvider>
     </GestureHandlerRootView>
     </MotionProvider>
+    </RowMenu>
     </SystemBar>
   );
 }

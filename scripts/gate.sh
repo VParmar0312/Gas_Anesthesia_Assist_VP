@@ -22,6 +22,9 @@
 # bundle holds the motion engine this gate was given, and no other). The flow step ends with scripts/motion-check.js (every
 # named motion moves, ends, and stands still with Reduce Motion). Each step is green only when all it runs exit 0.
 #
+# C3.5 (T-C3.5): so does scripts/swipe-check.js, last in the flow step: the swiped rows of the export's own engine, with
+# motion on and with Reduce Motion side by side (about 50 s).
+#
 # S-858: the test step loads expo/tests/helpers/assertGuard.cjs (as npm test and npm run test:e2e do themselves) before every test process, so a failing assert.ok with
 # no message is printed at once in every file (without it Node can spend minutes at 99% CPU and print nothing).
 set -u
@@ -61,7 +64,7 @@ step typecheck npm run typecheck & step lint npm run lint & step test env NODE_O
 step e2e npm run test:e2e & step web npx expo export --platform web & step ios sh -c 'npx expo export --platform ios --output-dir "$1" && node "$2" "$1"' ios "$L/dist-ios" "$R/scripts/engine-check.js" & wait
 cd "$R" || exit 2
 D=expo/dist
-step journeys node scripts/review-journeys.js $D --port "$P" & step flow sh -c 'node scripts/flow-audit.js "$1" --port "$2"; a=$?; node scripts/motion-check.js "$1" --port 0; b=$?; [ "$a" = 0 ] && [ "$b" = 0 ]' flow $D $((P + 1)) & step a11y node scripts/a11y-audit.js $D --port $((P + 2)) & wait
+step journeys node scripts/review-journeys.js $D --port "$P" & step flow sh -c 'node scripts/flow-audit.js "$1" --port "$2"; a=$?; node scripts/motion-check.js "$1" --port 0; b=$?; node scripts/swipe-check.js "$1"; c=$?; [ "$a" = 0 ] && [ "$b" = 0 ] && [ "$c" = 0 ]' flow $D $((P + 1)) & step a11y node scripts/a11y-audit.js $D --port $((P + 2)) & wait
 step budget sh -c 'node scripts/surface-budget.js "$1"; a=$?; node scripts/unit-wrap-check.js "$1" --port 0; b=$?; [ "$a" = 0 ] && [ "$b" = 0 ]' budget $D & step overnight env TZ=America/New_York node scripts/overnight-audit.js $D --port $((P + 3)) & step datetext node scripts/date-text-check.js $D --port $((P + 4)) & wait
 # A step is green only when the summary holds exactly one line for it and that line says rc=0.
 GREEN=0

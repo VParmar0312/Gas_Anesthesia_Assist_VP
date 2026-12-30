@@ -1,7 +1,7 @@
-import React, { useContext, useEffect, useEffectEvent, useRef, useState, type ComponentProps, type ComponentType, type PropsWithChildren, type ReactNode } from "react";
+import React, { useContext, useEffect, useEffectEvent, useRef, useState, type ComponentType, type PropsWithChildren, type ReactNode } from "react";
 import { Text, View, type PressableProps, type StyleProp, type TextProps, type ViewProps, type ViewStyle } from "react-native";
 import { metrics, space, type MotionCurve, type MotionSpring, type TextRole } from "../../constants/theme";
-import type { SwipeRow } from "../flow/SwipeRow";
+import type { SwipeRowProps } from "../flow/SwipeRow";
 import { Leaving, Pressable } from "./Pressable";
 import { highlightGround, PressableScale } from "./PressableScale";
 import { useMotionEngine } from "./StaticScope";
@@ -45,7 +45,7 @@ export type MoverProps = PropsWithChildren<
 >;
 export type InkProps = TextProps & { color: string };
 export type FoldProps = PropsWithChildren<{ style?: StyleProp<ViewStyle>; testID?: string }>;
-export type SwipeProps = ComponentProps<typeof SwipeRow>;
+export type SwipeProps = SwipeRowProps;
 /** What an engine file exports (components/motion/engine.tsx, engine.reanimated.tsx). */
 export type MotionEngine = {
   /** The engine's own name. The app cannot read GAS_MOTION_ENGINE: this, in the file Metro picked, is the one true source. */

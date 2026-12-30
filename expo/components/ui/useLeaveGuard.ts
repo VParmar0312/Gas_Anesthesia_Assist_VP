@@ -27,3 +27,6 @@ export function useLeaveGuard(): () => void {
     pressed.current = spot.last();
   }, []);
 }
+
+/** C3.5: whether this is drawn inside something on its way out, for a control that is no press (a swiped row). */
+export const useIsLeaving = (): boolean => useContext(Leaving);

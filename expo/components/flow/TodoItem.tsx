@@ -1,5 +1,5 @@
 import React, { PropsWithChildren, useState } from "react";
-import { Text, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { Text, View, useWindowDimensions, type AccessibilityActionEvent, type ViewStyle } from "react-native";
 import { PressableScale } from "../ui/PressableScale";
 import { Appear, MotionTick, useGlove, useTheme } from "../ui";
 import { Icon } from "../ui/Icon";
@@ -40,7 +40,7 @@ export function TodoItem({
   onToggle?: () => void;
   onAccept?: () => void;
   onDismiss?: () => void;
-  /** S-052: hold to edit. Always also reachable by a tap (the section's Edit list), B-10. */
+  /** S-052: hold to edit. Always also reachable by a tap (the section's Edit list), B-10; VoiceOver has it as an action (S-835). */
   onLongPress?: () => void;
   tools?: React.ReactNode;
   /**
@@ -72,6 +72,13 @@ export function TodoItem({
   const middle = top + half;
   const markTop = stacked ? 0 : middle - MARK / 2;
   const buttonTop = stacked ? 0 : middle - min / 2;
+  // S-835: an iPhone's case page has no swipe to Edit, so the line says itself that it can be edited.
+  const edit = onLongPress && {
+    accessibilityActions: [{ name: "edit", label: "Edit" }],
+    onAccessibilityAction: (e: AccessibilityActionEvent) => {
+      if (e.nativeEvent.actionName === "edit") onLongPress();
+    },
+  };
   const body = (
     <View style={{ ...(stacked ? { alignSelf: "stretch" } : rowFill), gap: 4, paddingTop: top, paddingBottom: 8 }}>
       {rich ? (
@@ -105,6 +112,7 @@ export function TodoItem({
               onLongPress={onLongPress}
               delayLongPress={onLongPress ? 500 : undefined}
               accessibilityHint={onLongPress ? "Hold to edit" : undefined}
+              {...edit}
               style={{ ...line}}
             >
               <MotionTick
@@ -128,6 +136,7 @@ export function TodoItem({
             <View
               accessible
               accessibilityLabel={spoken}
+              {...edit}
               style={line}
             >
               {kind === "know" ? (

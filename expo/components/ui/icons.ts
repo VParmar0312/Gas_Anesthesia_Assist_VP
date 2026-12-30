@@ -61,3 +61,7 @@ export { default as Circle } from "lucide-react-native/dist/esm/icons/circle";
 export { default as FileText } from "lucide-react-native/dist/esm/icons/file-text";
 export { default as SquareActivity } from "lucide-react-native/dist/esm/icons/square-activity";
 export { default as Sun } from "lucide-react-native/dist/esm/icons/sun";
+// C3.5: the web's glyphs for the three actions of a swiped row.
+export { default as Pencil } from "lucide-react-native/dist/esm/icons/pencil";
+export { default as Repeat } from "lucide-react-native/dist/esm/icons/repeat";
+export { default as Trash } from "lucide-react-native/dist/esm/icons/trash";

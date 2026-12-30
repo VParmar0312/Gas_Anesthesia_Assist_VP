@@ -1,5 +1,5 @@
-import React, { useLayoutEffect, useRef, type ComponentProps } from "react";
-import { Text, View, type ViewStyle } from "react-native";
+import React, { useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from "react";
+import { View, type ViewStyle } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   createAnimatedComponent,
@@ -14,10 +14,11 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { metrics, motionCurves, motionSprings, type MotionCurve, typeScale } from "../../constants/theme";
+import { metrics, motionCurves, motionSprings, type MotionCurve } from "../../constants/theme";
 import { SWIPE_THRESHOLD } from "../flow/model";
-import { swipeTone } from "../flow/SwipeRow";
-import { Pressable } from "../ui/Pressable";
+import { SwipePanel, useSwipeRow } from "../flow/SwipeRow";
+import { RETURN_MS, type SwipeSide } from "../flow/swipeTurn";
+import { Dragged, Pressable } from "../ui/Pressable";
 import { useTheme } from "../ui/theme";
 import type { FoldProps, InkProps, MotionBy, MotionDraw, MotionEngine, MoverProps, SwipeProps } from "../ui/Motion";
 import { useReducedMotion } from "../ui/useReducedMotion";
@@ -135,60 +136,151 @@ const TAKE = 12;
 const LEAVE_TO_SCROLL = 10;
 /** Points a second: a row let go faster than this springs back with the finger's speed (toss). */
 const TOSS = 300;
-function Swipe({ left, right, enabled = true, radius, children }: SwipeProps) {
+/** Made here, as the UI thread cannot make it. */
+const OUT = curve("exit");
+const { exitMs } = metrics.motion;
+/** components/flow/model.ts swipeResult on the UI thread, which cannot call it; tests/swipe-c35.test.ts compares the two. */
+export function sideAt(dx: number, can: { left: boolean; right: boolean }): SwipeSide | null {
+  "worklet";
+  if (dx >= SWIPE_THRESHOLD && can.right) return "right";
+  if (dx <= -SWIPE_THRESHOLD && can.left) return "left";
+  return null;
+}
+/**
+ * The row on gesture-handler's pan (components/flow/SwipeRow.tsx holds the panel and useSwipeRow the rules). It moves on the UI
+ * thread; whether an action runs is asked of `turn` on React's, which may have stopped the drag since. One tree whether the row
+ * can be swiped or not (S-115), and the gesture is never turned off while a finger is on it: `open` and `live` refuse instead,
+ * and its own `enabled` follows once the finger is gone.
+ */
+function Swipe({ children, ...props }: SwipeProps) {
+  const { left, right, radius } = props;
   const t = useTheme();
   const reduced = useReducedMotion();
+  const { turn, on, letGo } = useSwipeRow(props);
   const x = useSharedValue(0);
-  const can = { left: !!left, right: !!right };
-  const act = (side: "left" | "right") => (side === "right" ? right : left)?.onAction();
-  const pan = usePanGesture({
-    enabled: enabled && (can.left || can.right),
-    activeOffsetX: [can.left ? -TAKE : -10_000, can.right ? TAKE : 10_000],
-    failOffsetY: [-LEAVE_TO_SCROLL, LEAVE_TO_SCROLL],
-    onUpdate: (e) => {
+  /** A drag may begin on the UI thread; the one there still counts; what the panel was last told; the row's own width. */
+  const open = useSharedValue(on);
+  const live = useSharedValue(false);
+  const told = useSharedValue("");
+  const width = useSharedValue(0);
+  const out = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [held, setHeld] = useState(false);
+  const canLeft = !!left;
+  const canRight = !!right;
+  const listens = on || held;
+
+  const pan = useMemo(() => {
+    const can = { left: canLeft, right: canRight };
+    const atRest = () => turn.rest();
+    /** At once, with no motion. From React's thread. */
+    const rest = () => {
+      clearTimeout(out.current);
+      live.set(false);
+      x.set(0);
+      turn.rest();
+    };
+    const back = (velocity: number) => {
       "worklet";
-      const dx = e.translationX;
-      x.set(dx > 0 ? (can.right ? dx : 0) : can.left ? dx : 0);
-    },
-    onDeactivate: (e) => {
+      if (reduced) {
+        x.set(0);
+        scheduleOnRN(atRest);
+        return;
+      }
+      const spring = Math.abs(velocity) > TOSS ? motionSprings.toss : motionSprings.move;
+      x.set(
+        withSpring(0, { ...spring, velocity, reduceMotion: NEVER }, (finished) => {
+          "worklet";
+          if (finished) scheduleOnRN(atRest);
+        }),
+      );
+    };
+    const begun = () => {
+      clearTimeout(out.current);
+      setHeld(true);
+      turn.begin(rest);
+    };
+    const show = (side: SwipeSide | null, armed: boolean) => turn.show(side, armed);
+    const cancel = () => turn.cancel();
+    const act = (side: SwipeSide, atX: number, atY: number) => {
+      letGo(side, atX, atY);
+      if (!turn.act(side)) return rest();
+      // Its line is about to go, so the row went on out. Its line still there: it comes back.
+      if (side === "left" && !reduced) out.current = setTimeout(() => back(0), RETURN_MS);
+    };
+    const drop = (velocity: number) => {
       "worklet";
-      const spring = Math.abs(e.velocityX) > TOSS ? motionSprings.toss : motionSprings.move;
-      x.set(reduced ? 0 : withSpring(0, { ...spring, velocity: e.velocityX, reduceMotion: NEVER }));
-      if (e.canceled) return;
-      const side = e.translationX >= SWIPE_THRESHOLD && can.right ? "right" : e.translationX <= -SWIPE_THRESHOLD && can.left ? "left" : null;
-      if (side) scheduleOnRN(act, side);
-    },
-  });
+      live.set(false);
+      scheduleOnRN(cancel);
+      back(velocity);
+    };
+    const over = () => setHeld(false);
+    return {
+      rest,
+      gesture: {
+        enabled: listens,
+        // The web: the browser keeps the up and down scroll. Said here, as the detector's own is lost with each new config.
+        touchAction: "pan-y" as const,
+        activeOffsetX: [canLeft ? -TAKE : -10_000, canRight ? TAKE : 10_000] as [number, number],
+        failOffsetY: [-LEAVE_TO_SCROLL, LEAVE_TO_SCROLL] as [number, number],
+        onActivate: (e: { numberOfPointers: number }) => {
+          "worklet";
+          if (!open.get() || e.numberOfPointers > 1) return;
+          live.set(true);
+          told.set("");
+          scheduleOnRN(begun);
+        },
+        // A second finger: this drag is over, wherever the first one goes.
+        onTouchesDown: (e: { numberOfTouches: number }) => {
+          "worklet";
+          if (live.get() && e.numberOfTouches > 1) drop(0);
+        },
+        onUpdate: (e: { translationX: number; numberOfPointers: number }) => {
+          "worklet";
+          if (!live.get()) return;
+          if (e.numberOfPointers > 1) return drop(0);
+          const side = e.translationX > 0 ? "right" : "left";
+          const dx = can[side] ? e.translationX : 0;
+          x.set(dx);
+          const armed = sideAt(dx, can) !== null;
+          const say = dx ? `${side} ${armed}` : "";
+          if (say === told.get()) return;
+          told.set(say);
+          scheduleOnRN(show, dx ? side : null, armed);
+        },
+        onDeactivate: (e: { translationX: number; velocityX: number; absoluteX: number; absoluteY: number; canceled: boolean }) => {
+          "worklet";
+          if (!live.get()) return;
+          const side = e.canceled ? null : sideAt(e.translationX, can);
+          if (!side) return drop(e.velocityX);
+          live.set(false);
+          if (side === "left" && !reduced) x.set(withTiming(-width.get(), { duration: exitMs, easing: OUT, reduceMotion: NEVER }));
+          else back(e.velocityX);
+          scheduleOnRN(act, side, e.absoluteX, e.absoluteY);
+        },
+        onFinalize: () => {
+          "worklet";
+          scheduleOnRN(over);
+        },
+      },
+    };
+  }, [canLeft, canRight, listens, reduced, turn, letGo, x, open, live, told, width]);
+
+  useLayoutEffect(() => {
+    open.set(on);
+    if (!on) pan.rest();
+    // `rest` is the same for every config.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, open]);
+  useLayoutEffect(() => () => clearTimeout(out.current), []);
+  const gesture = usePanGesture(pan.gesture);
   const row = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
-  const fromLeft = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, x.get()) / SWIPE_THRESHOLD) }));
-  const fromRight = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, -x.get()) / SWIPE_THRESHOLD) }));
-  if (!enabled || (!left && !right)) return <>{children}</>;
-  const panel = (side: "left" | "right") => {
-    const action = side === "right" ? right : left;
-    if (!action) return null;
-    const tone = t.tones[swipeTone(action, side)];
-    return (
-      <Animated.View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        pointerEvents="none"
-        style={[
-          { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, justifyContent: "center", paddingHorizontal: 16 },
-          { alignItems: side === "right" ? "flex-start" : "flex-end", backgroundColor: tone.fill, borderRadius: radius ?? 12 },
-          side === "right" ? fromLeft : fromRight,
-        ]}
-      >
-        <Text style={{ color: tone.ink, fontWeight: "600", fontSize: typeScale.callout.size }}>{action.label}</Text>
-      </Animated.View>
-    );
-  };
   return (
-    <View>
-      {panel("right")}
-      {panel("left")}
-      {/* On the web the browser keeps the up and down scroll. */}
-      <GestureDetector gesture={pan} touchAction="pan-y">
-        <Animated.View style={[{ backgroundColor: t.surface, borderRadius: radius }, row]}>{children}</Animated.View>
+    <View onLayout={(e) => width.set(e.nativeEvent.layout.width)}>
+      <SwipePanel turn={turn} left={left} right={right} radius={radius} />
+      <GestureDetector gesture={gesture}>
+        <Animated.View style={[{ backgroundColor: on ? t.surface : undefined, borderRadius: radius }, row]}>
+          <Dragged.Provider value={held}>{children}</Dragged.Provider>
+        </Animated.View>
       </GestureDetector>
     </View>
   );

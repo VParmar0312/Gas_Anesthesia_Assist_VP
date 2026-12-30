@@ -82,7 +82,16 @@ export function MotionCatalogue() {
       <MotionAppear shown={on} onGlass testID="motion-appear-glass">
         <Txt>Appear on glass</Txt>
       </MotionAppear>
-      <MotionLeave testID="motion-leave">{on ? <Txt>Leave, for what its owner stops giving</Txt> : null}</MotionLeave>
+      {/* C3.5: a row on its way out takes no swipe (scripts/swipe-check.js). */}
+      <MotionLeave testID="motion-leave">
+        {on ? (
+          <MotionSwipe left={{ label: "Away", onAction: () => setSwiped(swiped + 1) }}>
+            <View style={target}>
+              <Txt>Leave, for what its owner stops giving</Txt>
+            </View>
+          </MotionSwipe>
+        ) : null}
+      </MotionLeave>
       <PressableScale accessibilityRole="button" onPress={noop} testID="motion-press" style={target}>
         <Txt>Press</Txt>
       </PressableScale>

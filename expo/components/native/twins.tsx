@@ -81,10 +81,10 @@ export type PreviewLinkProps = {
    */
   privateRow: boolean;
 };
-/** A plain link: a tap opens the page; there is no peek and no long-press menu. */
+/** A plain link: a tap opens the page, over the one it is on; there is no peek and no long-press menu. */
 export function PreviewLinkTwin({ href, children }: PreviewLinkProps) {
   return (
-    <Link href={href} asChild>
+    <Link href={href} push asChild>
       {children}
     </Link>
   );

@@ -1,8 +1,8 @@
-import React, { useState, type ReactNode } from "react";
+import React, { useContext, useState, type ReactNode } from "react";
 import { type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 import { metrics, orDim } from "../../constants/theme";
 import type { MoverProps } from "./Motion";
-import { Pressable } from "./Pressable";
+import { Dragged, Pressable } from "./Pressable";
 import { useMotionEngine } from "./StaticScope";
 import { usePaletteIfAny } from "./theme";
 import { useLeaveGuard } from "./useLeaveGuard";
@@ -60,8 +60,9 @@ export function PressableScale({ style, scale = false, highlight = false, busy, 
   const t = usePaletteIfAny();
   const mayLeave = useLeaveGuard();
   const [finger, setFinger] = useState(false);
-  // Disabled under the finger, it is let go.
-  const down = finger && !rest.disabled;
+  // Disabled under the finger, or taken by a drag, it is let go.
+  const dragged = useContext(Dragged);
+  const down = finger && !rest.disabled && !dragged;
   // The highlight is mounted by the first press, so a list at rest holds nothing for it.
   const [seen, setSeen] = useState(false);
   const up = restOpacity ?? ((busy ?? rest.disabled) ? DISABLED_OPACITY : 1);

@@ -10,7 +10,7 @@
  * Motion), and plays the sectionComplete haptic; a case Capture just built assembles its sections once.
  */
 import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { Platform, View, useWindowDimensions } from "react-native";
 import { PressableScale } from "../components/ui/PressableScale";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Row, Txt, useGlove, useTheme } from "../components/ui";
@@ -146,6 +146,9 @@ export function CaseSections({
   place?: "page" | "or";
 }) {
   const large = place === "or";
+  // S-835: on an iPhone a drag to the right on a pushed page is the system's own way back, and it takes the touch from the
+  // line: there Edit is by hold, by the section's Edit list and as VoiceOver's action.
+  const swipesBack = place === "page" && Platform.OS === "ios";
   const glove = useGlove();
   const save = useKept(write);
   const router = useCaseRouter();
@@ -275,6 +278,7 @@ export function CaseSections({
   const { data: pairs } = useStore(acgmeSpellingStore);
   const staff = [c.draft.attending].filter((x) => x.trim());
   const startEdit = (k: number) => {
+    spot.changed(); // S-893: the line and its box stay under the finger
     setEditor({ at: k, list: c.checklist, text: c.checklist[k]?.text ?? "" });
     setSaid("");
   };
@@ -500,7 +504,7 @@ export function CaseSections({
                   ) : null}
                   <SwipeRow
                     enabled={it.provenance !== "suggested" && editing !== it.k}
-                    right={{ label: "Edit", onAction: () => startEdit(it.k) }}
+                    right={swipesBack ? undefined : { label: "Edit", onAction: () => startEdit(it.k) }}
                     left={{ label: "Delete", onAction: () => remove(it.k) }}
                   >
                     <TodoItem
