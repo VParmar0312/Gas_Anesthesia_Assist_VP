@@ -126,3 +126,18 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - "Case done" and "Log case" stand at one place. Where nothing is asked, a second tap 600 ms or more after the first logged the case while the
   sheet was still arriving. Log case takes no press for 800 ms from when the modal starts to slide up (`Rising`); at once with Reduce Motion, after the footer's own 500 ms.
 - Close and Keep editing stand at one place too: the second tap of a double one no longer closes the discard question.
+
+## 30 Dec 2026, C3.6b as built
+
+- Starting totals is the route `/starting-totals` on the iPhone, a form sheet at detent [1]; drawn on the web and Android from the same form.
+- The pattern: `content/sheetHold.ts` (memory only, half an hour of the same day, emptied by `forgetSheets()` at an erase) and
+  `features/useSheetRoute.ts`. The sheet is open while there is a draft and its page is mounted; nobody keeps an "open" of their own. The page
+  goes by itself once the draft is gone. Close, then push: `hold.done(said, href)`; the page under it pushes once it has focus,
+  within 5 s or not at all.
+- To convert a sheet: a one-line route file; its Stack.Screen in OWN_PAGE_SHEETS, `name` before `key`; its name in PRIVATE; the named lists of
+  `app-lock.test.ts` and `splash-launch.test.ts`. A new route needs `CI=1 npx expo customize tsconfig.json` in a checkout that has
+  generated route types, or the type check there fails.
+- Fields in a list are rows of 64 pt (`inline` on Field), stacked from the accessibility sizes.
+- A box of several lines grows with its words on the web too, as on the iPhone: on /capture a long note pushes Build case down.
+- A draft older than half an hour is refused at the next open but stays in memory until then, as Start a case's does. Accepted.
+- Discard takes a press as soon as it is drawn (C3.6a, simulators): it stands 150 pt or more from Close, so that is no bounce. Accepted.

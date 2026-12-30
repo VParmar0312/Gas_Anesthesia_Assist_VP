@@ -160,10 +160,14 @@ export function LogConfirmCard<F extends string = string>({
           const field = onEdit ? row.field : undefined;
           // S-177 fix: a row with its own action is not one element, so its button stays its own control.
           const stack = !!(row.fault || row.action);
+          // S-888 (63): the mark stands beside a value that fits on one line there, and else under it: on the smallest iPhone a
+          // name broke inside the word to make room.
+          const beside = !!row.suggested && !stack && !large;
+          const mark = <>{row.suggested ? <ProvenanceTag from="suggested" /> : null}</>;
           const value = (
             <Text
               style={{
-                ...(stack || large ? null : rowFill),
+                ...(stack || large ? null : beside ? { flexShrink: 1 } : rowFill),
                 color: row.missing ? r.caution.ink : t.text,
                 fontSize: typeScale.callout.size,
                 lineHeight: typeScale.callout.line,
@@ -198,10 +202,15 @@ export function LogConfirmCard<F extends string = string>({
                   </View>
                 ) : null}
               </View>
+            ) : beside ? (
+              <View style={{ ...rowFill, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 12, rowGap: 4 }}>
+                {value}
+                {mark}
+              </View>
             ) : (
               value
             )}
-            {row.suggested ? <ProvenanceTag from="suggested" /> : null}
+            {beside ? null : mark}
             </>
           );
           const body = (

@@ -119,6 +119,11 @@ The bar, the footer and the discard question appear and go with no motion and no
 first line, and Keep editing puts the form back where it was, both in the same frame. Every sheet's body takes no press for
 BOUNCE_MS (500 ms) on opening, except Start a case. Close, Cancel and Crisis never wait.
 
+Starting totals (T-C3.6b) is the system's own sheet on the iPhone, at full height: iOS slides it, and Gas adds no motion and no
+haptic. On the web and Android it is drawn, with the slide every drawn sheet has. A row that takes the focus changes its title to 600
+and its box's edge to the accent at once, and no row changes height. After Clear the sheet goes first; "ACGME totals cleared." then
+stands on Progress.
+
 ## 3. Haptics
 
 One service decides (`services/haptics.ts`), one pure table maps events to patterns (`utils/hapticRules.ts`; the whole table is

@@ -84,7 +84,7 @@ function onPhone(t: TestContext, data: Data, frame: Frame, file: string, part: s
   const s = screen(file, data, {
     ...common(options.reduced, bottom), "react-native": p.native, ...REAL,
     "services/useServiceDay": { useLocalDay: () => TODAY },
-    "expo-router": { useRouter: () => ({ canGoBack: () => true, push: () => {} }), usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions: () => {} }), useFocusEffect: () => {}, useLocalSearchParams: () => ({}) },
+    "expo-router": { useRouter: () => ({ canGoBack: () => true, push: () => {} }), usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions: () => {} }), useFocusEffect: () => {}, useIsFocused: () => true, useLocalSearchParams: () => ({}) },
     "expo-router/react-navigation": { HeaderHeightContext: { value: BAR } },
     ...modules,
   }, lay);
@@ -256,7 +256,7 @@ for (const pro of [false, true])
   });
 
 test("S-611: starting totals: every number, and Next brings the one after it", async (t) => {
-  const p = onPhone(t, await stores(t), DRAWER, "features/log/StartingTotalsSheet.tsx", "StartingTotalsEntry", {}, {});
+  const p = onPhone(t, await stores(t), DRAWER, "features/log/StartingTotalsSheet.tsx", "StartingTotalsEntry", {}, { "content/shell": { nativeSheetOn: () => false } });
   press(p.tree(), "Start from your ACGME totals");
   p.draw();
   const [day, ...numbers] = p.labels();

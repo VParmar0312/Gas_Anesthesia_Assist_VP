@@ -7,6 +7,7 @@
  * here: hold the draft (content/captureHold.ts), let the route go, then router.dismissTo the page. A root-level opener
  * goes through openFromRoot, which uses that way out when it is registered and a plain push otherwise. S-231: the way
  * out stays registered until the sheet closes (its cleanup), because a link to /capture itself keeps the sheet up.
+ * T-C3.6b: every sheet that is a page of its own does the same, by CaseEditorSheet (Starting totals is the second).
  * On the web, on Android and with the native sheet off nothing registers, so every open stays a plain push.
  *
  * Kept import-free, like captureHold.ts: a slot in memory only.

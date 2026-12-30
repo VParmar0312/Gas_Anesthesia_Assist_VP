@@ -35,7 +35,8 @@ async function open(t: TestContext, now: Date, disk = new Disk()) {
   await Promise.all(data.allStores.map(({ store }) => store.load()));
   const log = screen(LOG, data);
   const view = progressScreen(data);
-  const sheet = screen(SHEET, data);
+  // T-C3.6b: drawn over Progress, as on the web and Android; the iPhone's own page is in sheet-route-c36b.test.ts.
+  const sheet = screen(SHEET, data, { "content/shell": { nativeSheetOn: () => false } });
   const progress = () => {
     log.draw().find((n) => n.type === "Segmented")!.props.onChange("progress");
     assert.equal(log.draw().filter((n) => n.type === "ProgressView").length, 1);

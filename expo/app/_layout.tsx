@@ -68,12 +68,26 @@ const SHEET_SCREENS = nativeSheetOn(Platform.OS, NATIVE_SHEET) ? (
   />
 ) : null;
 /**
+ * T-C3.6b (Y-11b): every other sheet that is a page of its own, each written out, so that the guard's test sees it
+ * (tests/app-lock.test.ts). At full height, so Close and Crisis never move and the keyboard leaves room. Its page draws itself on
+ * CaseEditorSheet with `nativeSheet`, and holds what is typed in content/sheetHold.ts.
+ */
+const OWN_PAGE_SHEETS = nativeSheetOn(Platform.OS, NATIVE_SHEET)
+  ? [
+      <Stack.Screen
+        name="starting-totals"
+        key="starting-totals"
+        options={{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: [1] }}
+      />,
+    ]
+  : null;
+/**
  * C2.6: the tabs come without a push while the root stack holds one page: they take the place of "/" as the splash fades,
  * and Today slid in under it. Over an open page they come as any page does. Both lists are made once, for MotionStack's
  * memo, and name the same screens in the same order: the router reads another order as a change of routes.
  */
 const rootScreens = (tabs?: { animation: "none" }) =>
-  React.Children.toArray([SHEET_SCREENS, <Stack.Screen key="tabs" name="(tabs)" options={tabs} />]);
+  React.Children.toArray([SHEET_SCREENS, OWN_PAGE_SHEETS, <Stack.Screen key="tabs" name="(tabs)" options={tabs} />]);
 const FIRST_PAGE = rootScreens({ animation: "none" });
 const OVER_A_PAGE = rootScreens();
 /** The state is read here, not with navigation.getState() in a screen's options, which gives the one before the change. */

@@ -209,6 +209,61 @@ async function interaction(browser) {
   await page.close();
 }
 
+/**
+ * T-C3.6b: Starting totals as a browser draws it: with an iPhone's number pad up (260 pt on the SE, 336 on a Pro) three rows
+ * and Save are whole, a row keeps its height as it takes the focus, and what is typed is inside its box. Its address, which is
+ * the iPhone's own page, leads to Log.
+ */
+async function totalsSheet(browser) {
+  const { page, errors, go, tap, text } = await offlinePage(browser);
+  const dialog = page.getByRole("dialog");
+  const said = [];
+  for (const [width, height, pad] of [[375, 667, 260], [402, 874, 336]]) {
+    await page.setViewportSize({ width, height });
+    await go("/log");
+    await page.getByRole("tab", { name: "Progress", exact: true }).click();
+    await tap("Start from your ACGME totals");
+    await dialog.waitFor();
+    const boxes = dialog.getByRole("textbox");
+    assert.equal(await boxes.count(), 16);
+    const day = await boxes.first().evaluate((el) => [el.scrollWidth, el.clientWidth]);
+    assert.ok(day[0] <= day[1], `T-C3.6b at ${width}: the day is cut off in its box (${day})`);
+    const tall = () => boxes.evaluateAll((all) => all.map((el) => el.parentElement.offsetHeight));
+    const rest = await tall();
+    await page.setViewportSize({ width, height: height - pad });
+    await page.waitForTimeout(400);
+    let least = 16;
+    for (let i = 0; i < 16; i++) {
+      await boxes.nth(i).focus();
+      await page.waitForTimeout(60);
+      assert.deepEqual(await tall(), rest, `T-C3.6b at ${width}: the rows move as number ${i} takes the focus`);
+      const save = await dialog.getByRole("button", { name: "Save totals", exact: true }).boundingBox();
+      assert.ok(save.y + save.height <= height - pad, `T-C3.6b at ${width}: Save totals is whole over the number pad`);
+      // From the last field on, the end of the sheet is under it: the rows over it count too.
+      const whole = await dialog.evaluate((el) => {
+        const area = [...el.querySelectorAll("*")].filter((x) => /auto|scroll/.test(getComputedStyle(x).overflowY) && x.clientHeight).sort((a, b) => b.offsetHeight - a.offsetHeight)[0].getBoundingClientRect();
+        return [...el.querySelectorAll("input")].filter((x) => {
+          const r = x.getBoundingClientRect();
+          return r.top >= area.top - 0.5 && r.bottom <= area.bottom + 0.5;
+        }).length;
+      });
+      if (i > 1) least = Math.min(least, whole);
+    }
+    assert.ok(least >= 3, `T-C3.6b at ${width}: ${least} rows are whole over the number pad`);
+    said.push(`${width}: ${least} rows or more, ${rest.at(-1)} pt each`);
+    await page.setViewportSize({ width, height });
+    await tap("Cancel");
+    await dialog.waitFor({ state: "hidden" });
+  }
+  await go("/starting-totals");
+  await page.waitForURL(/\/log$/);
+  await text("Labor epidural").waitFor();
+  assert.equal(await dialog.count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+  return said.join("; ");
+}
+
 /** T-C3.6a, the log sheet of a synthetic case: S-887 (what must be seen is seen before Log case) and S-892 (typed words). */
 async function logSheet(browser) {
   const ID = "case-demo-lap-chole";
@@ -266,6 +321,14 @@ async function logSheet(browser) {
     const [a, b] = [await row.boundingBox(), await log.boundingBox()];
     assert.ok(a.y + a.height <= b.y + 0.5, `S-887 at ${size.width}: Log case (from ${b.y}) stands over the suggested attending (to ${a.y + a.height})`);
     assert.equal(b.y + b.height <= size.height, pinned, `S-887 at ${size.width}: Log case ${pinned ? "is" : "is not"} in the first view`);
+    // S-888 (63): the name is whole words on one line; where the mark leaves it no room, the mark stands under it.
+    const name = await row.evaluate((el) => {
+      const words = [...el.querySelectorAll("*")].find((x) => !x.children.length && /^Attending ./.test(x.textContent));
+      const range = document.createRange();
+      range.selectNodeContents(words);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    });
+    assert.equal(name, 1, `S-888 (63) at ${size.width}: the suggested attending is broken over ${name} lines`);
     at.push(`${size.width}: the attending to ${Math.round(a.y + a.height)}, Log case from ${Math.round(b.y)}`);
     // Out of sight, it is said to be there, on top of all; a press goes to it, and a second press there logs nothing.
     assert.equal(await cue.count(), pinned ? 0 : 1, `S-887 at ${size.width}: "Log case is below" only while it is`);
@@ -382,6 +445,17 @@ async function logSheet(browser) {
   await again();
   await dialog.waitFor();
   if (await field.count()) assert.equal(await field.inputValue(), "", "S-892: discarded");
+  // S-888 (66): the message box of Your plan as a text is as tall as its words, and grows with them.
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await button(/^Plan and notes/).click();
+  await button(/^Message to/).click();
+  const message = dialog.getByRole("textbox", { name: "Message", exact: true });
+  const [short, long] = [await message.evaluate((el) => el.clientHeight), "Synthetic line of the message.\n".repeat(12)];
+  await message.fill(long);
+  const box = await message.evaluate((el) => [el.scrollHeight, el.clientHeight]);
+  assert.ok(box[0] <= box[1] && box[1] > short, `S-888 (66): the message is ${box[0]} tall in a box of ${box[1]} (was ${short})`);
+  at.push(`the message box ${short}, with twelve lines more ${box[1]}`);
   assert.deepEqual(errors, []);
   await page.close();
   return at.join("; ");
@@ -500,6 +574,7 @@ async function shortcuts(browser) {
       "Editors: accessible dialogs, height, typing, keyboard escape, rotation, discard, date, Crisis return and catalogue",
     );
     console.log(`Log sheet (S-887, S-892): ${await logSheet(browser)}; typed words asked about, kept over Crisis, dropped by Discard`);
+    console.log(`Starting totals (T-C3.6b): ${await totalsSheet(browser)}; its address leads to Log`);
     await shortcuts(browser);
     console.log(
       "Today and Log: repeated template, repeat last and plain tab return in a single session",

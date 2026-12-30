@@ -91,6 +91,7 @@ test("the resident's own record is covered; crisis, tools, calculators and the l
     ["paste-plan"],
     ["case-plan"],
     ["account"],
+    ["starting-totals"],
     ["dev", "seed"],
   ])
     assert.equal(isPrivateRoute(s), true, s.join("/"));
@@ -235,6 +236,9 @@ function sheetGuardProblems(files: Map<string, string>): string[] {
         return `${file} renders neither GuardedSheet nor CaseEditorSheet`;
       if (editors.some((tag) => !/\bnativeSheet=/.test(tag)))
         return `${file}: every CaseEditorSheet on a native sheet needs nativeSheet=`;
+      // T-C3.6b: the page of a route that is a native sheet says so by the phone, never "no" for good.
+      if (editors.some((tag) => /\bnativeSheet=\{(false|undefined|null)\}/.test(tag)))
+        return `${file}: nativeSheet is off on a native sheet`;
       return editorGuarded
         ? null
         : "features/CaseEditorSheet.tsx does not render GuardedSheet when nativeSheet";
@@ -298,6 +302,12 @@ test("U2.2 (B-14b): every presentation other than a card is lock-aware", () => {
     /presentationStyle="pageSheet"/,
   );
   assert.match(files.get("app/_layout.tsx")!, /presentation: "formSheet"/);
+  // T-C3.6b: and each route that is one, by name.
+  assert.deepEqual(
+    [...files.get("app/_layout.tsx")!.matchAll(/name="([^"]+)"[^/]*?presentation: "formSheet"/g)].map((m) => m[1]),
+    ["capture", "starting-totals"],
+  );
+  assert.match(files.get("features/log/StartingTotalsSheet.tsx")!, /<CaseEditorSheet\s[^>]*?nativeSheet=\{native\}/);
 });
 
 test("U2.2 (B-14b): the guard checker flags an unguarded sheet, page sheet or stack screen", () => {
@@ -360,6 +370,10 @@ test("U2.2 (B-14b): the guard checker flags an unguarded sheet, page sheet or st
     ).length,
     1,
   );
+  // T-C3.6b: a sheet that is a page of its own (Starting totals) and says it is none has no cover; nor has one whose
+  // route has no page.
+  assert.equal(sheetGuardProblems(route('<CaseEditorSheet title="A" nativeSheet={false}>')).length, 1);
+  assert.equal(sheetGuardProblems(base({ "app/_layout.tsx": screen("starting-totals") })).length, 1);
   // The editor itself must cover its native path.
   const unguardedEditor = route(
     '<CaseEditorSheet title="A" nativeSheet={sheet}>',
@@ -540,6 +554,8 @@ test("U2.2 fix: nothing rendered inside the Start a case sheet pushes or navigat
   assert.doesNotMatch(ask, /router\.(push|navigate)\(|useRouter/);
   assert.match(ask, /const exit = useSheetExit\(\);/);
   assert.match(ask, /onPress=\{\(\) => exit\("\/account"\)\}/);
+  // T-C3.6b: nor does Starting totals, the second sheet with a page of its own; its way in is the row on Progress.
+  assert.doesNotMatch(read("features", "log", "StartingTotalsSheet.tsx"), /router\.(push|navigate)\(|useRouter/);
   // The replaces (a save into the case page, Fill the plan form) replace the sheet's own route and stay.
   assert.doesNotMatch(capture, /router\.dismissTo\(/);
 });
@@ -575,14 +591,20 @@ test("U2.2 (Y-11b): the root stack makes /capture a form sheet only on iOS with 
     /const SHEET_SCREENS = nativeSheetOn\(Platform\.OS, NATIVE_SHEET\) \? \(\s*<Stack\.Screen\s+name="capture"\s+options=\{\{\s*presentation: "formSheet",\s*sheetGrabberVisible: true,\s*sheetAllowedDetents: \[1\],\s*\}\}\s*\/>\s*\) : null;/,
   );
   // C2.6 (T-C2.6), table procedure (program §4.4): was `(layout.match(/<Stack\.Screen\b/g) ?? []).length` equal to 1. The
-  // tabs have one option of their own now, the animation. /capture is still the only root screen with a presentation.
+  // tabs have one option of their own now, the animation.
+  // C3.6b (T-C3.6), table procedure: was ["capture", "(tabs)"], two screens and one presentation. Starting totals is the
+  // second sheet that is a page of its own, on the same terms: iOS with NATIVE_SHEET only, at full height.
+  assert.match(
+    layout,
+    /const OWN_PAGE_SHEETS = nativeSheetOn\(Platform\.OS, NATIVE_SHEET\)\s*\? \[\s*<Stack\.Screen\s+name="starting-totals"\s+key="starting-totals"\s+options=\{\{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: \[1\] \}\}\s*\/>,\s*\]\s*: null;/,
+  );
   assert.deepEqual(
     [...layout.matchAll(/<Stack\.Screen\b[^>]*?\bname="([^"]+)"/g)].map((m) => m[1]),
-    ["capture", "(tabs)"],
+    ["capture", "starting-totals", "(tabs)"],
     "the only per-screen options at the root",
   );
-  assert.equal((layout.match(/<Stack\.Screen\b/g) ?? []).length, 2);
-  assert.equal((layout.match(/\bpresentation:/g) ?? []).length, 1);
+  assert.equal((layout.match(/<Stack\.Screen\b/g) ?? []).length, 3);
+  assert.equal((layout.match(/\bpresentation:/g) ?? []).length, 2);
   // Module level, outside the layout, so MotionStack's memo holds.
   assert.ok(
     layout.indexOf("const SHEET_SCREENS") <

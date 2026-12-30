@@ -368,7 +368,8 @@ test("S-530: on the totals sheet Next goes from each number to the one after it,
   const sheet = screen("features/log/StartingTotalsSheet.tsx", data, {
     ...FIELDS, ...PHONE, "react-native": phone.native, "features/CaseEditorSheet": DRAWN, "components/ui": DRAWN,
     "services/useServiceDay": { useLocalDay: () => TODAY },
-    "expo-router": { useNavigation: () => ({ setOptions: () => {} }), usePreventRemove: () => () => {}, useRouter: () => ({ canGoBack: () => true }) },
+    "expo-router": { useNavigation: () => ({ setOptions: () => {} }), usePreventRemove: () => () => {}, useIsFocused: () => true, useRouter: () => ({ canGoBack: () => true }) },
+    "content/shell": { nativeSheetOn: () => false },
   }, true);
   press(sheet.draw("StartingTotalsEntry"), "Start from your ACGME totals");
   const draw = () => {

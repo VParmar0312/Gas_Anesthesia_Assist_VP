@@ -39,6 +39,7 @@ import {
   verifyCode,
 } from "../services/account";
 import { answerHold } from "../content/answerHold";
+import { forgetSheets } from "../content/sheetHold";
 import { afterLog } from "../services/afterLog";
 import { captureNote } from "../services/captureNote";
 import { allStores, gasStorage, scheduleStore } from "../services/data";
@@ -146,6 +147,7 @@ export default function AccountScreen() {
                       await scheduleStore.load();
                       afterLog.forget();
                       answerHold.forget();
+                      forgetSheets();
                       const k = keychain();
                       await eraseGas(gasStorage, {
                         stores: [...allStores.map(({ store }) => store), captureNote],
