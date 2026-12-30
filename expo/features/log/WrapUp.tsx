@@ -17,6 +17,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { type Href, useRouter } from "expo-router";
 import { Button, Notice, Row, RowGroup, Skeleton, Txt } from "../../components/ui";
+import { useScreenReader } from "../../components/ui/useScreenReader";
 import { acgmeCaseStore, caseRecords, filingStore, maybeSent, useStore, workspaceStore } from "../../services/data";
 import { editPages, saveToLog } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
@@ -24,6 +25,7 @@ import { useKnownNames } from "./useKnownNames";
 import { useLocalDay } from "../../services/useServiceDay";
 import { CaseEditorSheet } from "../CaseEditorSheet";
 import { useCountLine, withCount } from "./useCountLine";
+import { afterFold, useReadAfterFold } from "./useReadNext";
 import { useWrapOpen } from "./useWrapOpen";
 import { NotMineButton, NotMineUndo, SharedCaseRule } from "./NotMine";
 import { wrapUpRow } from "./WrapUpRow";
@@ -31,6 +33,7 @@ import { wrapUpHeld, wrapUpKeep, wrapUpWrite } from "./wrapUpWrite";
 import { wrapUpChangedSaid } from "./wrapUpValues";
 import {
   wrapUpFinishHref,
+  wrapUpFolded,
   wrapUpFooter,
   wrapUpHeader,
   wrapUpLeft,
@@ -77,9 +80,12 @@ export function WrapUp() {
   const sections = wrapUpSections(list, today, names);
   const cards = sections.flatMap((s) => s.cards);
   const answers = wrapUpLive(cards, given);
-  if (!cards.length && !said && !open) return null;
   // The one Log covers every case shown: every section is on the one list.
   const plan = wrapUpPlan(wrapUpOpen(list, today), answers, new Date(), included);
+  // C3.4: an answer that folds its case takes its chips away, so VoiceOver is moved on; with it running nothing moves.
+  const { at, answered } = useReadAfterFold((id) => wrapUpFolded(id, plan.ready, reopened), (id) => afterFold(cards, answers, id));
+  const listening = useScreenReader();
+  if (!cards.length && !said && !open) return null;
   const left = wrapUpLeft(cards, answers);
   const foot = wrapUpFooter(plan.log.length, left, plan.unchecked.length, wrapUpOwing(cards, answers));
   const empty = storesLoaded && cards.length === 0;
@@ -144,6 +150,7 @@ export function WrapUp() {
       if (!nextAnswers.length) delete out[id];
       return out;
     });
+    answered(id);
   };
   // U3.6: with cases, the footer is the sheet's one filled primary ("Log 5 cases"), or, with none ready, a plain line
   // naming what is left (no disabled button). Rebase fix pass: with nothing open, the bar's one filled primary is Log a
@@ -205,7 +212,7 @@ export function WrapUp() {
       />
     </View>
   );
-  const row = wrapUpRow({ plan, included, setIncluded, answers, reopened, reopen, chosen, choose, casePage });
+  const row = wrapUpRow({ plan, included, setIncluded, answers, reopened, reopen, chosen, choose, casePage, at, listening });
   const card = (c: (typeof cards)[number]) => (
     <View key={c.id}>
       {row(c)}

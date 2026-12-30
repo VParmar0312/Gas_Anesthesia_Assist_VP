@@ -94,6 +94,8 @@ function useInstant(): boolean {
   const reduced = useReducedMotion();
   return useMotionEngine() === null || reduced;
 }
+/** The same asked by a control that hides a part of itself while a motion stands for it (Segmented). */
+export const useMoves = (): boolean => !useInstant();
 /**
  * Whether something is drawn: while shown, and after that until `gone` says it has left. Each change of `shown` is a turn, and
  * what has left is kept by its turn, so the end of an old leaving never hides what is shown again (S-880).
@@ -271,27 +273,37 @@ export function MotionAssemble({ on, index, children, testID }: PropsWithChildre
 
 type Turn = { id: string; n: number; node: ReactNode; old: { n: number; node: ReactNode } | null };
 /**
- * What is under `id` changes: the old one leaves over the new one, which arrives in its place. The old one keeps its key,
- * so it is the same element that leaves (nothing in it is mounted a second time), and it is gone when it has faded.
+ * Advance: the answered question leaves up 8 pt, and once it is gone the next one, which has taken its place at once, rises
+ * into it: 120 ms each, 240 in all, so no words of the one are ever seen over the other's. `id` names the question. The old
+ * one keeps its key, so it is the same element that leaves (nothing in it is mounted a second time): it does nothing, is not
+ * read out, and takes the touches on it, so none falls through to the new one. The new one, which cannot be seen until the
+ * old one is gone, takes no touch until then either: nobody answers a question that is not on the screen.
+ *
+ * `leaves={false}`: the old one goes at once and the new one rises in 160 ms, for a change of size, where what stands under it
+ * is in its new place at once and the old one would lie over it. `instant`: nothing is seen on the way (a screen reader, which
+ * is moved to the new question).
  */
-function Exchange({ id, up, inMs, outMs, children, testID }: PropsWithChildren<{ id: string; up: number; inMs: number; outMs: number; testID?: string }>) {
+export function MotionAdvance({ id, gap, leaves = true, instant: told = false, children, testID }: PropsWithChildren<{ id: string; gap?: number; leaves?: boolean; instant?: boolean; testID?: string }>) {
   const { Mover } = useParts();
-  const instant = useInstant();
+  const still = useInstant();
+  const instant = still || told;
   const [last, setLast] = useState<Turn>({ id, n: 0, node: children, old: null });
   let turn = last;
-  if (last.id !== id) turn = { id, n: last.n + 1, node: children, old: instant ? null : { n: last.n, node: last.node } };
+  if (last.id !== id) turn = { id, n: last.n + 1, node: children, old: instant || !leaves ? null : { n: last.n, node: last.node } };
   else if (last.node !== children) turn = { ...last, node: children };
+  // Dropped for good: were it drawn again when things may move once more, it would never say that it had gone.
+  if (instant && turn.old) turn = { ...turn, old: null };
   if (turn !== last) setLast(turn);
   const [dropped, setDropped] = useState(-1);
-  const old = instant || turn.old?.n === dropped ? null : turn.old;
+  const old = turn.old?.n === dropped ? null : turn.old;
   return (
     <View>
       {[
-        <Mover key={`turn-${turn.n}`} testID={testID} from={turn.n ? 0 : 1} to={1} by={{ ms: inMs, curve: "enter" }} draw={{ opacity: [0, 1], y: [up, 0] }}>
+        <Mover key={`turn-${turn.n}`} testID={testID} pointerEvents={old ? "box-only" : undefined} from={turn.n && !instant ? 0 : 1} to={1} by={leaves ? { ms: exitMs, curve: "enter", delayMs: exitMs } : ENTER} draw={{ opacity: [0, 1], y: [8, 0] }} style={{ gap }}>
           <Inert when={false}>{turn.node}</Inert>
         </Mover>,
         old ? (
-          <Mover key={`turn-${old.n}`} {...HIDDEN} pointerEvents="none" to={0} by={{ ms: outMs, curve: "exit" }} draw={{ opacity: [0, 1], y: [-up, 0] }} onEnd={() => setDropped(old.n)} style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
+          <Mover key={`turn-${old.n}`} {...GOING} to={0} by={LEAVE} draw={{ opacity: [0, 1], y: [-8, 0] }} onEnd={() => setDropped(old.n)} style={{ position: "absolute", top: 0, left: 0, right: 0, gap }}>
             <Inert when>{old.node}</Inert>
           </Mover>
         ) : null,
@@ -299,15 +311,35 @@ function Exchange({ id, up, inMs, outMs, children, testID }: PropsWithChildren<{
     </View>
   );
 }
-/** Advance: the answered question leaves up 8 pt while the next rises. `id` names the question. */
-export const MotionAdvance = (props: PropsWithChildren<{ id: string; testID?: string }>) => <Exchange {...props} up={8} inMs={settleMs} outMs={exitMs} />;
-/** The body under a segmented control: a cross-fade as its thumb Slides. */
-export const MotionSwap = (props: PropsWithChildren<{ id: string; testID?: string }>) => <Exchange {...props} up={0} inMs={swapMs} outMs={swapMs} />;
-
-/** Slide: the one thumb of a segmented control, `x` points from its left. Not drawn by a control that wraps or stacks. */
-export function MotionSlide({ x, width, style, testID }: { x: number; width: number; style?: StyleProp<ViewStyle>; testID?: string }) {
+/**
+ * Swap: the body under a segmented control changes with its thumb. The new body is there at once, under a veil of the page's
+ * colour (`ground`) that fades off it in 180 ms: two bodies are never drawn together, and nothing in the body is mounted a
+ * second time for the motion. Put it last in what it covers; `id` names the body, and `style` says where the veil starts.
+ * Never over a dose, a weight or another number of the clinic, which may not fade (design rule 15).
+ */
+export function MotionSwap({ id, ground, style, testID }: { id: string; ground: string; style?: StyleProp<ViewStyle>; testID?: string }) {
   const { Mover } = useParts();
-  return <Mover testID={testID} pointerEvents="none" to={x} by={{ spring: "move" }} draw={{ x: [0, 1] }} style={[{ position: "absolute", top: 0, bottom: 0, left: 0, width }, style]} />;
+  const instant = useInstant();
+  // `cut`: a change that is not seen on its way, nor later, once things may move again. Set while drawing alone, and `over` by the
+  // motion alone (S-880).
+  const [turn, setTurn] = useState({ id, n: 0, cut: true });
+  let now = turn;
+  if (turn.id !== id) now = { id, n: turn.n + 1, cut: instant };
+  else if (instant && !turn.cut) now = { ...turn, cut: true };
+  if (now !== turn) setTurn(now);
+  const [over, setOver] = useState(0);
+  if (now.cut || over === now.n) return null;
+  return <Mover key={now.n} testID={testID} {...HIDDEN} pointerEvents="none" from={1} to={0} by={{ ms: swapMs, curve: "enter" }} draw={{ opacity: [0, 1] }} onEnd={() => setOver(now.n)} style={[{ ...COVER, backgroundColor: ground }, style]} />;
+}
+
+/**
+ * Slide: the one thumb of a segmented control, `x` points from its left. Its width is the new segment's at once; it travels.
+ * `from`: mounted there, it sets out at once. `onEnd`: it has arrived. Not drawn by a control that wraps or stacks, nor by one
+ * where nothing moves (`useMoves`), where it would never say so.
+ */
+export function MotionSlide({ x, width, from, onEnd, style, testID }: { x: number; width: number; from?: number; onEnd?: () => void; style?: StyleProp<ViewStyle>; testID?: string }) {
+  const { Mover } = useParts();
+  return <Mover testID={testID} {...HIDDEN} pointerEvents="none" from={from} to={x} by={{ spring: "move" }} draw={{ x: [0, 1] }} onEnd={onEnd} style={[{ position: "absolute", top: 0, bottom: 0, left: 0, width }, style]} />;
 }
 
 /** The last level each named fill was drawn at, this session: in memory only. */

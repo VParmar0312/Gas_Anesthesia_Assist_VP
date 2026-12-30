@@ -72,7 +72,7 @@ export function phone(t: TestContext, { os = "ios", reduced = false, height: tal
           return { remove: () => void listeners.splice(listeners.indexOf(entry), 1) };
         },
       },
-      AccessibilityInfo: { announceForAccessibility: (words: string) => void spoken.push(words), isReduceMotionEnabled: async () => reduced, addEventListener: () => ({ remove: () => {} }) },
+      AccessibilityInfo: { announceForAccessibility: (words: string) => void spoken.push(words), isReduceMotionEnabled: async () => reduced, isScreenReaderEnabled: async () => false, addEventListener: () => ({ remove: () => {} }) },
     } as Record<string, unknown>,
     { get: (o, k) => (typeof k === "string" && k in o ? o[k] : k) },
   );

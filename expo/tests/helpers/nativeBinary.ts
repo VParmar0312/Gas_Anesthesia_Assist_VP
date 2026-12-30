@@ -179,6 +179,8 @@ export function nativeBinary({ present, os = "ios", version = "26.2", given = {}
         slot.undo = f();
       });
     },
+    // C3.4: a Field gives its focus to the ref it was handed; no test here asks for it.
+    useImperativeHandle() {},
     useSyncExternalStore: (_join: unknown, get: () => unknown) => get(),
     createContext: (first: unknown) => {
       const context: Context = { stack: [first], Provider: null };

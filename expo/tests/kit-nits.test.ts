@@ -61,7 +61,8 @@ test("S-114: Segmented stacks into one full-width column once its segments would
     seg,
     /const measure = \(i: number\) => \(e: LayoutChangeEvent\) => \{ if \(stacked\) return; if \(tops\.current\.key !== layoutKey\) tops\.current = \{ key: layoutKey, ys: \[\] \}; const ys = tops\.current\.ys; ys\[i\] = e\.nativeEvent\.layout\.y; const first = ys\[0\]; if \(first !== undefined && ys\.some\(\(y\) => y !== undefined && Math\.abs\(y - first\) > 1\)\) setWrappedAt\(layoutKey\); \};/,
   );
-  assert.match(seg, /onLayout=\{measure\(i\)\}/);
+  // C3.4 (T-C3.4), table procedure: was `onLayout={measure(i)}`. The same reading is taken of every segment, and its width with it.
+  assert.match(seg, /onLayout=\{\(e\) => \{ measure\(i\)\(e\); place\(i, e\); \}\}/);
   // Stacked: one column, no wrapping, each segment the column's full width and only as tall as its content.
   assert.match(seg, /flexDirection: stacked \? "column" : "row", flexWrap: stacked \? "nowrap" : "wrap",/);
   assert.match(seg, /flexGrow: stacked \? 0 : 1,/);

@@ -8,20 +8,26 @@
  * entry. "Log and file now" logs the case and opens its filing screen in the same tap, offered only when the case can
  * be filed now (canFileNow). An edit to a filed case changes Gas's copy only: it shows as changed since filing and never
  * returns to Ready to file or Submit all (ADR-001); the resident edits the ACGME entry on ACGME.
+ *
+ * C3.4 (Advance): once an answer is saved its question leaves and the next one, or the entry, rises, and VoiceOver is moved to
+ * it. While VoiceOver runs nothing moves. Four questions or more are one form: an answered one leaves at once and the rest
+ * close up, as a fold does, so no question is ever drawn over another.
  */
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
 import { View, useWindowDimensions } from "react-native";
-import { AsyncButton, Button, Notice, Txt } from "../components/ui";
+import { AsyncButton, Button, MotionAdvance, Notice, Txt } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
+import { useScreenReader } from "../components/ui/useScreenReader";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
-import { rowFill } from "../constants/theme";
+import { rowFill, space } from "../constants/theme";
 import { CaseEditorSheet } from "./CaseEditorSheet";
 import { acgmeCaseStore, caseRecords, filingStore, homeResidency, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
 import { editCaseFields, NOT_CHANGED, saveToLog, writeWords } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
 import { useCountLine, withCount } from "./log/useCountLine";
 import { useKnownNames } from "./log/useKnownNames";
+import { useReadNext } from "./log/useReadNext";
 import { afterLog } from "../services/afterLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { isWordField } from "../content/acgme/caseWords";
@@ -243,6 +249,13 @@ export function LogFlow({
   const reopened = (editing ? reopenFields(editing) : []).flatMap(
     (f) => reopenQuestion(c, f, { ...context, today }) ?? [],
   );
+  // C3.4: what the sheet holds now, one name for each thing that takes the place of another.
+  const shown = reopened.length
+    ? reopened.map((q) => `change-${q.field}`)
+    : step.stage === "ask" ? step.shown.map((q) => q.field) : ["entry"];
+  const heading = useReadNext(shown);
+  const listening = useScreenReader();
+  const holds = reopened.length ? `change-${editing}` : step.stage === "ask" && step.mode === "form" ? "form" : shown[0];
   // While a reopened question is on screen there is no log button, as while a question is asked.
   const logButton = reopened.length ? undefined : step.stage === "confirm" ? (
     <AsyncButton title={summary.action} action={finish} disabled={busy} />
@@ -284,12 +297,14 @@ export function LogFlow({
       }
     >
       {failed ? <Notice error>{failed}</Notice> : null}
+      <MotionAdvance id={`${c.id}-${holds}`} gap={space.md} instant={listening}>
       {reopened.length ? (
         <>
           {reopened.map((q) => (
             <QuestionCard
               key={`change-${q.field}`}
               q={q}
+              heading={heading(`change-${q.field}`)}
               onAnswer={(values) => change(q.field, values)}
               problem={(typed) => reopenProblem(q.field, typed)}
             />
@@ -305,6 +320,7 @@ export function LogFlow({
           <QuestionCard
             key={q.field}
             q={q}
+            heading={heading(q.field)}
             position={
               step.mode === "cards" && step.total > 1
                 ? `${step.index + 1} of ${step.total}`
@@ -318,6 +334,7 @@ export function LogFlow({
       ) : (
         <>
           <LogConfirmCard
+            heading={heading("entry")}
             title={c.draft.procedure?.trim() || "This case"}
             // S-191 (D-51): each airway, line, monitor or procedure still suggested, first and marked Suggested, then the
             // confirmation rows, so the Log button logs none unseen.
@@ -374,6 +391,7 @@ export function LogFlow({
           ) : null}
         </>
       )}
+      </MotionAdvance>
     </CaseEditorSheet>
   );
 }

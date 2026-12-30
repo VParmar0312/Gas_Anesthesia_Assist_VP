@@ -78,3 +78,12 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - C3.1's last ruling: **Assemble round the checklist sections of a case Capture has just built stays**, although their lines hold
   doses: section 3.4 of the plan names it, it plays once, and no number changes while it plays. It is the one named exception
   in `motion-kit.test.ts`. The Earlier event rows on OR, favourites and case chips that lead to Crisis are static (C3.1).
+
+## 30 Dec 2026, C3.4 as built
+
+- Advance is 120 ms out, then 120 ms in, not the plan's 120 ms out under a 160 ms rise: two questions share one place, and no text may
+  lie over another at any frame. 240 ms in all, the most a movement may take (D-146).
+- The leaving question takes the touches on it and does nothing; the arriving one takes none until it can be seen. The bounce guard is
+  armed as a control starts to leave. All three stay: a bounce on Change ASA changed a saved answer without them.
+- Swap is a veil in the page's colour over the new body, never two bodies. The case page's body is cut, as it holds doses.
+- On the web a section head is named as it is drawn ("0/3 done"); the iPhone keeps "0 of 3 done".

@@ -1,8 +1,9 @@
 import React, { useCallback, useState } from "react";
 import { useRouter } from "expo-router";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { StoreHealth } from "../../../features/StoreHealth";
-import { Screen, Card, Button, Row, RowGroup, Segmented, NumeralFace } from "../../../components/ui";
+import { Screen, Card, Button, MotionSwap, Row, RowGroup, Segmented, NumeralFace, useTheme } from "../../../components/ui";
+import { ACCESSIBILITY_SCALE } from "../../../components/ui/Row";
 import { BAR_TEXT_MAX_SCALE } from "../../../components/ui/styles";
 import { caseStore, preferencesStore, useStore } from "../../../services/data";
 import QuickLog, {
@@ -36,6 +37,10 @@ export default function Cases() {
   const view = logView(prefs.role);
   // S-557: also when the role changes while Progress is open.
   const segment = view.acgme ? chosen : "cases";
+  const t = useTheme();
+  const { fontScale } = useWindowDimensions();
+  // C3.4: where the control ends and the body begins.
+  const [bodyTop, setBodyTop] = useState<number | null>(null);
   // S-095: the Quick Log on Cases takes the starter from the address, as it does from Today.
   const onStarter = useCallback((template: string) => {
     setSegment("cases");
@@ -46,7 +51,10 @@ export default function Cases() {
     <NumeralFace>
     <Screen title={view.title} subtitle={view.subtitle} steady>
       <StoreHealth />
-      <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+      <View
+        onLayout={(e) => setBodyTop(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}
+        style={{ flexDirection: "row", gap: 8, alignItems: "center" }}
+      >
         {/* U1.6b (rule 6): Cases and Progress are one segmented control (one track, a selected thumb), not two
             buttons that look like every other control. */}
         <View style={{ flex: 1 }}>
@@ -125,6 +133,11 @@ export default function Cases() {
         />
       )}
       {segment === "cases" && <OlderHistory />}
+      {/* C3.4 (Swap): the new body fades in as the thumb goes over. Last, over the body and never round it: iOS holds this page
+          steady by the first of its own parts in view, and one box round them all would undo that (S-437). Off where the
+          control stacks, and while the rows of ⋯ stand between it and the body. No dose, weight or other number of the clinic
+          stands on this page. */}
+      {bodyTop !== null && !more && fontScale < ACCESSIBILITY_SCALE ? <MotionSwap id={segment} ground={t.bg} style={{ top: bodyTop }} /> : null}
     </Screen>
     </NumeralFace>
   );

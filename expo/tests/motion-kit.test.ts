@@ -29,9 +29,15 @@ const CASES: { part: string; first: Record<string, unknown>; then: Record<string
   { part: "MotionComplete", first: { done: false, count: "2 of 3", check: "done" }, then: { done: true, count: "2 of 3", check: "done" }, asks: [{ how: "spring", spring: motionSprings.pop.stiffness, from: 0 }], ends: { opacity: 1, transform: [{ scale: 1 }] } },
   { part: "MotionAssemble", first: { on: true, index: 2 }, then: { on: true, index: 2 }, asks: [{ how: "timing", ms: settleMs, delay: 2 * staggerMs }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
   { part: "MotionAssemble", first: { on: true, index: 30 }, then: { on: true, index: 30 }, asks: [{ how: "timing", ms: settleMs, delay: (staggerCap - 1) * staggerMs }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
-  { part: "MotionAdvance", first: { id: "a" }, then: { id: "b" }, asks: [{ how: "timing", ms: settleMs, from: 0, to: 1 }, { how: "timing", ms: exitMs, from: 1, to: 0 }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
-  { part: "MotionSwap", first: { id: "a" }, then: { id: "b" }, asks: [{ how: "timing", ms: swapMs, from: 0, to: 1 }, { how: "timing", ms: swapMs, from: 1, to: 0 }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
+  // C3.4 (T-C3.4), table procedure: the next question waited for nothing and came in 160 ms, over the leaving one; it now waits
+  // until that one is gone, and both end within 240 ms.
+  { part: "MotionAdvance", first: { id: "a" }, then: { id: "b" }, asks: [{ how: "timing", ms: exitMs, delay: exitMs, from: 0, to: 1 }, { how: "timing", ms: exitMs, delay: undefined, from: 1, to: 0 }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
+  { part: "MotionAdvance", first: { id: "a", leaves: false }, then: { id: "b", leaves: false }, asks: [{ how: "timing", ms: settleMs, delay: undefined, from: 0, to: 1 }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
+  // C3.4, table procedure: was two bodies, one fading out over the other fading in. Now a veil over the new body, which goes.
+  { part: "MotionSwap", first: { id: "a", ground: "red" }, then: { id: "b", ground: "red" }, asks: [{ how: "timing", ms: swapMs, from: 1, to: 0 }], ends: null },
   { part: "MotionSlide", first: { x: 0, width: 50 }, then: { x: 50, width: 50 }, asks: [{ how: "spring", spring: motionSprings.move.stiffness, from: 0, to: 50 }], ends: { transform: [{ translateX: 50 }] } },
+  // C3.4: the thumb of a control, mounted as its choice changes: it sets out from the old place.
+  { part: "MotionSlide", first: { x: 50, width: 50, from: 4 }, then: { x: 50, width: 50, from: 4 }, asks: [{ how: "spring", spring: motionSprings.move.stiffness, from: 4, to: 50 }], ends: { transform: [{ translateX: 50 }] } },
   { part: "MotionFill", first: { name: "n", f: 0.25, ink: "red", across: true }, then: { name: "n", f: 0.75, ink: "red", across: true }, asks: [{ how: "timing", ms: fillMs, from: 0.25, to: 0.75 }], ends: { transform: [{ translateX: "-25%" }] } },
   { part: "MotionReceipt", first: { shown: false }, then: { shown: true }, asks: [{ how: "spring", spring: motionSprings.move.stiffness, from: 0 }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
   { part: "MotionSeal", first: { event: "filed-1" }, then: { event: "filed-1" }, asks: [{ how: "spring", spring: motionSprings.pop.stiffness, from: 0 }], ends: { opacity: 1, transform: [{ scale: 1 }] } },
@@ -234,6 +240,9 @@ test("C3.1: nothing loops, and nothing leaves or arrives by an engine's own anim
 const CONTENT_MOTIONS = /\bMotion(Swap|Roll|Advance)\b/;
 const MAY_MOVE_CONTENT: Record<string, string> = {
   "features/dev/MotionCatalogue.tsx": "neutral samples for /catalogue",
+  "features/LogFlow.tsx": "the log sheet's questions and its entry: site, attending, ASA class, technique, age band (C3.4)",
+  "features/log/WrapUpRow.tsx": "a case of Wrap up folds from the same questions to one row of its name and answers (C3.4)",
+  "app/(tabs)/log/index.tsx": "Cases and Progress: names of cases and counts of cases, under a veil that fades off (C3.4)",
 };
 /** Files that draw a number of the clinic by other means than the kit's parts below: nothing of theirs moves at all. */
 const NUMBERS_OF_THE_CLINIC = [

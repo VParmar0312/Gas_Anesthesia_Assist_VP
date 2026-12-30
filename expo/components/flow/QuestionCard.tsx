@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { type ComponentRef, type Ref, useContext, useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
+import { Leaving } from "../ui/Pressable";
 import { PressableScale } from "../ui/PressableScale";
 import { Button, Field, Notice, useGlove, useTheme } from "../ui";
 import { Icon } from "../ui/Icon";
@@ -44,6 +45,7 @@ export interface Question {
  * taken for that one's, and the Suggested mark sits under the words, as Row stacks.
  * A typed answer saves when the field loses focus, on Return, or with "Use"; while text is typed, "Skip for now"
  * is not offered, so typed text is never dropped (Z-02b).
+ * C3.4: once answered, the card is on its way out for a moment (MotionAdvance): the field it still holds answers nothing.
  */
 export function QuestionCard({
   q,
@@ -51,6 +53,7 @@ export function QuestionCard({
   onAnswer,
   onSkip,
   problem,
+  heading,
 }: {
   q: Question;
   /** "1 of 3"; omitted when the questions are shown together. */
@@ -59,6 +62,8 @@ export function QuestionCard({
   onSkip?: () => void;
   /** Why a typed answer may not be kept, if it may not (content/typedFields.ts typedProblem). */
   problem?: (typed: string) => string | undefined;
+  /** C3.4: the question's own words, for the sheet to move VoiceOver to. */
+  heading?: Ref<ComponentRef<typeof Text>>;
 }) {
   const t = useTheme();
   // C1.3: a count takes the screen's numeral face (NumeralFace).
@@ -75,7 +80,9 @@ export function QuestionCard({
   const options = other ? [...q.options, ...rest] : q.options;
   const text = typed.trim();
   const refused = text ? problem?.(text) : undefined;
+  const leaving = useContext(Leaving);
   const commitTyped = () => {
+    if (leaving) return;
     if (text && !refused) onAnswer([text]);
   };
   const choose = (v: string, how: "toggle" | "only") => {
@@ -105,6 +112,7 @@ export function QuestionCard({
           </Text>
         ) : null}
         <Text
+          ref={heading}
           accessibilityRole="header"
           style={{
             color: t.text,

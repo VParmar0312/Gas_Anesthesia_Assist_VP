@@ -49,7 +49,8 @@ exception is the year's picture (`features/log/YearInGas.tsx`): an image that as
 - Disabled is half opacity. `busy` says when to dim in its place, for a control that is off for another reason and says so;
   `restOpacity` is for a control with a rest of its own (a check box, a source badge).
 - The ground is mounted by a row's first press, so a list at rest holds nothing for it.
-- The press tells the bounce guard (`components/ui/useLeaveGuard.ts`, 500 ms) before anything else.
+- The press tells the bounce guard (`components/ui/useLeaveGuard.ts`, 500 ms) before anything else. The wait starts when the
+  control starts to leave, not when its motion is over.
 
 ### Messages and content
 
@@ -68,6 +69,11 @@ exception is the year's picture (`features/log/YearInGas.tsx`): an image that as
 | The last line of a section is ticked | A check pops where the count stood and stays 600 ms (`foldDelayMs`), then the section folds. From AX1 the count stays | `pop` spring | folds at once, no check | `MotionComplete` in `components/flow/ChecklistSection.tsx` |
 | A section or a fold opens or closes | What is under it takes its new place at once; the content fades in and the chevron turns | 160 ms, `enter`; 200 ms, `move` | at once | `MotionFold`, `Appear` |
 | A case built from a note is first shown | Its bar and sections rise 6 pt and fade in, one after another, once | 160 ms, `enter`, 60 ms apart, none more than 300 ms late | at once | `MotionAssemble` through `Assemble` in `components/flow/SectionMotion.tsx` |
+| A segment is chosen | One thumb travels to it, at the new width from the start and never outside the track; it is there only on the way. No haptic. Stacked or wrapped, the segment is filled at once | `move` spring | at once | `MotionSlide` in `components/ui/Segmented.tsx` |
+| Cases and Progress on the Log tab | The new body is there at once under a veil in the page's colour, which goes. Off from font scale 1.35. The case page's body is cut, as it holds doses | 180 ms, `enter` | at once | `MotionSwap` in `app/(tabs)/log/index.tsx` |
+| A question of the log sheet is answered, or a row of the entry is opened or left | The old card goes up 8 pt and out; when it is gone the next one rises 8 pt. The old one takes the touches on it and does nothing; the new one takes none until it can be seen. VoiceOver is moved to the new question, and while it runs nothing moves | 120 ms, `exit`, then 120 ms, `enter` | at once | `MotionAdvance` in `features/LogFlow.tsx` |
+| Four questions or more | One form: the answered one goes at once and the others close up | at once | at once | `features/LogFlow.tsx` |
+| A case in Wrap up folds to its row, or opens again | What is under it takes its place at once; the new look rises 8 pt | 160 ms, `enter` | at once | `MotionAdvance leaves={false}` in `features/log/WrapUpRow.tsx` |
 | v1.0.0 crisis card press (D-12, kept) | Scale 1 → 0.96 → 1 | 60 ms in, 100 ms out | none | `app/appstore/crisis/index.tsx` |
 | Sliders (weight, age) | The thumb follows the finger | live | live (it is the input) | `components/ui/AdaptiveSlider.tsx` |
 

@@ -2,12 +2,15 @@
  * One case in the wrap-up sheet (WrapUp.tsx, which holds the answers): the check of a case that owes nothing, the folded
  * row of an answered one, or its open questions as chips. A plain function, not a component: it keeps no state, and the
  * sheet draws what it returns in its own tree (T-C3.2, moved out for the features/log 400-line cap).
+ * C3.4 (Advance): when a case folds to its one row, or opens again, what is under it takes its place at once and the new look
+ * rises into its own. The old one is not kept: it is the taller, and would lie over the cases below.
  */
 import React from "react";
 import { View } from "react-native";
-import { Button, Check, Row, Txt } from "../../components/ui";
+import { Button, Check, MotionAdvance, Row, Txt } from "../../components/ui";
 import { feel } from "../../services/haptics";
 import { IncludeValues, withValues } from "./IncludeValues";
+import { questionSpot, rowSpot, type useSpots } from "./useReadNext";
 import {
   wrapUpFolded,
   wrapUpIncludable,
@@ -34,10 +37,13 @@ type RowState = {
   choose: (id: string, q: WrapQuestion, option: string) => void;
   /** The way to the case's own page, for a detail no chip gives. */
   casePage: (c: WrapCard) => React.ReactNode;
+  /** Where VoiceOver can be moved to once a case has folded; while it runs (`listening`) nothing moves. */
+  at: ReturnType<typeof useSpots>["at"];
+  listening: boolean;
 };
 
-export function wrapUpRow({ plan, included, setIncluded, answers, reopened, reopen, chosen, choose, casePage }: RowState) {
-  const row = (c: WrapCard) => {
+export function wrapUpRow({ plan, included, setIncluded, answers, reopened, reopen, chosen, choose, casePage, at, listening }: RowState) {
+  const look = (c: WrapCard) => {
     // A case that owes nothing: one check on its row; the Log takes it only once checked (never logged unseen). Fix
     // pass: the selection circle (Check round), and a hint that states the case's state; the footer alone says to check
     // it. Fix pass 5: only a case the Log can take (wrapUpIncludable); one that asks nothing yet is not ready (a problem
@@ -118,7 +124,9 @@ export function wrapUpRow({ plan, included, setIncluded, answers, reopened, reop
           return (
             <View key={q.field} style={{ gap: 8, paddingHorizontal: 16 }}>
               {/* Fix pass (typography): the question in the label role, the text colour; only the help under it is grey. */}
-              <Txt role="label">{q.question}</Txt>
+              <View ref={at(questionSpot(c.id, q.field))} collapsable={false}>
+                <Txt role="label">{q.question}</Txt>
+              </View>
               {!q.options.length ? (
                 <Txt muted role="secondary">
                   Type it on the case page.
@@ -154,6 +162,20 @@ export function wrapUpRow({ plan, included, setIncluded, answers, reopened, reop
         })}
         {wrapUpTypes(c, plan.ready) ? casePage(c) : null}
       </View>
+    );
+  };
+  const row = (c: WrapCard) => {
+    const folded = wrapUpFolded(c.id, plan.ready, reopened);
+    return (
+      <MotionAdvance key={c.id} id={folded ? "folded" : "open"} leaves={false} instant={listening}>
+        {folded ? (
+          <View ref={at(rowSpot(c.id))} collapsable={false}>
+            {look(c)}
+          </View>
+        ) : (
+          look(c)
+        )}
+      </MotionAdvance>
     );
   };
   return row;

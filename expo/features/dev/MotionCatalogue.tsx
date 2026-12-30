@@ -110,9 +110,10 @@ export function MotionCatalogue() {
       <MotionAdvance id={String(plays)} testID="motion-advance">
         <Txt>{`Advance: question ${plays + 1}`}</Txt>
       </MotionAdvance>
-      <MotionSwap id={String(on)} testID="motion-swap">
+      <View>
         <Txt>{on ? "Swap: the second body" : "Swap: the first body"}</Txt>
-      </MotionSwap>
+        <MotionSwap id={String(on)} ground={t.bg} testID="motion-swap" />
+      </View>
       <View style={{ height: 32 }}>
         <MotionSlide x={on ? 120 : 0} width={120} style={{ backgroundColor: t.raised, borderRadius: metrics.radius.badge }} testID="motion-slide" />
       </View>

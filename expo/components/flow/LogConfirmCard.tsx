@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type ComponentRef, type Ref } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Button, PressableScale, SwitchRow, useTheme } from "../ui";
 import { Rise } from "../ui/Appear";
@@ -44,6 +44,7 @@ export function LogConfirmCard<F extends string = string>({
   onEdit,
   emergency,
   status,
+  heading,
 }: {
   title: string;
   rows: readonly EntryRow<F>[];
@@ -62,6 +63,8 @@ export function LogConfirmCard<F extends string = string>({
    * what to do.
    */
   status?: { title: string; detail?: string };
+  /** C3.4: the title's own words, for the sheet to move VoiceOver to. */
+  heading?: Ref<ComponentRef<typeof Text>>;
 }) {
   const t = useTheme();
   const r = roles(t);
@@ -105,6 +108,7 @@ export function LogConfirmCard<F extends string = string>({
       }}
     >
       <Text
+        ref={heading}
         accessibilityRole="header"
         style={{
           color: t.text,

@@ -1,7 +1,9 @@
 /**
  * An iPhone under one of the two motion engines (components/motion), or none, that writes down every move asked of it. A move
- * lands at once: what a test sees drawn is the end state, and `moves` says from where, how and how late. Used by
- * tests/motion-kit.test.ts (C3.1) and tests/tick-fold-c33.test.ts.
+ * lands at once: what a test sees drawn is the end state, and `moves` says from where, how and how late. With `held` a move
+ * stays where it began until `land` lets it end, and one that another took over never says it ended. With `whole` an animated
+ * press is drawn down to the touch itself. Used by
+ * tests/motion-kit.test.ts (C3.1), tests/tick-fold-c33.test.ts and tests/slide-advance-c34.test.ts.
  */
 import { palettes } from "../../constants/theme";
 import { nativeBinary, typesOf, type Drawn } from "./nativeBinary";
@@ -9,8 +11,11 @@ import { nativeBinary, typesOf, type Drawn } from "./nativeBinary";
 export type Move = { how: string; to: number; ms?: number; delay?: number; spring?: number; from: number };
 export type Engine = "none" | "legacy" | "reanimated";
 
+/** Lets a move of `value` end: at once, or, held, when told to. */
+type Land = (value: object, end: (finished: boolean) => void) => void;
+
 /** Reanimated as names and plain values: what the engine file asks of it, and what it was asked to do. */
-function fakeReanimated(moves: Move[]) {
+function fakeReanimated(moves: Move[], land: Land) {
   type Shared = { v: number; get: () => number; set: (x: unknown) => void };
   const ask = (move: Omit<Move, "from">, done?: (f: boolean) => void) => ({ move, done });
   const views = new Proxy({} as Record<string, unknown>, { get: (_, k) => `Reanimated.${String(k)}` });
@@ -35,8 +40,10 @@ function fakeReanimated(moves: Move[]) {
           if (typeof x === "number") return void (s.v = x);
           const { move, done } = x as { move: Move; done?: (f: boolean) => void };
           moves.push({ ...move, from: s.v });
-          s.v = move.to;
-          done?.(true);
+          land(s, (finished) => {
+            if (finished) s.v = move.to;
+            done?.(finished);
+          });
         },
       };
       return s;
@@ -45,9 +52,15 @@ function fakeReanimated(moves: Move[]) {
 }
 
 /** The kit's motion file on an iPhone, under an engine. */
-export function phone(which: Engine, reduced: boolean, { fontScale = 1, symbols = false } = {}) {
+export function phone(which: Engine, reduced: boolean, { fontScale = 1, symbols = false, held = false, whole = false } = {}) {
   const moves: Move[] = [];
-  const re = fakeReanimated(moves);
+  const running = new Map<object, (finished: boolean) => void>();
+  const land: Land = (value, end) => {
+    if (!held) return end(true);
+    running.get(value)?.(false);
+    running.set(value, end);
+  };
+  const re = fakeReanimated(moves, land);
   const bin = nativeBinary({
     // `symbols`: with SF Symbols, so an icon is one SymbolView. Without, its Lucide drawing.
     present: symbols ? ["SymbolModule"] : [],
@@ -83,11 +96,18 @@ export function phone(which: Engine, reduced: boolean, { fontScale = 1, symbols 
   const go = (how: string) => (value: Value, c: { toValue: number; duration?: number; delay?: number; stiffness?: number }) => ({
     start: (done?: (r: { finished: boolean }) => void) => {
       moves.push({ how, to: c.toValue, from: value.v, ...(c.duration === undefined ? {} : { ms: c.duration }), ...(c.stiffness ? { spring: c.stiffness } : {}), ...(c.delay ? { delay: c.delay } : {}) });
-      value.v = c.toValue;
-      done?.({ finished: true });
+      land(value, (finished) => {
+        if (finished) value.v = c.toValue;
+        done?.({ finished });
+      });
     },
   });
   Object.assign(Animated, { Value, timing: go("timing"), spring: go("spring") });
+  if (whole) {
+    const through = (of: unknown) => Object.defineProperty((props: object) => bin.h(of, props as Record<string, unknown>), "name", { value: "AnimatedPressable" });
+    Animated.createAnimatedComponent = through;
+    re.createAnimatedComponent = through as never;
+  }
   const kit = bin.load("components/ui/Motion");
   const { MotionScopeContext, StaticScope } = bin.load("components/ui/StaticScope");
   const { PaletteContext } = bin.load("components/ui/theme");
@@ -96,6 +116,11 @@ export function phone(which: Engine, reduced: boolean, { fontScale = 1, symbols 
     bin.h(PaletteContext.Provider, { value: palettes.light }, bin.h(MotionScopeContext.Provider, { value: { engine, still: false } }, el));
   return {
     ...bin, kit, engine, moves, StaticScope,
+    land: () => {
+      const due = [...running.values()];
+      running.clear();
+      due.forEach((end) => end(true));
+    },
     /** Any element, under the engine. */
     show: (el: unknown): Promise<Drawn[]> => bin.render(wrap(el) as never),
     draw: (part: string, props: Record<string, unknown>, ...children: unknown[]) => bin.render(wrap(bin.h(kit[part], props, ...children)) as never),

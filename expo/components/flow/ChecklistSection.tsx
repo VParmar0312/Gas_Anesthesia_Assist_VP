@@ -11,9 +11,10 @@ import { openDoses, spokenIfOpened } from "../../utils/highlight";
 import { AX1, metrics, roles, rowFill, textRoles, tube, typeScale } from "../../constants/theme";
 import { Fraction } from "./Fraction";
 import { Rail } from "./Rail";
-import { sectionLabel } from "./model";
+import { sectionLabel, sectionLabelDrawn } from "./model";
 import { TurnChevron } from "./SectionMotion";
 
+const WEB = Platform.OS === "web";
 /**
  * A collapsible part of the case to-do with its progress (04 §5.2). Collapsed, it shows the next unchecked item as
  * one line; open, it shows its TodoItems and one sources line. Renders nothing when it has no items. No height
@@ -144,6 +145,7 @@ export function ChecklistSection({
             accessibilityState={{ expanded: open }}
             aria-expanded={open}
             accessibilityLabel={sectionLabel(title, done, total, know)}
+            aria-label={WEB ? sectionLabelDrawn(title, done, total, know) : undefined}
             onPress={() => {
               setOwn(!open);
               onOpenChange?.(!open);
@@ -170,6 +172,8 @@ export function ChecklistSection({
               >
                 {title}
               </Text>
+              {/* A browser reads the title and the count beside it as one run of letters, "case0/3": a space of no size parts them. */}
+              {WEB ? <Text aria-hidden style={{ position: "absolute" }}>{" "}</Text> : null}
               {stacked ? null : count}
               <TurnChevron open={open} color={t.muted} />
             </View>

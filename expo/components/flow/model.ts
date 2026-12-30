@@ -68,6 +68,13 @@ export function sectionLabel(title: string, done: number, total: number, know = 
 }
 
 /**
+ * C3.4 (S-888, 25): the same header's name on the web: the count as it is drawn, "Drugs, 3/7 done", so that the name holds the
+ * words that show (WCAG 2.5.3, what a voice control is told). The iPhone keeps "3 of 7", which VoiceOver reads as words.
+ */
+export const sectionLabelDrawn = (title: string, done: number, total: number, know = 0): string =>
+  total ? `${title}, ${done}/${total} done` : sectionLabel(title, done, total, know);
+
+/**
  * A one-line spoken summary of a case: title, when, progress, what it needs. No identifier is ever passed in. Not the
  * card's accessible name (S-043: CaseCard is named by its visible text, WCAG 2.5.3); kept for summaries spoken away
  * from the card.
