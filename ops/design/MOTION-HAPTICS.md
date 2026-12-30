@@ -124,6 +124,9 @@ haptic. On the web and Android it is drawn, with the slide every drawn sheet has
 and its box's edge to the accent at once, and no row changes height. After Clear the sheet goes first; "ACGME totals cleared." then
 stands on Progress.
 
+VoiceOver is moved to what has just been drawn 100 ms after the draw (features/moveReader.ts, S-896): asked for in the draw's own effect,
+iOS had no view for it yet and chose the place itself. The web's focus is not moved.
+
 ## 3. Haptics
 
 One service decides (`services/haptics.ts`), one pure table maps events to patterns (`utils/hapticRules.ts`; the whole table is

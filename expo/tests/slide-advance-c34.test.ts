@@ -328,6 +328,13 @@ const native = (os: string, read: string[], reader: boolean) =>
     } as Record<string, unknown>,
     { get: (o, k) => (k in o ? o[k as string] : k === "__esModule" ? true : k), has: () => true },
   );
+/** S-896: when it is sent, and that it finds a view, is features/moveReader.ts's own (tests/move-reader-s896.test.ts). */
+const mover = (os: string, read: string[]) => ({
+  moveReader(place: () => { name: string } | undefined) {
+    const at = place();
+    if (at && os !== "web") read.push(`focus: ${at.name}`);
+  },
+});
 /** The log sheet of one synthetic case under React's own rules for refs and effects. */
 async function sheet(t: TestContext, draft: Partial<AcgmeCase>, owed: Parameters<typeof confirmAsks>[0] = [], { os = "ios", reader = false } = {}) {
   const { data, raw } = appStores(t, new Disk());
@@ -337,7 +344,7 @@ async function sheet(t: TestContext, draft: Partial<AcgmeCase>, owed: Parameters
   const read: string[] = [];
   const flow = screen(
     "features/LogFlow.tsx", data,
-    { "react-native": native(os, read, reader), "features/QuickLog": { localDate: () => TODAY }, "services/useServiceDay": { useLocalDay: () => TODAY }, "expo-router": { useRouter: () => ({ push() {} }) } },
+    { "react-native": native(os, read, reader), "features/moveReader": mover(os, read), "features/QuickLog": { localDate: () => TODAY }, "services/useServiceDay": { useLocalDay: () => TODAY }, "expo-router": { useRouter: () => ({ push() {} }) } },
     (tree) => {
       for (const n of tree) if (typeof n.props.heading === "function") n.props.heading({ name: n.props.q?.question ?? "the entry" });
     },
@@ -464,7 +471,7 @@ test("C3.4: Wrap up folds a case to its row: one Advance for each case, and Voic
   const wrap = screen(
     "features/log/WrapUp.tsx", data,
     {
-      ...own, "react-native": native("ios", read, false), "features/log/IncludeValues": { withValues: (x: unknown) => x }, "features/log/WrapUpRow": DRAWN,
+      ...own, "react-native": native("ios", read, false), "features/moveReader": mover("ios", read), "features/log/IncludeValues": { withValues: (x: unknown) => x }, "features/log/WrapUpRow": DRAWN,
       "services/useServiceDay": { useLocalDay: () => TODAY },
       "expo-router": { useIsFocused: () => true, useRouter: () => ({ push() {} }), useLocalSearchParams: () => ({ wrap: "1" }), useNavigation: () => ({ setParams() {} }) },
     },

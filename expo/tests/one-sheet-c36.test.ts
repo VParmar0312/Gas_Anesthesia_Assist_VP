@@ -456,7 +456,9 @@ test("T-C3.6a: the native sheet has Next and Done, tells it is shown, keeps the 
 
 test("T-C3.6a: VoiceOver goes to the discard question as it appears and back to the title on Keep editing", () => {
   const src = fileText("features/CaseEditorSheet.tsx").replace(/\s+/g, " ");
-  assert.match(src, /if \(asked\.current === confirm\) return; asked\.current = confirm; if \(confirm\) Keyboard\.dismiss\(\); const to = confirm \? askRef\.current : wordsRef\.current; if \(to && Platform\.OS !== "web"\) AccessibilityInfo\.sendAccessibilityEvent\(to, "focus"\); \}, \[confirm\]\);/);
+  // S-896, table procedure: was AccessibilityInfo.sendAccessibilityEvent in the effect itself, which reached iOS before the question
+  // was on the screen. features/moveReader.ts sends it a moment later (tests/move-reader-s896.test.ts).
+  assert.match(src, /if \(asked\.current === confirm\) return; asked\.current = confirm; if \(confirm\) Keyboard\.dismiss\(\); moveReader\(\(\) => \(confirm \? askRef\.current : wordsRef\.current\)\); \}, \[confirm\]\);/);
   assert.equal(src.match(/ref=\{wordsRef\}/g)?.length, 2, "in the bar or in the page");
 });
 

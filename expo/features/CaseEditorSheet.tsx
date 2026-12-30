@@ -48,6 +48,7 @@ import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
 import { useSheetGuard } from "./useSheetGuard";
 import { useJustLeft } from "./useJustLeft";
+import { moveReader } from "./moveReader";
 import { MoreBelow, Rising, SheetEdge, SheetFooter, SheetShown } from "./SheetFooter";
 import { useMoreBelow } from "./useMoreBelow";
 
@@ -330,8 +331,7 @@ export function CaseEditorSheet({
     if (asked.current === confirm) return;
     asked.current = confirm;
     if (confirm) Keyboard.dismiss();
-    const to = confirm ? askRef.current : wordsRef.current;
-    if (to && Platform.OS !== "web") AccessibilityInfo.sendAccessibilityEvent(to, "focus");
+    moveReader(() => (confirm ? askRef.current : wordsRef.current));
   }, [confirm]);
   const cancel = () => {
     if (busy) return;

@@ -1,8 +1,6 @@
-import { type ComponentRef, useCallback, useEffect, useRef } from "react";
-import { AccessibilityInfo, Platform, type Text, type View } from "react-native";
+import { useCallback, useEffect, useRef } from "react";
+import { moveReader, type Spot } from "../moveReader";
 import type { WrapAnswer, WrapCard } from "./wrapUpModel";
-
-type Spot = ComponentRef<typeof Text> | ComponentRef<typeof View>;
 
 /**
  * C3.4 (T-C3.4): the places VoiceOver can be moved to, by name. `at(name)` is the ref of one; `read(name)` moves VoiceOver to
@@ -17,10 +15,7 @@ export function useSpots() {
     },
     [],
   );
-  const read = useCallback((name: string) => {
-    const node = spots.current.get(name);
-    if (node && Platform.OS !== "web") AccessibilityInfo.sendAccessibilityEvent(node, "focus");
-  }, []);
+  const read = useCallback((name: string) => moveReader(() => spots.current.get(name)), []);
   return { at, read };
 }
 
