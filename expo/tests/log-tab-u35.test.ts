@@ -67,9 +67,10 @@ test("U3.5: the capture sheet in log mode is titled Log a case, logs as its fill
   const src = source("capture").replace(/\s+/g, " ");
   assert.match(src, /const logMode = mode === "log";/);
   assert.match(src, /title=\{into \? "Add a pasted plan" : logMode \? "Log a case" : "Start a case"\}/);
+  // S-897, table procedure: each gives the reason of a failed save to the form (onError).
   assert.match(
     src,
-    /<AsyncButton title="Log it" disabled=\{busy\} action=\{\(\) => capture\("log"\)\} \/> <AsyncButton title=\{shown\?\.kind === "detail" \? "Start the case" : "Build case"\} subtle disabled=\{busy\} action=\{\(\) => capture\("build"\)\} \/>/,
+    /<AsyncButton title="Log it" disabled=\{busy\} onError=\{refuse\} action=\{\(\) => capture\("log"\)\} \/> <AsyncButton title=\{shown\?\.kind === "detail" \? "Start the case" : "Build case"\} subtle disabled=\{busy\} onError=\{refuse\} action=\{\(\) => capture\("build"\)\} \/>/,
   );
   // Only while there is text, nothing waits for review, and the sheet is not adding to a case or reading a board.
   assert.match(src, /logMode && text\.trim\(\) && !pending && !into && !isBoard \?/);

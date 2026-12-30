@@ -4,11 +4,11 @@
  * drawn over Progress. What is typed is in `hold`, outside the sheet: the app lock takes the sheet's parts away while Gas is
  * locked (B-14b), and Crisis the page itself.
  */
-import React from "react";
-import { useWindowDimensions, View } from "react-native";
-import { AsyncButton, Field, MotionLeave, Row, RowGroup, Toast, Txt } from "../../components/ui";
+import React, { useState } from "react";
+import { AccessibilityInfo, Platform, useWindowDimensions, View } from "react-native";
+import { AsyncButton, Field, MotionLeave, Notice, Row, RowGroup, Toast, Txt } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
-import { space } from "../../constants/theme";
+import { space, typeScale } from "../../constants/theme";
 import {
   asOfProblem,
   startingTotals,
@@ -22,6 +22,7 @@ import { startingTotalsStore, useStore } from "../../services/data";
 import { useLocalDay } from "../../services/useServiceDay";
 import { dateTitleIn } from "../../utils/dayTitle";
 import { CaseEditorSheet } from "../CaseEditorSheet";
+import { Refused, ShownOnAsk } from "../Refused";
 import { sheetIsPage, useSheetDraft, useSheetOwner, useSheetPage } from "../useSheetRoute";
 
 const titleOf = (id: string) => requirements.find(([, , , ruleId]) => ruleId === id)![1];
@@ -89,11 +90,26 @@ function TotalsSheet({ native }: { native: boolean }) {
   const { data: saved } = useStore(startingTotalsStore);
   const today = useLocalDay();
   const { draft, live } = useSheetDraft(hold);
-  const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
+  const { fontScale } = useWindowDimensions();
+  const large = fontScale >= ACCESSIBILITY_SCALE;
+  /**
+   * S-897: what the last Save was refused for, said in the form: at the row it is about (`at`), which comes into view, else at the top.
+   * In the footer it covered the whole form at the largest text. `n`: which try it was, so the same reason twice shows twice.
+   */
+  const [refused, setRefused] = useState({ at: "", why: "", n: 0 });
   if (!draft) return null;
   const { typed, tried } = draft;
   const day = draft.asOf ?? today;
-  const set = (part: Partial<Draft>) => hold.change({ ...draft, ...part });
+  const wrongAt = (d: Draft, at: string) => (at === "day" ? asOfProblem((d.asOf ?? today).trim(), today) : totalsProblems(d.typed, titleOf)[at]);
+  const set = (part: Partial<Draft>) => {
+    const to = { ...draft, ...part };
+    hold.change(to);
+    // Put right, the refusal of a row is over: wrong again on the way to another number ("1" of "120"), it moves nothing under the
+    // typing. The reason at the top stays until the next Save: gone, it would take the box being typed in up with it.
+    if (refused.at && !wrongAt(to, refused.at)) setRefused((was) => ({ ...was, at: "", why: "" }));
+  };
+  /** The row a Save is refused for: the one its reason speaks of. */
+  const wrongRow = () => (asOfProblem(day.trim(), today) ? "day" : (Object.keys(totalsProblems(typed, titleOf))[0] ?? ""));
   const clear = async () => {
     if (!hold.isOpen()) return;
     await startingTotalsStore.update(() => null);
@@ -116,8 +132,17 @@ function TotalsSheet({ native }: { native: boolean }) {
     await startingTotalsStore.update((was) => startingTotals(asOf, counts, new Date(), was));
     hold.done();
   };
-  const reason = (text: string | null | undefined) =>
-    text ? (
+  // The box over a reason, about as tall as it is drawn. Its label is too tall to come with them at the large sizes.
+  const boxOver = Math.round(large ? 2 * space.lg + typeScale.body.line * fontScale : 64 * Math.max(1, fontScale));
+  const reason = (key: string, text: string | null | undefined) =>
+    text && refused.why && refused.at === key ? (
+      <ShownOnAsk key={refused.n} ask={refused.n} over={boxOver}>
+        <Notice error appear>
+          {/* The row's name may be over the view there. */}
+          {large && key !== "day" ? `${titleOf(key)}: ${text}` : text}
+        </Notice>
+      </ShownOnAsk>
+    ) : text ? (
       <Txt muted role="secondary">
         {text}
       </Txt>
@@ -136,8 +161,18 @@ function TotalsSheet({ native }: { native: boolean }) {
       nativeSheet={native}
       dirty={live && hold.worth(draft)}
       onCancel={() => hold.done()}
-      actions={<AsyncButton title="Save totals" action={save} />}
+      actions={
+        <AsyncButton
+          title="Save totals"
+          action={save}
+          onError={(why) => {
+            setRefused((was) => ({ at: why ? wrongRow() : "", why, n: was.n + 1 }));
+            if (why && Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(why);
+          }}
+        />
+      }
     >
+      {refused.why && !refused.at ? <Refused key={refused.n} reason={refused.why} /> : null}
       <Txt>Read the numbers on ACGME and type them now. Leave a number blank if you do not have it; 0 means none.</Txt>
       {saved ? (
         <Txt muted>{`These are from ${dateTitleIn(saved.asOf, today)}. The date goes with every number, so check them all.`}</Txt>
@@ -151,7 +186,7 @@ function TotalsSheet({ native }: { native: boolean }) {
             value={day}
             onChange={(text) => set({ asOf: text === today ? null : text })}
           />,
-          reason(badDate),
+          reason("day", badDate),
         )}
       </Rows>
       <Rows>
@@ -165,7 +200,7 @@ function TotalsSheet({ native }: { native: boolean }) {
               onChange={(text) => set({ typed: { ...typed, [id]: text } })}
               keyboard="number-pad"
             />,
-            reason(problems[id]),
+            reason(id, problems[id]),
           ),
         )}
       </Rows>

@@ -138,6 +138,50 @@ test("S-355: a decimal, a nested number above its parent and a later date save n
   assert.deepEqual(app.totals(), { asOf: day(20), cutoff: at(21, 0).toISOString(), counts: { spinal: 3, cardiac: 12, "cardiac-cpb": 11 } });
 });
 
+test("S-897: a refused Save says why at the row it is about, brings that row into view, and keeps the footer to its button", async (t) => {
+  const app = await open(t, at(21, 18));
+  app.openSheet();
+  const save = async () => {
+    const { action, onError } = app.draw().find((n) => n.type === "AsyncButton" && n.props.title === "Save totals")!.props;
+    onError("");
+    await action().catch((e: Error) => onError(e.message));
+  };
+  const asked = () => app.draw().filter((n) => n.type === "ShownOnAsk" && n.props.ask);
+  const errors = () => app.draw().filter((n) => n.type === "Notice" && n.props.error).map(textIn);
+  const said = (tree: Tree) => tree.filter((n) => n.type === "Refused").map((n) => n.props.reason);
+  await save();
+  assert.deepEqual([said(app.draw()), asked().length], [["Type at least one number, or tap Cancel."], 0], "about no row: at the top");
+  app.type("Children under 3 years", "5");
+  assert.equal(said(app.draw()).length, 1, "nothing above the box typed in goes");
+  app.type("Children under 12", "2");
+  await save();
+  assert.deepEqual(errors(), ["At most 2, the number for Children under 12 years."]);
+  assert.deepEqual(said(app.draw()), []);
+  const [row, more] = asked();
+  assert.ok(!more, "one row");
+  /** The field drawn just over it. */
+  const over = (n: Tree[number]) => app.draw().slice(0, app.draw().findIndex((x) => x.type === "ShownOnAsk" && x.props.ask === n.props.ask)).filter((x) => x.type === "Field").at(-1)!.props.label;
+  assert.match(over(row), /^Children under 3 years/);
+  assert.equal(row.props.over, 64, "with its box");
+  const first = row.props.ask;
+  await save();
+  assert.ok(asked()[0].props.ask > first, "the same reason twice comes into view twice");
+  // Typed digit by digit, the parent is too small again on the way: nothing comes into view under the typing.
+  app.type("Children under 12", "");
+  assert.deepEqual([asked().length, errors().length], [0, 0]);
+  for (const text of ["1", "12", "120"]) {
+    app.type("Children under 12", text);
+    assert.deepEqual([asked().length, errors().length], [0, 0], text);
+    assert.equal(words(app.draw()).some((x) => /At most 1, /.test(x)), text === "1", "it is still said");
+  }
+  app.type("Day ACGME showed", day(22));
+  await save();
+  assert.match(errors().join(), /today or earlier/);
+  assert.match(over(asked()[0]), /^Day ACGME/);
+  app.type("Day ACGME showed", day(21));
+  assert.deepEqual(errors(), [], "put right, it goes");
+});
+
 test("S-355: Update opens with the saved numbers and today's date; emptied, it clears; saved unchanged the same day, it keeps its time", async (t) => {
   const app = await open(t, at(21, 18));
   app.openSheet();

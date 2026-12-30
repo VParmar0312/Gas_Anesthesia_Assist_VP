@@ -6,6 +6,7 @@
  */
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import * as React from "react";
 import { metrics } from "../constants/theme";
 import { sheetCover } from "../content/appLock";
@@ -13,7 +14,7 @@ import { forgetSheets, SHEET_HOLD_TTL_MS, sheetHold } from "../content/sheetHold
 import { sheetTakesLink } from "../content/sheetOpener";
 import { Disk } from "./helpers/iosStorage";
 import { appStores, DRAWN, press, screen, textIn } from "./helpers/screen";
-import { fileText } from "./helpers/source";
+import { fileText, ROOT } from "./helpers/source";
 import { underReact, until } from "./helpers/underReact";
 
 const TODAY = "2026-12-22";
@@ -103,7 +104,7 @@ async function phone(t: TestContext, { first = [LOG], sheet = true }: { first?: 
       "components/ui/styles": { BAR_TEXT_MAX_SCALE: 1.35 },
       "components/ui/useReducedMotion": { useReducedMotion: () => true },
       "features/SheetFooter": { SheetFooter: "SheetFooter", SheetEdge: "SheetEdge", SheetShown: "SheetShown", Rising: "Rising", MoreBelow: "MoreBelow" },
-      "features/useFieldInView": { useTypedInView: () => ({}), scrolled: () => ({ y: 0 }) },
+      "features/useFieldInView": { useTypedInView: () => ({}), useShowIn: () => () => {}, scrolled: () => ({ y: 0 }) },
       "features/useKeyboardReveal": { useKeyboardReveal: () => ({}) },
       "features/useSettled": { useSettled: () => true },
       "features/useSheetGesture": { useSheetGesture: () => {} },
@@ -368,6 +369,19 @@ test("T-C3.6b: a page opened from a sheet is pushed by the page under it, once, 
   assert.deepEqual(nav.now(), [LOG, "/case/c1"]);
   await p.step("later", () => nav.pull(), 20);
   assert.deepEqual([nav.now(), nav.did.length], [[LOG], 1], "and Back does not open it again");
+});
+
+/** S-897, simulators, 30 Dec 2026: at the largest text a reason in the pinned footer covered the form and the button, and nothing moved. */
+test("S-897: a button in the footer of a sheet of iOS's own says why it failed in the form, never in the footer", () => {
+  const files = ["app", "features"].flatMap((dir) =>
+    readdirSync(`${ROOT}/${dir}`, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx")).map((f) => `${dir}/${f}`));
+  const native = files.filter((f) => f !== "features/CaseEditorSheet.tsx" && /^[^/*\n]*\snativeSheet(?=[=\s/>])(?! = )(?!=\{false\})/m.test(fileText(f)));
+  assert.deepEqual(native.sort(), ["features/capture/CaptureSheet.tsx", "features/log/StartingTotalsSheet.tsx"]);
+  // Those that stand in the form, where a notice of their own scrolls with it.
+  const inForm = ["Clear these totals", "Turn off suggestions"];
+  for (const f of native)
+    for (const [tag] of fileText(f).matchAll(/<AsyncButton\b[^]*?\/>/g))
+      assert.ok(/\bonError=/.test(tag) || inForm.some((title) => tag.includes(`title="${title}"`)), `${f}: ${tag}`);
 });
 
 test("T-C3.6b: Starting totals opens nothing by itself, and says that its page is a native sheet", () => {

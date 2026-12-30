@@ -42,7 +42,7 @@ import { GuardedModal, GuardedSheet } from "./AppLock";
 import { NumberFields } from "./NumberFields";
 import { textWidth } from "../utils/factLines";
 import { spot } from "../utils/tapGuard";
-import { scrolled, useTypedInView } from "./useFieldInView";
+import { scrolled, useShowIn, useTypedInView } from "./useFieldInView";
 import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
@@ -221,6 +221,7 @@ export function CaseEditorSheet({
   // The discard question opens at its first line; Keep editing goes back to where the form was (`formAt`).
   const formAt = useRef(0);
   const typed = useTypedInView(scrollRef, 0, shows, { on: confirm, from: formAt });
+  const showIn = useShowIn(scrollRef);
   // Its button is whole once no more than the space under it is out of sight.
   const under = useMoreBelow(scrollRef, 2 * space.md, typed);
   // U2.2: always called; false on the drawn sheet, so the web never gets a beforeunload prompt from it.
@@ -605,6 +606,7 @@ export function CaseEditorSheet({
     >
       <NumberFields scroll={scrollRef}>
       <Rising slides={!reduced && !atOnce}>
+      <RevealContext.Provider value={showIn}>
       <SafeAreaView
         style={{
           flex: 1,
@@ -736,6 +738,7 @@ export function CaseEditorSheet({
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
+      </RevealContext.Provider>
       </Rising>
       </NumberFields>
     </GuardedModal>

@@ -25,10 +25,14 @@ function useShown(now: unknown) {
 
 /**
  * S-578: something already on the page, scrolled into view each time `ask` grows ("Show me" for ACGME's page, which stands
- * below the match card).
+ * below the match card). `over`: so much of what stands above it comes with it (S-897: the box a reason is about).
  */
-export function ShownOnAsk({ ask, children }: PropsWithChildren<{ ask: number }>) {
-  return <View ref={useShown(ask)}>{children}</View>;
+export function ShownOnAsk({ ask, over, children }: PropsWithChildren<{ ask: number; over?: number }>) {
+  return (
+    <View ref={useShown(ask)} pointerEvents={over ? "box-none" : "auto"} style={over ? { marginTop: -over, paddingTop: over } : undefined}>
+      {children}
+    </View>
+  );
 }
 
 /**

@@ -1,4 +1,4 @@
-import { type ComponentRef, type RefObject, useLayoutEffect, useMemo, useRef } from "react";
+import { type ComponentRef, type RefObject, useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { type GestureResponderEvent, PixelRatio, Platform, type ScrollView, TextInput } from "react-native";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { typeScale } from "../constants/theme";
@@ -130,6 +130,31 @@ export function scrolled(view: ComponentRef<typeof ScrollView> | null) {
   if (!view || !content) return { y: 0, end: 0 };
   const [frame, page] = [view, content].map((node) => (node as unknown as Node).getBoundingClientRect());
   return { y: Math.max(0, frame.top - page.top), end: Math.max(0, page.height - frame.height) };
+}
+
+type Placed = { measureInWindow: (told: (x: number, y: number, width: number, height: number) => void) => void };
+/**
+ * S-897: a drawn sheet's own way to bring a node into view (RevealContext), at once. Without one, what is in the sheet asked the page
+ * under it, which scrolled in its place. One too tall shows its top.
+ */
+export function useShowIn(scroll: RefObject<ComponentRef<typeof ScrollView> | null>) {
+  return useCallback(
+    (node: Placed | null) => {
+      if (!node) return;
+      // After the layout of the same change.
+      requestAnimationFrame(() => {
+        const view = scroll.current;
+        if (!view) return;
+        const frame = (view as unknown as Node).getBoundingClientRect();
+        node.measureInWindow((_x, y, _w, height) => {
+          let by = Math.max(0, y + height + REVEAL_MARGIN - frame.bottom);
+          if (y - by < frame.top + REVEAL_MARGIN) by = y - frame.top - REVEAL_MARGIN;
+          if (Math.abs(by) >= 1) view.scrollTo({ y: scrollY(scrolled(view).y + by, 0, frame.top), animated: false });
+        });
+      });
+    },
+    [scroll],
+  );
 }
 
 /**

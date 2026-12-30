@@ -65,9 +65,9 @@ import { useServiceDay } from "../../services/useServiceDay";
 import { logDay } from "../../content/serviceDay";
 
 import type { Href } from "expo-router";
-import { Keyboard, Platform, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Keyboard, Platform, Text, View, useWindowDimensions } from "react-native";
 import { PressableScale } from "../../components/ui/PressableScale";
-import { Revealed } from "../Refused";
+import { Refused, Revealed } from "../Refused";
 import { metrics, space, textRoles, typeScale } from "../../constants/theme";
 import { largeContent, roleProps } from "../../components/ui/Txt";
 import { useGlove, useTheme } from "../../components/ui/theme";
@@ -306,6 +306,7 @@ function CapturePage() {
     setPending(undefined);
   }
   const [pasteError, setPasteError] = useState("");
+  const [refused, setRefused] = useState({ why: "", n: 0 });
   const glove = useGlove();
   const { width: windowWidth, fontScale } = useWindowDimensions();
   // U3.2 fix: the iPhone paste button's box grows with the text size and never cuts its word (utils/pasteButton.ts).
@@ -661,18 +662,28 @@ function CapturePage() {
       }}
     />
   ) : null;
+  // S-897: on the native sheet the buttons are in the pinned footer, and a save that failed says so at the top of the form,
+  // until the next press: gone as the note is typed in, it would take the note up with it.
+  const refuse = sheet
+    ? (why: string) => {
+        setRefused((was) => ({ why, n: was.n + 1 }));
+        if (why) AccessibilityInfo.announceForAccessibility(why);
+      }
+    : undefined;
   const logFirst =
     logMode && text.trim() && !pending && !into && !isBoard ? (
       <>
         <AsyncButton
           title="Log it"
           disabled={busy}
+          onError={refuse}
           action={() => capture("log")}
         />
         <AsyncButton
           title={shown?.kind === "detail" ? "Start the case" : "Build case"}
           subtle
           disabled={busy}
+          onError={refuse}
           action={() => capture("build")}
         />
       </>
@@ -682,6 +693,7 @@ function CapturePage() {
       <AsyncButton
         title="Looks right"
         disabled={busy}
+        onError={refuse}
         action={() => capture(pending)}
       />
     ) : (
@@ -697,6 +709,7 @@ function CapturePage() {
                   : "Build case"
           }
           disabled={busy || !text.trim()}
+          onError={refuse}
           action={() => capture("build")}
         />
         {!into && !isBoard ? (
@@ -704,6 +717,7 @@ function CapturePage() {
             title="Just log it"
             subtle
             disabled={busy || !text.trim()}
+            onError={refuse}
             action={() => capture("log")}
           />
         ) : null}
@@ -775,6 +789,7 @@ function CapturePage() {
       // On the native sheet the save buttons sit in the pinned footer, above the keyboard.
       actions={sheet ? primary : undefined}
     >
+      {refused.why ? <Refused key={refused.n} reason={refused.why} /> : null}
       {unreadable ? <Notice error>{unreadable}</Notice> : null}
       <Field
         label="Note or board"

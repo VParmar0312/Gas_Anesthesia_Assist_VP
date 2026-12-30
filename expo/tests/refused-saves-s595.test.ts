@@ -505,7 +505,7 @@ const plus = (c: GasCase, text: string, at: Date, staff: string[] = []) =>
   enrichFromPlan(c, real("../features/capture/readCapture").readCapture(text, staff, { kind: "note" }).parsed, "plan", at, () => undefined, (x) => x).case;
 
 /** Start a case as the page opens it at the next launch. */
-async function capture(t: TestContext, disk: Disk, params: object = {}) {
+async function capture(t: TestContext, disk: Disk, params: object = {}, shell: object = {}) {
   const p = await phone(t, disk);
   const notes = await keptOn(disk);
   const s = screen("features/capture/CaptureSheet.tsx", p.data, {
@@ -515,11 +515,36 @@ async function capture(t: TestContext, disk: Disk, params: object = {}) {
     "services/captureNote": { ...real("../services/captureNote"), captureNote: notes },
     "features/capture/readCapture": real("../features/capture/readCapture"),
     "features/capture/boardStaff": real("../features/capture/boardStaff"),
+    ...shell,
   }, true);
   s.draw();
   const field = () => s.draw().find((n) => n.type === "Field")!.props.value as string;
   return { ...p, notes, field, draw: () => s.draw() };
 }
+
+test("S-897: on the iPhone's own sheet a save that failed says why at the top of the form, never in the pinned footer", async (t) => {
+  for (const params of [{}, { mode: "log" }, { into: "1" }]) {
+    const p = await capture(t, new Disk(), params, { "content/shell": { NATIVE_SHEET: true, nativeSheetOn: () => true } });
+    const type = (text: string) => p.draw().find((n) => n.type === "Field")!.props.onChange(text);
+    type("lap chole");
+    const parts = (x: any): any[] => [x].flat(9).filter((n) => n?.props).flatMap((n) => [n, ...parts(n.props.children)]);
+    const sheet = () => p.draw().find((n) => n.type === "CaseEditorSheet")!.props;
+    const footer = () => parts(sheet().actions).filter((n) => n.type === "AsyncButton");
+    const said = () => parts(sheet().children).filter((n) => n.type === "Refused").map((n) => n.props.reason);
+    assert.equal(sheet().nativeSheet, true);
+    assert.ok(footer().length > 0, JSON.stringify(params));
+    for (let i = 0; i < footer().length; i++) {
+      assert.equal(typeof footer()[i].props.onError, "function", `${JSON.stringify(params)}: button ${i} would draw it in the footer`);
+      footer()[i].props.onError("The phone is full.");
+      assert.deepEqual(said(), ["The phone is full."]);
+      type("lap chole TAP");
+      assert.deepEqual(said(), ["The phone is full."], "the note does not move as it is typed in");
+      footer()[i].props.onError("");
+      assert.deepEqual(said(), [], "over with the next press");
+      type("lap chole");
+    }
+  }
+});
 
 test("S-598: a note whose words a case made later holds is not offered; one for another case is", async (t) => {
   const hour = 3_600_000;

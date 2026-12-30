@@ -209,6 +209,83 @@ async function interaction(browser) {
   await page.close();
 }
 
+/** The app reads this text size, as screen-measures.js gives it over HTTP. */
+async function appScale(page, scale) {
+  const dist = path.resolve(process.argv[2] || "expo/dist");
+  let told = 0;
+  await page.route(/\.js$/, (route) => {
+    const js = fs.readFileSync(path.join(dist, decodeURIComponent(new URL(route.request().url()).pathname)), "utf8");
+    return route.fulfill({ contentType: "application/javascript", body: js.replace(/\.window=\{fontScale:1,/g, () => (told++, `.window={fontScale:${scale},`)) });
+  });
+  page.once("load", () => assert.ok(told, "the export's font scale was not found"));
+}
+
+/** S-897: a refused Save brings the row it is about into view, with why under it, and the page under the sheet stays where it was. */
+async function totalsRefused(browser) {
+  const said = [];
+  for (const scale of [1, AX5]) {
+    const { page, errors, go, tap } = await offlinePage(browser);
+    if (scale !== 1) await appScale(page, scale);
+    await page.setViewportSize({ width: 375, height: 667 });
+    await go("/log");
+    await page.getByRole("tab", { name: "Progress", exact: true }).click();
+    if (scale !== 1) await scaleText(page, scale, true);
+    const areas = () => page.evaluate(() => [...document.querySelectorAll("*")].filter((x) => /auto|scroll/.test(getComputedStyle(x).overflowY) && x.clientHeight && !x.closest('[role="dialog"]')).map((x) => x.scrollTop));
+    await tap("Start from your ACGME totals");
+    const dialog = page.getByRole("dialog");
+    await dialog.waitFor();
+    const under = await areas();
+    const box = (name) => dialog.getByRole("textbox", { name });
+    // An iPhone does not hold the page still as something above goes; Chromium would hide it.
+    await page.addStyleTag({ content: "* { overflow-anchor: none !important }" });
+    const save = dialog.getByRole("button", { name: "Save totals", exact: true });
+    await save.click();
+    await dialog.getByText("Type at least one number, or tap Cancel.").first().waitFor();
+    await page.waitForTimeout(500);
+    const low = box(/^Vaginal deliveries/);
+    await low.click();
+    await page.waitForTimeout(400);
+    const stood = (await low.boundingBox()).y;
+    await page.keyboard.type("7");
+    await page.waitForTimeout(400);
+    const stands = (await low.boundingBox()).y;
+    assert.ok(Math.abs(stands - stood) <= 1, `S-897 at ${scale}: with the reason at the top the box typed in went from ${stood} to ${stands}`);
+    await low.fill("");
+    await box(/^Children under 3 years/).fill("5");
+    await box(/^Children under 12/).fill("2");
+    await save.click();
+    const why = dialog.getByText(`${scale === 1 ? "" : "Children under 3 years: "}At most 2, the number for Children under 12 years.`, { exact: true }).first();
+    await why.waitFor();
+    await page.waitForTimeout(500);
+    const area = await dialog.evaluate((el) => {
+      const r = [...el.querySelectorAll("*")].filter((x) => /auto|scroll/.test(getComputedStyle(x).overflowY) && x.clientHeight).sort((a, b) => b.offsetHeight - a.offsetHeight)[0].getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom };
+    });
+    assert.ok(area.bottom - area.top > 300, `S-897 at ${scale}: ${area.bottom - area.top} pt of the form are left`);
+    const [field, words] = [await box(/^Children under 3 years/).boundingBox(), await why.boundingBox()];
+    assert.ok(field.y >= area.top && field.y + field.height <= area.bottom, `S-897 at ${scale}: the wrong number from ${field.y} to ${field.y + field.height}, in view from ${area.top} to ${area.bottom}`);
+    assert.ok(words.y >= field.y + field.height && words.y + 24 * scale <= area.bottom, `S-897 at ${scale}: why, from ${words.y}, in view to ${area.bottom}`);
+    assert.deepEqual(await areas(), under, `S-897 at ${scale}: the page under the sheet moved`);
+    // Put right digit by digit, the box typed in stays where it is though "1" makes the row under it wrong again.
+    await box(/^Children under 12/).click();
+    await page.waitForTimeout(600);
+    const was = (await box(/^Children under 12/).boundingBox()).y;
+    await box(/^Children under 12/).fill("");
+    await page.waitForTimeout(600);
+    for (const digit of "120") {
+      await page.keyboard.type(digit);
+      await page.waitForTimeout(200);
+      const at = await box(/^Children under 12/).boundingBox();
+      assert.ok(Math.abs(at.y - was) <= 1, `S-897 at ${scale}: at the digit ${digit} the box typed in went from ${was} to ${at.y}`);
+      assert.ok(at.y >= area.top && at.y + at.height <= area.bottom, `S-897 at ${scale}: the box typed in, at ${at.y}, is out of view`);
+    }
+    said.push(`text ${scale}: the number to ${Math.round(field.y + field.height)}, why from ${Math.round(words.y)}, in view to ${Math.round(area.bottom)}`);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  return said.join("; ");
+}
+
 /**
  * T-C3.6b: Starting totals as a browser draws it: with an iPhone's number pad up (260 pt on the SE, 336 on a Pro) three rows
  * and Save are whole, a row keeps its height as it takes the focus, and what is typed is inside its box. Its address, which is
@@ -269,16 +346,7 @@ async function logSheet(browser) {
   const ID = "case-demo-lap-chole";
   const open = async (size, change, scale = 1) => {
     const { page, errors, go } = await offlinePage(browser);
-    if (scale !== 1) {
-      // The app reads this text size, as screen-measures.js gives it over HTTP.
-      const dist = path.resolve(process.argv[2] || "expo/dist");
-      let told = 0;
-      await page.route(/\.js$/, (route) => {
-        const js = fs.readFileSync(path.join(dist, decodeURIComponent(new URL(route.request().url()).pathname)), "utf8");
-        return route.fulfill({ contentType: "application/javascript", body: js.replace(/\.window=\{fontScale:1,/g, () => (told++, `.window={fontScale:${scale},`)) });
-      });
-      page.once("load", () => assert.ok(told, "the export's font scale was not found"));
-    }
+    if (scale !== 1) await appScale(page, scale);
     await page.setViewportSize(size);
     const seed = { ...sceneSeed("demo") };
     const lists = storage.seed(seed);
@@ -575,6 +643,7 @@ async function shortcuts(browser) {
     );
     console.log(`Log sheet (S-887, S-892): ${await logSheet(browser)}; typed words asked about, kept over Crisis, dropped by Discard`);
     console.log(`Starting totals (T-C3.6b): ${await totalsSheet(browser)}; its address leads to Log`);
+    console.log(`A refused Save (S-897): ${await totalsRefused(browser)}`);
     await shortcuts(browser);
     console.log(
       "Today and Log: repeated template, repeat last and plain tab return in a single session",

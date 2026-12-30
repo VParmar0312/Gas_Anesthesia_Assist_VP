@@ -849,6 +849,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       // S-523: why a word changed on the match card was not saved.
       "features/filing/MatchCardView.tsx": 1,
       "features/log/OlderLog.tsx": 1,
+      // S-897, table procedure: was the button's own notice; why a Save of the starting totals was refused, at its row.
+      "features/log/StartingTotalsSheet.tsx": 1,
       "features/log/WrapUp.tsx": 1,
       // U3.7 fix pass (S-083): the first-run sheet's Done refusing a site or attending that looks like patient
       // information.

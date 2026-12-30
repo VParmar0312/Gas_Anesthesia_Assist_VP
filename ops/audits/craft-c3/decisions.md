@@ -150,3 +150,15 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - Discard is not to look like Crisis (S-888 item 78). It becomes a quiet control in the danger colour with no filled or outlined pill; its touch
   target and place stay. C3.6c does it for both branches.
 - Not run there: a hardware keyboard, Discard's timing on /capture, VoiceOver itself, OR-dim on Wrap up. The cost is measured with C3.6b.
+
+## 30 Dec 2026, C3.6b is held for S-897
+
+- main does not move to d7a20db2: at the largest text on the SE a refused Save covers Starting totals. It goes with the fix, at a new sha, gated again.
+- In a sheet of iOS's own no button of the pinned footer draws its own reason: it gives it to the form (`onError`), at every text size, so there is one
+  behaviour. `tests/sheet-route-c36b.test.ts` reads every file that has such a sheet. Wrap up is held to it as C3.6c makes it one.
+- Not done: letting the footer go into the page as it grows too tall. The button is then drawn anew and its reason is lost.
+- A drawn sheet has its own RevealContext (useShowIn): what stood in one asked the page under it to scroll.
+- Accepted from the run: after the lock the list of totals is at its top again; the sheet's address, opened with nothing held while Gas is on Today,
+  stays on Today; with the lock on, iOS's own shrinking picture shows the open sheet for about 0.2 s (S-891).
+- The reason of a refused Save: in the form, once for each try; at a row it goes when the row is put right, at the top it stays until the next press,
+  so nothing above the box being typed in goes. From the accessibility sizes it names its row.
