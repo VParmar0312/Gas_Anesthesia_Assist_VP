@@ -141,3 +141,12 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - A box of several lines grows with its words on the web too, as on the iPhone: on /capture a long note pushes Build case down.
 - A draft older than half an hour is refused at the next open but stays in memory until then, as Start a case's does. Accepted.
 - Discard takes a press as soon as it is drawn (C3.6a, simulators): it stands 150 pt or more from Close, so that is no bounce. Accepted.
+
+## 30 Dec 2026, C3.6a on the simulators
+
+- 0051b9c6 passed on the SE and the 17 Pro, both engines (scratch/ultracode/c3/native/r9c), but for S-896 (VoiceOver's move finds no view), which
+  is older than C3.6 and gets a commit of its own after C3.6b.
+- A second press where Log case comes to stand is refused at about 0.62 s and logs from about 0.85 s: the wait as designed.
+- Discard is not to look like Crisis (S-888 item 78). It becomes a quiet control in the danger colour with no filled or outlined pill; its touch
+  target and place stay. C3.6c does it for both branches.
+- Not run there: a hardware keyboard, Discard's timing on /capture, VoiceOver itself, OR-dim on Wrap up. The cost is measured with C3.6b.
