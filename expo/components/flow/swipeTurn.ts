@@ -1,6 +1,7 @@
 import { AppState } from "react-native";
 import { feel } from "../../services/haptics";
 import { createSlot } from "../../utils/slot";
+import { spot } from "../../utils/tapGuard";
 
 export type SwipeSide = "left" | "right";
 /** What the panel behind the row shows: the side that is open, and whether letting go now would act. */
@@ -14,18 +15,21 @@ export const RETURN_MS = 400;
  * C3.5 (T-C3.5): one drag of one row, for both engines: who may act, once, and what is felt and shown on the way. The engine
  * moves the row; whether its action runs is decided here and nowhere else. It runs when the finger is let go past the threshold
  * on the row it took, and never after the drag was stopped: by the swipe being turned off, the side's action going away, the row
- * being taken down or starting to leave, or Gas no longer being in front (the system took the touch, or the lock cover came up).
+ * being taken down or starting to leave, another finger coming down anywhere on the screen, or Gas no longer being in front (the system took the touch, or the lock cover came up).
  */
 export function swipeTurn() {
   let given: Given = { on: false };
   let home: (() => void) | null = null;
   let front: { remove: () => void } | undefined;
+  let unwatch: (() => void) | undefined;
   let felt: SwipeSide[] = [];
   const look = createSlot<SwipeLook>(null);
   const end = () => {
     home = null;
     front?.remove();
     front = undefined;
+    unwatch?.();
+    unwatch = undefined;
   };
   /** The drag is over with nothing done, and the row is put at its place at once. */
   const stop = () => {
@@ -49,6 +53,8 @@ export function swipeTurn() {
       if (!given.on) return;
       home = toRest;
       felt = [];
+      // The row's own gesture sees only the fingers on the row.
+      unwatch = spot.watch(stop);
       front = AppState.addEventListener("change", (state) => {
         if (state !== "active") stop();
       });

@@ -131,9 +131,12 @@ function Fold(props: FoldProps) {
   return <Animated.View {...props} layout={reduced ? undefined : FOLDED} />;
 }
 
-/** Points sideways before the row is taken from the scroll, and up or down before it is left to it (wantsSwipe). */
+/**
+ * Points sideways before the row is taken from the scroll, and up or down before it is left to it. By wantsSwipe's two to one it
+ * would be 6, but this is asked once, and first, of a flick whose first step is 25 pt: 6 lost one that dips by a quarter.
+ */
 const TAKE = 12;
-const LEAVE_TO_SCROLL = 10;
+const LEAVE_TO_SCROLL = 7;
 /** Points a second: a row let go faster than this springs back with the finger's speed (toss). */
 const TOSS = 300;
 /** Made here, as the UI thread cannot make it. */

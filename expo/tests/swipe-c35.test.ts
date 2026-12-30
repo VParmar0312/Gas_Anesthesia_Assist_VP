@@ -276,6 +276,50 @@ both("T-C3.5: with Reduce Motion the row follows the finger and is back at once;
   assert.deepEqual(row.felt, ["swipeArmed", "swipeArmed"]);
 });
 
+both("T-C3.5: a slanted scroll that begins on a row is the page's, slow or quick, and a swipe that dips a little is the row's", async (t, which) => {
+  const { done, left, right } = actions();
+  const row = await swipePhone(t, which, { left, right });
+  for (const side of [1, -1])
+    for (const down of [75, -75])
+      for (const steps of [6, 40]) {
+        await row.finger.down();
+        await row.finger.by(120 * side, down, { steps });
+        assert.equal(row.at(), 0, `${120 * side} across, ${down} down, in ${steps}`);
+        await row.finger.up();
+      }
+  assert.deepEqual(done, []);
+  // In six steps it is a flick: the first the row hears of it is 25 pt across and 7 down.
+  for (const side of [1, -1])
+    for (const steps of [6, 40]) {
+      await row.finger.down();
+      await row.finger.by(150 * side, 40, { steps });
+      await row.finger.up();
+      await row.wait(1000);
+    }
+  assert.deepEqual(done, ["edit", "edit", "delete", "delete"]);
+});
+
+both("T-C3.5: a finger that comes down anywhere else on the screen ends the drag", async (t, which) => {
+  const { done, left, right } = actions();
+  const row = await swipePhone(t, which, { left, right });
+  for (const dx of [200, -200]) {
+    spot.down(187, 20); // The drag's own finger, as the app's root hears it first.
+    await row.finger.down();
+    await row.finger.by(dx);
+    assert.ok(Math.abs(row.at()) > 100);
+    spot.down(300, 600);
+    await row.settle();
+    assert.equal(row.at(), 0, "at once, before either is lifted");
+    await row.finger.by(dx / 4);
+    assert.equal(row.at(), 0);
+    await row.finger.up();
+  }
+  assert.deepEqual(done, []);
+  spot.down(187, 20);
+  await row.swipe(200);
+  assert.deepEqual(done, ["edit"], "the next drag counts");
+});
+
 // iOS ends a line's press when gesture-handler's pan begins only if the library has put its recognizer on the page. After a cold
 // start on the OR tab it had not: a swipe to Edit ticked the line, and so did a drag of 55 pt that should do nothing (simulator).
 for (const [what, dx, draws] of [["a swipe to Edit", 120, true], ["a short drag", 55, true], ["a swipe while React draws nothing", 120, false]] as const)

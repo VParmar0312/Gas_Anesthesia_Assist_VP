@@ -62,8 +62,10 @@ export function spotGuard(clock: () => number = () => performance.now()) {
   let tap: Tap | null = null;
   let since = -Infinity;
   let refused = false;
+  const watchers = new Set<() => void>();
   return {
     down(x: number, y: number): boolean {
+      for (const heard of [...watchers]) heard();
       const at = clock();
       refused =
         !!tap && since >= tap.at && at >= since && at - since < BOUNCE_MS && Math.hypot(x - tap.x, y - tap.y) <= SAME_SPOT;
@@ -72,6 +74,11 @@ export function spotGuard(clock: () => number = () => performance.now()) {
     },
     /** The touch now on the screen is one to refuse (features/Pressable.tsx). */
     refused: () => refused,
+    /** C3.5: `heard` runs at every finger that comes down on the screen from now on, until the answer is called. */
+    watch(heard: () => void): () => void {
+      watchers.add(heard);
+      return () => void watchers.delete(heard);
+    },
     /** The last tap that counted. */
     last: () => tap,
     /**
