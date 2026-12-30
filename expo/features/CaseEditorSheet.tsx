@@ -47,7 +47,8 @@ import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
 import { useSheetGuard } from "./useSheetGuard";
 import { useJustLeft } from "./useJustLeft";
-import { SheetEdge, SheetFooter, SheetShown } from "./SheetFooter";
+import { MoreBelow, SheetEdge, SheetFooter, SheetShown } from "./SheetFooter";
+import { useMoreBelow } from "./useMoreBelow";
 
 /**
  * U2.2 fix (Y-11b): how a page inside the editor opens another page. A page pushed from a presented native sheet opens
@@ -148,6 +149,7 @@ export function CaseEditorSheet({
   onShown,
   atOnce = false,
   seenTo,
+  below,
   shows,
   losing = "Only the edits in this window will be lost. Saved cases stay unchanged.",
 }: PropsWithChildren<{
@@ -180,6 +182,8 @@ export function CaseEditorSheet({
    * footer is pinned only when that is whole in the first view, else it stands after the last row. Left out: as it fits.
    */
   seenTo?: number | null;
+  /** S-887: said at the end of the drawn sheet while `actions` stand further down, out of sight; a press goes there. */
+  below?: string;
   /** S-887: names what `children` are now; when that changes, what takes the place is shown from its top (the log's entry). */
   shows?: string;
   /** S-892: what the discard question says is lost, where that is not every edit in the sheet. */
@@ -215,6 +219,8 @@ export function CaseEditorSheet({
   // The discard question opens at its first line; Keep editing goes back to where the form was (`formAt`).
   const formAt = useRef(0);
   const typed = useTypedInView(scrollRef, 0, shows, { on: confirm, from: formAt });
+  // Its button is whole once no more than the space under it is out of sight.
+  const under = useMoreBelow(scrollRef, 2 * space.md, typed);
   // U2.2: always called; false on the drawn sheet, so the web never gets a beforeunload prompt from it.
   const allowLeave = useSheetGuard(
     blockSheetDismiss({ nativeSheet, guard, busy }),
@@ -667,6 +673,7 @@ export function CaseEditorSheet({
               <ScrollView
                 ref={scrollRef}
                 {...typed}
+                {...(seenTo === undefined ? null : under.props)}
                 style={{ flex: 1 }}
                 tabIndex={Platform.OS === "web" ? 0 : undefined}
                 keyboardDismissMode={
@@ -700,6 +707,9 @@ export function CaseEditorSheet({
               </ScrollView>
               {pinned && footer}
               {loose}
+              {below && footer && !pinned && !loose && seenTo != null && footHeight > 0 && under.more ? (
+                <MoreBelow words={below} color={link} onPress={under.down} />
+              ) : null}
               {/* In the dark its ground is close to that of the page behind it. */}
               {theme.dark && inset ? <SheetEdge /> : null}
               {/* S-138 (6): the web's way to speak "Saving…": a polite live region, off screen, empty until a save. */}

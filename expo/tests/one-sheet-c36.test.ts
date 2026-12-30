@@ -140,6 +140,59 @@ test("S-887: on an iPhone SE a suggested attending puts Log case after the last 
   assert.equal(plain.pinned(), false, "never at the accessibility sizes");
 });
 
+test("S-887: while Log case stands under the end of the screen the sheet says so, and a press goes there", async (t) => {
+  const p = await entry(t, true);
+  const cue = () => p.draw().find((n) => n.type === "MoreBelow");
+  const area = () => p.draw().find((n) => n.type === "ScrollView")!.props;
+  const told = (view: number, page: number, y = 0) => {
+    area().onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: SE, height: view } } });
+    area().onContentSizeChange(SE, page);
+    area().onScroll({ nativeEvent: { contentOffset: { x: 0, y } } });
+  };
+  assert.equal(cue(), undefined, "nothing is measured yet");
+  for (let i = 0; i < 4; i++) p.lay(647);
+  assert.equal(p.pinned(), false);
+  // The iPhone 17 Pro's own numbers: the card ended whole, and the button began 28 pt under the screen.
+  told(753, 857);
+  assert.equal(cue()?.props.words, "More below", "this entry still needs something; a ready one says Log case is below (editor-audit.js)");
+  told(753, 857, 60);
+  assert.ok(cue(), "44 pt of it are still out of sight");
+  told(753, 857, 80);
+  assert.equal(cue(), undefined, "the button is whole: only the space under it is out of sight");
+  told(753, 857, 0);
+  assert.ok(cue(), "scrolled up again");
+  // Crisis and back, or the lock: the scroll view is another one, at its top, and tells its size and no scroll.
+  told(753, 857, 104);
+  assert.equal(cue(), undefined);
+  area().onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: SE, height: 753 } } });
+  area().onContentSizeChange(SE, 857);
+  assert.ok(cue(), "drawn anew it stands at its top");
+  // A press goes to the end, but at the largest text not past rows that were never in view.
+  const went: object[] = [];
+  area().ref.current = { scrollTo: (to: object) => void went.push(to), getInnerViewRef: () => null };
+  cue()!.props.onPress();
+  told(500, 2000, 100);
+  cue()!.props.onPress();
+  assert.deepEqual(went, [{ y: 104, animated: true }, { y: 400, animated: true }]);
+  for (let i = 0; i < 4; i++) p.lay(1100);
+  assert.equal(p.pinned(), true);
+  assert.equal(cue(), undefined, "never beside the pinned button");
+});
+
+test("S-887: a press on the words tells the tap guard, so a second one in the same place does nothing; none is taken as they appear", (t) => {
+  const done: string[] = [];
+  let settled = false;
+  const s = screen("features/SheetFooter.tsx", appStores(t, new Disk()).data, {
+    ...common(), ...KIT, "utils/tapGuard": { spot: { changed: () => void done.push("guard") }, BOUNCE_MS }, "features/useSettled": { useSettled: (atOnce?: boolean) => atOnce || settled },
+  });
+  const cue = () => s.draw("MoreBelow", { words: "More below", color: "x", onPress: () => void done.push("down") }).find((n) => n.props.onPress)!.props;
+  assert.equal(cue().pointerEvents, "none");
+  settled = true;
+  assert.equal(cue().pointerEvents, "auto");
+  cue().onPress();
+  assert.deepEqual(done, ["guard", "down"]);
+});
+
 for (const nativeSheet of [false, true])
   test(`S-887, ${nativeSheet ? "native" : "drawn"} sheet: what takes a question's place is shown from its top, at once; the field that was typed in does not draw it down`, (t) => {
     const p = phone(t);

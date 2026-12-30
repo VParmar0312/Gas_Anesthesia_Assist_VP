@@ -546,6 +546,8 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
     // C3.6a (T-C3.6), table procedure: was 2. The third is the title in the bar, capped as the bar's words are.
     "features/CaseEditorSheet.tsx": 3,
     "features/EarlierEvent.tsx": 1,
+    // C3.6a (T-C3.6), table procedure: new, with its viewer: "Log case is below" (MoreBelow).
+    "features/SheetFooter.tsx": 1,
     "features/StepsNotSaved.tsx": 1,
     "features/ToolPanel.tsx": 3,
     "features/capture/CaptureSheet.tsx": 1,

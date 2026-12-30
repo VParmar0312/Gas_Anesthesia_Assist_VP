@@ -260,6 +260,30 @@ async function logSheet(browser) {
     assert.ok(a.y + a.height <= b.y + 0.5, `S-887 at ${size.width}: Log case (from ${b.y}) stands over the suggested attending (to ${a.y + a.height})`);
     assert.equal(b.y + b.height <= size.height, pinned, `S-887 at ${size.width}: Log case ${pinned ? "is" : "is not"} in the first view`);
     at.push(`${size.width}: the attending to ${Math.round(a.y + a.height)}, Log case from ${Math.round(b.y)}`);
+    // Out of sight, it is said to be there, on top of all; a press goes to it, and a second press there logs nothing.
+    const cue = dialog.getByRole("button", { name: "Log case is below", exact: true });
+    assert.equal(await cue.count(), pinned ? 0 : 1, `S-887 at ${size.width}: "Log case is below" only while it is`);
+    if (!pinned) {
+      const { x, y, width, height } = await cue.boundingBox();
+      assert.ok(Math.abs(y + height - size.height) <= 1 && height >= 48, `the cue from ${y}, ${height} tall`);
+      const press = () => page.mouse.click(x + width / 4, y + height / 2);
+      await press();
+      await page.waitForTimeout(200);
+      await press();
+      await page.waitForTimeout(700);
+      assert.equal(await dialog.count(), 1, "S-887: the second press of a double one on the cue logged the case");
+      assert.equal(await cue.count(), 0, "the cue is gone once the button is in view");
+      const now = await log.boundingBox();
+      assert.ok(now.y + now.height <= size.height, `Log case ends at ${now.y + now.height}`);
+      // Crisis and back: the entry stands at its top again, and says so again.
+      await dialog.getByRole("button", { name: "Crisis", exact: true }).click();
+      await dialog.waitFor({ state: "hidden" });
+      await page.goBack();
+      await log.waitFor();
+      await page.waitForTimeout(600);
+      const back = await log.boundingBox();
+      assert.ok(back.y + back.height > size.height && (await cue.count()) === 1, `after Crisis Log case is at ${back.y}, "Log case is below" drawn ${await cue.count()} times`);
+    }
     assert.deepEqual(errors, []);
     await page.close();
   }

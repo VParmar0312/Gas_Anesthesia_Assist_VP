@@ -321,6 +321,9 @@ export function LogFlow({
       // S-887: Log case is pinned only over an entry whose suggested, missing and faulty rows are all in the first view.
       shows={holds}
       seenTo={seenTo === null ? null : seenTo + (failed ? refusal + space.md : 0)}
+      // VoiceOver goes from row to row down to the button, and has no use for it. Of two buttons, one over the other, the second
+      // may be the one that is out of sight.
+      below={listening ? undefined : summary.action === "Log case" && !(stacked && fileable) ? "Log case is below" : "More below"}
       actions={
         // U3.3 fix (density): "Log and file now" sits beside the one filled primary in the pinned footer, half width
         // each, as a text button, and only when the case can be filed now; so the footer keeps its one-button height

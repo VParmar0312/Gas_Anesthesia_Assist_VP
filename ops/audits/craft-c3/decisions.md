@@ -116,3 +116,7 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - The discard question opens at its first line at every text size, and Keep editing goes back to the same place.
 - Left as they are, for the owner to overrule: Log case after the last row on the SE; Quick Log's counting lines staying over the
   keyboard (about 130 pt of form left on the SE).
+- From the simulator run: on the 17 Pro an entry with a three-line procedure ended whole just over the end of the screen, Log case 28 pt
+  under it, and nothing said so. While the button of the log sheet is out of sight a bar at the sheet's end says "Log case is below" ("More
+  below" where the button has another name, or two stand one over the other). A press goes down by 0.6 of a view, no further than
+  the end, so that at the largest text no row is passed unseen. It lies over the page, so nothing moves as it goes. VoiceOver has none.
