@@ -93,6 +93,10 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - Both engines draw one panel and ask one owner (`swipeTurn.ts`) whether a drag may act. The engine only moves the row.
 - A row swiped to the left goes on out and its line is cut; it comes back after 400 ms if its line is still there (a refused save).
 - S-835: the pushed case page on an iPhone has no action to the right.
-- The system's menu stands on the Library's results alone, with Save or Remove favorite, no preview and no zoom. It goes when Gas is
-  hidden or locked. `NATIVE_PREVIEW_LINK` is true only if the simulator run shows that; else it goes back to false.
+- The system's menu stands on the Library's results alone, with Save or Remove favorite, no preview and no zoom. It goes when Gas
+  is covered or locked (seen on both engines, simulators), so `NATIVE_PREVIEW_LINK` stays true. With the app lock off nothing covers
+  the page and an open menu stays, over Library titles alone.
+- Under gesture-handler a swipe must end the press itself. The library ends React Native's touch only if its recognizer is on the
+  page's surface, and after a cold start on the OR tab it was not (S-894): the lift ran Edit and ticked the line. A press under which
+  a drag began does nothing (`Dragged`, components/ui/Pressable.tsx), counted as the drag begins and not by a draw.
 - S-893, found by the reviewer and older than the unit: opening a line's editor now arms the bounce guard.

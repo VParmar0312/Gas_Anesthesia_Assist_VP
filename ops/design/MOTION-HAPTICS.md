@@ -84,7 +84,8 @@ Swiped rows:
   72 pt after which the panel turns solid.
 - A drag acts once, when the finger is let go past the threshold on the row it took. A second finger, the system taking the
   touch, the swipe being turned off, the row leaving, or Gas going to the back puts the row at its place and does nothing
-  (`components/flow/swipeTurn.ts`).
+  (`components/flow/swipeTurn.ts`). The press under the finger is over when the drag begins, whether it acts or not
+  (`Dragged` in `components/ui/Pressable.tsx`); a new gesture round something that is pressed gives `Dragged` too.
 - The bounce guard counts from where and when the finger was let go. In a browser the page keeps its up and down scroll: a new
   gesture on gesture-handler says `touchAction` in its own config.
 - On an iPhone the pushed case page has no action to the right, where the system goes back. Edit is there by a hold, by Edit

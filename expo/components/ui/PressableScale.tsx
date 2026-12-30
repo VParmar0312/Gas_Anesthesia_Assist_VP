@@ -61,7 +61,7 @@ export function PressableScale({ style, scale = false, highlight = false, busy, 
   const mayLeave = useLeaveGuard();
   const [finger, setFinger] = useState(false);
   // Disabled under the finger, or taken by a drag, it is let go.
-  const dragged = useContext(Dragged);
+  const { held: dragged } = useContext(Dragged);
   const down = finger && !rest.disabled && !dragged;
   // The highlight is mounted by the first press, so a list at rest holds nothing for it.
   const [seen, setSeen] = useState(false);

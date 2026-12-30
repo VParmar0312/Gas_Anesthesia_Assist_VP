@@ -276,6 +276,30 @@ both("T-C3.5: with Reduce Motion the row follows the finger and is back at once;
   assert.deepEqual(row.felt, ["swipeArmed", "swipeArmed"]);
 });
 
+// iOS ends a line's press when gesture-handler's pan begins only if the library has put its recognizer on the page. After a cold
+// start on the OR tab it had not: a swipe to Edit ticked the line, and so did a drag of 55 pt that should do nothing (simulator).
+for (const [what, dx, draws] of [["a swipe to Edit", 120, true], ["a short drag", 55, true], ["a swipe while React draws nothing", 120, false]] as const)
+  test(`T-C3.5: ${what} never presses the line, though the system lets the press run on`, async (t) => {
+    const { done, left, right } = actions();
+    let ticked = 0;
+    const row = await swipePhone(t, "reanimated", { left, right }, { onPress: () => ticked++ });
+    const touch = { nativeEvent: { changedTouches: [] } };
+    const press = row.press();
+    await row.finger.down(100);
+    press.onPressIn(touch);
+    await row.finger.by(dx, 0, { draws });
+    press.onLongPress(touch);
+    press.onPress(touch);
+    await row.finger.up();
+    assert.equal(ticked, 0, "the finger was the swipe's");
+    assert.deepEqual(done, dx > 72 ? ["edit"] : []);
+    // The next tap is a tap, and VoiceOver's press is no touch.
+    row.press().onPressIn(touch);
+    row.press().onPress(touch);
+    row.press().onPress({ nativeEvent: {} });
+    assert.equal(ticked, 2);
+  });
+
 both("T-C3.5: a second tap that lands where the finger was let go does nothing, however slow the swipe was", async (t, which) => {
   let clock = 1_000_000 * (which === "legacy" ? 1 : 2);
   t.mock.method(performance, "now", () => clock);

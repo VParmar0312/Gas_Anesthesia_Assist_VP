@@ -8,10 +8,12 @@ import { spot } from "../../utils/tapGuard";
  */
 export const Leaving = createContext(false);
 /**
- * C3.5: true round what a drag has taken from the finger's press (components/motion/engine.reanimated.tsx). React Native ends
- * the press when its own responder moves on, and iOS when gesture-handler's gesture begins; in a browser nothing does.
+ * C3.5: round a row that gesture-handler drags (components/motion/engine.reanimated.tsx). `held`: a drag has it now, so nothing in
+ * it is drawn as pressed. `taken`: how many drags have taken it, counted as each begins. A press under which that number changed
+ * does nothing: gesture-handler ends React Native's press only once its own recognizer is on the page's surface, and after a cold
+ * start on the OR tab it was not, so a swipe to Edit ticked the line as well. Counted, not drawn: the lift may come first.
  */
-export const Dragged = createContext(false);
+export const Dragged = createContext<{ held: boolean; taken: { current: number } }>({ held: false, taken: { current: 0 } });
 
 /**
  * S-409 to S-416: React Native's Pressable, and the only one Gas draws: a touch that `spot` refused (utils/tapGuard.ts)
@@ -22,10 +24,13 @@ export const Dragged = createContext(false);
 export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, ...rest }: ComponentProps<typeof NativePressable>) {
   const refused = useRef(false);
   const leaving = useContext(Leaving);
+  const { taken } = useContext(Dragged);
+  const began = useRef(0);
   const onPressIn = leaving ? undefined : pressIn;
   const unlessRefused = (act: typeof onPress) =>
     act && !leaving
       ? (e: GestureResponderEvent) => {
+          if (began.current !== taken.current && "changedTouches" in e.nativeEvent) return;
           if (!refused.current || !("changedTouches" in e.nativeEvent)) act(e);
         }
       : undefined;
@@ -34,6 +39,7 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, ...
       {...rest}
       style={typeof style === "function" ? (state) => style({ ...state, pressed: state.pressed && !refused.current && !leaving }) : style}
       onPressIn={(e) => {
+        began.current = taken.current;
         refused.current = spot.refused();
         if (!refused.current) onPressIn?.(e);
       }}

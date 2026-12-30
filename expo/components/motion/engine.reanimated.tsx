@@ -165,6 +165,8 @@ function Swipe({ children, ...props }: SwipeProps) {
   const width = useSharedValue(0);
   const out = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [held, setHeld] = useState(false);
+  const taken = useRef(0);
+  const drag = useMemo(() => ({ held, taken }), [held]);
   const canLeft = !!left;
   const canRight = !!right;
   const listens = on || held;
@@ -195,6 +197,7 @@ function Swipe({ children, ...props }: SwipeProps) {
       );
     };
     const begun = () => {
+      taken.current++; // First, and not by a draw: the press under the finger is over.
       clearTimeout(out.current);
       setHeld(true);
       turn.begin(rest);
@@ -279,7 +282,7 @@ function Swipe({ children, ...props }: SwipeProps) {
       <SwipePanel turn={turn} left={left} right={right} radius={radius} />
       <GestureDetector gesture={gesture}>
         <Animated.View style={[{ backgroundColor: on ? t.surface : undefined, borderRadius: radius }, row]}>
-          <Dragged.Provider value={held}>{children}</Dragged.Provider>
+          <Dragged.Provider value={drag}>{children}</Dragged.Provider>
         </Animated.View>
       </GestureDetector>
     </View>

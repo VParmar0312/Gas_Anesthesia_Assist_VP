@@ -50,8 +50,8 @@ class Moving {
 const SPRING_MS = 440;
 
 export type Row = { left?: Props; right?: Props; enabled?: boolean; radius?: number; [more: string]: unknown };
-/** `child`: a component drawn in the row; it says when it is mounted. */
-export async function swipePhone(t: TestContext, which: SwipeEngine, first: Row, { reduced = false, palette = palettes.light, leaving = false, fontScale = 1 }: { reduced?: boolean; palette?: Palette; leaving?: boolean; fontScale?: number } = {}) {
+/** `onPress`: the row holds Gas's own Pressable, as a checklist line does; `press` is what it gives React Native. */
+export async function swipePhone(t: TestContext, which: SwipeEngine, first: Row, { reduced = false, palette = palettes.light, leaving = false, fontScale = 1, onPress }: { reduced?: boolean; palette?: Palette; leaving?: boolean; fontScale?: number; onPress?: () => void } = {}) {
   let now = 0;
   const values = new Set<Moving>();
   const felt: string[] = [];
@@ -164,6 +164,7 @@ export async function swipePhone(t: TestContext, which: SwipeEngine, first: Row,
   });
   const native = bin.importPackage("react-native") as Props;
   native.PanResponder = PanResponder;
+  native.Pressable = "Pressable";
   native.AppState = { currentState: "active", addEventListener: (_: string, f: (s: string) => void) => (app.add(f), { remove: () => void app.delete(f) }) };
   const go = (how: string, ms: (c: Props) => number) => (value: Value, c: Props) => ({
     start: (done?: (r: { finished: boolean }) => void) => {
@@ -177,7 +178,7 @@ export async function swipePhone(t: TestContext, which: SwipeEngine, first: Row,
   const { MotionSwipe } = bin.load("components/ui/Motion");
   const { MotionScopeContext } = bin.load("components/ui/StaticScope");
   const { PaletteContext } = bin.load("components/ui/theme");
-  const { Leaving } = bin.load("components/ui/Pressable");
+  const { Leaving, Pressable } = bin.load("components/ui/Pressable");
   const engine = bin.load(which === "legacy" ? "components/motion/engine" : "components/motion/engine.reanimated").engine;
 
   // --- the page React draws into ---
@@ -204,7 +205,7 @@ export async function swipePhone(t: TestContext, which: SwipeEngine, first: Row,
   let mounts = 0;
   const Child = () => {
     React.useEffect(() => void mounts++, []);
-    return null;
+    return onPress ? React.createElement(Pressable, { onPress, onLongPress: onPress }) : null;
   };
   let row: Row & { key?: string; gone?: boolean; part?: "row" | "kit"; leaving?: boolean } = { ...first, leaving };
   let again!: () => void;
@@ -298,8 +299,8 @@ export async function swipePhone(t: TestContext, which: SwipeEngine, first: Row,
       }
       await settle();
     },
-    /** The fingers move by this much together, sideways and down, from where they are. */
-    async by(dx: number, dy = 0, { steps = 6 } = {}) {
+    /** The fingers move by this much together, sideways and down, from where they are. `draws` false: React is busy and draws nothing. */
+    async by(dx: number, dy = 0, { steps = 6, draws = true } = {}) {
       for (let i = 0; i < steps; i++) {
         const time = stamp();
         for (const b of downs()) Object.assign(b, { previousPageX: b.currentPageX, previousPageY: b.currentPageY, previousTimeStamp: b.currentTimeStamp, currentPageX: b.currentPageX + dx / steps, currentPageY: b.currentPageY + dy / steps, currentTimeStamp: time });
@@ -311,7 +312,8 @@ export async function swipePhone(t: TestContext, which: SwipeEngine, first: Row,
           }
           if (holds) grip?.onResponderMove?.(event());
         } else this.pan();
-        await settle();
+        if (draws) await settle();
+        else hops.splice(0).forEach((f) => f());
       }
     },
     /** gesture-handler's pan: it fails first, or is taken, then moves. */
@@ -381,6 +383,8 @@ export async function swipePhone(t: TestContext, which: SwipeEngine, first: Row,
       }
       await settle();
     },
+    /** What the line in the row gives React Native's own Pressable. */
+    press: () => parts().find((p) => p.type === "Pressable")!.props,
     /** What is behind the row: the panel's words, its ground and its ink. */
     panel: () => {
       const hidden = parts().filter((p) => p.props.accessibilityElementsHidden && p.props.importantForAccessibility === "no-hide-descendants" && p.props.pointerEvents === "none" && flat(p.props.style).backgroundColor);

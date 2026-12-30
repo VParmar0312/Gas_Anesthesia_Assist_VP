@@ -39,9 +39,9 @@ function FavoriteMenu({ id, href, children }: RowMenuProps) {
 const MENUS: RowMenus = { Menu: FavoriteMenu };
 
 /**
- * Installs the menu for the rows that ask for one (features/library/useRowMenu.ts). While Gas is locked or not in front there is
+ * Installs the menu for the rows that ask for one (features/library/useRowMenu.ts). While Gas is locked or covered there is
  * none: no call closes an open menu, but one whose row is gone goes with it, so the app switcher and the lock show the cover
- * and nothing over it (spike S4b).
+ * and nothing over it (spike S4b). With the app lock off Gas has no cover, and an open menu stays, over a page that can be seen.
  */
 export function RowMenu({ children }: PropsWithChildren) {
   const on = useNativeOn("previewLink");
