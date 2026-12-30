@@ -33,9 +33,11 @@ async function checklist(t: TestContext, items: CaseItem[]) {
   await data.workspaceStore.update(() => [first]);
   const { caseView } = real("../features/case/caseView") as typeof import("../features/case/caseView");
   let refuse = false, refusals = 0;
+  // When the phone says no is for the test to say, not for a clock: on a busy machine 60 ms were over before the next two taps.
+  let answer = Promise.resolve();
   const save = async (f: (x: GasCase) => GasCase) => {
     if (refuse) {
-      await new Promise((done) => setTimeout(done, 60));
+      await answer;
       refusals++;
       throw new Error("refused");
     }
@@ -65,6 +67,12 @@ async function checklist(t: TestContext, items: CaseItem[]) {
     button,
     refusals: () => refusals,
     refuse: (on: boolean) => void (refuse = on),
+    /** The saves from here on wait for their answer until the function given back is called. */
+    unanswered: () => {
+      let say!: () => void;
+      answer = new Promise((done) => (say = done));
+      return say;
+    },
     save: async (f: (x: GasCase) => GasCase) => {
       const was = page();
       await p.step("later", () => save(f));
@@ -147,16 +155,21 @@ test("S-879, S-596: a refused edit opens on its own line again with what was typ
   await until(p.editor);
   assert.deepEqual(p.editor(), ["Bravo line", "Bravo line, my words"]);
   // Another line opened and closed while the save runs: the words are still those typed for this one.
+  let answered = p.unanswered();
   await p.step("tap", () => p.button("Save").onPress(), 5);
   await p.step("later", () => p.item("Delta line").onLongPress(), 5);
   assert.deepEqual(p.editor(), ["Delta line", "Delta line"]);
   await p.step("tap", () => p.button("Cancel").onPress());
+  assert.equal(p.editor(), null);
+  answered();
   await until(p.editor);
   assert.deepEqual(p.editor(), ["Bravo line", "Bravo line, my words"]);
   // Another line still open: it stays.
+  answered = p.unanswered();
   await p.step("tap", () => p.button("Save").onPress(), 5);
   await p.step("later", () => p.item("Delta line").onLongPress());
   const refusals = p.refusals();
+  answered();
   await until(() => p.refusals() > refusals);
   await p.step("later", () => {});
   assert.deepEqual(p.editor(), ["Delta line", "Delta line"]);
