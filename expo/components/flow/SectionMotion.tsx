@@ -42,8 +42,8 @@ export function TurnChevron({ open, color }: { open: boolean; color: string }) {
 /**
  * The rail's fill grows from where it was to `f`. The fill keeps its flex weight (S-050: never a percentage height);
  * only a vertical scale from the bottom edge moves, from the old fraction over the new one to 1, over fillMs. The
- * first show is drawn full, with no motion. It is set to its start before the frame is drawn (a layout effect): after it, the
- * rail stood full for one frame, emptied and filled. `across` (C2.7): a level that fills from the left grows from its left edge.
+ * first show is drawn full, with no motion. Known fault (S-888 item 35):
+ * the start value and the new layout reach the screen apart, so one frame can be wrong; the layout effect does not cure it. `across` (C2.7): a level that fills from the left grows from its left edge.
  */
 export function RailFill({ f, across = false, style }: { f: number; across?: boolean; style: ViewStyle }) {
   const still = useMotionEngine() === null;
