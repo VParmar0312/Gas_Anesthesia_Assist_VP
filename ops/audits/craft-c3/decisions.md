@@ -162,3 +162,6 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   stays on Today; with the lock on, iOS's own shrinking picture shows the open sheet for about 0.2 s (S-891).
 - The reason of a refused Save: in the form, once for each try; at a row it goes when the row is put right, at the top it stays until the next press,
   so nothing above the box being typed in goes. From the accessibility sizes it names its row.
+- C3.6b went into main at 180d067a on 30 Dec 2026. The first gates (r11, side by side on a loaded Mac) were red in one step each: the 500-row speed
+  test on reanimated (1,060 ms for 1,000; 3 of 3 passed alone) and one Reduce Motion check on OR on legacy (2 of 2 passed on the same export). Nothing
+  was changed; both gates were run whole again, one after the other, and were green (r11b). Not run: a failed save on a simulator.
