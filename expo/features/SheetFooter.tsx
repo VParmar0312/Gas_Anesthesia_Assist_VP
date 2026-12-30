@@ -1,4 +1,4 @@
-import React, { type PropsWithChildren, useEffect, useRef } from "react";
+import React, { createContext, type PropsWithChildren, useContext, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { metrics, radius, space, typeScale } from "../constants/theme";
 import { PressableScale, useGlove, useTheme } from "../components/ui";
@@ -7,6 +7,24 @@ import { BAR_TEXT_MAX_SCALE } from "../components/ui/styles";
 import { capAt, largeContent } from "../components/ui/Txt";
 import { spot } from "../utils/tapGuard";
 import { useSettled } from "./useSettled";
+
+/** How long iOS takes to slide a drawn sheet up, about half a second, and a moment in which what it holds can be seen. */
+const RISE_MS = 800;
+const Risen = createContext(true);
+
+/**
+ * S-887: in the drawn sheet's modal, so it is new each time that slides up. "Case done" and "Log case" stand at one place: where nothing
+ * is asked, a second tap as the sheet arrived logged a case that nobody had read. `slides`: false with Reduce Motion.
+ */
+export function Rising({ slides, children }: PropsWithChildren<{ slides: boolean }>) {
+  const [risen, setRisen] = useState(!slides);
+  useEffect(() => {
+    if (risen) return;
+    const timer = setTimeout(() => setRisen(true), RISE_MS);
+    return () => clearTimeout(timer);
+  }, [risen]);
+  return <Risen.Provider value={risen}>{children}</Risen.Provider>;
+}
 
 /**
  * T-C3.6a (S-887): the sheet's footer (features/CaseEditorSheet.tsx). Its own component, so it is new each time it appears: with
@@ -21,7 +39,6 @@ export function SheetFooter({ atOnce, height, children }: PropsWithChildren<{ at
       pointerEvents={settled ? "auto" : "none"}
       onLayout={({ nativeEvent: { layout } }) => height(layout.height)}
       style={{
-        gap: space.sm,
         paddingHorizontal: space.lg,
         paddingVertical: space.md,
         borderTopWidth: StyleSheet.hairlineWidth,
@@ -29,7 +46,9 @@ export function SheetFooter({ atOnce, height, children }: PropsWithChildren<{ at
         backgroundColor: theme.bg,
       }}
     >
-      {children}
+      <View pointerEvents={useContext(Risen) ? "auto" : "none"} style={{ gap: space.sm }}>
+        {children}
+      </View>
     </View>
   );
 }
@@ -37,7 +56,8 @@ export function SheetFooter({ atOnce, height, children }: PropsWithChildren<{ at
 /**
  * S-887: at the sheet's end while its footer stands further down, out of sight. An entry can end just over the end of the screen,
  * and then nothing else says that the button is under it. It lies over the page, so that nothing moves as it goes. The button
- * comes up where it stood, so a second tap there does nothing. Like the footer it takes no press for BOUNCE_MS as it appears.
+ * comes up where it stood, so a second tap there does nothing. For BOUNCE_MS as it appears it
+ * does nothing either, but it takes the touch: what lies under it, unseen, may be the Emergency switch.
  */
 export function MoreBelow({ words, color, onPress }: { words: string; color: string; onPress: () => void }) {
   const theme = useTheme();
@@ -46,8 +66,8 @@ export function MoreBelow({ words, color, onPress }: { words: string; color: str
   return (
     <PressableScale
       accessibilityRole="button"
-      pointerEvents={settled ? "auto" : "none"}
       onPress={() => {
+        if (!settled) return;
         spot.changed();
         onPress();
       }}

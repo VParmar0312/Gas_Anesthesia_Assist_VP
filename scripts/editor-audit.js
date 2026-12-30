@@ -254,14 +254,20 @@ async function logSheet(browser) {
     const { page, errors, dialog } = await open(size, suggested);
     const row = dialog.getByRole("button", { name: /^Change Attending/ });
     const log = dialog.getByRole("button", { name: "Log case", exact: true });
+    const cue = dialog.getByRole("button", { name: "Log case is below", exact: true });
     await log.waitFor();
+    // As it appears a press on it does nothing yet, and it lets none through to the row under it (Emergency, on a tall phone).
+    if (!pinned)
+      await cue.evaluate((el) => {
+        const { left, top, width, height } = el.getBoundingClientRect();
+        if (!el.contains(document.elementFromPoint(left + width / 4, top + height / 2))) throw new Error(`"Log case is below" lets a press through to the row under it`);
+      });
     await page.waitForTimeout(500);
     const [a, b] = [await row.boundingBox(), await log.boundingBox()];
     assert.ok(a.y + a.height <= b.y + 0.5, `S-887 at ${size.width}: Log case (from ${b.y}) stands over the suggested attending (to ${a.y + a.height})`);
     assert.equal(b.y + b.height <= size.height, pinned, `S-887 at ${size.width}: Log case ${pinned ? "is" : "is not"} in the first view`);
     at.push(`${size.width}: the attending to ${Math.round(a.y + a.height)}, Log case from ${Math.round(b.y)}`);
     // Out of sight, it is said to be there, on top of all; a press goes to it, and a second press there logs nothing.
-    const cue = dialog.getByRole("button", { name: "Log case is below", exact: true });
     assert.equal(await cue.count(), pinned ? 0 : 1, `S-887 at ${size.width}: "Log case is below" only while it is`);
     if (!pinned) {
       const { x, y, width, height } = await cue.boundingBox();

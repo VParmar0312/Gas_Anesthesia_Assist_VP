@@ -41,13 +41,14 @@ import { registerSheetLeave } from "../content/sheetOpener";
 import { GuardedModal, GuardedSheet } from "./AppLock";
 import { NumberFields } from "./NumberFields";
 import { textWidth } from "../utils/factLines";
+import { spot } from "../utils/tapGuard";
 import { scrolled, useTypedInView } from "./useFieldInView";
 import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
 import { useSheetGuard } from "./useSheetGuard";
 import { useJustLeft } from "./useJustLeft";
-import { MoreBelow, SheetEdge, SheetFooter, SheetShown } from "./SheetFooter";
+import { MoreBelow, Rising, SheetEdge, SheetFooter, SheetShown } from "./SheetFooter";
 import { useMoreBelow } from "./useMoreBelow";
 
 /**
@@ -335,6 +336,8 @@ export function CaseEditorSheet({
   const cancel = () => {
     if (busy) return;
     if (!confirm) formAt.current = scrolled(scrollRef.current).y;
+    // Keep editing comes up where Close was, and would take the second tap of a double one.
+    spot.changed();
     // S-892: the keyboard goes once it asks (the effect above): a browser tells the field that it lost the focus at once, and an
     // answer that is typed in a question would be saved by the way out.
     if (dirty) return setConfirm(!confirm);
@@ -601,6 +604,7 @@ export function CaseEditorSheet({
       supportedOrientations={["portrait", "landscape"]}
     >
       <NumberFields scroll={scrollRef}>
+      <Rising slides={!reduced && !atOnce}>
       <SafeAreaView
         style={{
           flex: 1,
@@ -732,6 +736,7 @@ export function CaseEditorSheet({
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
+      </Rising>
       </NumberFields>
     </GuardedModal>
   );

@@ -120,3 +120,9 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   under it, and nothing said so. While the button of the log sheet is out of sight a bar at the sheet's end says "Log case is below" ("More
   below" where the button has another name, or two stand one over the other). A press goes down by 0.6 of a view, no further than
   the end, so that at the largest text no row is passed unseen. It lies over the page, so nothing moves as it goes. VoiceOver has none.
+- Found by the simulator run in 5c4b9837, never on main: for its first half second the bar "Log case is below" had `pointerEvents: "none"`, and
+  a press went through it to the Emergency switch under it, unseen (17 Pro), or to Category (SE). Rule: what lies over live content takes
+  every touch and holds back only what it does. `pointerEvents: "none"` is for what has nothing live under it.
+- "Case done" and "Log case" stand at one place. Where nothing is asked, a second tap 600 ms or more after the first logged the case while the
+  sheet was still arriving. Log case takes no press for 800 ms from when the modal starts to slide up (`Rising`); at once with Reduce Motion, after the footer's own 500 ms.
+- Close and Keep editing stand at one place too: the second tap of a double one no longer closes the discard question.

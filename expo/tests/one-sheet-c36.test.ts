@@ -179,16 +179,19 @@ test("S-887: while Log case stands under the end of the screen the sheet says so
   assert.equal(cue(), undefined, "never beside the pinned button");
 });
 
-test("S-887: a press on the words tells the tap guard, so a second one in the same place does nothing; none is taken as they appear", (t) => {
+test("S-887: a press on the words tells the tap guard, so a second one in the same place does nothing; as they appear they keep it from what is under them", (t) => {
   const done: string[] = [];
   let settled = false;
   const s = screen("features/SheetFooter.tsx", appStores(t, new Disk()).data, {
     ...common(), ...KIT, "utils/tapGuard": { spot: { changed: () => void done.push("guard") }, BOUNCE_MS }, "features/useSettled": { useSettled: (atOnce?: boolean) => atOnce || settled },
   });
   const cue = () => s.draw("MoreBelow", { words: "More below", color: "x", onPress: () => void done.push("down") }).find((n) => n.props.onPress)!.props;
-  assert.equal(cue().pointerEvents, "none");
+  // On an iPhone 17 Pro the Emergency switch is under them: a touch they let through turned it on.
+  assert.notEqual(cue().pointerEvents, "none");
+  assert.notEqual(cue().disabled, true);
+  cue().onPress();
+  assert.deepEqual(done, [], "taken, and nothing done");
   settled = true;
-  assert.equal(cue().pointerEvents, "auto");
   cue().onPress();
   assert.deepEqual(done, ["guard", "down"]);
 });
@@ -345,6 +348,25 @@ test("S-892: the log sheet's discard question does not say that the answers give
   // Only the log sheet saves each answer as it is given.
   for (const file of ["features/capture/CaptureSheet.tsx", "features/log/QuickLogSheet.tsx", "features/log/WrapUp.tsx", "features/log/StartingTotalsSheet.tsx"])
     assert.doesNotMatch(fileText(file), /losing=/, file);
+});
+
+test("S-887: as the sheet slides up Log case takes no press until the entry has been in view a moment; at once with Reduce Motion", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { data } = appStores(t, new Disk());
+  const up = (slides: boolean) => {
+    const s = screen("features/SheetFooter.tsx", data, {}, true);
+    return () => s.draw("Rising", { slides, children: null })[0].props.value;
+  };
+  const [slid, still] = [up(true), up(false)];
+  assert.deepEqual([slid(), still()], [false, true]);
+  t.mock.timers.tick(799);
+  assert.equal(slid(), false);
+  t.mock.timers.tick(1);
+  assert.equal(slid(), true);
+  const src = fileText("features/SheetFooter.tsx").replace(/\s+/g, " ");
+  assert.match(src, /<View pointerEvents=\{useContext\(Risen\) \? "auto" : "none"\}/);
+  // It is drawn anew with the modal, which slides up again after Crisis and the lock.
+  assert.match(fileText("features/CaseEditorSheet.tsx").replace(/\s+/g, " "), /<GuardedModal [\s\S]*?<Rising slides=\{!reduced && !atOnce\}>[\s\S]*<\/Rising>[\s\S]*<\/GuardedModal>/);
 });
 
 test("S-887: Log case takes no press for BOUNCE_MS each time the footer appears", (t) => {
