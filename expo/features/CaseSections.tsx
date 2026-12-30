@@ -235,7 +235,9 @@ export function CaseSections({
       list?: MyChecklist;
     }[]
   >([]);
-  const removed = deletions[deletions.length - 1];
+  // C3.3: a line that is back has no note, from the same draw on. Undo puts the very line back (restoreCaseItem) before its note is
+  // struck off here, and for that one frame the note stood over it and the page below was too low.
+  const removed = deletions.findLast((d) => !c.checklist.includes(d.item));
   // S-315: a line ticked in the room, or dismissed, leaves the list at once and the next one moves under the finger, so
   // a second tap within BOUNCE_MS on another line does nothing.
   const [mayTap] = useState(() => lineGuard());
@@ -402,7 +404,7 @@ export function CaseSections({
   const inHome = !!home && home.section === removed?.section && isOpen(home.section);
   const nextLine = inHome ? home.items.find((i) => i.k >= removed.index)?.k : undefined;
   const undoLine = removed ? (
-    <View key={`deleted-${deletions.length}`} style={{ gap: 8 }}>
+    <View key={`deleted-${deletions.indexOf(removed)}`} style={{ gap: 8 }}>
       <Notice appear>{deletedNote(removed.item.text)}</Notice>
       <Button
         subtle
@@ -484,14 +486,15 @@ export function CaseSections({
                   />
                 ))
               : null}
-            {g.items.map((it, n) => {
+            {g.items.flatMap((it, n) => {
               // E-14: why the items below are here, printed once per run of items that share it.
               const basis = itemBasis(c, it, pairs);
               const prev = g.items[n - 1];
 
-              return (
+              // The note is beside the line after it, not in its row: that line may leave, and the note stays as it is.
+              return [
+                nextLine === it.k ? undoLine : null,
                 <React.Fragment key={rowKeys[it.k]}>
-                  {nextLine === it.k ? undoLine : null}
                   {!prev || itemBasis(c, prev, pairs) !== basis ? (
                     <BasisLine basis={basis} />
                   ) : null}
@@ -579,8 +582,8 @@ export function CaseSections({
                       />
                     </View>
                   ) : null}
-                </React.Fragment>
-              );
+                </React.Fragment>,
+              ];
             })}
             {inHome && home.section === g.section && nextLine === undefined ? undoLine : null}
             {editingList === g.section && g.items.length ? (

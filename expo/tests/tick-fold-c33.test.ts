@@ -50,14 +50,19 @@ test("S-889 (1): a line's name stays with it when a line above it goes, comes ba
 });
 
 /** The checklist of a case under React itself, with rows that write down the line each of them draws and the ticks it sees. */
-async function checklist(t: TestContext, items: CaseItem[], { reduced = false, stage = "prep" as "prep" | "room", captured = false } = {}) {
+async function checklist(t: TestContext, items: CaseItem[], { reduced = false, stage = "prep" as "prep" | "room", captured = false, kept = async () => {} } = {}) {
   const { data } = appStores(t, new Disk());
   await Promise.all(data.allStores.map(({ store }) => store.load()));
   const first = { ...newCase("c1", row("G-7K3Q1", "2026-12-29"), "name", "synthetic", now), checklist: items };
   await data.workspaceStore.update(() => [first]);
   const real = createRequire(__filename);
   const { caseView } = real("../features/case/caseView") as typeof import("../features/case/caseView");
-  const save = (f: (x: GasCase) => GasCase) => data.workspaceStore.update((v) => v.map(f));
+  /** `kept`: what the page waits for between the case's change and the word that it is saved. */
+  const save = async (f: (x: GasCase) => GasCase) => {
+    const done = await data.workspaceStore.update((v) => v.map(f));
+    await kept();
+    return done;
+  };
   const ticks: string[] = [], swapped: string[] = [];
   const names = new Proxy({} as Record<string, unknown>, { get: (o, k) => (k in o ? o[k as string] : k === "__esModule" ? true : k), has: () => true });
   /** Named as the kit's, and drawn by React: a row that is given another line keeps what it was doing. */
@@ -142,6 +147,31 @@ test("S-889 (1): in the room, where a ticked line is left out, the lines after i
   await p.step("tap", () => p.part("TodoItem", (x) => x.text === "Delta").onToggle());
   await p.shows(["Charlie", "Echo"]);
   assert.deepEqual(p.swapped, []);
+  await p.close();
+});
+
+test("C3.3: Undo of a delete: the note goes in the draw that brings its line back, and an earlier one stays", async (t) => {
+  let wait = Promise.resolve(), go = () => {};
+  const p = await checklist(t, [line("Alpha"), line("Bravo"), line("Charlie"), line("Delta")], { kept: () => wait });
+  const swipe = (text: string) => p.parts().filter((x) => x.type === "SwipeRow")[p.lines().indexOf(text)].props.left.onAction();
+  const note = () => p.parts().filter((x) => x.type === "Notice").map((x) => /Alpha|Bravo/.exec(JSON.stringify(x.props.children))?.[0]);
+  await p.step("tap", () => swipe("Alpha"));
+  await p.shows(["Bravo", "Charlie", "Delta"]);
+  await until(() => note().length === 1);
+  await new Promise((done) => setTimeout(done, 600));
+  await p.step("tap", () => swipe("Bravo"));
+  await p.shows(["Charlie", "Delta"]);
+  await until(() => note()[0] === "Bravo");
+  // The case has its line again, and the page has not heard yet that this is saved.
+  for (const [back, left] of [[["Bravo", "Charlie", "Delta"], ["Alpha"]], [["Alpha", "Bravo", "Charlie", "Delta"], []]] as const) {
+    wait = new Promise((done) => (go = done));
+    await p.step("tap", () => p.button("Undo delete").onPress());
+    await p.shows([...back]);
+    assert.deepEqual(note(), left, "the line is back, so its own note is not drawn");
+    go();
+    await p.step("later", () => {});
+    assert.deepEqual([p.lines(), note()], [back, left]);
+  }
   await p.close();
 });
 

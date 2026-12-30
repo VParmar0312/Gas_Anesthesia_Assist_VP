@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, type PropsWithChildren, type RefObject } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState, type PropsWithChildren, type RefObject } from "react";
 import { Animated, Platform, type ViewStyle } from "react-native";
 import { Icon } from "../ui/Icon";
 import { easing } from "../ui/easing";
@@ -42,14 +42,15 @@ export function TurnChevron({ open, color }: { open: boolean; color: string }) {
 /**
  * The rail's fill grows from where it was to `f`. The fill keeps its flex weight (S-050: never a percentage height);
  * only a vertical scale from the bottom edge moves, from the old fraction over the new one to 1, over fillMs. The
- * first show is drawn full, with no motion. `across` (C2.7): a level that fills from the left grows from its left edge.
+ * first show is drawn full, with no motion. It is set to its start before the frame is drawn (a layout effect): after it, the
+ * rail stood full for one frame, emptied and filled. `across` (C2.7): a level that fills from the left grows from its left edge.
  */
 export function RailFill({ f, across = false, style }: { f: number; across?: boolean; style: ViewStyle }) {
   const still = useMotionEngine() === null;
   const reduced = useReducedMotion() || still;
   const [scale] = useState(() => new Animated.Value(1));
   const prev = useRef(f);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const from = prev.current;
     prev.current = f;
     if (from === f) return;
@@ -82,7 +83,7 @@ export function FloatTravel({ f, room, across, style, children }: PropsWithChild
   const reduced = useReducedMotion() || still;
   const [away] = useState(() => new Animated.Value(0));
   const prev = useRef(f);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const moved = (f - prev.current) * room.current;
     prev.current = f;
     if (reduced || !moved) {
