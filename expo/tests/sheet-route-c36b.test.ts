@@ -99,7 +99,7 @@ test("T-C3.6b: two quick taps open one sheet, and two on Cancel close one page",
   assert.deepEqual(p.nav.did, [`push ${SHEET}`]);
   await p.tap("Cancel", 2);
   assert.deepEqual(p.nav.now(), ["/today", LOG]);
-  assert.deepEqual(p.nav.did, [`push ${SHEET}`, "back"]);
+  assert.deepEqual(p.nav.did, [`push ${SHEET}`, `close ${SHEET}`]);
   await p.open();
   assert.deepEqual(p.nav.now(), ["/today", LOG, SHEET], "the next tap opens it again at once");
 });
@@ -156,6 +156,26 @@ test("T-C3.6b: where the sheet is drawn, its address leads to Log", async (t) =>
   assert.deepEqual(cold.nav.now(), [LOG]);
 });
 
+test("S-898: a save that ends as Crisis is pressed closes its own sheet and never Crisis", async (t) => {
+  const p = await phone(t);
+  await p.open();
+  await p.type("Spinal", "31");
+  await p.type("Day ACGME showed", "2026-12-20");
+  let go = () => {};
+  const held = new Promise<void>((done) => (go = done));
+  const update = p.data.startingTotalsStore.update.bind(p.data.startingTotalsStore);
+  t.mock.method(p.data.startingTotalsStore, "update", async (change: Parameters<typeof update>[0]) => (await held, update(change)));
+  await p.tap("Save totals");
+  // The router is still at the tap on Crisis as the sheet asks to be closed.
+  p.nav.slow(60);
+  const crisis = p.parts().find((x) => x.props.title === "Crisis")!;
+  await p.step("tap", () => (crisis.props.onPress(), go()), 40);
+  await until(() => p.nav.did.at(-1) === `close ${SHEET}`);
+  await p.step("later", () => {}, 80);
+  assert.deepEqual(p.nav.did.slice(1), ["dismissTo /(tabs)/or/crisis", `close ${SHEET}`], "asked in this order");
+  assert.deepEqual([p.nav.now(), p.totals()!.counts], [[LOG, "/(tabs)/or/crisis"], { spinal: 31 }]);
+});
+
 // ---- The holder every such sheet has ----
 
 const at = (hour: number, minute = 0, day = 22) => new Date(2026, 11, day, hour, minute).getTime();
@@ -180,6 +200,18 @@ test("T-C3.6b: a draft is given back for half an hour of the same day; not one w
   h.change("");
   h.came(at(0, 5, 23))(at(0, 6, 23));
   assert.equal(h.draft(), null, "nothing worth keeping");
+});
+
+test("T-C3.6c: answers that say themselves where they belong do not lapse: a crisis can last, and a night has a midnight in it", () => {
+  const h = sheetHold<string>((x) => x !== "", { lapses: false });
+  h.open(() => "", at(22));
+  const went = h.came(at(22));
+  h.change("answered");
+  went(at(22, 5));
+  assert.ok(h.open(() => "new", at(6, 0, 23)));
+  assert.equal(h.draft(), "answered");
+  forgetSheets();
+  assert.equal(h.draft(), null, "an erase takes them too");
 });
 
 test("T-C3.6b: a link brings back no lapsed draft either", () => {

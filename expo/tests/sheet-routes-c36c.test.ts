@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { confirmAsks, newCase, type GasCase } from "../content/caseWorkspace";
 import { forgetSheets } from "../content/sheetHold";
+import { storeWriteProblems, storeWriteText } from "../content/storeHealth";
 import { NOT_SAVED } from "../services/store";
 import { row } from "./helpers/cases";
 import { DRAWN, textIn } from "./helpers/screen";
@@ -147,6 +148,40 @@ test("T-C3.6c: while it logs the list stands still, and a Log under way when Cri
   await p.close();
 });
 
+test("T-C3.6c: Wrap up's answers are there after a crisis of two hours, over midnight", async (t) => {
+  const p = await wrapUp(t);
+  await p.open();
+  await p.choose(ASA);
+  await p.tap("Crisis");
+  t.mock.timers.setTime(new Date(2026, 11, 23, 0, 40).getTime());
+  await p.step("later", () => p.nav.toHome());
+  await p.open();
+  assert.deepEqual([p.nav.now(), p.shows().folded], [[LOG, WRAP], answered.folded]);
+  await p.close();
+});
+
+test("T-C3.6c: Crisis pressed between a Log's two writes: it ends, and is said on the Log tab", async (t) => {
+  const p = await wrapUp(t);
+  await p.open();
+  await p.choose(ASA);
+  let go = () => {};
+  const held = new Promise<void>((done) => (go = done));
+  const change = p.data.caseRecords.change.bind(p.data.caseRecords);
+  let asked = 0;
+  t.mock.method(p.data.caseRecords, "change", async (...x: Parameters<typeof change>) => (++asked === 2 ? (await held, change(...x)) : change(...x)));
+  await p.tap("Log 1 case");
+  await until(() => asked === 2);
+  // The answer stands on the case by now, so the sheet holds nothing but the Log that runs.
+  assert.equal((p.data.workspaceStore.snapshot().data.find((c) => c.id === "a")!.draft as { asa?: number }).asa, 3);
+  await p.tap("Crisis");
+  await p.step("later", () => p.nav.toHome());
+  go();
+  await until(() => p.logged().length);
+  await p.settle();
+  assert.match(said(p, "Notice")[0], /^Logged 1/);
+  await p.close();
+});
+
 test("T-C3.6c: a Log the phone refuses says why in the sheet, and every answer stays; also when it was left meanwhile", async (t) => {
   for (const left of [false, true]) {
     const p = await wrapUp(t);
@@ -157,6 +192,11 @@ test("T-C3.6c: a Log the phone refuses says why in the sheet, and every answer s
     if (left) {
       await p.tap("Crisis");
       await p.step("later", () => p.nav.toHome());
+      // The Log tab's StoreHealth says it there, and stops with the next save; a second notice of ours would not.
+      const health = () => storeWriteText(storeWriteProblems(p.data.allStores.map(({ name, store }) => ({ name, sound: store.sound, ...store.snapshot() })) as never));
+      await until(() => health());
+      assert.match(health()!, /your cases was not saved on this phone/);
+      assert.deepEqual(said(p, "Notice"), []);
       await p.open();
     }
     await until(() => said(p, "Notice").length);
@@ -343,6 +383,32 @@ for (const [way, sheet, leave] of WAYS)
     assert.deepEqual([homeSite, homeAttending, residencyStart, residencyYears], ["Synthetic General", "Attending Y", "2025-07-01", "3"]);
     await p.close();
   });
+
+test("T-C3.6c: what was typed on the first run is there after a crisis of two hours, over midnight", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 22, 22, 50) });
+  const p = await firstRun(t);
+  await p.tap("Set up");
+  await p.type("Main site", "Synthetic General");
+  await p.tap("Crisis");
+  t.mock.timers.setTime(new Date(2026, 11, 23, 0, 50).getTime());
+  await p.step("later", () => p.nav.toHome());
+  await p.tap("Set up");
+  assert.equal(p.field("Main site")!.value, "Synthetic General");
+  await p.close();
+});
+
+test("T-C3.6c: Skip on the card forgets what was typed in the sheet", async (t) => {
+  const p = await firstRun(t);
+  await p.tap("Set up");
+  await p.type("Usual attending", "Synthetic Attending");
+  await pull(p);
+  await p.tap("Skip");
+  await until(() => prefsOf(p).trainingAsked);
+  await p.settle();
+  await p.step("later", () => p.nav.router.push(FIRST), 60);
+  assert.deepEqual([p.nav.now(), p.field("Usual attending")], [[HOME], undefined], "its address leads to Today");
+  await p.close();
+});
 
 test("T-C3.6c: a year refused as it was chosen is saved with Done, and with Skip; not over a start stored since", async (t) => {
   for (const [end, since, start] of [["Done", false, "2024-07-01"], ["Skip", false, "2024-07-01"], ["Done", true, "2025-08-15"]] as const) {

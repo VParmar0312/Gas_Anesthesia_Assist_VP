@@ -261,9 +261,10 @@ test("U2.2 fix (B-15b): Start a case holds its draft before the native sheet ste
   );
   assert.match(src, /useServiceDay\(held\?\.date\)/);
   // U2.2b: the same draft (into, text, the kept day), through draftToHold: nothing while a save runs, and the sample flag.
+  // S-898, table procedure: was `() => holdCapture(`; it first marks that the sheet is being left, so no save opens a page over Crisis.
   assert.match(
     src,
-    /const holdDraft = \(\) =>\s*holdCapture\(\s*draftToHold\(\{\s*into: into \?\? "",\s*text,\s*date: !into && draftDirty \? date : undefined,\s*(?:\/\/[^\n]*\s*)?sample: sample \?\? held\?\.sample,\s*saving: starting\.current,\s*\}\),\s*\);/,
+    /const holdDraft = \(\) => \{\s*left\.current = true;\s*holdCapture\(\s*draftToHold\(\{\s*into: into \?\? "",\s*text,\s*date: !into && draftDirty \? date : undefined,\s*(?:\/\/[^\n]*\s*)?sample: sample \?\? held\?\.sample,\s*saving: starting\.current,\s*\}\),\s*\);/,
   );
   // Every page of the sheet (Start a case, Suggestions, Case updated) hands it to the editor.
   assert.equal((src.match(/onLeave=\{holdDraft\}/g) ?? []).length, 3);

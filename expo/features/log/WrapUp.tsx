@@ -77,6 +77,7 @@ const answersFor = (cards: readonly WrapCard[], { given, included }: Draft) =>
   Object.keys(wrapUpLive(cards, given)).length > 0 || cards.some((c) => included.has(c.id));
 const hold = sheetHold<Draft, Said>(
   (draft) => !!draft.logging || answersFor(wrapUpSections(workspaceStore.snapshot().data, localDate()).flatMap((s) => s.cards), draft),
+  { lapses: false },
 );
 /** On the newest draft, not the one drawn: a Log that ends later changes nothing of what was tapped meanwhile. */
 const set = (change: (draft: Draft) => Partial<Draft>) => {

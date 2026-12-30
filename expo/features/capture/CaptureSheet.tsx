@@ -337,9 +337,10 @@ function CapturePage() {
   };
   const focused = useIsFocused();
   const [destination, setDestination] = useState<string>();
-  // Never replace a crisis screen if storage settles after leaving the form.
+  // Never replace a crisis screen if storage settles after leaving the form; `left`: nor in the moment before Crisis is there (S-898).
+  const left = useRef(false);
   useEffect(() => {
-    if (focused && destination) router.replace(destination as Href);
+    if (focused && destination && !left.current) router.replace(destination as Href);
   }, [destination, focused, router]);
 
   const staff = useMemo(
@@ -614,7 +615,8 @@ function CapturePage() {
   const draftDirty = !!text.trim() || choice.value !== startOption(mode);
   // U2.2 fix: before the native sheet steps aside for another page, keep the draft for its next open.
   // U2.2b: not while a save runs (the draft is becoming a case), and with the sample flag (S-010) carried along.
-  const holdDraft = () =>
+  const holdDraft = () => {
+    left.current = true;
     holdCapture(
       draftToHold({
         into: into ?? "",
@@ -625,6 +627,7 @@ function CapturePage() {
         saving: starting.current,
       }),
     );
+  };
   // S-346: what this page holds when Gas goes to the background (features/useCaptureNote.ts); nothing once it is saving
   // or was closed with Cancel or Discard.
   const open = useRef<OpenCapture>({ into: into ?? "", text: "", saving: false });

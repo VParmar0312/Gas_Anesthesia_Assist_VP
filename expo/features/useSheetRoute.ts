@@ -4,7 +4,7 @@
  */
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Platform } from "react-native";
-import { type Href, useIsFocused, useRouter } from "expo-router";
+import { type Href, useIsFocused, useNavigation, useRouter } from "expo-router";
 import type { SheetHold } from "../content/sheetHold";
 import { NATIVE_SHEET, nativeSheetOn } from "../content/shell";
 
@@ -64,14 +64,20 @@ export function useSheetDraft<Draft, Said>(hold: SheetHold<Draft, Said>): { draf
 /**
  * For the route's own page, which goes by itself once there is no draft: after Save, Discard and Close, after an erase, and at
  * once when a link opened it with nothing held, or where the sheet is drawn in place. `home`: where such a link leads.
+ *
+ * S-898: it closes itself and never "the page in front". A save that ended as Crisis was pressed asked to go back after Crisis had
+ * been asked for, and the router, which takes them in turn, took Crisis away. Its screen's `dispatch` names this page as the one
+ * to go, `target` its own stack: with the page gone by then, the router does nothing.
+ * (`home` needs no such care: only a link from outside finds no page below, and then there is no draft that a save could end.)
  */
 export function useSheetPage<Draft, Said>(hold: SheetHold<Draft, Said>, home: Href): void {
   const router = useRouter();
+  const navigation = useNavigation();
   const isOpen = useSyncExternalStore(hold.subscribe, hold.isOpen, hold.isOpen);
   const stays = isOpen && sheetIsPage();
   useEffect(() => {
     if (stays) return;
-    if (router.canGoBack()) router.back();
+    if (router.canGoBack()) navigation.dispatch({ type: "POP", payload: { count: 1 }, target: navigation.getState()?.key });
     else router.replace(home);
-  }, [stays, home, router]);
+  }, [stays, home, router, navigation]);
 }

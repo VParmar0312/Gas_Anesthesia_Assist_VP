@@ -165,3 +165,14 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - C3.6b went into main at 180d067a on 30 Dec 2026. The first gates (r11, side by side on a loaded Mac) were red in one step each: the 500-row speed
   test on reanimated (1,060 ms for 1,000; 3 of 3 passed alone) and one Reduce Motion check on OR on legacy (2 of 2 passed on the same export). Nothing
   was changed; both gates were run whole again, one after the other, and were green (r11b). Not run: a failed save on a simulator.
+
+## 30 Dec 2026, C3.6c
+
+- Wrap up and the first-run sheet are pages of their own on the iPhone. The second review passed; the merged patch was landed.
+- Assemble is out: it was never seen under the closing sheet, and to play it later the page would first stand blank or whole.
+- Their held answers do not lapse while Gas runs (`lapses: false` in content/sheetHold.ts): before, the Log tab and Today kept them without a limit, a
+  crisis can outlast half an hour, and a night has a midnight in it. They are given only where they still belong: to a case still to be logged, over a
+  setting not stored since. Starting totals and Start a case keep the half hour of the same day.
+- A Log that the phone refuses after Crisis took the sheet is said on the Log tab by StoreHealth, which stops with the next save, and in the sheet
+  when it is opened again. A second notice there was tried and taken out: it stayed when the case had been logged another way. Skip on Today's card forgets what was typed in the sheet.
+- S-898: a page that closes itself does so by name, never by "back": the page in front may be Crisis by then.

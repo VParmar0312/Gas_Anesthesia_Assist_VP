@@ -551,6 +551,28 @@ test("S-897: on the iPhone's own sheet a save that failed says why at the top of
   }
 });
 
+test("S-898: a save that ends as Crisis is pressed never puts the case page in the place of Crisis", async (t) => {
+  for (const crisis of [false, true]) {
+    const went: string[] = [];
+    const router = { push() {}, back() {}, canGoBack: () => true, replace: (to: string) => void went.push(to) };
+    const p = await capture(t, new Disk(), { mode: "log" }, {
+      "content/shell": { NATIVE_SHEET: true, nativeSheetOn: () => true },
+      "expo-router": { useLocalSearchParams: () => ({ mode: "log" }), useRouter: () => router, useIsFocused: () => true },
+    });
+    p.draw().find((n) => n.type === "Field")!.props.onChange("lap chole");
+    const sheet = p.draw().find((n) => n.type === "CaseEditorSheet")!.props;
+    const parts = (x: any): any[] => [x].flat(9).filter((n) => n?.props).flatMap((n) => [n, ...parts(n.props.children)]);
+    const saving = parts(sheet.actions).find((n) => n.type === "AsyncButton")!.props.action();
+    // What the sheet calls as Crisis leaves it. The page is still in front for the drawing in which the save ends.
+    if (crisis) sheet.onLeave();
+    await saving;
+    p.draw();
+    p.draw();
+    assert.equal(p.data.workspaceStore.snapshot().data.length, 1, "the case is saved either way");
+    assert.equal(went.length, crisis ? 0 : 1, went.join());
+  }
+});
+
 test("S-598: a note whose words a case made later holds is not offered; one for another case is", async (t) => {
   const hour = 3_600_000;
   const after = (h: number) => new Date(now.getTime() + h * hour);

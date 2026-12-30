@@ -26,10 +26,11 @@ export function pages(first: string[], home = LOG) {
     stack = to;
     listeners.forEach((f) => f());
   };
-  /** The router takes what it was asked one drawing later. */
+  let after = 0;
+  /** The router takes what it was asked one drawing later, or `after` ms, in the order it was asked. */
   const soon = (what: string, to: () => string[]) => {
     did.push(what);
-    setTimeout(() => go(to()), 0);
+    setTimeout(() => go(to()), after);
   };
   const router = {
     push: (href: string) => soon(`push ${href}`, () => [...stack, href]),
@@ -42,6 +43,7 @@ export function pages(first: string[], home = LOG) {
   const useStack = () => React.useSyncExternalStore((f) => (listeners.add(f), () => void listeners.delete(f)), () => stack);
   return {
     did, router, Route, useStack,
+    slow: (ms: number) => void (after = ms),
     now: () => stack,
     pull: () => go(stack.slice(0, -1)),
     /** Any other way back to the page that opens it, as a tap on its tab. */
@@ -49,7 +51,18 @@ export function pages(first: string[], home = LOG) {
     module: {
       useRouter: () => router,
       useIsFocused: () => useStack().at(-1) === React.useContext(Route),
-      useNavigation: () => ({ setOptions() {} }),
+      // As the router does: a page is closed by its name, wherever it stands over another, and nothing is when it has gone.
+      useNavigation: () => {
+        const at = React.useContext(Route);
+        return React.useMemo(() => ({
+          setOptions() {},
+          getState: () => ({ key: "root" }),
+          dispatch: ({ type, target }: { type: string; target: string }) => {
+            assert.deepEqual([type, target], ["POP", "root"]);
+            soon(`close ${at}`, () => (stack.indexOf(at) > 0 ? stack.filter((x) => x !== at) : stack));
+          },
+        }), [at]);
+      },
       usePreventRemove: (on: boolean, asked: () => void) => {
         const at = React.useContext(Route);
         React.useLayoutEffect(() => {

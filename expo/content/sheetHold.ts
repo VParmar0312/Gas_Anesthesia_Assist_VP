@@ -9,7 +9,9 @@
  *  - Saved, discarded, closed: `done`. The draft is forgotten, and the page, seeing that, goes.
  *  - The page went by another way (Crisis, a link): a draft worth keeping stays, and the next tap on the opener gives it back,
  *    for half an hour of the same day, as Start a case does (content/captureHold.ts). While the sheet is up, or under the app
- *    lock, nothing lapses.
+ *    lock, nothing lapses. `lapses: false`: for as long as Gas runs. For answers that cannot be taken for new ones, as they are
+ *    given only where they still belong: to a case still to be logged, over a setting not stored since;
+ *    a typed start date is saved by its own Save alone.
  *  - "Erase everything" (app/account.tsx): `forgetSheets` empties every holder there is.
  *
  * `done` may hand back what to say on the page under the sheet, and a page to open once that one is in front again.
@@ -33,7 +35,7 @@ const dayOf = (ms: number): string => {
 };
 
 /** `worth`: whether losing this draft would lose something. The sheet asks before it is discarded by the same answer. */
-export function sheetHold<Draft, Said = never>(worth: (draft: Draft) => boolean) {
+export function sheetHold<Draft, Said = never>(worth: (draft: Draft) => boolean, { lapses = true } = {}) {
   let draft: Draft | null = null;
   let said: Said | null = null;
   let next: string | null = null;
@@ -44,7 +46,7 @@ export function sheetHold<Draft, Said = never>(worth: (draft: Draft) => boolean)
   let left = -Infinity;
   const listeners = new Set<() => void>();
   const tell = () => listeners.forEach((f) => f());
-  const lapsed = (now: number) => now - left > SHEET_HOLD_TTL_MS || dayOf(left) !== dayOf(now);
+  const lapsed = (now: number) => lapses && (now - left > SHEET_HOLD_TTL_MS || dayOf(left) !== dayOf(now));
   const forget = () => {
     draft = said = next = null;
     tell();

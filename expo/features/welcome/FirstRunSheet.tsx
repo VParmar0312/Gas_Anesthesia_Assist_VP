@@ -72,6 +72,7 @@ const unsaved = ({ changed }: Draft, data: Stored): Partial<Answers> => {
 /** The second is what a drawn sheet that was only put away leaves for the next Set up. */
 const hold = sheetHold<Draft, Draft>(
   (draft) => draft.exact || Object.keys(unsaved(draft, preferencesStore.snapshot().data)).length > 0,
+  { lapses: false },
 );
 /** On the newest draft: a write that the phone refuses says so a moment later. */
 const set = (part: Partial<Draft>) => {
@@ -128,7 +129,7 @@ export function FirstRunSheet() {
             real case logs without typing them.
           </Txt>
           <Button title="Set up" onPress={() => open(() => (said ? { ...said, problem: "" } : NOTHING))} />
-          <Button plain title="Skip" onPress={() => void preferencesStore.update(SKIPPED).catch(() => {})} />
+          <Button plain title="Skip" onPress={() => void preferencesStore.update(SKIPPED).then(hold.forget, () => {})} />
         </Card>
       ) : null}
       {drawn ? <TrainingSheet native={false} /> : null}
