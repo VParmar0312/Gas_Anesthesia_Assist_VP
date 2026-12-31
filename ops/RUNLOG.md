@@ -6,6 +6,14 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Craft C3: motion and sheets; the first round of K1; K2 prepared • 27 to 31 Dec 2026 • Claude Opus 5.6 on the Mac
+- Branch claude/craft-c3, f46c902f to the session-end commit. T-C3.R, T-C3.1 to T-C3.6 and T-C3.D closed; what is left of T-C3.7 and T-C3.P stands on their rows.
+- `main` moved after each unit: both gates green and a simulator run (iPhone SE and 17 Pro, iOS 26.2). Eighteen simulator runs. The last, r18, found
+  that two fingers landing in one frame let a row act behind Crisis; four cures and three independent reads later 0 of 60.
+- Of the first 38 gate runs of C3 nine were red, none by a fault of the app: tests that count on time (S-826).
+- Tests 4,492 -> 4,924. S-888 (135 small findings) split into 13 rows; S-925 to S-927 opened.
+- Not done: anything on a phone; iOS 18; the engine measurement; the `build-a` tag (after K1).
+
 ### Craft C2, rounds 4 and 5: bars, launch, signatures • 26 to 27 Dec 2026 • Claude on the Mac
 - Branch claude/craft-c2, 49d747dc to the session-end commit. T-C2.6, T-C2.7, S-122, S-166, S-879, S-880 and S-883 closed; T-C2.5 stays in progress;
   S-873 to S-878, S-881, S-882 and S-884 opened.

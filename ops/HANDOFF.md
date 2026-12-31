@@ -11,8 +11,8 @@ session, or a different model, needs to continue with no chat history. Structure
 **From 24 Dec 2026 the run plan is the craft program (D-123): `ops/prompts/CRAFT-PROGRAM.md`,** which runs on §4 and
 §5 of `ops/prompts/ULTRACODE-PROGRAM.md` (D-100). The prompt to paste for every session after C0a is in the craft
 program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes), C1 (surface and type) and C2
-(kit and chrome, all five rounds) are done (27 Dec 2026). Before Build A two things are left: **K1**
-(typed text and privacy), which has not run, and **C3** (`ops/BATON.md` says which is next). Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
+(kit and chrome, all five rounds) are done (27 Dec 2026), and **C3** (motion and sheets) is built and in `main` (31 Dec 2026). Before Build A one thing is left:
+**K1** (typed text and privacy), begun on 31 Dec; `ops/BATON.md` says how far. What waits for the owner, in order: `ops/OWNER-LIST.md`. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
 or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 
 ## 2. Where things stand
@@ -20,6 +20,29 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 **Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
+
+**Craft session C3, motion and sheets (27 to 31 Dec 2026; branch `claude/craft-c3`, in `main` at 70d9d2a2 with K1's first round).** The lead's
+rulings, unit by unit, are in `ops/audits/craft-c3/decisions.md`: read the part of a file's unit before changing it.
+- **Two motion engines, one kit (T-C3.1: f6b1d3cd, dada450c).** `GAS_MOTION_ENGINE` = `legacy` (default) or `reanimated`, chosen when the bundle is
+  made. Every named motion is in `components/ui/Motion.tsx`; Reanimated, Worklets and gesture-handler hooks are imported in `components/motion/` only.
+  Nothing that leads to Crisis mounts an engine (`StaticScope`, `features/CrisisWay.tsx`). Which one ships is the owner's measurement (P21, `ops/guides/MEASURE-ENGINES.md`).
+- **Touch, ticks, slides, swipes (T-C3.2 to T-C3.5):** one press for every control, one haptics table (`utils/hapticRules.ts`), a swipe that acts once where the
+  finger lets go (`swipeTurn.ts`), a menu on Library results alone.
+- **Sheets (T-C3.6: 0051b9c6, 180d067a, d98d43c1, c4131f76):** one bar on every sheet; Starting totals, Wrap up and About your training are the iPhone's own
+  sheets and routes (`features/useSheetRoute.ts`, `content/sheetHold.ts`: what is typed is held in memory for half an hour of the same day). A sheet over a case page stays drawn.
+- **Crisis (S-898, S-899, S-895):** a save that ends as Crisis is pressed never takes it away; Crisis answers with other fingers resting on the glass. `components/ui/Pressable.tsx`
+  follows every finger by its number. While iOS slides a sheet (0.5 to 0.6 s) no app gets a touch: nothing in Gas can cure that (P5).
+- **Messages (T-C3.7):** one opaque floating surface.
+- **K1.R (21d48c0a):** `expo/index.ts` is the app's first code and loads `services/crashGate` before the router, so a crash reports its kind and place, never the words;
+  files made from the v1.0.0 log have identifiers replaced.
+- **S-900:** expo-router keeps a stale copy of a route's parameters; `scripts/patch-router.js` runs after `npm ci` and mends it. A checkout whose `node_modules` was copied needs it run once.
+- **K2 is prepared and partly built** on `claude/craft-k2` (`ops/audits/craft-k2/README.md`); S-888 is split into S-912 to S-924.
+**Lessons.** (1) Two green gates do not show what a finger does: look on the simulator first, then run the gates. Twice in C3 it was the other way round and both gates were run again.
+(2) A driver whose fingers stand perfectly still hides faults: let the resting one tremble by 1 to 3 pt and let two fingers land in one frame. (3) Test a press against the library's real touch code with
+random fingers (`tests/random-fingers-s895.test.ts`): it found in seconds what four hand-written lists had missed. (4) A stopwatch test on a busy Mac fails: measure the processor's time.
+(5) One heavy command at a time on this Mac, and a gate alone; with the load over 100 even a green commit goes red. (6) A reader who did not build the unit found a fault in every unit of C3.
+(7) Never commit before the results are read: once a red line was found after the push.
+No dose, source or clinical wording changed in C3. Nothing was seen on a phone; iOS 18 was not run (S-840).
 
 **Craft session C2, rounds 4 and 5: bars, launch, signatures (26 to 27 Dec 2026; branch `claude/craft-c2`, then `main`).**
 - **Bars (T-C2.5: 49d747dc, c56233fc, 253fe811, b5299271, 81dec41f; the row stays in progress).** In the app: Apple's symbols in the tab bar,
@@ -800,7 +823,15 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-27 UTC, at the end of C2)
+## 3. Starting checks (expected 2026-12-31 UTC, at the end of C3)
+
+`cd expo && npm ci` also mends expo-router (S-900); it prints "S-900 put right" or "already put right".
+
+**At the end of C3** (gates `scratch/ultracode/c3/gate/r18-legacy` and `r18-reanimated`, GREEN 13 of 13 each at 70d9d2a2; one gate about 16 minutes on a quiet Mac): tests 4,924 of
+4,924; typecheck and lint 0; content check valid; e2e 208 of 208; journeys 20 OK, 0 stopped; axe 0 on 28 routes; swipe checks 48 of 48; unit-wrap-check 32 screens,
+278 doses, 0 misses. The other engine: `scripts/gate.sh <checkout> <out dir> reanimated`, with `GATE_PORT_BASE=8411` beside another server. Not in the gate and run by hand after a change
+of presses: `second-tap-check.js`, `bug-bash-taps-check.js` (S-922). The END browser scripts of C2 were not all run again at the end of C3.
+
 
 **At the end of C2** (gate `scratch/ultracode/c2/gate/r7/summary.txt`, GREEN 13 of 13 at febc7f05): tests 4,492 of 4,492; typecheck and
 lint 0; e2e 208 of 208; surface budget lines unchanged since round 3 (Today 12/57, Plan 9/34, OR 14/32, Log 15/55, Library 11/27).
