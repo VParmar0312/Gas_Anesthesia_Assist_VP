@@ -10,7 +10,8 @@ import { type InboxItem, NOTE_LIMIT } from "../content/acgme/siriInbox";
 import { stillInTrash } from "../content/acgme/trash";
 import { givenCases, unsureCases } from "../content/caseWorkspace";
 import { withTrainingDepth } from "../content/onboarding";
-import { addRotations } from "../content/rotations";
+import { olderToShare } from "../content/cases";
+import { addRotations, rotationsToShare } from "../content/rotations";
 import { isSample, withoutSamples } from "../content/sample";
 import { localDate } from "../content/serviceDay";
 import { listOf, OLDER_NOT_ADDED, storageText } from "../content/storeHealth";
@@ -127,6 +128,8 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
   await acgmeSpellingStore.load();
   // One that cannot be read shows none, but has some.
   const spelled = !!acgmeSpellingStore.snapshot().error || data(acgmeSpellingStore).length > 0;
+  const older = olderToShare(data(caseStore));
+  const schedule = rotationsToShare(data(rotationStore));
   const names = unreadable([workspaceStore as StoreView<unknown>, ...OTHERS]);
   const others = names.length ? `Gas could not read your ${listOf(names)}, so this backup leaves that out.` : "";
   return {
@@ -134,9 +137,9 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
       cases.json,
       plans.json,
       {
-        olderCases: data(caseStore),
+        olderCases: older.cases,
         templates: data(templateStore),
-        rotations: data(rotationStore),
+        rotations: schedule.rotations,
         targets: data(targetStore),
         startingTotals: data(startingTotalsStore) ?? undefined,
         board: waitingOnBoard(data(boardStore)),
@@ -146,7 +149,7 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
       },
       now,
     ),
-    left: [cases.left, others, spelled ? SPELLINGS_STAY : ""].filter(Boolean).join(" "),
+    left: [cases.left, older.left, schedule.left, others, spelled ? SPELLINGS_STAY : ""].filter(Boolean).join(" "),
   };
 }
 

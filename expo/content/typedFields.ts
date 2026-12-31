@@ -3,7 +3,7 @@
  * when it loses focus or on Return, and whatever is still in a field is saved before "Case done · log it" runs.
  * Pure helpers for the log sheet. See features/LogFlow.tsx and components/flow/QuestionCard.tsx.
  */
-import { findIdentifiers } from "../utils/deidentify";
+import { type Finding, findIdentifiers } from "../utils/deidentify";
 
 export type TypedKey = "attending" | "site";
 export const TYPED_MAX = 120;
@@ -15,9 +15,17 @@ export function typedValue(raw: string | undefined): string | undefined {
   return v || undefined;
 }
 
-const HARD = new Set(["ID", "DATE", "CONTACT"]);
+const HARD = new Set(["ID", "DATE", "CONTACT", "AGE>89"]);
 const PATIENT_CUE =
   /\b(?:pt|patient|mr|mrs|ms|miss)\b\.?|\b\d{1,3}\s?(?:yo|y\/o|yr|yrs|years?|[MF])\b/i;
+
+/** S-841: what cannot belong in a typed staff, hospital or rotation name. A name or a place counts only beside patient wording. */
+export function misplaced(text: string): Finding[] {
+  const found = findIdentifiers(text);
+  return PATIENT_CUE.test(text) ? found : found.filter((f) => HARD.has(f.type));
+}
+/** True for text that may not be kept in such a field: any of the above, or patient wording alone. */
+export const looksLikePatient = (text: string): boolean => PATIENT_CUE.test(text) || misplaced(text).length > 0;
 
 /**
  * S-025 (D-07): why a typed attending or site may not be kept, or undefined when it may. These two fields hold a
@@ -27,7 +35,7 @@ const PATIENT_CUE =
 export function typedProblem(raw: string | undefined): string | undefined {
   const v = typedValue(raw);
   if (!v) return undefined;
-  if (findIdentifiers(v).some((f) => HARD.has(f.type)) || PATIENT_CUE.test(v))
+  if (looksLikePatient(v))
     return "That looks like patient information. Type only the name as it is on your ACGME list.";
   return undefined;
 }

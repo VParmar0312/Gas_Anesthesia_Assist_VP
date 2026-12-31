@@ -810,6 +810,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/appstore/crisis/[protocolId].tsx": 1,
       // S-872: a new sign-in code that was refused.
       "app/account.tsx": 1,
+      // S-841, table procedure: new; a typed rotation name refused as patient information, as QuestionCard draws it.
+      "app/(tabs)/log/rotations.tsx": 1,
       "app/board.tsx": 1,
       // C3.7 (T-C3.7), table procedure: was 1; the second is the reason under the sample of a wrong field.
       "app/catalogue.tsx": 2,

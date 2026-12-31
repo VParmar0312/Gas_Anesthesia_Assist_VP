@@ -35,6 +35,7 @@ import {
   thirteenBlocks,
   guessService,
   Rotation,
+  rotationProblem,
 } from "../../../content/rotations";
 import { localDate } from "../../../features/QuickLog";
 import { pickTextFile } from "../../../services/pickText";
@@ -66,6 +67,7 @@ export default function Rotations() {
   const [start, setStart] = useState(today);
   const [end, setEnd] = useState(today);
   const [message, setMessage] = useState("");
+  const refused = rotationProblem(name);
   // S-172 fix (density): the one block whose service choice is open ("" for none).
   const [changing, setChanging] = useState("");
   const current = rotationOn(data, today);
@@ -135,7 +137,7 @@ export default function Rotations() {
           const f = await pickTextFile("calendar");
           if (!f) return;
           if (!f.text.includes("BEGIN:VEVENT"))
-            throw Error(`${f.name} has no calendar events.`);
+            throw Error("That file has no calendar events.");
           await importIcs(f.text);
         }}
       />
@@ -161,6 +163,7 @@ export default function Rotations() {
         value={name}
         onChange={(v) => setName(v.slice(0, 60))}
       />
+      {refused ? <Notice error>{refused}</Notice> : null}
       <Field label="Starts (YYYY-MM-DD)" value={start} onChange={setStart} />
       <Field label="Ends (YYYY-MM-DD)" value={end} onChange={setEnd} />
       {badDate(start, end)}
@@ -170,6 +173,7 @@ export default function Rotations() {
         disabled={
           !loaded ||
           !name.trim() ||
+          !!refused ||
           !(start <= end) ||
           !validCaseDate(start) ||
           !validCaseDate(end)

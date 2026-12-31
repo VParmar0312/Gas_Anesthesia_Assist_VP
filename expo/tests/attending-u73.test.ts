@@ -102,7 +102,7 @@ test("U7.3: add, change, remove with Undo and rename on the page reach the store
   assert.match(seen(p.draw()), /Saved\. Taken out on this phone: 1 record or ID number\./);
   assert.equal(p.draw().find((n) => n.type === "Field")!.props.value, "");
   type(p.draw(), "Add a preference", "warm room");
-  await assert.rejects(async () => press(p.draw(), "Save preference"), /Already in Smith, John's preferences/, "under the other spelling");
+  await assert.rejects(async () => press(p.draw(), "Save preference"), /^Error: Already on this attending's list\.$/, "under the other spelling");
   assert.equal(p.draw().find((n) => n.type === "Field")!.props.value, "warm room", "the text stays");
 
   await press(p.draw(), "ART LINE");

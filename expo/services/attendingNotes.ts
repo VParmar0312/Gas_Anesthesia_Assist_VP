@@ -29,9 +29,10 @@ export function prefProblem(name: string, text: string): string | undefined {
 }
 
 const WHY = {
-  empty: () => "Nothing is left once names and dates are taken out. Say how to prepare.",
-  have: (name: string) => `Already in ${name}'s preferences.`,
-  full: (name: string) => `${name}'s list is full (${MAX_PREFS}). Remove one first.`,
+  empty: "Nothing is left once names and dates are taken out. Say how to prepare.",
+  // S-821: thrown, so without the name.
+  have: "Already on this attending's list.",
+  full: `This attending's list is full (${MAX_PREFS}). Remove one first.`,
 };
 export const takenOut = (removed: Taken[]) => (removed.length ? ` Taken out on this phone: ${describeTaken(removed)}.` : "");
 
@@ -40,7 +41,7 @@ async function write(name: string, text: string, how: (...a: Parameters<typeof s
   if (no) throw Error(no);
   let r!: ReturnType<typeof how>;
   await attendingPrefsStore.update((all) => (r = how(all, name, text, staff(), new Date(), acgmeSpellingStore.snapshot().data)).all);
-  if (r.why) throw Error(WHY[r.why](name));
+  if (r.why) throw Error(WHY[r.why]);
   return r.removed;
 }
 

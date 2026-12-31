@@ -42,7 +42,7 @@ import {
   homeResidency,
 } from "../../../services/data";
 import { workspaceJson } from "../../../content/workspaceBackup";
-import { casesCsv, mergeCases } from "../../../content/cases";
+import { casesCsv, mergeCases, olderToShare } from "../../../content/cases";
 import { rawExport } from "../../../services/caseRecords";
 import { exportText } from "../../../services/export";
 import { backupWithFilings } from "../../../services/filingRestore";
@@ -528,6 +528,7 @@ function SettingsForm() {
               throw Error(
                 "Use raw recovery export while case storage has an error.",
               );
+            const older = olderToShare(caseStore.snapshot().data);
             const shared = await exportText(
               "gas-cases.json",
               JSON.stringify(
@@ -535,13 +536,13 @@ function SettingsForm() {
                   format: "gas-cases",
                   version: 1,
                   exportedAt: new Date().toISOString(),
-                  cases: caseStore.snapshot().data,
+                  cases: older.cases,
                 },
                 null,
                 2,
               ),
             );
-            if (shared !== false) say("Case backup (JSON)", notInFile(caseRecords.problems().unread.length));
+            if (shared !== false) say("Case backup (JSON)", [older.left, notInFile(caseRecords.problems().unread.length)].filter(Boolean).join(" "));
           }}
         />
         {leftOutOf("Case backup (JSON)")}
@@ -632,12 +633,13 @@ function SettingsForm() {
             mustReadCases();
             if (caseStore.snapshot().error)
               throw Error("Use raw export while case storage needs recovery.");
+            const older = olderToShare(caseStore.snapshot().data);
             const shared = await exportText(
               "gas-cases.csv",
-              casesCsv(caseStore.snapshot().data),
+              casesCsv(older.cases),
               "text/csv",
             );
-            if (shared !== false) say("Case history (CSV)", notInFile(caseRecords.problems().unread.length));
+            if (shared !== false) say("Case history (CSV)", [older.left, notInFile(caseRecords.problems().unread.length)].filter(Boolean).join(" "));
           }}
         />
         {leftOutOf("Case history (CSV)")}
@@ -668,7 +670,8 @@ function SettingsForm() {
         </Accordion>
         <Accordion title="Storage recovery">
           <Txt>
-            Raw export preserves current and legacy data for manual recovery.
+            Raw export preserves current and legacy data for manual recovery,
+            word for word: names in an older log&apos;s notes stay in that file.
             Restoring previous data replaces the current value, preserving a
             separate recovery copy first.
           </Txt>

@@ -4,9 +4,37 @@
  * screens are app/(tabs)/log/rotations.tsx and features/QuickLog.tsx. Rotation names are run through the on-device
  * de-identifier on import (D-12): a calendar can hold anything.
  */
-import { deidentify } from "../utils/deidentify";
+import { deidentify, describeFindings, type Finding } from "../utils/deidentify";
 import { AcgmeCase } from "./acgme/caseModel";
 import { validCaseDate } from "./acgme/caseDate";
+import { looksLikePatient, misplaced } from "./typedFields";
+
+const NAME_MAX = 60;
+
+/** S-841: why a typed rotation name may not be kept, or undefined when it may. A hospital's name may: it is the resident's own. */
+export const rotationProblem = (typed: string): string | undefined =>
+  looksLikePatient(typed.trim())
+    ? "That looks like patient information or a date. Type only the rotation's name; its dates go in the two fields below."
+    : undefined;
+
+/** S-841: a stored name as a file may hold it: the identifiers that `misplaced` finds are replaced; a hospital's name stays. */
+function nameToShare(name: string): { name: string; found: Finding[] } {
+  const found = misplaced(name);
+  let clean = name;
+  for (const f of [...found].reverse()) clean = `${clean.slice(0, f.start)}[${f.type}]${clean.slice(f.end)}`;
+  // A tag can be longer than what it stands for; a file with a longer name could not be read back.
+  return { name: clean.slice(0, NAME_MAX), found };
+}
+
+/** S-841: the schedule as it goes into a file, and what was replaced ("" for nothing). The phone's own stays as typed. */
+export function rotationsToShare(rotations: readonly Rotation[]): { rotations: Rotation[]; left: string } {
+  const checked = rotations.map((r) => ({ r, ...nameToShare(r.name) }));
+  const found = checked.flatMap((c) => c.found);
+  return {
+    rotations: checked.map(({ r, name }) => ({ ...r, name })),
+    left: found.length ? `Possible patient identifiers in your rotation names (${describeFindings(found)}) are replaced in the file, not on this phone.` : "",
+  };
+}
 
 export const services = [
   "General OR",
@@ -51,10 +79,11 @@ export function thirteenBlocks(yearStart: string): Rotation[] {
 
 /**
  * S-307: the schedule with new rotations added: one already there (same start and name) is not added again, and an id
- * already taken gets a number, so removing or changing one rotation never touches another.
+ * already taken gets a number, so removing or changing one rotation never touches another. S-841: a name and its copy
+ * from a file, with its identifiers replaced, are the same name.
  */
 export function addRotations(stored: Rotation[], added: Rotation[]): Rotation[] {
-  const key = (r: Rotation) => `${r.start}|${r.name}`;
+  const key = (r: Rotation) => `${r.start}|${nameToShare(r.name).name}`;
   const seen = new Set(stored.map(key));
   const ids = new Set<string>();
   return [...stored, ...added.filter((r) => !seen.has(key(r)))].map((r) => {
@@ -125,7 +154,7 @@ export function parseIcs(text: string): {
         .trim();
       if (!start || !end || end < start || !summary) skipped++;
       else {
-        const name = deidentify(summary).clean.slice(0, 60);
+        const name = deidentify(summary).clean.slice(0, NAME_MAX);
         rotations.push({
           id: `ics-${start}-${rotations.length}`,
           name,
@@ -200,7 +229,7 @@ export function isRotations(value: unknown): value is Rotation[] {
         r &&
         typeof r.id === "string" &&
         typeof r.name === "string" &&
-        r.name.length <= 60 &&
+        r.name.length <= NAME_MAX &&
         (services as readonly string[]).includes(r.service) &&
         /^\d{4}-\d{2}-\d{2}$/.test(r.start) &&
         /^\d{4}-\d{2}-\d{2}$/.test(r.end) &&

@@ -37,15 +37,15 @@ export function refusePicked(
 ): string | null {
   if (!EXTENSIONS[kind].test(name))
     return kind === "backup"
-      ? `${name} is not a Gas backup. Choose the .json file Gas made.`
+      ? "That file is not a Gas backup. Choose the .json file Gas made."
       : kind === "calendar"
-      ? `${name} is not a calendar file. Choose an .ics export of your schedule.`
+      ? "That file is not a calendar file. Choose an .ics export of your schedule."
       : /\.pdf$/i.test(name)
         ? "PDF case lists cannot be read yet. Export the list as CSV, or open the PDF, copy the table and paste it."
         : /\.xlsx?$/i.test(name)
           ? "Excel files cannot be read directly. In Excel or Numbers, export as CSV, then choose that file."
-          : `${name} is not a CSV or tab-separated file.`;
+          : "That file is not a CSV or tab-separated file.";
   if (size !== undefined && size > LIMIT[kind])
-    return `${name} is ${(size / 1e6).toFixed(1)} MB; the limit is ${LIMIT[kind] / 1e6} MB.`;
+    return `That file is ${(size / 1e6).toFixed(1)} MB; the limit is ${LIMIT[kind] / 1e6} MB.`;
   return null;
 }

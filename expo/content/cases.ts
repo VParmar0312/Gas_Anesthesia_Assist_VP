@@ -6,6 +6,7 @@ import { type FilingState, isSent } from "./acgme/filingStatus";
 import { addsToTotals, joinsWhenFiled, type Start } from "./acgme/startingTotals";
 import { type GasCase, givenCases } from "./caseWorkspace";
 import { isSample } from "./sample";
+import { deidentify, describeFindings, type Finding } from "../utils/deidentify";
 /** S-258: what the v1.0.0 app saved that this record has no field for, in v1.0.0's own words. */
 export interface V1Fields {
   /** YYYY-MM-DD */
@@ -417,6 +418,40 @@ export function migrateCases(raw: string | null): CaseRecord[] {
     };
   });
 }
+/**
+ * S-841: the older log as it goes into a file. v1.0.0 kept a label and a note as typed, and no identifier check ever read
+ * them (migrate.ts reads a copy); so the file gets them checked, and `left` says what was replaced. The phone's own stay.
+ */
+export function olderToShare(cases: readonly CaseRecord[]): { cases: CaseRecord[]; left: string } {
+  const found: Finding[] = [];
+  // A tag can be longer than the name it stands for; a file with a longer text could not be read back.
+  const clean = (text: string, most: number) => {
+    const r = deidentify(text);
+    found.push(...r.findings);
+    return r.findings.length ? r.clean.slice(0, most) : text;
+  };
+  const checked = cases.map((c) => {
+    const { v1 } = c;
+    return {
+      ...c,
+      procedure: clean(c.procedure, 120),
+      note: clean(c.note, 1000),
+      ...(v1 && {
+        v1: {
+          ...v1,
+          ...(v1.anesthesiaType && { anesthesiaType: clean(v1.anesthesiaType, V1_TEXT) }),
+          ...(v1.acgmeCategory && { acgmeCategory: clean(v1.acgmeCategory, V1_TEXT) }),
+          ...(v1.procedures && { procedures: v1.procedures.map((p) => clean(p, V1_TEXT)) }),
+        },
+      }),
+    };
+  });
+  return {
+    cases: checked,
+    left: found.length ? `Possible patient identifiers in your older log (${describeFindings(found)}) are replaced in the file, not on this phone.` : "",
+  };
+}
+
 export function mergeCases(
   current: CaseRecord[],
   incoming: unknown,
@@ -428,11 +463,14 @@ export function mergeCases(
     // S-258: a backup written before `v1` existed is the same record; the copy that has it is kept.
     const same = (a: CaseRecord, b: CaseRecord) =>
       JSON.stringify({ ...a, v1: b.v1 && a.v1 });
-    if (prior && same(prior, c) !== same(c, prior))
+    const alike = (a: CaseRecord, b: CaseRecord) => same(a, b) === same(b, a);
+    // S-841: a file has the record with its identifiers replaced; it is the same record.
+    if (prior && !alike(prior, c) && !alike(olderToShare([prior]).cases[0], olderToShare([c]).cases[0]))
       throw new Error(
-        `Conflicting case ${c.id}. Nothing imported; reconcile the records first.`,
+        "Conflicting case. Nothing imported; reconcile the records first.",
       );
-    map.set(c.id, prior?.v1 ? prior : c);
+    // The phone's text stays, whichever of the two is the checked copy; the file adds only a `v1` the phone lacks.
+    map.set(c.id, !prior ? c : prior.v1 || !c.v1 ? prior : { ...prior, v1: c.v1 });
   }
   return [...map.values()].sort((a, b) => b.month.localeCompare(a.month));
 }

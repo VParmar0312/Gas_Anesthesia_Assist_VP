@@ -136,6 +136,8 @@ const given = (n: any, prop: string) => {
     const values = options.map((x: any) => (typeof x === "object" ? (x.value ?? x.id) : x));
     return values.find((x: unknown) => x !== value) ?? values[0];
   }
+  // S-841: a rotation's name does not take a patient's age.
+  if (label === "Name") return "Cardiac at Children's Hospital";
   return prop === "onChange" ? "Suction ready for lap chole 45F GA" : label;
 };
 const settle = async (n = 30) => {
