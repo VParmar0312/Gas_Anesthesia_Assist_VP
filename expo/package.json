@@ -6,6 +6,7 @@
     "start": "expo start",
     "start-web": "expo start --web",
     "start-web-dev": "expo start --web",
+    "postinstall": "node scripts/patch-router.js",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "NODE_OPTIONS=\"$NODE_OPTIONS --require \\\"$PWD/tests/helpers/assertGuard.cjs\\\"\" tsx --test tests/*.test.ts",

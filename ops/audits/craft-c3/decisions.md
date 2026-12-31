@@ -176,3 +176,12 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - A Log that the phone refuses after Crisis took the sheet is said on the Log tab by StoreHealth, which stops with the next save, and in the sheet
   when it is opened again. A second notice there was tried and taken out: it stayed when the case had been logged another way. Skip on Today's card forgets what was typed in the sheet.
 - S-898: a page that closes itself does so by name, never by "back": the page in front may be Crisis by then.
+
+## 30 Dec 2026, S-900: a line of expo-router is patched
+
+- A tab first shown by a link or a button with parameters got them back after its page had taken them away. The fault is the router's
+  (58.1.2, build/useScreens.js) and it is in main too: Wrap up opened by itself at each return to Log, the keyboard at each return to Library.
+- Patched in the library (expo/scripts/patch-router.js, "postinstall"), not in the three pages: every page that takes a parameter is open to
+  it, also from outside links, and each would need a rule of its own. It is the first patch of a package in this repository; it stops the
+  install when the router's code is another, and a test fails where it is missing. It goes when the library puts it right.
+- package-lock.json has "hasInstallScript", as npm writes it: else a plain `npm install` changes the lock, and testflight.py refuses to run.
