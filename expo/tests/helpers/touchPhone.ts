@@ -3,7 +3,7 @@
  * (ReactNativeResponder.js) and Pressability.js, which decide which control hears a press and when. Modelled: the tree of views, the
  * scroll view's answers (ScrollView.js), and iOS's events (RCTSurfaceTouchHandler.mm): one for each touched view, which holds every
  * finger that changed in that frame, while its own pageX and pageY are of any one of them (`first`). iOS promises no order, neither of
- * the fingers in `touches` nor of the views: `backwards` tells both the other way round.
+ * the fingers in `touches` nor of the views: `turned` tells either or both the other way round.
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -69,8 +69,8 @@ export function pressable(p: Props): Props {
   return { ...new Pressability({ disabled: p.disabled, onPress: p.onPress, onPressIn: p.onPressIn, onLongPress: p.onLongPress }).getEventHandlers(), ...own };
 }
 
-export function touchPhone(backwards = false) {
-  const order = <T,>(x: T[]) => (backwards ? x.reverse() : x);
+export function touchPhone(turned: { fingers?: boolean; views?: boolean } = {}) {
+  const order = <T,>(x: T[], turn?: boolean) => (turn ? x.reverse() : x);
   // As after a start of the app. The file keeps one count of fingers for all, and two that land on one view in one frame spoil it.
   const responder = join(RN, "src/private/renderer/events/ReactNativeResponder.js");
   loaded.delete(responder);
@@ -85,8 +85,8 @@ export function touchPhone(backwards = false) {
   const fire = (what: string, ids: number[], first = ids[0]) => {
     const changed = ids.map((i) => fingers.get(i)!);
     const gone = /End|Cancel/.test(what);
-    const touches = order([...fingers.values()].filter((f) => !(gone && ids.includes(f.identifier))));
-    for (const box of order([...new Set(changed.map((f) => f.box))]))
+    const touches = order([...fingers.values()].filter((f) => !(gone && ids.includes(f.identifier))), turned.fingers);
+    for (const box of order([...new Set(changed.map((f) => f.box))], turned.views))
       say(box, what, {
         ...told(fingers.get(first)!),
         touches: touches.map(told),
@@ -106,6 +106,12 @@ export function touchPhone(backwards = false) {
       fire("TouchMove", list.map((l) => l[0]), first);
     },
     up: (ids: number[], first?: number) => fire("TouchEnd", ids, first),
+    /** The phone forgets a finger and says nothing to its view, as when a sheet goes; React Native itself hears that it is over. */
+    lost(id: number) {
+      const { box } = fingers.get(id)!;
+      processResponderEvent("topTouchCancel", box, { ...told(fingers.get(id)!), touches: [], changedTouches: [told(fingers.get(id)!)], targetTouches: [] });
+      fingers.delete(id);
+    },
     cancel: (ids: number[]) => fire("TouchCancel", ids),
     scrolled: (box: Box) => say(box, "Scroll", { contentOffset: { y: 1 } }),
   };

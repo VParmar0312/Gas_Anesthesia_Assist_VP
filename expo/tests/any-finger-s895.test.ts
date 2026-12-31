@@ -26,7 +26,7 @@ async function crisis(t: TestContext, { os = "ios", any = true, prop, leaving = 
 }
 
 /** Today, as a hand sees it: Crisis in the bar, a second one lower down, a row, a protocol and empty page, in one scroll view. */
-async function screen(t: TestContext, backwards: boolean) {
+async function screen(t: TestContext, turned: { fingers: boolean; views: boolean }) {
   const guard = await import("../utils/tapGuard");
   const own = guard.spotGuard();
   const bin = nativeBinary({ present: [], given: { "utils/tapGuard": { ...guard, spot: own } } });
@@ -52,7 +52,7 @@ async function screen(t: TestContext, backwards: boolean) {
   const box = (name: string, rect: number[]) => new Box(name, pressable(tree.find((n: any) => n.props.testID === name)!.props), scroll, rect);
   const crisis = box("Crisis", [283, 16, 76, 48]);
   return {
-    ...touchPhone(backwards), did, page, scroll,
+    ...touchPhone(turned), did, page, scroll,
     /** As a press of a keyboard or of a helper that sends no touch. */
     spoken: () => tree.find((n: any) => n.props.testID === "Crisis")!.props.onPress({ nativeEvent: {} }),
     crisis, label: new Box("its label", {}, crisis), below: box("Crisis below", [0, 500, 390, 56]), row: box("Repeat last", [0, 380, 390, 60]), protocol: box("Protocol", [0, 200, 390, 60]),
@@ -74,6 +74,13 @@ const FINGERS: [string, (s: Screen) => unknown, string[]][] = [
     [`both come down in one frame; of ${first}`, (s) => (s.down([[0, 100, 400, s.row], [1, 320, 40, s.crisis]], first), s.up([1]), s.up([0])), ["Crisis"]],
     [`both are lifted in one frame; of ${first}`, (s) => (s.down([[0, 100, 400, s.row]]), s.down([[1, 320, 40, s.crisis]]), s.up([0, 1], first)), ["Crisis"]],
   ]),
+  ["both come down in one frame, and the hand trembles until after Crisis is lifted", (s) => {
+    s.down([[0, 100, 400, s.row], [1, 320, 40, s.crisis]]);
+    for (let i = 1; i < 5; i++) s.move([[0, 100 + (i % 3), 400]]);
+    s.up([1]);
+    for (let i = 1; i < 5; i++) s.move([[0, 100 + (i % 3), 400]]);
+    s.up([0]);
+  }, ["Crisis"]],
   ["two fingers on Crisis, one after the other", (s) => (s.down([[0, 310, 40, s.crisis]]), s.down([[1, 330, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
   ["two fingers on Crisis at once", (s) => (s.down([[0, 310, 40, s.crisis], [1, 330, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
   ["a finger on each of two Crisis controls: the first one lifted counts", (s) => (s.down([[0, 200, 520, s.below]]), s.down([[1, 320, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis below"]],
@@ -95,9 +102,9 @@ const FINGERS: [string, (s: Screen) => unknown, string[]][] = [
   ["a tap on a row that stops a coasting page", (s) => ((s.page.coasting = true), s.down([[1, 100, 220, s.protocol]]), s.up([1])), []],
 ];
 test("S-895: Crisis opens once for each finger that presses it, whatever another hand does, and that hand presses nothing", async (t) => {
-  for (const [name, fingers, does] of FINGERS) for (const backwards of [false, true]) {
-    const s = await screen(t, backwards);
-    const what = `${name}${backwards ? " (told the other way round)" : ""}`;
+  for (const [name, fingers, does] of FINGERS) for (const turn of [0, 1, 2, 3]) {
+    const s = await screen(t, { fingers: !!(turn & 1), views: !!(turn & 2) });
+    const what = `${name}${["", " (fingers told the other way round)", " (views told the other way round)", " (both told the other way round)"][turn]}`;
     await fingers(s);
     assert.deepEqual(s.did, does, what);
     if (s.left()) s.up([0]);
@@ -132,10 +139,45 @@ test("S-895: a control that is disabled, on its way out, or touched by the secon
   assert.equal(opened(), 1);
 });
 
+test("S-895: a row whose touch iOS never ended hears the next one as new; a second finger on a held row does not renew its press", async (t) => {
+  const again = (s: Screen) => void (s.down([[3, 300, 430, s.row]]), s.up([3]));
+  for (const [what, then, does] of [
+    ["never ended", (s) => (s.lost(0), again(s)), ["Crisis", "Repeat last"]],
+    ["held", (s) => (s.down([[2, 200, 400, s.row]]), s.up([2]), s.up([0])), ["Crisis"]],
+  ] as [string, (s: Screen) => void, string[]][]) {
+    const s = await screen(t, { fingers: false, views: false });
+    s.down([[0, 100, 400, s.row]]);
+    s.down([[1, 320, 40, s.crisis]]);
+    s.up([1]);
+    then(s);
+    assert.deepEqual(s.did, does, what);
+  }
+});
+
+test("S-895: the tap after a refused one is drawn and told as a press from its first moment", async (t) => {
+  const bin = nativeBinary({ present: [], given: { "utils/tapGuard": { ...(await import("../utils/tapGuard")), spot } } });
+  t.after(() => bin.close());
+  let refuse = true, told = 0;
+  const { Pressable } = bin.load("components/ui/Pressable");
+  t.mock.method(spot, "refused", () => refuse);
+  const [p] = (await bin.render(bin.h(Pressable, { onPress: () => {}, onPressIn: () => told++ }))).filter((n: any) => n.type === "Pressable").map((n: any) => n.props);
+  for (const [now, count] of [[true, 0], [false, 1]] as const) {
+    refuse = now;
+    p.onPressIn(at());
+    p.onTouchStart(at());
+    p.onTouchEnd(at());
+    assert.equal(told, count);
+  }
+});
+
 test("S-895: every other control, and the web, hears its press as before", async (t) => {
   for (const way of [{ any: false }, { os: "web" }] as Way[]) {
     const { p, opened } = await crisis(t, way);
-    assert.equal(p.onTouchEnd, undefined);
+    // Its touches are only looked at, on the phone; they press nothing.
+    assert.equal(!!p.onTouchEnd, way.os !== "web");
+    p.onTouchStart?.(at());
+    p.onTouchEnd?.(at());
+    assert.equal(opened(), 0);
     p.onPress(at());
     p.onPress(at());
     assert.equal(opened(), 2);

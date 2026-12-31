@@ -1,6 +1,6 @@
 import React, { type ComponentProps, createContext, useContext, useRef } from "react";
 import { type GestureResponderEvent, Platform, Pressable as NativePressable, type ViewProps } from "react-native";
-import { changed, type Finger, landedOn } from "../../utils/ownFinger";
+import { changed, type Finger, landedOn, othersOn } from "../../utils/ownFinger";
 import { spot } from "../../utils/tapGuard";
 
 /**
@@ -25,7 +25,7 @@ export const AnyFinger = createContext(false);
 /**
  * S-895. `opened` goes up as a finger comes down on such a control, and as one acts. A press on any other control counts only while it
  * still reads what it read as it began. So a hand that rested on a row while Crisis was pressed does not act on that row as it is
- * lifted, before or after ("Repeat last" logged a case behind Crisis). `acted` goes up only as one acts: of the fingers on such
+ * lifted, before or after (a tool opened over Crisis, a checklist line was ticked behind it). `acted` goes up only as one acts: of the fingers on such
  * controls the first one lifted counts, once, and React Native's late report of a press already made does nothing.
  */
 let opened = 0;
@@ -50,6 +50,15 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
   const on = useRef(new Map<Finger["identifier"], Finger>());
   const actedThen = useRef(0);
   const openedThen = useRef(0);
+  // What a press is compared with is read once, as its finger comes down on the control. React Native can say "pressed in" again for the
+  // same touch: with two fingers down it follows the first in iOS's list, which may be the other hand's, and the row's own seems to leave and return.
+  const held = useRef(false);
+  const read = () => {
+    began.current = taken.current;
+    openedThen.current = opened;
+    refused.current = spot.refused();
+  };
+  const left = (e: GestureResponderEvent) => void (held.current = othersOn(e));
   const onPressIn = leaving ? undefined : pressIn;
   const unlessRefused = (act: typeof onLongPress) =>
     act && !leaving
@@ -71,15 +80,19 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
     });
   const touches: ViewProps = {
     onTouchStart: (e) => {
-      began.current = taken.current;
-      refused.current = spot.refused();
+      read();
+      held.current = true;
       if (!refused.current) opened++;
       actedThen.current = acted;
       landedOn(e).forEach((f) => on.current.set(f.identifier, f));
     },
     onTouchMove: (e) => each(e, (id, still) => void (still || on.current.delete(id))),
-    onTouchCancel: (e) => each(e, (id) => void on.current.delete(id)),
+    onTouchCancel: (e) => {
+      left(e);
+      each(e, (id) => void on.current.delete(id));
+    },
     onTouchEnd: (e) => {
+      left(e);
       each(e, (id, still) => {
         on.current.delete(id);
         if (still) unlessRefused(onPress)?.(e);
@@ -88,12 +101,24 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
       if (!on.current.size) actedThen.current = -1;
     },
   };
+  // React Native says "pressed in" before it tells of the touch itself, in one turn: both read the same. The first finger reads in any case,
+  // as iOS may never have told of the end of an earlier touch.
+  const once: ViewProps = {
+    onTouchStart: (e) => {
+      if (!othersOn(e)) read();
+      held.current = true;
+    },
+    onTouchEnd: left,
+    onTouchCancel: left,
+  };
   return (
     <NativePressable
       {...rest}
-      {...(anyFinger ? touches : null)}
+      {...(anyFinger ? touches : Platform.OS === "web" ? null : once)}
       style={typeof style === "function" ? (state) => style({ ...state, pressed: state.pressed && !refused.current && !leaving }) : style}
       onPressIn={(e) => {
+        // Said again of a touch that is on: nothing is read anew.
+        if (held.current) return void (refused.current || onPressIn?.(e));
         began.current = taken.current;
         openedThen.current = opened;
         refused.current = spot.refused();

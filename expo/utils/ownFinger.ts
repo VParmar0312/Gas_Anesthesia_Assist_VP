@@ -9,6 +9,8 @@ type Touched = { nativeEvent: Finger & { changedTouches?: readonly Finger[]; tar
 /** The fingers that have just come down on this view. */
 export const landedOn = ({ nativeEvent: e }: Touched): readonly Finger[] =>
   e.targetTouches ? (e.changedTouches ?? []).filter((c) => e.targetTouches!.some((t) => t.identifier === c.identifier)) : [e];
+/** Whether a finger is on this view beside those the event tells of. */
+export const othersOn = ({ nativeEvent: e }: Touched): boolean => !!e.targetTouches?.some((t) => !e.changedTouches?.some((c) => c.identifier === t.identifier));
 /** The one that has, where one is enough. */
 export const landed = (e: Touched): Finger => landedOn(e)[0] ?? e.nativeEvent;
 /** The fingers a later event tells of. */
