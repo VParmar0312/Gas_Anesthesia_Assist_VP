@@ -115,23 +115,26 @@ export function ageBandFromYears(years: number): AgeBand {
   return "≥65 years";
 }
 
+/** A whole number: "2.5 yo" is no 5, and "24 yoF" is 24. */
+const AGE_NUMBER = `(?<!\\w|\\d\\.)${NUMBER}[- ]?`;
+const AGE_END = "(?:\\s*(?:female|male|woman|man|[mf]))?(?![a-z])";
 const AGE_PATTERNS: [RegExp, (n: number) => number][] = [
-  [new RegExp(`\\b${NUMBER}[- ]?(?:days?)[- ]?old\\b`, "i"), (n) => n / 365],
+  [new RegExp(`${AGE_NUMBER}(?:(?:days?)[- ]?old|d\\/o|do(?=\\s*(?:$|[,;.|\\n]|[mf]\\b|\\d)))${AGE_END}`, "gi"), (n) => n / 365],
   [
-    new RegExp(`\\b${NUMBER}[- ]?(?:weeks?|wks?)[- ]?old\\b`, "i"),
+    new RegExp(`${AGE_NUMBER}(?:weeks?|wks?)[- ]?old${AGE_END}`, "gi"),
     (n) => n / 52,
   ],
   [
-    new RegExp(`\\b${NUMBER}[- ]?(?:months?|mos?)[- ]?old\\b`, "i"),
+    new RegExp(`${AGE_NUMBER}(?:(?:months?|mths?|mos?)[- ]?old|m\\/o|m\\.o\\.?)${AGE_END}`, "gi"),
     (n) => n / 12,
   ],
-  [new RegExp(`\\b${NUMBER}[- ]?(?:years?|yrs?|y)[- ]?old\\b`, "i"), (n) => n],
-  [/\b(\d{1,3})\s*(?:yo|y\/o|yoa)\b/i, (n) => n],
+  [new RegExp(`${AGE_NUMBER}(?:years?|yrs?|y)[- ]?old${AGE_END}`, "gi"), (n) => n],
+  [new RegExp(`(?<!\\w|\\d\\.)(\\d{1,3}(?:\\.\\d{1,2})?)\\s*(?:yo|y\\/o|y\\.o\\.?|yoa)${AGE_END}`, "gi"), (n) => n],
   // "90+ year old", "90 + yo": the age is at least the number given (E-06e).
-  [/\b(\d{1,3})\s*\+\s*(?:years?|yrs?|y)?[- ]?(?:old|yo|y\/o)\b/i, (n) => n],
+  [/\b(\d{1,3})\s*\+\s*(?:years?|yrs?|y)?[- ]?(?:old|yo|y\/o)\b/gi, (n) => n],
 ];
 /** S-818: last, and not beside "45F": it may be of the past ("45F lap chole, T&A age 6"). */
-const AGED: (typeof AGE_PATTERNS)[number] = [/\b(?:aged?|age of)\s+(\d{1,3})\b/i, (n) => n];
+const AGED: (typeof AGE_PATTERNS)[number] = [/\b(?:aged?|age of)\s+(\d{1,3})\b/gi, (n) => n];
 
 const ROMAN: Record<string, number> = {
   i: 1,
@@ -716,17 +719,20 @@ export function parseCaseText(
     fields.ageBand = "<3 months";
     evidence.ageBand = aged.match(/\b(?:newborn|neonate|neonatal)\b/i)![0];
   } else {
-    for (const [re, toYears] of /\b\d{1,3} ?[MF]\b/.test(aged) ? AGE_PATTERNS : [...AGE_PATTERNS, AGED]) {
-      const m = re.exec(aged);
-      const n = m ? wordsToNumber(m[1]) : undefined;
-      if (m && n !== undefined && !Number.isNaN(n)) {
-        // S-063: an age past MAX_AGE_YEARS is a typo or not a patient; no band is guessed, the same way an ASA of 7 or
-        // a weight of 900 kg is refused.
-        if (implausibleAge(toYears(n))) break;
-        fields.ageBand = ageBandFromYears(toYears(n));
-        evidence.ageBand = m[0];
-        break;
-      }
+    // K1: every age that is written. Of two that differ, the one with its sex is the patient's; else the resident is asked.
+    const said = (/\b\d{1,3} ?[MF]\b/.test(aged) ? AGE_PATTERNS : [...AGE_PATTERNS, AGED]).flatMap(([re, toYears]) =>
+      [...aged.matchAll(re)].flatMap((m) => {
+        const n = wordsToNumber(m[1]);
+        return n === undefined || Number.isNaN(n) ? [] : [{ years: toYears(n), words: m[0].trim() }];
+      }));
+    const differ = said.some((a) => Math.abs(a.years - said[0].years) >= 1);
+    const sexed = said.filter((a) => /(?:[mf]|male|man|woman)$/i.test(a.words));
+    const one = !differ ? said[0] : sexed.length === 1 ? sexed[0] : undefined;
+    // S-063: an age past MAX_AGE_YEARS is a typo or not a patient; no band is guessed, the same way an ASA of 7 or
+    // a weight of 900 kg is refused.
+    if (one && !implausibleAge(one.years)) {
+      fields.ageBand = ageBandFromYears(one.years);
+      evidence.ageBand = one.words;
     }
   }
 

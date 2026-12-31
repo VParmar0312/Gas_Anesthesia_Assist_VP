@@ -13,6 +13,7 @@ import {
   ProcedureCategory,
   uniqueCaseId,
 } from "./caseModel";
+import { addCompactAge } from "./compactAge";
 import { cleanKept } from "./maskNames";
 import { parseCaseText, ParsedCase, ParsedFields } from "./parseCaseText";
 import { Context } from "./quickLog";
@@ -69,7 +70,9 @@ export function toInboxItems(
     if (seen.has(e.id) || !e.text.trim()) continue;
     seen.add(e.id);
     const { clean, findings } = cleanKept(e.text, keepNames);
-    const p = parseCaseText(clean, keepNames);
+    // The words as spoken tell whose each age is; they are not kept.
+    const p = parseCaseText(clean, keepNames, e.text);
+    addCompactAge(p, e.text);
     items.push({
       id: e.id,
       capturedAt: e.capturedAt,

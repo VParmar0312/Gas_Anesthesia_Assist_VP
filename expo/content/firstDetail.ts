@@ -7,7 +7,8 @@
  * drops a patient name written before an age ("Jane Doe 81 yo M"). Anything either one removed is removed from what
  * is sent; kept staff names (the resident's attendings) stay, so the attending can be suggested.
  */
-import { boardAge, parseBoardLine, sexedAges } from "./acgme/board";
+import { agesOver89, boardAge, parseBoardLine, sexedAges } from "./acgme/board";
+import { addCompactAge } from "./acgme/compactAge";
 import { parsePlanText, type ParsedPlan } from "./acgme/parsePlan";
 import { findIdentifiers, oneSpelling, plainLetters } from "../utils/deidentify";
 
@@ -45,6 +46,11 @@ export function firstDetailBuildText(
   if (age && age.months >= 90 * 12) masked = masked.replace(age.text, "[AGE>89] ");
   for (const s of sexedAges(plainLetters(masked)))
     if (s.months >= 90 * 12) masked = masked.replace(s.text, "[AGE>89] ");
+  // A relative's too, and one at another time ("father died at 92 y"): nobody's age over 89 is sent.
+  for (const s of agesOver89(plainLetters(masked))) masked = masked.replace(s.text, "[AGE>89] ");
   const clean = parsePlanText(masked, staff).clean.replace(/\s{2,}/g, " ").trim();
-  return { clean, staff, parsed: parsePlanText(clean, staff) };
+  // The words as typed tell whose each age is, and that "two year old" was "thirty two year old"; they are not kept. Spaced as `clean`.
+  const said = text.replace(/\s{2,}/g, " ").trim(), parsed = parsePlanText(clean, staff, said);
+  addCompactAge(parsed, said);
+  return { clean, staff, parsed };
 }

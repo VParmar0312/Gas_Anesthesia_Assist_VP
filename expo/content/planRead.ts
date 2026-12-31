@@ -88,7 +88,8 @@ export function withNote(c: GasCase, clean: string, typed = clean, several = fal
   const weight = weightSaid(joint(said, stand));
   // A note that gives the patient no weight ("mom 31F 82 kg", "2 g if >80 kg") takes none away. Nobody a year old weighs
   // under 6 kg: "newborn 3.2 kg to NICU".
-  const noted = weightSaid(joint(said, stand, ""));
+  // "4yo", then "now 82 kg": no weight of a child's, yet said to be today's, so the one before it is no longer sure.
+  const alone = weightSaid(said), noted = weightSaid(joint(said, stand, "")) ?? (alone?.startsWith("now") ? alone : undefined);
   if (!noted || (months(stand) >= 12 && parseFloat(kg(noted)!) < 6 && !ALONE.test(typed))) return written({ age: age ?? fits(ageSaid(line, words)), weight: has.weight });
   // The note's own age is not the patient's: only a weight said to be the one now can be.
   const ages = ownAges(`${name} ${written({ age })}\n${clean}`, words);

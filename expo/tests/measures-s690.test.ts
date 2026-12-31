@@ -195,8 +195,9 @@ test("S-690: a parent's age on a line of its own is not on the note's case page"
     ["Mom Sarah 31F 82 kg\nT&A 6yo 20 kg", 20, 72],
     ["hernia repair\nbaby girl Smith\nmother Jane Smith 31F 82 kg", undefined, undefined],
     ["infant hernia 5 kg, consent from mom\nmom 31F", 5, undefined],
+    // S-757: her mother's age at an illness.
+    ["38F mastectomy 61 kg, mother breast ca 45yo", 61, 456],
     // Two ages: which of them is the patient's is not known.
-    ["38F mastectomy 61 kg, mother breast ca 45yo", undefined, undefined],
     ["lap chole 45M GA, cleft palate 8mo GA", undefined, undefined],
   ] as const) {
     const page = noted(text);
@@ -239,7 +240,8 @@ test("S-691: a grown patient's wife, mother or friend keeps her own weight, howe
     ["28M dental rehab, caregiver 80 kg", undefined, 336, ADULT],
     ["70M TKA, wife diabetic 82 kg", undefined, 840, OLD],
     ["70M TKA, 82 kg wife here", undefined, 840, OLD],
-    ["TKA 77M, granddaughter 8 yo, 26 kg", undefined, undefined, undefined],
+    // S-757: a grandchild's age beside his own.
+    ["TKA 77M, granddaughter 8 yo, 26 kg", undefined, 924, OLD],
     ["103 kg 27F lap chole, partner 118 kg, 88 year old man", 103, 324, ADULT],
     // The patient's own, beside them.
     ["70M TKA 90 kg, wife Linda 68F 82 kg", 90, 840, OLD],
@@ -250,14 +252,15 @@ test("S-691: a grown patient's wife, mother or friend keeps her own weight, howe
 
 test("S-691, S-693, S-706: a parent's weight is not the child's, however either age is written", () => {
   same([
-    ["18 m/o F T&A, mom 26F 88 kg", undefined, undefined, undefined],
+    // S-756: "m/o" is read.
+    ["18 m/o F T&A, mom 26F 88 kg", undefined, 18, TODDLER],
     ["T&A 30 month old, mom 28F 70 kg", undefined, 30, TODDLER],
     ["6yo T&A, mom is 44F, 89 kg", undefined, 72, CHILD],
     ["6yo T&A, mom 31 yo female, 82 kg", undefined, 72, CHILD],
     ["6yo T&A parents 90 kg", undefined, 72, CHILD],
     ["6yo T&A; mom obese, 120 kg", undefined, 72, CHILD],
     ["6yo T&A, mom with OSA, 120 kg", undefined, 72, CHILD],
-    ["18 m/o F T&A 11 kg, mom 26F 88 kg", 11, undefined, undefined],
+    ["18 m/o F T&A 11 kg, mom 26F 88 kg", 11, 18, TODDLER],
   ]);
 });
 

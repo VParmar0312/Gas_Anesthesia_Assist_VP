@@ -33,7 +33,9 @@ test("S-485: \"down to 90 kg\" is the weight now only where it is said; an aim n
     // Which one is now, or whose it is, is not said for sure.
     ["45F 120 kg down to 90 kg", undefined], ["45F 120 kg today down to 90 kg by June", undefined], ["45F 120 kg, weight is down to 90 kg", undefined],
     ["45F TKA, down to 90 kg from 120 kg", undefined], ["EDW now down to 70 kg, wt 75 kg", undefined], ["EDW 73 kg, now down to 70 kg, wt 75 kg", undefined],
-    ["dad now down to 100 kg, 6 yo 21 kg", undefined], ["goal now down to 90 kg, 45F 120 kg", undefined],
+    ["goal now down to 90 kg, 45F 120 kg", undefined],
+    // S-820: no 6-year-old weighs 100 kg, so 21 kg is the child's.
+    ["dad now down to 100 kg, 6 yo 21 kg", 21],
     // The label after the number, or another number that is said to be now, settles it.
     ["45F 120 kg, now down to 90 kg goal", 120], ["EDW now down to 70 kg, 73 kg today", 73],
   ] as const)

@@ -6,7 +6,7 @@
  * the resident checks the values and taps Calculate.
  */
 import type { GasCase } from "./caseWorkspace";
-import { findHeightCm, findWeightKg } from "./acgme/parsePlan";
+import { A_KG, findHeightCm, findWeightKg } from "./acgme/parsePlan";
 import { clearAge } from "./acgme/board";
 import { ageBandFromMonths } from "./acgme/migrate";
 import { lineSays, planWords } from "./planRead";
@@ -53,7 +53,7 @@ export function caseMeasures(c: GasCase): CaseMeasures {
   const texts = c.planText || !read ? caseTexts(c) : [read, ...caseTexts(c)];
   for (const t of texts) {
     // S-804, S-750: any other line or note is read with the case: "mom 31F 82 kg here" is not the child's.
-    const own = t === c.planText ? (read ?? "") : ofPlan.has(t) ? "" : t === read || t === c.typed ? t : findWeightKg(t) || clearAge(t) ? lineSays(c, t) : "";
+    const own = t === c.planText ? (read ?? "") : ofPlan.has(t) ? "" : t === read || t === c.typed ? t : A_KG.test(t) || findWeightKg(t) || clearAge(t) ? lineSays(c, t) : "";
     if (m.weightKg === undefined) {
       const w = findWeightKg(own);
       if (w) {

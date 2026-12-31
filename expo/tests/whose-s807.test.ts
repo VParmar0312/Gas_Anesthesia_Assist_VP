@@ -131,7 +131,9 @@ test("S-808: another case, a donor's organ or a relative only spoken with takes 
 });
 
 test("S-808: a board line's age is kept only where nothing else on the line could be it", () => {
-  for (const line of ["T&A 8M, snoring x 4 yrs", "lap chole 45F, smoker 20 yrs", "foley 16F, TURP 74M", "HTN 10 yrs, TKA 66 yo F", "0730\t3\tF\t66\tTKA", "2 M 71 CABG"]) assert.equal(said(board(line))[1], undefined, line);
+  for (const line of ["foley 16F, TURP 74M", "0730\t3\tF\t66\tTKA", "2 M 71 CABG"]) assert.equal(said(board(line))[1], undefined, line);
+  // S-819: a duration is read as one, so the age beside it is sure.
+  for (const [line, months] of [["T&A 8M, snoring x 4 yrs", 96], ["lap chole 45F, smoker 20 yrs", 540], ["HTN 10 yrs, TKA 66 yo F", 792]] as const) assert.equal(said(board(line))[1], months, line);
   // The band the resident sets wins after a note too.
   for (const start of [board, typed]) {
     const c = add(start("EGD 55M"), "wt 82 kg");
@@ -164,7 +166,9 @@ test("S-808: a donor's numbers go with a relative, another age or a weight besid
     ["lung transplant 60F", "donor bronch ok, wt 58 kg", 58], ["PE tubes 18 mo old", "sick sib, 11 kg", 11], ["scoliosis PSF 14F", "w/ mom + dad, 48 kg", 48], ["cysto 63F", "add on after other case, 77 kg", 77],
   ] as const)
     for (const start of [board, typed, pasted]) assert.equal(said(add(start(first), note))[0], kg, `${first} + ${note}`);
-  for (const line of ["DDKT, donor 24M", "TKA, next pt 58F", "T&A, brother 9yo done today", "9m F hernia", "18m PE tubes"]) assert.equal(said(board(line))[1], undefined, line);
+  for (const line of ["DDKT, donor 24M", "TKA, next pt 58F", "T&A, brother 9yo done today", "18m PE tubes"]) assert.equal(said(board(line))[1], undefined, line);
+  // S-819: with the sex after it, "9m" can only be months.
+  assert.equal(said(board("9m F hernia"))[1], 9);
 });
 
 test("S-818: a first line about a donor, tomorrow's case or an adult with a child keeps the patient's weight", () => {

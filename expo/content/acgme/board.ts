@@ -74,7 +74,7 @@ import {
   newbornsOperation,
   wholePhrase,
 } from "./laterNames";
-import { findProcedure, findWeightKg, firstAge, firstLine, ownAges, weightSaid, withoutKin } from "./parsePlan";
+import { findProcedure, findWeightKg, firstAge, firstLine, ofCase, ownAges, weightSaid, withoutKin } from "./parsePlan";
 
 export { patientCueBefore } from "./savedName";
 
@@ -95,7 +95,7 @@ export type BoardLine = {
 
 /** S-454: in "asa 3 F 70" and "asa 3 or 4 F 70" the number before the F is the ASA class. */
 const NOT_ASA = String.raw`(?!(?<=\b[Aa][Ss][Aa]\s*(?:[Cc]lass\s*)?(?:[1-6]e?(?:,|[\s,(]*(?:or|vs\.?|versus|to|and|&|~|->|maybe|possibly|likely|prob(?:ably)?)\s*))?)[1-6](?!\d))`;
-const SEXED = NOT_ASA + String.raw`(?<![\w./'-])(\d{1,3})\s*(?:[|,]\s*)?[MFmf]\b(?![&/])`;
+const SEXED = NOT_ASA + String.raw`(?<![\w./'-])(\d{1,3})\s*(?:[|,]\s*)?(?!m\.o\b|m\s*\|?\s*[MF]\b(?![&/]))[MFmf]\b(?![&/])`;
 
 /**
  * S-546: "C/S 39 wks", "GA 32 wks" and "ectopic 7 wks" tell how far a pregnancy is, "28 wk preemie" when a baby was born
@@ -115,7 +115,9 @@ const OF_A_BABY = /\b(?:infant|baby|born|birth(?! plan)|newborn|pree?mie|prematu
 const BABYS_OWN = /(?<!\d ?(?:mos?|months?) )\b(?:since|from) birth\b|\bmom(?:'s)?(?: is)? (?:pregnan\w*|gravid|g\d+(?: ?p\d+)?)|(?:\bborn\b|\[DATE\]).*?\bgestation\w*/gi;
 const gestational = (line: string, age: { text: string; at: number }) => {
   const [before, after] = [line.slice(0, age.at), line.slice(age.at + age.text.length)];
-  if (/\dmo|\smo|month/i.test(age.text)) {
+  // "8 m/o" and "11m M" are ages by themselves.
+  if (/m[/.]o|m\s|mo[mf]$/i.test(age.text)) return false;
+  if (/\dmo|\smo|month|mth/i.test(age.text)) {
     if (/\bold$/i.test(age.text) || /^\s*(?:M|male|boy|girl|infant|baby)\b/i.test(after) || /\b(?:infant|baby)\s*$/i.test(before)) return false;
     // "7 mo gestation premature labor", "mom pregnant 8 mo": the months themselves are the pregnancy's.
     if (/^\s*(?:pregnan\w*|preg|gravid\w*|gestation\w*|iup|ega)\b/i.test(after) || /\b(?:pregnan\w*|preg|gravid\w*|iup|g\d+(?: ?p\d+)?)[\s,:@-]*$/i.test(before)) return true;
@@ -146,28 +148,31 @@ export const endsDiagnosis = (text: string) => DIAGNOSIS_END.test(text) || ILLNE
 
 /** The words written as an age, a pregnancy's weeks too: a patient's name stands before either ("C/S Vos 39 wks", D-07). */
 export function ageWords(line: string): { months: number; text: string; at: number } | null {
-  const pre = String.raw`(?<![\w./-])(\d{1,3})\s*`;
+  const pre = String.raw`(?<![\w./-])(\d{1,3}(?:\.\d{1,2})?)\s*`;
   const forms: [RegExp, (n: number) => number][] = [
+    // S-819: "11m M" is months: the M or F after it is the sex.
+    [/(?<![\w./-])([1-3]?\d)\s?m\s*\|?\s*[MF]\b(?![&/])/, (n) => n],
     [
       new RegExp(
         pre +
-          String.raw`(?:-\s?)?(?:y\.o\.|y\/o|y-o|yo|yrs?|years?|y)(?![a-z])(?:[\s-]*old)?(?:\s*[MF]\b)?`,
+          String.raw`(?:-\s?)?(?:y\.o\.?|y\/o|y-o|yo|yrs?|years?|y)(?=[MF]?(?![a-z]))(?:[\s-]*old)?(?:\s*[MF]\b)?`,
         "i",
       ),
-      (n) => n * 12,
+      (n) => Math.floor(n * 12),
     ],
     // "37 f" in a lower-case row; "37 fr" (a catheter size) is not an age. "80 | F" and "33, F" in a column board
     // (D-32g).
     [new RegExp(SEXED), (n) => n * 12],
     [
-      new RegExp(pre + String.raw`(?:mos?|months?)\b(?:\s*old)?`, "i"),
-      (n) => n,
+      new RegExp(pre + String.raw`(?:m\/o\b|m\.o\b\.?|mths?\b|mos?\b|months?\b|(?<=\d)mo[mf]\b)(?:\s*old)?`, "i"),
+      (n) => Math.floor(n),
     ],
     [
       new RegExp(pre + String.raw`(?:wks?|weeks?)\b(?:\s*old)?`, "i"),
       (n) => Math.floor((n * 7) / 30.44),
     ],
-    [new RegExp(pre + String.raw`(?:d|days?)\b\s*old`, "i"), () => 0],
+    // "3 do", "3 d/o"; not "room 3 do first".
+    [new RegExp(pre + String.raw`(?:(?:d|days?)\b\s*old|d\/o\b|do\b(?=\s*(?:$|[,;.|\n]|[MF]\b|\d)))`, "i"), () => 0],
     // S-661: "age 45", "Age: 45".
     [/\bage[d:]?\s*(\d{1,3})(?![\w./-]|\s*(?:to|kg|min)\b)/i, (n) => n * 12],
   ];
@@ -198,6 +203,12 @@ export function sexedAges(
     }));
 }
 
+/** Every "92 y", "95 yrs" and "92yoF" on a line, whosever it is and whenever it was: an age over 89 is an identifier. */
+export const agesOver89 = (line: string): { months: number; text: string; index: number }[] =>
+  [...line.matchAll(/(?<![\w./-])(\d{2,3}(?:\.\d{1,2})?)[ -]?(?:y\.o\.?|y\/o|y-o|yoa|yo|yrs?|years?|y)(?=[MF]?(?![a-z]))(?:[ -]*old)?(?:[ ]?[MF]\b)?/gi)]
+    .filter((m) => Number(m[1]) >= 90)
+    .map((m) => ({ months: Math.floor(Number(m[1]) * 12), text: m[0], index: m.index }));
+
 /** B03: the age only when the line gives one answer. "72F TKA spinal, smoker 40 y" is 72: the case follows the age and
  * sex at once, and no tube is 72 French. "2 M Jones 62 y" and "10 F chest tube 72 y" hold two numbers that could be
  * the age and fall in different bands, so neither is taken and the resident is asked.
@@ -210,19 +221,33 @@ export function clearAge(
   typed = line,
 ): ReturnType<typeof boardAge> {
   const age = boardAge(line, typed);
-  if (!age || !/\d\s*(?:yrs?|years?|y)$/i.test(age.text)) return age;
+  if (!age) return age;
+  const bare = /\d\s*(?:yrs?|years?|y)$/i.test(age.text), own = ownAges(line, typed);
+  // S-428: "24M asa 2 tubes, 2 y": the same time, so M may be months.
+  if (sexedAges(own).some((s) => /m$/i.test(s.text) && s.months === age.months * 12)) return null;
+  // S-752: "62 yo TKA, 55 yo": the age with its sex, or neither. A bare M or F beside "yo" may be a tube.
+  const old = [...own.matchAll(SAID_OLD)].filter((m) => Number(m[1]) <= MAX_AGE_YEARS);
+  if (new Set(old.map((m) => Math.floor(Number(m[1])))).size > 1) {
+    const sexed = old.filter((m) => /[mf]$/i.test(m[0]));
+    return sexed.length === 1 ? { months: Math.floor(Number(sexed[0][1]) * 12), text: sexed[0][0] } : null;
+  }
   const band = ageBandFromMonths(age.months);
   const after = (s: { index: number; text: string }) =>
     line.slice(s.index + s.text.length);
-  const others = sexedAges(ownAges(line, typed)).filter(
+  const others = sexedAges(own).filter(
     (s) =>
-      ageBandFromMonths(s.months) !== band &&
+      // S-819: of one band too, for the calculators read the months. Beside "62 yo" only where the number can be no tube.
+      s.months !== age.months &&
+      (bare || (ageBandFromMonths(s.months) === band && !/[mf]$/i.test(age.text) && (/M$/.test(s.text) || s.months > 42 * 12))) &&
       !NOT_AGE_BEFORE.test(line.slice(0, s.index)) &&
       !/^\s*(?:foley|sheath)\b/i.test(after(s)),
   );
   if (!others.length) return age;
   const [first] = others;
-  const french = /f$/i.test(first.text) && first.months <= 42 * 12;
+  // "28F lap chole 70 kg, epilepsy 14 yrs": no tube, where the years stand after a word in a part of their own.
+  const between = line.slice(first.index + first.text.length, Math.max(0, line.indexOf(age.text, first.index))).split(/[,;.\n]/);
+  const lasted = /^\d+F$/.test(first.text) && between.length > 1 && /[a-z]{3}[ \t]+$/i.test(between.at(-1)!) && !ofCase(between.at(-1)!);
+  const french = /f$/i.test(first.text) && first.months <= 42 * 12 && !lasted;
   const next = /^\s+(?:[LR]\s+)?([\w-]+(?:\s+[\w-]+)?)/.exec(after(first))?.[1];
   const years = first.months / 12;
   // Never -1: that would cut the last letter off the line.
@@ -238,11 +263,14 @@ export function clearAge(
     first.index < line.indexOf(age.text) &&
     /[MF]$/.test(first.text) &&
     !french &&
-    ((next && namedCase(next)) ||
+    ((lasted && years >= 18) || (next && namedCase(next)) ||
       (surely && !ownCase(line, first.index + first.text.length, age.text)))
     ? { months: first.months, text: first.text }
     : null;
 }
+
+/** An age that is said to be one: "62 yo", "62 yo F", "9 year old". */
+const SAID_OLD = /(?<![\w./-])(\d{1,3}(?:\.\d{1,2})?)[- ]?(?:y\.o\.?|y\/o|yoa|yo|(?:years?|yrs?|y)[- ]?old)(?:\s?[MF])?(?![a-z])/gi;
 
 /** S-641, S-690: the patient's age and weight for the case page's calculators ("4 yo, 17 kg"), read with the words as typed;
  * "" for neither. An age over 89 is an identifier, and an age of another band than the case's is somebody else's. */
@@ -274,10 +302,14 @@ function sureAge(line: string, whole: string): string | undefined {
   if (!age) return undefined;
   const own = clearAge(age)!.months, at = line.indexOf(age), before = line.slice(0, Math.max(at, 0));
   // "11m hernia" is months. "DDKT, donor 24M", "T&A, brother 9yo": somebody else's, unless the row begins so.
-  if (/\d ?m$/.test(age) && parseInt(age, 10) <= 36 || /\b\d{1,2} ?m\s+[MF]\b/.test(line)) return undefined;
-  if (/\b(?:donor|recipient|next|following|to follow|f\/b|sib\w*|bro(?:ther)?|sis(?:ter)?|son|daughter|mom|dad|mother|father|wife|husband)\b/i.test(before.split(/[,;\t|]/).at(-1)!) && !/^\s*(?:living\s+)?(?:donor|recipient|next|following)\b[^,;\t|]*$/i.test(before)) return undefined;
+  if (/\d ?m$/.test(age) && parseInt(age, 10) <= 36) return undefined;
+  // "foley 16F, TURP 74M": the band alone.
+  if (/\b(?:foley|cath\w*|sheath|tube)\s*\d{1,2}\s?F\b/i.test(whole) && sexedAges(whole).length > 1) return undefined;
+  // "C/S, mom 31F" is the patient.
+  const beside = CESAREAN.test(line) || LABOR.test(line) ? before.replace(/\b(?:mom|mother)\b/i, "") : before;
+  if (/\b(?:donor|recipient|next|following|to follow|f\/b|sib\w*|bro(?:ther)?|sis(?:ter)?|son|daughter|mom|dad|mother|father|wife|husband)\b/i.test(beside.split(/[,;\t|]/).at(-1)!) && !/^\s*(?:living\s+)?(?:donor|recipient|next|following)\b[^,;\t|]*$/i.test(before)) return undefined;
   if (/[mf]$/i.test(age) && at >= 0 && /^[\s|,]*(?:1[3-9]|[2-9]\d|1[01]\d)(?![\w./:-]|\s*(?:kg|lbs?|min|h|cm|mm|in|wks?|weeks?|w|mos?|months?|days?|d|g|%)(?![a-z]))/i.test(line.slice(at + age.length))) return undefined;
-  const others = [...ownAges(line, whole).matchAll(/(?<![\w./-])(\d{1,3})(?:[- ]?(?:y\.o\.?|y\/o|yoa|yo|(?:years?|yrs?|y)(?:[- ]?old)?)|\s?[MF])(?![a-z&/])/gi)];
+  const others = [...ownAges(line, whole).replace(age, (m) => " ".repeat(m.length)).matchAll(/(?<![\w./-])(\d{1,3})(?:[- ]?(?:y\.o\.?|y\/o|yoa|yo|(?:years?|yrs?|y)(?:[- ]?old)?)|\s?[MF])(?![a-z&/])/gi)];
   return others.some((m) => Number(m[1]) <= 119 && Math.floor(own / 12) !== Number(m[1])) ? undefined : age;
 }
 
@@ -320,7 +352,7 @@ const NOT_AGE_AFTER =
   /^\s*(?:ago|later|prior|before|after|post\w*|pregnan\w*|gest\w*|hx|history|of|f\/u|follow\w*)\b/i;
 const AGES: [RegExp, number, boolean][] = [
   [
-    /(?<![\w./-])(\d{1,3})[- ]?(?:y\.o\.|y\/o|yoa|yo|(?:years?|yrs?|y)[- ]?old)(?=[MF]?(?![a-z]))/gi,
+    /(?<![\w./-])(\d{1,3}(?:\.\d{1,2})?)[- ]?(?:y\.o\.|y\/o|yoa|yo|(?:years?|yrs?|y)[- ]?old)(?=[MF]?(?![a-z]))/gi,
     12,
     false,
   ],
@@ -330,7 +362,7 @@ const AGES: [RegExp, number, boolean][] = [
     false,
   ],
   [/(?<![\w./-])(\d{1,3})\s?y\b(?![/.]|[- ]?old)/gi, 12, true],
-  [/(?<![\w./-])(\d{1,3})[- ]?(?:months?|mos?)\b/gi, 1, true],
+  [/(?<![\w./-])(\d{1,3})[- ]?(?:m\/o|months?|mths?|mos?)\b/gi, 1, true],
 ];
 
 /** Residents' short forms that no setup lists, as the word findProcedure knows. */
@@ -1019,6 +1051,8 @@ export function parseBoardLine(
   boardNames.push(...removed.names);
   const aged = [line, whole].map((l) => l.replace(ROOM, " ").replace(TIME, " ")) as [string, string];
   const age = removed.age && clearAge(...aged);
+  // The age that was cut out may be a relative's ("51M L4-5 fusion, FHx mother CAD 40 yo"): the patient's leaves the case's name too.
+  if (age && age.text !== removed.age?.text) rest = rest.replace(age.text, (m) => " ".repeat(m.length));
   let attending: string | undefined = reading.attending && staff[reading.attending.i];
   // W-03b: a titled name ("Dr. Okafor", "attending Ada Okafor") is staff, not a patient (ADR-002 §4): it becomes the
   // attending. Not when a patient cue comes right before it ("patient Dr. Smith"); a titled name right before an age
@@ -1090,7 +1124,8 @@ export function parseBoardLine(
   if (!CESAREAN.test(line.replace(ROOM, " ").replace(TIME, " "))) named = named.replace(/\bc(?:\/s|s)\b/gi, " ");
   const category = categoryIn(categoryHints, named)?.[0];
   const stated = statedIn(withoutPast(categoryHints, cells));
-  const weight = findWeightKg(whole), years = age ? sureAge(...aged) : undefined;
+  // S-758: whose each weight is, as on a typed line.
+  const weight = findWeightKg(patientsOwn(whole, ageSaid(...aged))), years = age ? sureAge(...aged) : undefined;
   const anesthesia = withoutParts([
     ...new Set(
       anesthesiaHints

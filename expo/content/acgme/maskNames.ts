@@ -2,7 +2,7 @@
  * What a typed line, a pasted note and an imported procedure cell keep of the text: every name and other identifier the
  * de-identifier, the board reader and the later-names rules find is masked. No I/O.
  */
-import { boardAge, boardPatientNames, caseWords, endsDiagnosis, namesAfterAge, parseBoardLine, sexedAges } from "./board";
+import { agesOver89, boardAge, boardPatientNames, caseWords, endsDiagnosis, namesAfterAge, parseBoardLine, sexedAges } from "./board";
 import { isCase, knownWord, mayBeName, setupPhrase } from "./laterNames";
 import { findProcedure } from "./parsePlan";
 import { identifiersIn, joinNames, readPeople } from "./savedName";
@@ -116,6 +116,8 @@ function maskInput(raw: string, staff: string[]) {
           text: a.text,
           type: "AGE>89",
         });
+    // K1: a relative's too, which ageOf does not give ("father died at 92 y").
+    for (const a of agesOver89(plainLetters(line))) spans.push({ start: offset + a.index, end: offset + a.index + a.text.length, text: a.text, type: "AGE>89" });
     offset += line.length + 1;
   }
   const merged = joinNames(raw, spans, people);

@@ -3,9 +3,7 @@
 import {
   ACB,
   addBoardWords,
-  boardAge,
   boardPatientNames,
-  clearAge,
   measuresRead,
   isHeading,
   mixesPatients,
@@ -16,6 +14,7 @@ import {
   type BoardLine,
   type UnreadLine,
 } from "../../content/acgme/board";
+import { addCompactAge } from "../../content/acgme/compactAge";
 import { ageOf, maskNames, tagsIn } from "../../content/acgme/maskNames";
 import { ageBandFromMonths } from "../../content/acgme/migrate";
 import {
@@ -190,11 +189,7 @@ export function readCapture(
   parsed.findings = [];
   // Preserve the existing note parser's spoken ages and pediatric setup matching.
   // Use the board reader only for its additional compact forms, e.g. 45M.
-  // S-546: the words that make weeks a pregnancy's may have gone with a name, so the text as typed has to agree.
-  const compact = ageOf(parsed.clean) && boardAge(plainLetters(raw)) && clearAge(parsed.clean, raw);
-  if (!parsed.fields.ageBand && compact) {
-    parsed.fields.ageBand = ageBandFromMonths(compact.months);
-    parsed.evidence.ageBand = parsed.fields.ageBand;
+  if (addCompactAge(parsed, raw)) {
     const procedure = noteProcedure(
       parsed.clean,
       childFromBand(parsed.fields.ageBand),
@@ -203,7 +198,6 @@ export function readCapture(
       parsed.plan.procedure = procedure;
       parsed.planEvidence.procedure = procedure.text;
     }
-    parsed.missing = parsed.missing.filter((x) => x !== "Patient age band");
   }
   if (several) {
     // Which patient a fact belongs to is not known, so none is kept and the log sheet asks.

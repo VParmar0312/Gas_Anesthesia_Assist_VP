@@ -13,8 +13,8 @@ const read = (text: string) => findWeightKg(text)?.[0];
 test("S-669: 235 new lines, and the note as pasted, never give another person's weight", () => {
   const lines = fixture as [string, number | null][];
   assert.equal(lines.length, 235);
-  // The hand key says "none" for these two: ounces are read now, and a dad's own label leaves the baby's.
-  const keyed: Record<string, number> = { "Imperforate anus newborn 6 lb 8 oz, mom 170 lb": 2.9, "Abscess drainage baby 4 kg dad 85 kg": 4 };
+  // The hand key says "none" for these three: ounces are read now, and a parent's own label leaves the baby's (S-758 for the mother's).
+  const keyed: Record<string, number> = { "Imperforate anus newborn 6 lb 8 oz, mom 170 lb": 2.9, "Abscess drainage baby 4 kg dad 85 kg": 4, "VP shunt revision 9 mo 8 kg, mother 29F 70 kg": 8 };
   const empty: string[] = [];
   for (const [text, kg] of lines)
     for (const got of [read(text), readCapture(text, ["Lee"]).parsed.plan.weightKg]) {

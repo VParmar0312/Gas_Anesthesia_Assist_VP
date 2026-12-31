@@ -69,6 +69,7 @@ import { withCase } from "../content/routes";
 import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
 import { measuresRead } from "../content/acgme/board";
+import { addCompactAge } from "../content/acgme/compactAge";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { namesAttending } from "../content/acgme/savedName";
 import { devicePlanOutput } from "../content/acgme/planOutput";
@@ -149,6 +150,7 @@ function DetailedPlan() {
     () => {
       if (clean === null) return null;
       const read = parsePlanText(clean, staff, typed);
+      addCompactAge(read, typed);
       // S-760: of two patients, neither's, as on the capture sheet.
       const own = several ? "" : measuresRead(read.clean, typed, read.fields.ageBand);
       return { ...read, plan: several ? { ...read.plan, weightKg: undefined } : read.plan, asked: namesAttending(text, staff), read: own };
