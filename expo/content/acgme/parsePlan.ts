@@ -47,7 +47,7 @@ const THING = String.raw`(?:tumou?r|mass|fibroids?|uterus|uterine|placenta(?:l)?
 /** S-485: an organ's weight where it stands before the number; after it ("71 kg liver resection") it is the operation. */
 const ORGAN = String.raw`(?:${THING}|(?:liver|kidney|ascites)(?:['’]s)?)`;
 /** S-485: never the patient, whoever the line is about. */
-const RELATIVE = String.raw`(?:(?:step-?)?(?:father|dad)|sister|brother|sibling|sibs?|bro|sis|wife|husband|spouse|partner|(?<!\b(?:(?:\d|1[0-7])[ -]?(?:yo|y\/o|(?:years?|yrs?)(?:[ -]old)?)|(?:mo|m\/o|mths?|months?)(?:[ -]old)?|newborn|infant)[ \t]+)(?:son|daughter)|(?<!\b(?:old|yo|y\/o|mo|m\/o|newborn|infant)[ \t]+)grand(?:son|daughter)|dtr|cousin|aunt|uncle|niece|nephew|(?:girl|boy)?friend|fianc[eé]e?|roommate|caregiver)(?:['’]s)?`;
+const RELATIVE = String.raw`(?:(?:step-?)?(?:father|dad)|sister|brother|sibling|sibs?|bro|sis|wife|husband|spouse|partner|(?<!\b(?:(?:\d|1[0-7])[ -]?(?:yo|y\/o|(?:years?|yrs?)(?:[ -]old)?)|(?:mo|m\/o|mths?|months?)(?:[ -]old)?|newborn|infant)[ \t]+)(?:step-?)?(?:son|daughter)|(?<!\b(?:old|yo|y\/o|mo|m\/o|newborn|infant)[ \t]+)grand(?:son|daughter)|dtr|cousin|aunt|uncle|niece|nephew|(?:girl|boy)?friend|fianc[eé]e?|roommate|caregiver)(?:['’]s)?`;
 /** Someone else on the line, unless the line is about them: a child's mother, a mother's newborn. */
 const PARENT = String.raw`(?:(?:step-?)?(?:mom|mum|mother)|maternal|parents?|guardian|nana|grand(?:mother|father|ma|pa)|MOC|FOC|recipient)(?:['’]s)?`;
 const NEWBORN = String.raw`(?:baby|newborn|neonate|infant|twin(?: [ab])?)(?:['’]s)?`;
@@ -138,6 +138,7 @@ const SMALL_ONE = String.raw`(?<=son|daughter|dtr|niece|nephew)[ \t,(]*(?:is[ \t
 /** S-662, S-706: a relative's own age: "mom 28F", "wife is 68 yo", "28F mom", "31F 82 kg mom". With a comma it may be the patient's. */
 const agesOf = (who: string, gap: string) =>
   new RegExp(
+    // S-817: "stepson 40M" is that person's age.
     String.raw`(?=[\d[tfse])(?<=(?<!\w)(?!recipient)(?:${who})(?!\w)[ \t:=(${gap}]*(?:(?:is|aged?|an?)[ \t:]+)*${theirWeight(gap)})(?:${AGE}|\[AGE>89\])|\b${AGE}(?=[ \t(]+${THEIR_WEIGHT}${HIS}(?!recipient)(?:${who})(?!\w)(?!${ONLY_THERE}|[ \t,(]*${AGE}|${SMALL_ONE}))`,
     "gi",
   );

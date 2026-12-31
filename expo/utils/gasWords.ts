@@ -2,9 +2,9 @@
  * S-338: words that are not a person's name when the name rule after the age meets them (content/acgme/laterNames.ts):
  * words Gas's own pages use at least twice in lower case or in a page title or search word (counted 22 Dec 2026), and,
  * added by hand, the short forms, drugs, devices, rooms, staff titles, eponyms and history words residents write. The
- * setup names, clinicalWords.ts and procedureWords.ts are read beside it and are not repeated here. In the de-identifier
- * and its server copy only the rule for names beside an identifier (S-572) reads this list, and that rule only takes more
- * out, so a word added here never lets a name past the others. A word
+ * setup names, clinicalWords.ts and procedureWords.ts are read beside it and are not repeated here. The de-identifier and
+ * its server copy read it too: beside an identifier (S-572) and, since S-427, at either end of what a shape rule takes, where
+ * a word of this list stays. So a surname added here is kept in "Smith 45F", unless a list of names holds it too. A word
  * missing here can be taken for a name, so add the missing procedure, drug or device word rather than a rule. No common
  * surname belongs here unless it is also in laterNames.ts ALSO_A_NAME.
  */
@@ -456,7 +456,7 @@ const WORDS =
 /** Operations, devices and positions named after a person (a rare surname) or a brand, that no setup lists. A common
  * surname among them ("Austin Moore", "Wilson frame") is known only as a phrase, in laterNames.ts PHRASES. */
 const EPONYMS =
-  "andexxa nplate kefzol cleocin zyvox aggrastat giapreza biorphen byfavo anjeso caldolor dsuvia naropin zynrelef " +
+  "shirodkar andexxa nplate kefzol cleocin zyvox aggrastat giapreza biorphen byfavo anjeso caldolor dsuvia naropin zynrelef " +
   "xaracoll scopinaro kerrison finochietto metzenbaum steinmann heaney gigli castroviejo farabeuf hohmann " +
   "heimlich kehr lapides martius mcindoe zadik zancolli moberg boutonniere marsupial javid smead leriche brunner " +
   "sturmdorf rovsing hoffa coonrad morrey chrisman snook dieulafoy doderlein camey doyen parkland singapore " +
@@ -714,7 +714,59 @@ const CASE_FORMS =
   "hartmanns mini look boari knife cs corner wire wires iliac rods magec veptr occiput itb sta mca halo radical slide bars battery cpc oil " +
   "aug integra ascending arch tandem galen dandy janetta codman bernese reverse draf tubes mouth eps tos chamberlain ivor rib light filter transphenoidal";
 
-export const gasWords: ReadonlySet<string> = new Set(`${WORDS} ${EPONYMS} ${PROCEDURES} ${SHORT_FORMS}`.split(" "));
+/** S-709: how the patient is and what stands with it. No surname. */
+const SIGNS =
+  "oral nasal staghorn sized txp fiberoptic videolaryngoscope delirious hoarse messy parkinsonian tricky squeezable paretic ataxic apraxic lethargic somnolent underweight diaphoretic wheezy croupy runny " +
+  "stridorous parous syncopal anosmic aneuploid toothless vaper vegan veneers piercing piercings tattoos braids wig contactlenses hearingaid " +
+  "hearingaids shortstay daycase rheum midwife sleepy tearful bearded ticklish drowsy jittery itchy squirmy fussy clammy edentulous nonverbal amps " +
+  "hispanic latino latina caucasian asian cachectic combative blind deaf mute obtunded wheelchair jaundiced icteric intoxicated homeless bedbound " +
+  "bedridden nonambulatory ambulatory breastfeeding lactating tremulous anasarca narcolepsy narcoleptic cataplexy agitated confused demented " +
+  "disoriented uncooperative cooperative frail afebrile hypoxic hypotensive tachycardic bradycardic septic cyanotic dyspneic orthopneic vegetarian " +
+  "quadriplegic paraplegic hemiplegic aphonic dysarthric spastic hypotonic dystonic epileptic psychotic manic suicidal claustrophobic autistic " +
+  "smoker nonsmoker drinker vaping snoring snores dentures denture pinky pinkie onpump offpump pump cards surgeons mallampati";
+/** S-771, S-426: diseases and their short forms, and what residents write of the airway, the plan or the history in capitals. No surname. */
+const DISEASES =
+  "scleroderma sarcoid sarcoidosis lupus vitiligo eczema gout gouty rosacea shingles measles mumps rubella anthrax tetanus botulism malaria cholera " +
+  "nim lems cidp aidp iddm niddm irdm lada pots mdro cre cdif cdiff cdi afb paf scid aiha anca uip nsip ipf ild icm nicm hocm hcm dcm arvc cli clti fap " +
+  "mab sab nab aub dub oud aud sud acei arni arb arbs afoi mash masld nafld sda vip hfref hfpef pah cteph mctd sle ssc eds als pls smas " +
+  "nmo adem gbs cjd psp msa tbi soci sci aki atn rta ain igan fsgs mpgn pkd adpkd esld hcc cca psc pbc aih hrs sbp gave ugib lgib ibd ibs uc " +
+  "itp ttp hus apla aps pnh mds aml cml cll mgus poems vwd vwf fvl g6pd hbss hbsc scd acs svt avnrt avrt wpw lbbb rbbb pvcs pacs nsvt avb " +
+  "sss lqts brugada icd ppm aicd crtd mvp vsd asd pfo pda hlhs dorv tapvr rsv croup bpd rop nec cdh cpam tef sids brue " +
+  "cf pcd adhd odd ocd ptsd mdd gad bpad ftt nas oa dish djd ddd ankspond ctd erm pvr narco dysautonomia mastocytosis porphyria " +
+  "hashimotos cushings addisons achalasia gastroparesis zenkers barretts hepatorenal hepatopulmonary methemoglobinemia mhs maoi maois ssri ssris snri snris " +
+  "lvef lvh rvh rwma lvot ntg gtt gtts lde mde tci pcv vcv opa npa lmask dlt sglt rsi sbt ptc";
+/** S-771, S-427: drugs by their brand or a short form, which the Library does not name. */
+const DRUGS =
+  "sevo remi roc sux succ vec des iso neo epi norepi vaso levo fent sufent alfent hydro ketafol compazine prochlorperazine bicitra " +
+  "xarelto eliquis pradaxa savaysa coumadin plavix brilinta effient ozempic wegovy mounjaro zepbound trulicity victoza saxenda rybelsus byetta bydureon " +
+  "jardiance farxiga invokana steglatro januvia janumet tradjenta onglyza metformin glucophage glipizide lantus levemir tresiba toujeo basaglar " +
+  "humalog novolog humulin novolin nardil parnate marplan emsam azilect zelapar prozac zoloft paxil lexapro celexa cymbalta effexor pristiq wellbutrin " +
+  "remeron trazodone abilify seroquel zyprexa risperdal geodon latuda vraylar clozaril lithium depakote lamictal keppra vimpat briviact topamax tegretol " +
+  "trileptal dilantin zonegran onfi neurontin lyrica gralise suboxone subutex sublocade zubsolv vivitrol naltrexone revia butrans belbuca oxycontin " +
+  "percocet norco vicodin nucynta ultram opana xanax ativan klonopin valium ambien lunesta adderall vyvanse ritalin concerta strattera provigil nuvigil " +
+  "invanz merrem zosyn unasyn levaquin cipro flagyl bactrim keflex rocephin maxipime teflaro cubicin repatha praluent leqvio lipitor crestor zocor " +
+  "pravachol zetia prolia xgeva evenity fosamax boniva reclast forteo dupixent xolair nucala fasenra tezspire cosentyx taltz stelara skyrizi tremfya " +
+  "humira enbrel remicade cimzia simponi orencia actemra kevzara rinvoq xeljanz olumiant entyvio rituxan ocrevus tysabri kesimpta gilenya tecfidera " +
+  "copaxone avonex rebif lupron zoladex firmagon creon zenpep pancreaze viagra cialis levitra revatio adcirca tracleer letairis opsumit uptravi remodulin " +
+  "orenitram tyvaso flolan veletri inomax entresto lopressor toprol coreg tenormin bystolic norvasc cardizem procardia zestril prinivil lisinopril cozaar " +
+  "diovan benicar micardis lasix bumex demadex aldactone inspra hydralazine clonidine multaq tikosyn betapace pacerone synthroid levothyroxine " +
+  "methimazole tapazole propylthiouracil ptu prednisone medrol prograf cellcept rapamune imuran neoral symbicort advair breo trelegy spiriva anoro " +
+  "ventolin proair xopenex pulmicort flovent singulair montelukast prilosec nexium protonix prevacid dexilant carafate zantac bentyl linzess xifaxan " +
+  "epogen procrit aranesp neupogen neulasta venofer injectafer feraheme kcentra novoseven amicar cyklokapron soliris ultomiris hemlibra spinraza evrysdi " +
+  "botox dysport xeomin tamiflu paxlovid truvada descovy biktarvy genvoya triumeq epclusa harvoni mavyret keytruda opdivo tecentriq avastin herceptin " +
+  "gleevec revlimid velcade tamoxifen arimidex femara " +
+  "celebrex tylenol motrin advil aleve toradol ofirmev exparel marcaine sensorcaine naropin nesacaine carbocaine xylocaine precedex diprivan " +
+  "amidate ketalar versed anectine quelicin zemuron nimbex bridion bloxiverz robinul zofran reglan decadron benadryl pepcid emend " +
+  "aloxi haldol inapsine narcan dilaudid demerol sublimaze ultiva sufenta levophed giapreza vasostrict isuprel primacor nipride cleviprex " +
+  "cardene brevibloc nitro ancef kefzol cefotan mefoxin vancocin cleocin angiomax lovenox arixtra pitocin methergine hemabate cytotec " +
+  "dantrium ryanodex intralipid akovaz biorphen anjeso caldolor dsuvia byfavo ryzodeg afrezza stimate ddavp fibryga riastap praxbind " +
+  "antabuse chantix zyban andexxa ceprotin thrombate zyrtec claritin allegra xyzal astelin nasonex";
+
+/** S-771: the diseases above. */
+export const diseaseWords: ReadonlySet<string> = new Set(DISEASES.split(" "));
+/** S-427: the words above, which are nobody's name in a name's place. */
+export const signWords: ReadonlySet<string> = new Set(`${SIGNS} ${DISEASES} ${DRUGS}`.split(" "));
+export const gasWords: ReadonlySet<string> = new Set(`${WORDS} ${SIGNS} ${DISEASES} ${DRUGS} ${EPONYMS} ${PROCEDURES} ${SHORT_FORMS}`.split(" "));
 /** S-629: operations, devices and signs that carry a surname. */
 export const eponyms: ReadonlySet<string> = new Set(EPONYMS.split(" "));
 /** The words that show another case on a line, though no setup lists them ("crani", "bronch", "ex lap", "fem pop"). */

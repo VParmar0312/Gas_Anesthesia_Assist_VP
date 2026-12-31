@@ -131,11 +131,13 @@ const nextLine = (found: string) => /^\p{L}+\s*\n/u.test(found) && !(found.split
 /** What follows "Propofol, " or "Prone, " and is no patient: a blade with its size, a table, a frame. */
 const EQUIPMENT =
   /^(?:Miller\s+[0-4](?:\.5)?(?![\d.:/]|\s?-?\s?(?:[MF]|y|y\/?o|y(?:ea)?rs?|mos?|months?|w|wks?|weeks?|d|days?|kg|lbs?|[ap]m)\b)|Mayfield\s+(?:pins|tongs|head)|Swan\s+catheter|Hudson\s+mask|\p{L}+\s+(?:(?:spine|spinal)\s+)?(?:table|frame|stirrups|chair|bag|bench)\b(?!\s*#?\d))/iu;
-/** `after`: the line from the end of what was found. */
-const ofTheRoom = (found: string, after: string) => {
-  const [first, second, ...more] = found.split(/,\s*/);
+/** `after`: the line from the end of what was found; `before`: to its start, for "Prone, " that is no part of the name (S-427). */
+const ofTheRoom = (found: string, after: string, before: string) => {
+  const [first, second, ...more] = ((found.includes(",") ? "" : (/\p{L}+,\s*$/u.exec(before)?.[0] ?? "")) + found).split(/,\s*/);
   return !!second && !more.length && !(first.match(WORD) ?? []).some(mayBeSurname) && EQUIPMENT.test(second + after);
 };
+
+const INITIAL_BETWEEN = /^,?\s+\p{L}\.?,?\s+$/u;
 
 /** The text with each identifier as its tag, as deidentify gives it, but for such words. */
 function tagged(text: string, staff: string[]): { clean: string; findings: Finding[] } {
@@ -150,15 +152,26 @@ export function cleanText(text: string, staff: string[], band = ""): { text: str
   const lines = text.split("\n").flatMap((line) => {
     // The board's reader knows "John Smith" and "Smith 62M", which the check below leaves. It reads the line first: the
     // age or the room beside a name is what tells it.
-    const named = boardPatientNames(line, staff).reduce((t, name) => {
+    // The check itself reads the line too, as it stands: "Meek is a 45 yo" tells the name only while the age is there.
+    const names = new Set([...boardPatientNames(line, staff), ...findIdentifiers(line, staff).filter((f) => f.type === "NAME").map((f) => f.text)]);
+    const spans = [...names].flatMap((name): [number, number][] => {
       // "Obstruction is commoner under 2 years": the board's reader takes small letters before an age for a name.
-      if (twoThings(name) || /^(?:is|are|was|were) \p{Ll}/u.test(name)) return t;
+      if (twoThings(name) || /^(?:is|are|was|were) \p{Ll}/u.test(name)) return [];
       // Whole words where it stands as one: "Cho" is not part of "Chole", but it is in "62MCho".
       const whole = new RegExp(`(?<!\\p{L})${escaped(name)}(?!\\p{L})`, "gu");
-      const next = t.replace(t.search(whole) < 0 ? new RegExp(escaped(name), "gu") : whole, (m, at: number) => (ofTheRoom(m, t.slice(at + m.length)) ? m : "[NAME]"));
-      if (next !== t) taken.push({ type: "NAME" });
-      return next;
-    }, line);
+      return [...line.matchAll(line.search(whole) < 0 ? new RegExp(escaped(name), "gu") : whole)]
+        .map((m): [number, number] => [m.index, m.index + m[0].length])
+        .filter(([start, end]) => !ofTheRoom(line.slice(start, end), line.slice(end), line.slice(0, start)));
+    });
+    // By place: "Patient: John" and "John K Kaur" overlap and are one name, and so are two with only an initial between them.
+    const joined: [number, number][] = [];
+    for (const [start, end] of spans.sort((a, b) => a[0] - b[0])) {
+      const last = joined.at(-1);
+      if (last && (start <= last[1] || INITIAL_BETWEEN.test(line.slice(last[1], start)))) last[1] = Math.max(last[1], end);
+      else joined.push([start, end]);
+    }
+    const named = joined.reduceRight((t, [start, end]) => `${t.slice(0, start)}[NAME]${t.slice(end)}`, line);
+    for (let n = joined.length; n; n--) taken.push({ type: "NAME" });
     const r = withoutPlace(named, band);
     if (r.room) taken.push({ type: "ROOM" });
     if (r.age) taken.push({ type: "AGE" });

@@ -115,14 +115,12 @@ test("S-338: the case survives with the name gone, and the resident is told a na
   // What still stays, so nobody reads this rule as complete.
   for (const text of [
     "62M example lap chole",
-    "62M DOE TKA",
     "lap chole Example GETA",
     "8 mo Ross GETA",
     "62M asa 2 GETA\nRoss",
     "62M Example's hernia",
     // A surname, or a first name in no list, that Gas knows as a word.
     "62M Stone lap chole",
-    "62M Vo TKA",
     "62M Case Quillen TKA",
     "62M MAC QUILLEN TKA",
     // Lower case: a lone surname that opens the line, and a full name with no listed first name away from the age.
@@ -132,6 +130,8 @@ test("S-338: the case survives with the name gone, and the resident is told a na
     "62M Barton fracture",
   ])
     assert.equal(readCapture(text, []).parsed.clean, text);
+  // S-426: this one stayed until then.
+  assert.equal(readCapture("62M Vo TKA", []).parsed.clean, "62M [NAME] TKA");
   // S-455: this one stayed until then; right before the age it is a person.
   assert.equal(readCapture("c-section jane stone 29f", []).parsed.clean, "c-section [NAME] 29f");
   // The builder's text, read from the line as typed.
@@ -158,9 +158,10 @@ test("S-338: no procedure, device, drug or history word is taken for a name", ()
     }
   // Every name and other name of every case setup, and of every Library page.
   const listed = [
-    ...caseSetupIndex.flatMap((s) => [s.title.replace(/:.*$/, "").replace(/\s*\([^)]*\)/g, ""), ...s.aliases]),
-    // "Winter's formula" and "ASRA" are a surname's and a society's name; neither is written on a case line.
-    ...catalog.flatMap((e) => [e.title, ...e.aliases]).filter((t) => !/\b(?:winter|asra)\b/i.test(t)),
+    ...caseSetupIndex.flatMap((s) => [s.title.replace(/:.*$/, "").replace(/\s*\([^)]*\)/g, ""), ...s.aliases]).filter((t) => t !== "Graves"),
+    // "Winter's formula" and "ASRA" are a surname's and a society's name; neither is written on a case line. S-426: "Graves" alone with an
+    // anesthetic is a patient.
+    ...catalog.flatMap((e) => [e.title, ...e.aliases]).filter((t) => !/\b(?:winter|asra)\b|^graves$/i.test(t)),
   ];
   assert.ok(listed.length > 7000);
   for (const t of listed)
@@ -471,13 +472,14 @@ test("S-338 third review: no operation or short form is lost in any of five plac
   const nameKept: string[] = [];
   for (const p of all) {
     const own = SURNAME_TOO.test(p);
+    const alone = PATIENT_ALONE.test(p);
     for (const [line, name] of [
-      [`62M ${p} GETA`, ""],
+      [`62M ${p} GETA`, alone ? p : ""],
       [`62F Okonkwo ${p} GETA`, own ? "any" : "Okonkwo"],
       [`62F Okonkwo, ${p} GETA`, own ? "any" : "Okonkwo"],
       [`62F OKONKWO, JANE ${p} GETA`, "OKONKWO, JANE"],
       [`62F OKONKWO, JANE ${p.toUpperCase()} GETA`, "OKONKWO, JANE"],
-      [`62M ${p.toUpperCase()} GETA`, ""],
+      [`62M ${p.toUpperCase()} GETA`, alone ? p.toUpperCase() : ""],
     ]) {
       const got = namesAfterAge(line, []).map((f) => f.text).join("+");
       // "Okonkwo, CT" and "Okonkwo, VT" are a town and a state to the de-identifier, which takes them first.
@@ -498,12 +500,15 @@ test("S-338 third review: no operation or short form is lost in any of five plac
   ])
     assert.equal(readCapture(`62F ${p} GETA`, []).parsed.clean, `62F ${p} GETA`);
   // Both a surname and an operation: kept with no other case on the line, a name beside one.
-  for (const p of ["Austin", "Braun", "David", "Herbert", "Wells", "STARR"]) {
+  assert.equal(readCapture("62F Austin GETA", []).parsed.clean, "62F [NAME] GETA");
+  for (const p of ["Braun", "David", "Herbert", "Wells", "STARR"]) {
     assert.equal(readCapture(`62F ${p} GETA`, []).parsed.clean, `62F ${p} GETA`);
     assert.equal(readCapture(`62F ${p} lap chole`, []).parsed.clean, "62F [NAME] lap chole");
   }
 });
 
+/** S-426: with no operation on the line these are the patient, and the operation of that name is lost there. */
+const PATIENT_ALONE = /^(?:austin|graves|hill|jones|lewis)$/i;
 /** Each short form as the fixture writes it. */
 const typedForms = () => {
   const { groups } = JSON.parse(readFileSync(path.join(__dirname, "fixtures", "or-short-forms.json"), "utf8")) as { groups: Record<string, string> };
@@ -535,7 +540,7 @@ test("S-338 fourth review: the capture sheet keeps a row for a case written in t
   for (const text of ["62M lap chole\nDr. Jane Example MD", "62M lap chole\nJane Example RN"]) assert.deepEqual(rows(text), ["lap chole"], text);
   // Every short form gives a row beside a name. The ones that are also a common surname go with it (the module's header).
   const none = typedForms().filter((p) => !rows(`62F Osborne ${p}`).length);
-  assert.deepEqual(none.filter((p) => !SURNAME_TOO.test(p)), []);
+  assert.deepEqual(none.filter((p) => !SURNAME_TOO.test(p) && !PATIENT_ALONE.test(p)), []);
 });
 
 test("S-338 fourth review: a full name goes whole when a word of it is also an operation", () => {
@@ -622,9 +627,13 @@ test("S-338 fourth review: \"burr hole\" stays in both numbers, and a surname be
 test("S-338 fourth review: what the module's header says of a word that is a surname and an operation", () => {
   for (const [text, clean] of [
     // Kept with no other case on the line.
-    ["62F Austin GETA", "62F Austin GETA"],
-    ["62F Austin PENG", "62F Austin PENG"],
-    ["62F Austin for tumor", "62F Austin for tumor"],
+    ["62F Braun GETA", "62F Braun GETA"],
+    ["62F Braun PENG", "62F Braun PENG"],
+    ["62F Braun for tumor", "62F Braun for tumor"],
+    // S-426: far more often a surname than an operation.
+    ["62F Austin GETA", "62F [NAME] GETA"],
+    ["62F Austin PENG", "62F [NAME] PENG"],
+    ["62F Austin for tumor", "62F [NAME] for tumor"],
     ["62F Okonkwo Strayer GETA", "62F [NAME] Strayer GETA"],
     ["62M OKONKWO, AUSTIN GETA", "62M [NAME], AUSTIN GETA"],
     ["62F Austin James Example GETA", "62F Austin [NAME] GETA"],
@@ -642,7 +651,6 @@ test("S-338 fourth review: what the module's header says of a word that is a sur
     ...["Austin", "Jones", "Wells", "Miller"].map((w) => [`62M lap chole GETA\n${w}`, "62M lap chole GETA\n[NAME]"]),
     // Still kept.
     ["Example was seen, TKA 62M", "Example was seen, TKA 62M"],
-    ["62M Rod Stone TKA", "62M Rod Stone TKA"],
   ])
     assert.equal(readCapture(text, []).parsed.clean, clean);
 });
@@ -677,8 +685,10 @@ test("S-338 fifth review: a common surname before an anesthetic alone is the pat
     ["31F young epidural", "31F young epidural"],
     // What the header says still stays.
     ["62M Young, MRI", "62M Young, MRI"],
-    ["62M GETA for Jones", "62M GETA for Jones"],
-    ["Jones epidural 31F", "Jones epidural 31F"],
+    // S-426: these stayed until then.
+    ["62M GETA for Jones", "62M GETA for [NAME]"],
+    ["Jones epidural 31F", "[NAME] epidural 31F"],
+    ["62M Rod Stone TKA", "62M [NAME] TKA"],
     ["62F HARTMANN, JANE OKONKWO", "62F HARTMANN, [NAME]"],
     ["62F Hartmann, Jane Example", "62F [NAME]"],
     // The phrases that hold such a surname.
@@ -761,11 +771,11 @@ test("S-341: the log's copy takes the fields worked out from the stored case, no
 /** S-455: each line, its text as kept, and every word of the name in it. Accents are tried as one letter and as two. */
 const S455: [string, string][] = [
   // "Last, First" with an accent, which an A to Z rule cut in two.
-  ["Smith, José-62M-TKA", "[NAME]-62M-TKA"],
+  ["Smith, José-62M-TKA", "[NAME] 62M TKA"],
   ["Child, René TKA spinal", "[NAME] TKA spinal"],
   ["Fish, María\nlap chole 62M GETA", "[NAME]\nlap chole 62M GETA"],
   ["Smith, María's lap chole 62M", "[NAME] lap chole 62M"],
-  ["Peña, Ñuflo-62M-TKA", "[NAME]-62M-TKA"],
+  ["Peña, Ñuflo-62M-TKA", "[NAME] 62M TKA"],
   ["Müller, Jürgen TKA 62M", "[NAME] TKA 62M"],
   ["Sørensen, Łukasz TKA 62M", "[NAME] TKA 62M"],
   ["Sjöberg, Mélanie TKA 62F", "[NAME] TKA 62F"],
@@ -783,7 +793,7 @@ const S455: [string, string][] = [
   ["62F KAYLEE ST. CLAIR TKA", "62F [NAME] TKA"],
   ["62F Kaylee St. Clair TKA", "62F [NAME] TKA"],
   ["62F JANE LE BLANC TKA", "62F [NAME] TKA"],
-  ["ELENA LE ROUX-62F-TKA", "[NAME]-62F-TKA"],
+  ["ELENA LE ROUX-62F-TKA", "[NAME] 62F TKA"],
   // A middle initial.
   ["62M John Stone lap chole", "62M [NAME] lap chole"],
   ["62M John A. Stone lap chole", "62M [NAME] lap chole"],
@@ -893,13 +903,13 @@ test("S-455: a name goes whole with an accent, a small word or an initial in it,
 test("S-455: a name joined to an age over 89 goes from the kept text, the row and the text to send, as the app reports", () => {
   for (const [text, name] of [["MCDUFFIE-92F-TKA", "MCDUFFIE"], ["Boyle-92F-TKA", "Boyle"], ["Smith-94 yo M-TKA", "Smith"]]) {
     const r = readCapture(text, []);
-    assert.match(r.parsed.clean, /^\[NAME\]-\[AGE>89\]/, text);
+    assert.match(r.parsed.clean, /^\[NAME\] \[AGE>89\]/, text);
     assert.ok(r.removed.includes("NAME"), text);
     for (const left of [...r.rows.map((x) => x.label), firstDetailBuildText(r.parsed.clean, [])?.clean ?? ""])
       assert.ok(!has(left, name), `${text} -> ${left}`);
   }
-  // The board screen reads the text as typed, where a name joined to its age is still kept (with "FENN-62M-TKA").
-  assert.equal(parseBoardLine("MCDUFFIE-92F-TKA", [])?.label, "MCDUFFIE -TKA");
+  // The board screen too, since S-460.
+  assert.equal(parseBoardLine("MCDUFFIE-92F-TKA", [])?.label, "TKA");
 });
 
 test("S-455: the operation after \"pt <name> <age>\" stays, and PA or pt alone is no case", () => {
@@ -960,9 +970,11 @@ test("S-455: the attending's name is read whole, and names this pass still keeps
   }
   // An open miss of the header's list, not a rule to keep.
   for (const text of [
-    "FENN-62M-TKA", "stone, jane tka 62f", "62F Kit Whipple TKA", "62M Jones ORIF GETA",
+    "stone, jane tka 62f", "62F Kit Whipple TKA", "62M Jones ORIF GETA",
   ])
     assert.equal(readCapture(text, []).parsed.clean, text);
+  // S-460: this one stayed until then.
+  assert.equal(readCapture("FENN-62M-TKA", []).parsed.clean, "[NAME] 62M TKA");
   // S-627: this one stayed until then.
   assert.equal(readCapture("TKA GETA garcía 62F", []).parsed.clean, "TKA GETA [NAME] 62F");
   assert.equal(readCapture("62F Jane R Cross TKA", []).parsed.clean, "62F [NAME] R Cross TKA");

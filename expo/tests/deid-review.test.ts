@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { applyReview, noChoices } from "../utils/deidReview";
 
 const text =
-  "Pt Maria Alvarez, MRN 1234567, for lap chole with Trendelenburg; daughter Rosa at bedside";
+  "Pt Maria Alvarez, MRN 1234567, for lap chole with Foley; daughter Rosa at bedside";
 
 test("with no choices the review equals the detector's output", () => {
   const r = applyReview(text, [], noChoices);
@@ -17,12 +17,12 @@ test("with no choices the review equals the detector's output", () => {
 });
 
 test("restoring a flagged clinical word keeps it everywhere; identifiers stay hidden", () => {
-  const r = applyReview(text, [], { restored: ["Trendelenburg"], extra: [] });
-  assert.match(r.clean, /with Trendelenburg;/);
+  const r = applyReview(text, [], { restored: ["Foley"], extra: [] });
+  assert.match(r.clean, /with Foley;/);
   assert.doesNotMatch(r.clean, /Alvarez|1234567|Rosa/);
   assert.equal(r.restoredCount, 1);
   assert.ok(
-    r.segments.some((s) => s.kind === "restored" && s.text === "Trendelenburg"),
+    r.segments.some((s) => s.kind === "restored" && s.text === "Foley"),
   );
 });
 

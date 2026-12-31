@@ -66,9 +66,9 @@ test("S-460: a line with 2,000 blanks is read in under 100 ms, and each finding 
 
 test("S-460: the review strip counts what was removed by kind", () => {
   assert.equal(describeFindings([{ type: "NAME" }, { type: "NAME" }, { type: "DATE" }]), "2 names, 1 date");
-  // The board reader also takes "kowalczyk nowak" from this line, but the note still shows it: one name, not two.
+  // One name, not two. Until S-460's last part the surnames in small letters stayed.
   const note = readCapture("62M Jane kowalczyk nowak TKA spinal", []);
-  assert.equal(note.parsed.clean, `62M ${N} kowalczyk nowak TKA spinal`);
+  assert.equal(note.parsed.clean, `62M ${N} TKA spinal`);
   assert.deepEqual(removedShown(note, false), ["NAME"]);
   assert.deepEqual(removedShown(readCapture("OR 3 0730 Jane Kowalczyk 62M TKA\nOR 4 0800 Clara Lindholm 45F lap chole", []), true), ["NAME", "NAME"]);
   const strip = readFileSync(join(__dirname, "../features/capture/IdentifierStrip.tsx"), "utf8");

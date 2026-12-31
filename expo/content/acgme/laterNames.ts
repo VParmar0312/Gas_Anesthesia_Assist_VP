@@ -16,17 +16,31 @@
  * initial go with the name they stand in, in any case of letters. After a listed first name, or on a word with an accent, a
  * possessive goes too ("Jane Example's hernia").
  *
+ * Since the unit of S-771, S-769, S-779, S-780, S-426 and S-460:
+ * - the ASA class, a weight and the sex as a word open a name as the age does ("ASA 2 Zebra TKA");
+ * - a surname that opens the line before its operation, and one with a last initial in its own cell, go with no age on the
+ *   line ("Smith TKA", "TKA | GETA | Nguyen Y");
+ * - a word no list knows that ends its part goes after a case with no age too ("hip pinning tanaka");
+ * - a common surname goes in any letters right after the age and before the operation ("62M johnson lap chole"), and in its own
+ *   part of a line that gives no age ("TKA, Smith", "TKA / Smith / GETA");
+ * - a surname that opens the line goes also with a disease between it and the operation ("Smith IDDM TKA");
+ * - a listed first name and a word no list knows are one person in any letters ("Priya kowalczyk"), and so is a common surname
+ *   in small letters right before the age ("Mary fowler 62F").
+ *
  * Both a surname and an operation or device. Right after the age, with no other case on the line, the operation is kept,
- * so a patient of that name is kept too ("62F Austin GETA"). Beside another case ("62F Austin ex lap") or after a listed
+ * so a patient of that name is kept too ("62F Braun GETA"); not so Austin, Graves, Hill,
+ * Jones, Lewis and Ward (S-426), which are the patient there ("62M Jones GETA"), nor Pena, Ray, Warren, Wells and
+ * Winter under an epidural or in labor ("31F Pena epidural"). Beside another case ("62F Austin ex lap") or after a listed
  * first name ("62F Jane Austin GETA") it goes as a name. Blocks, lines, monitors, history and what the operation is for
  * ("Austin for tumor") are no other case. The words are:
  * - RARE_SURNAME below (Alfieri to Whitehead), which also stays after an unlisted surname ("Okonkwo Strayer GETA"), as
  *   the first name of "OKONKWO, AUSTIN GETA", and before two more names ("Austin James Example GETA" keeps Austin);
  * - Ahmed, Cam, Conn, Crawford, David, Graves, Hill, Jones, Lam, Lewis, O'Leary, Pena, Pounds, Ray, Warren, Wells, Winter:
- *   right after another surname these are read as the rest of the name, so there the operation is lost;
+ *   right after another surname these are read as the rest of the name, so there the operation is lost; Jones, Hill, Lewis,
+ *   Ray and Cam stay as the operation before an anesthetic alone ("62M Quillen Jones GETA", S-426);
  * - Ross, Glenn, Norwood, Hickman: with no other case they stay beside a first name too ("62M David Ross GETA").
- * - the other words of ALSO_A_NAME that COMMON_SURNAME leaves out (Jones, Lewis, Hill, Ward, Graves, Mark, Tommy and more).
- *   They stay in the same places, after "for" and opening the line too ("62M GETA for Jones", "Jones epidural 31F");
+ * - the other words of ALSO_A_NAME that COMMON_SURNAME leaves out (Mark, Tommy and more).
+ *   They stay in the same places, after "for" and opening the line too ("Mark epidural 31F");
  * - Whipple, Nissen, Bentall and the rest of NAMED_OPERATION: a name only in title case or capitals, with a listed first
  *   name and beside another case ("62F Jane Whipple TKA"), after a pointed initial, or as "Jane Whipple" alone on a line;
  * - "Jones ORIF" and "Jones Fx" with no body part after them are the fracture, so a patient named Jones stays there;
@@ -43,26 +57,26 @@
  * - one lower-case surname that a list holds, as "example" is ("62M example lap chole", "example lap chole 62m"), unless it
  *   is a listed first name, has an accent, or has the shape "mcallister", "o'neill" or "de la cruz". Since S-627 one that no
  *   list knows goes right after the age, and right before the age or the weeks of a pregnancy ("tka ormond 71m");
- * - one word in capitals of four letters or fewer ("62M DOE TKA"; before the age, of three or fewer, "TKA DOE 62M");
+ * - one word in capitals of four letters or fewer ("62M XYZ GETA"; before the age, of three or fewer, "TKA DOE 62M"), but not
+ *   right before an operation ("62M DOE TKA", S-426);
  * - one capitalised word that follows no age and no "for" and does not open the line ("lap chole Example GETA");
  * - one with a possessive or before "procedure" ("62M Example's hernia"), with no first name and no accent, and a
  *   possessive that is also a word after a first name ("62F Jane Child's TKA");
- * - one joined to the age by a hyphen ("FENN-62M-TKA"; over 89 only on the board screen);
- * - a surname that Gas knows as a word with no first name beside it ("62M Stone lap chole", "62M Vo TKA"), or before the
- *   word that makes it one ("62M Barton fracture"); some words stay beside a first name too ("Jane Fall",
- *   "Jane Hand"), after the initial L or R too ("62F Jane R Cross TKA"), and in lower case some do ("stone, jane tka 62f");
+ * - a surname that Gas knows as a word with no first name beside it ("62M Stone lap chole"), or before the
+ *   word that makes it one ("62M Barton fracture"); some words stay beside a first name too ("Jane Fall"), after the
+ *   initial L or R too ("62F Jane R Cross TKA"), and in lower case some do ("stone, jane tka 62f");
  * - such a surname after a first name givenNames.ts does not list, where the case could use the word ("Zorba Stone
  *   ureteroscopy"), the word is an operation ("62F Kit Whipple TKA") or the line names no case;
  * - a full name whose first name Gas knows as a word and givenNames.ts does not list ("62M Case Quillen TKA",
- *   "QUILLEN, CASE"), or whose two names are both such words ("62M Rod Stone TKA"), and "MAC", "URS", "LAR", "FAI" and
- *   "NOE" in capitals, which are cases ("62F Hartmann, MAC" is one whole);
+ *   "QUILLEN, CASE"), and "MAC", "URS", "LAR", "FAI" and "NOE" in capitals, which are cases
+ *   ("62F Hartmann, MAC" is one whole);
  * - a lower-case full name with no listed first name that is neither after the age or "for", right before the age, nor
  *   opening the line ("cabg, zorba quillen, cvc 66m").
  */
 import { caseSetupIndex } from "../caseSetupIndex";
 import { clinicalShape, isClinical } from "../../utils/clinicalWords";
-import { baseLetters, type Finding, isKnown, NOT_A_PATIENT, oneSpelling, plainLetters, STAFF_DUTY } from "../../utils/deidentify";
-import { caseForms, gasWords } from "../../utils/gasWords";
+import { baseLetters, type Finding, isCaseWord, isKnown, isSurnameToo, NOT_A_PATIENT, oneSpelling, plainLetters, STAFF_DUTY } from "../../utils/deidentify";
+import { caseForms, diseaseWords, gasWords, signWords } from "../../utils/gasWords";
 import { givenNames, givenWords, surnameWords } from "../../utils/givenNames";
 import { isProcedureWord } from "../../utils/procedureWords";
 import { findProcedure } from "./parsePlan";
@@ -102,6 +116,18 @@ const COMMON_SURNAME =
 /** The same for a surname that is an everyday word, only right before an anesthetic: "Young epidural", not "white count". */
 const EVERYDAY_SURNAME = /^(?:little|long|may|west|white|young)$/;
 const ANESTHETIC = /^\s+(?:labou?r|epidural|spinal|cse|geta|gett|general|ga|lma|mac|sedation)(?!\p{L})/iu;
+/** S-426: surnames far more common than the operation, fracture or disease that carries them. */
+const LONE_SURNAME = /^(?:austin|graves|hill|jones|lewis|ward)$/;
+/** The age, the sex, the ASA class, an anesthetic and tags: a line that says nothing of the case. */
+const JUST_ASLEEP = /^(?:[^\p{L}]|(?<!\p{L})(?:asa|[mf]|yo|yrs?|years?|old|male|female|pt|patient|geta|gett|general|ga|lma|mac|sedation|epidural|spinal|cse|labou?r|for|e|or|name|case)(?!\p{L}))*$/iu;
+/** S-426: words that are an operation, a device or a disease as well as a surname, right after a name. */
+const AFTER_NAME = /^(?:jones|hill|lewis|ray|cam|colon|block|hartmann|stone|burns)$/;
+/** Of those, the ones that stay after a first name that is a surname as well: "Taylor Jones" is far more often one person. */
+const AFTER_FIRST = /^(?:colon|block|hartmann|stone|burns)$/;
+/** An operation of AFTER_NAME is done under one of these. "Taylor Hill epidural" is a woman in labor. */
+const ASLEEP = /^\s+(?:geta|gett|general|ga|lma|mac|sedation)(?!\p{L})/iu;
+/** First names that are a surname at least as often. */
+const SURNAME_FIRST = /^(?:taylor|parker|carter|cooper|nelson|mitchell|campbell|harrison|anderson)$/;
 /** Of those, the ones written alone for the whole operation or device ("8 mo Glenn shunt GETA"). */
 const WHOLE_OPERATION = /^(?:ross|glenn|norwood|hickman)$/;
 /** Operations whose surname is rare enough to be the case after an unlisted name too ("62F Okonkwo Strayer GETA"). */
@@ -266,11 +292,7 @@ const TITLE_WORDS = new Set(
     "succenturiate velamentous funic vertex eclamptic preeclamptic nulliparous grandmultip vbacs surrogacy lapa colons malrot imperf " +
     "orchio circumc vur quint apld rima asif tems cavc rirs infix tagt laac mics vaaft sems gjet avgg hagl evds cvads hick avms sics " +
     "odynophagia canaliculus colono voc acs spml drooling vitx pituit acous subocc tofr asds pemf " +
-    "dequervain dequervains didelphys dogbite foetal " +
-    // S-709: how the patient is and what stands with it.
-    "delirious hoarse messy parkinsonian tricky squeezable paretic ataxic apraxic lethargic somnolent underweight diaphoretic wheezy croupy runny " +
-    "stridorous parous syncopal anosmic aneuploid toothless vaper vegan veneers piercing piercings tattoos braids wig contactlenses hearingaid " +
-    "hearingaids shortstay daycase rheum midwife"
+    "dequervain dequervains didelphys dogbite foetal"
   ).split(" "),
 );
 const inLists = (w: string) =>
@@ -372,11 +394,13 @@ const LETTER_CASE =
   /^\.?\s+(?:\p{L}\s+(?:plast\w*|flap|advancement|graft)|(?:sect\w*|line|tubes?|fib|flutter|tach|spine|wires?|pouch|hyst\w*|arm|stents?|peg|bands?|grafts?|plasty|plates?|fix\w*|stop|diff|cuff|sling|stitch|loop|cath\w*|cell|coli)(?!\p{L})|\d{1,2}\s*[-/]\s*\d|(?:[1-9]|1[0-2])(?![\d/.-]|\s*(?:[MF]\b|y|mo|w|d)))/iu;
 /** Words with a letter after them ("Hep C", "Factor V", "Type A"): that letter opens no name. */
 const LETTERED = /\b(?:hep|hepatitis|vit|vitamin|factor|protein|type|grade|class|stage|group|childs?|billroth|le\s?fort|flu|influenza|hemoglobin|hgb|asa|pecs|plan|en)\s+$/i;
+/** S-779: "vit k", "childs b": the letter is a grade or a kind, not somebody's initial. */
+export const takesLetter = (w: string) => LETTERED.test(`${w} `);
 /** True when a single letter is part of the case and not somebody's initial. */
 function caseLetter(text: string, x: Word, next?: Word): boolean {
   return (
     LETTER_CASE.test(text.slice(x.end)) ||
-    LETTERED.test(text.slice(0, x.start)) ||
+    LETTERED.test(text.slice(Math.max(0, x.start - 40), x.start)) ||
     (/^[DEX]$/.test(x.w) && /^\s+lap\b(?!\s+(?:chole|appy))/i.test(text.slice(x.end))) ||
     (!!next && /^\s+$/.test(text.slice(x.end, next.start)) && setupWords().pairs.has(pair(plain(x.w), plain(next.w))))
   );
@@ -389,7 +413,7 @@ function listed(w: string): string {
   return givenNames.has(plain(base)) && !ALSO_A_NAME.has(plain(base)) && !known(base) ? base : w;
 }
 
-type Word = { w: string; start: number; end: number; kind: "name" | "maybe" | "surname" | "initial" | "particle" | "known"; accent: boolean };
+type Word = { w: string; start: number; end: number; kind: "name" | "maybe" | "surname" | "initial" | "particle" | "known"; accent: boolean; staff: boolean };
 
 /** S-455: a word with an accent is no short form and no eponym of Gas's lists. */
 const hasAccent = (w: string) => /[^\x00-\x7f’]/.test(w);
@@ -456,7 +480,7 @@ function wordsOf(text: string, line: string, staff: string[]): Word[] {
     const tag = text[start - 1] === "[" && /[\]>]/.test(text[end] ?? "");
     const isStaff = held(start, end);
     const kind =
-      digit || tag || isStaff || PLACE.test(` ${w}`) || joined(w, text.slice(0, start), text.slice(end))
+      digit || tag || isStaff || PLACE.test(` ${w}`) || joined(w, text.slice(Math.max(0, start - 60), start), text.slice(end, end + 60))
         ? "known"
         : isParticle(w, text.slice(0, start))
           ? "particle"
@@ -479,7 +503,7 @@ function wordsOf(text: string, line: string, staff: string[]): Word[] {
                       : surnameWords.has(plain(w)) || (w.includes("-") && plain(w).split("-").every((p) => surnameWords.has(p) || ALSO_A_NAME.has(p) || givenNames.has(p)))
                         ? "surname"
                         : "known";
-    return { w, start, end, kind, accent: hasAccent(line.slice(start, end)) } as Word;
+    return { w, start, end, kind, accent: hasAccent(line.slice(start, end)), staff: isStaff } as Word;
   });
   // S-455: "SIÂN J BENTALL" with nothing else on the line.
   const wholeName = words.length > 1 && !/\d/.test(text) && words.every((x) => x.kind !== "known") && (givenNames.has(plain(words[0].w)) || (words[0].kind === "name" && foreign(words[0].w)));
@@ -498,6 +522,8 @@ function wordsOf(text: string, line: string, staff: string[]): Word[] {
     const w = x.w.replace(/(?<=\p{L}{2})['’]s$/u, "");
     const first = words.slice(0, i).filter((y) => !/initial|particle/.test(y.kind)).at(-1);
     const gap = last ? text.slice(last.end, x.start) : "";
+    // S-426: "Jane Hand TKA": a body part after a first name, before an operation done elsewhere.
+    if (/^(?:hand|foot)$/.test(plain(x.w)) && !LOWER.test(x.w) && last && givenNames.has(plain(last.w)) && !isKnown(last.w) && /^\s+$/.test(gap) && besideOwnCase(text, words, i)) x.kind = "surname";
     const small = !!last && (last.kind === "particle" || JOINS_NAMES.test(last.w)) && /^\s+$/.test(gap);
     if (w === x.w || (known(w) && !small) || held(x.start, x.end)) return;
     const after = small || (/^\s*,\s*$/.test(gap) ? givenNames.has(plain(w)) && /name|maybe/.test(last.kind) : !!first && /^\s*$/.test(gap) && (first.accent || givenNames.has(plain(first.w))));
@@ -581,6 +607,12 @@ function namesTheCase(text: string, words: Word[], i: number, besideName: boolea
   if (besideName && !whole) return false;
   if (!/\d/.test(text) && words.every((x) => !/known|surname/.test(x.kind))) return whole && !besideName;
   if (COMMON_SURNAME.test(w) || (EVERYDAY_SURNAME.test(w) && !LOWER.test(words[i].w) && ANESTHETIC.test(text.slice(words[i].end)))) return false;
+  // S-426: with no operation on the line, "62M Jones GETA" is a patient, unless a name was found already ("Quillen Jones GETA").
+  // "[NAME] Jones GETA" was read before.
+  const [ahead, behind] = [text.slice(0, words[i].start), text.slice(words[i].end)];
+  // Graves is the disease wherever the line says more than the anesthetic, and Austin the bunion after a side.
+  const said = (w === "graves" && (/\bfor\s+$/i.test(ahead) || !JUST_ASLEEP.test(ahead) || !JUST_ASLEEP.test(behind))) || (w === "austin" && /(?<!\p{L})(?:l|r|left|right|bilat\w*)\s+$/iu.test(ahead));
+  if (LONE_SURNAME.test(w) && !said && !besideName && !/\[NAME\][\s,]+$/.test(ahead) && !(i > 0 && /name|maybe/.test(words[i - 1].kind) && /^[\s,]+$/.test(text.slice(words[i - 1].end, words[i].start)))) return false;
   if (LETTERS_CASE.test(text) || /(?<!\p{L})[DEX]\s+lap(?!\p{L})/iu.test(text)) return false;
   // "62F Austin STARR": beside a title-case name an operation in capitals is another case.
   const another = (x: Word, j: number) =>
@@ -600,7 +632,7 @@ function startsCase(after: string): boolean {
 /** A surname that is also a word, before a case that has no use for the word: "62M Lukas Burns lap chole". Only words that
  * open few operations are here, so "Block TKA", "Head CT" and "Low anterior resection" keep theirs. */
 const PLAIN_SURNAME =
-  /^(?:bang|beach|branch|burns|case|field|flood|fort|key|keys|lock|marrow|means|pace|palm|person|pool|poor|quick|salt|sharp|stone|street|sun|tower|tree|wall|ward|week|wheel|wood)$/;
+  /^(?:bang|beach|branch|burns|case|field|flood|fort|key|keys|lock|marrow|means|pace|palm|person|pool|poor|quick|salt|sharp|stone|street|sun|tower|tree|wall|ward|week|wheel|wood|hand|foot)$/;
 function besideOwnCase(text: string, words: Word[], j: number): boolean {
   const x = words[j];
   const w = plain(x.w);
@@ -634,6 +666,8 @@ function givenHere(text: string, words: Word[], j: number, picked: Word[], comma
   const how = givenWords.get(w) ?? (givenNames.has(w) && x.kind === "known" ? "shown" : undefined);
   // "MAC" in capitals is the anesthetic, and "URS" ureteroscopy.
   if (/^(?:mac|urs|fai|noe|lar|tuna)$/.test(w) && inCaps(x.w)) return false;
+  // S-426: "Peg Quillen TKA", not "Quillen, Peg" nor "PEG".
+  if (w === "peg" && (picked.length > 0 || inCaps(x.w))) return false;
   if (!how || x.kind === "name" || x.kind === "maybe" || inPhrase(words, j)) return false;
   if (picked.length) {
     return (
@@ -649,7 +683,7 @@ function givenHere(text: string, words: Word[], j: number, picked: Word[], comma
   const next = words[n];
   // "Rod Cross TKA": both are words, so the case has to follow.
   const both =
-    how === "any" && next?.kind === "surname" && surnameWords.get(plain(next.w)) === "any" && (startsCase(text.slice(next.end)) || !/[\p{L}\d]/u.test(text.slice(next.end)));
+    how === "any" && next?.kind === "surname" && (surnameWords.get(plain(next.w)) === "any" || besideOwnCase(text, words, n)) && (startsCase(text.slice(next.end)) || !/[\p{L}\d]/u.test(text.slice(next.end)));
   return (
     !!next &&
     (next.kind === "name" || next.kind === "maybe" || both) &&
@@ -744,11 +778,11 @@ function capsEndRun(words: Word[], j: number, picked: Word[], comma: boolean, wh
 const SCHEDULED = /^[\s,]+(?:rpt|sched|emerg|elec|urg|incarc|recur|hdwr|hware|abd)(?!\p{L})/iu;
 
 /** What ends a part of a line: a mark, or who the case is with. */
-const ENDS_PART = /^\s*(?:$|[|;,])|^\s+(?:with|w\/)\s/i;
+const ENDS_PART = /^\s*(?:$|[|;,])|^\s+(?:with|w\/|[/–—-])\s/i;
 /** The operation, and no more than its anesthetic or its body part after it: "tka", "tka GETA", "orif ankle", not "thyroidectomy goiter". */
 function afterCase(text: string): boolean {
   const { text: operation } = procedureIn(text) ?? {};
-  if (!operation) return false;
+  if (!operation) return isCase(plain(/(\p{L}[\p{L}'’&-]*)\s*$/u.exec(text)?.[1] ?? ""));
   const rest = text.slice(text.toLowerCase().lastIndexOf(operation.toLowerCase()) + operation.length);
   return !rest.trim() || (/^\s+\S+\s*$/.test(rest) && (ANESTHETIC.test(rest) || isProcedureWord(rest.trim()) || isClinical(rest.trim())));
 }
@@ -823,16 +857,21 @@ function runFrom(text: string, words: Word[], i: number, placed: boolean): { fro
     const lastFirst = next?.kind === "name" && (isGiven(next) || next.accent) && surnameHere(text, words, j, []);
     // S-455: "Zorba T. Stone" too: a pointed initial makes the word after it a surname.
     const pointed = initialled && words[j - 1]?.kind === "initial";
-    scheduled ||= !first && placed && (/^(?:name|maybe)$/.test(x.kind) || (!lower(x) && surnameWords.get(plain(x.w)) === "any")) && !isOperation(x.w) && SCHEDULED.test(text.slice(x.end));
+    scheduled ||= !first && placed && (/^(?:name|maybe)$/.test(x.kind) || (!lower(x) && (surnameWords.get(plain(x.w)) === "any" || /^(?:stone|burns|fort|flood)$/.test(plain(x.w))))) && !isOperation(x.w) && SCHEDULED.test(text.slice(x.end));
     const surname = scheduled || (!first && initialled) || pointed || lastFirst || ((!!first || placed) && surnameHere(text, words, j, picked));
-    if (x.kind === "surname" && (afterComma > 0 || !surname)) break;
+    // S-460: "Mary fowler 62F": also a common surname or one that is a word, right before the age.
+    const smallSurname = picked.length === 1 && !comma && isGiven(first) && !lower(first) && lower(x) && (commonName(x.w) || WORD_NAMES.test(plain(x.w)) || (isSurnameToo(x.w) && surnameWords.get(plain(x.w)) !== "given")) && AGE_NEXT.test(text.slice(x.end));
+    if (x.kind === "surname" && !smallSurname && (afterComma > 0 || !surname)) break;
     const beside =
       scheduled ||
       (picked.length > 0 && !whole) ||
       (/^(?:name|maybe|particle)$/.test(next?.kind) && !inPhrase(words, j + 1)) ||
       (next?.kind === "surname" && surnameHere(text, words, j + 1, [x]));
+    // S-426: the name is found already, and no other operation is on the line: "Quillen Jones GETA" keeps Jones.
+    if (picked.length === 1 && !comma && !initialled && (!isGiven(first) || SURNAME_FIRST.test(plain(first.w))) && (isGiven(first) ? AFTER_FIRST : AFTER_NAME).test(plain(x.w)) && !lower(x) && ASLEEP.test(text.slice(x.end)) && !besideAnotherCase(text, words, j)) break;
     if (x.kind === "maybe" && !SAINTS.test(words[j - 1]?.w ?? "") && namesTheCase(text, words, j, beside)) break;
-    if (first && lower(first) !== lower(x)) break;
+    // S-460: "Priya kowalczyk", "priya Kowalczyk": a listed first name and a word no list knows are one person in any letters.
+    if (first && lower(picked.at(-1)!) !== lower(x) && !(picked.length === 1 && !comma && isGiven(first) && !isKnown(first.w) && ((x.kind === "name" && unlisted(x.w) && x.w.length > 3) || smallSurname))) break;
     picked.push(x);
     if (comma) afterComma++;
     to = j + 1;
@@ -846,7 +885,10 @@ function runFrom(text: string, words: Word[], i: number, placed: boolean): { fro
     const given = only.kind === "name" && only.w.length > 3 && givenNames.has(plain(only.w));
     const shaped = given || NAME_SHAPE.test(only.w) || OPENS_NAME.test(words[i].w) || only.accent || unlisted(only.w);
     if (lower(only) && !scheduled && !((placed || led) && (only.kind === "name" || (SAINTS.test(words[i].w) && isGiven(only))) && shaped)) return null;
-    if (inCaps(only.w) && only.w.length < 5 && !only.accent && !(placed && given) && !initialled && !scheduled && !led) return null;
+    // S-426: "62M DOE TKA": three or four capitals no list knows, where the operation comes next. ALI and IDA in capitals are
+    // a limb's ischemia and an anemia.
+    const beforeCase = placed && (LONE_SURNAME.test(plain(only.w)) || (unlisted(only.w) && !/^(?:ALI|IDA)$/.test(only.w) && opensOperation(text.slice(only.end))));
+    if (inCaps(only.w) && only.w.length < 5 && !only.accent && !(placed && given) && !initialled && !scheduled && !led && !beforeCase) return null;
     const after = text.slice(only.end);
     if (/['’]s$/.test(only.w) || EPONYM_NOUN.test(after) || PLACE.test(after)) return null;
   } else if (!comma && picked.every((x) => inCaps(x.w) && x.w.length < 4 && !x.accent && !(placed && (givenNames.has(plain(picked[0].w)) || givenWords.get(plain(picked[0].w)) === "any")))) return null;
@@ -863,7 +905,7 @@ function runFrom(text: string, words: Word[], i: number, placed: boolean): { fro
  * after it and the age later on. The whole rest of the line is read, not its first word. */
 const PRODUCT = /^\s+(?:valve|mesh|graft|plate|nail|implant|prosthesis|cage|laser|balloon|filter|stent|catheter|system|robot)s?(?=\s*(?:$|[,;|(\d]))/i;
 /** Separators, a side and an ASA class that may stand before the case. */
-const BEFORE_CASE = /^(?:[\s|;:,.()–—-]|(?:[LRB]|for|left|right|bilat\w*|asa\s*(?:[1-6]|iv|vi?|i{1,3})\s*e?)(?![\p{L}\d/&-]))+/iu;
+const BEFORE_CASE = /^(?:[\s|;:,.()–—-]|\/(?=\s)|(?:[LRB]|for|left|right|bilat\w*|asa\s*(?:[1-6]|iv|vi?|i{1,3})\s*e?)(?![\p{L}\d/&-]))+/iu;
 /** Words of a sentence: "Discussed the TKA, 62F" opens with no name. */
 const SENTENCE =
   /^(?:a|about|after|all|also|an|and|any|are|as|at|be|been|before|but|by|can|did|do|does|during|for|from|had|has|have|he|her|his|if|in|into|is|it|its|may|more|my|no|not|of|on|or|our|out|over|she|so|some|than|that|the|their|then|they|this|to|until|very|was|we|well|were|when|while|will|with|without)$/;
@@ -882,6 +924,62 @@ function opensCase(rest: string, accent: boolean): boolean {
   if (/^[DEX]$/i.test(next)) return /^\s*lap$/i.test(all[1] ?? "");
   return (known(next) || ALSO_A_NAME.has(plain(next))) && !NO_CASE.has(plain(next)) && (!LOWER.test(next) || !all.some((w) => SENTENCE.test(w) && !LINKS.test(w)));
 }
+
+/** S-769: an operation comes at once: "Smith TKA", "Quintanilla - lap chole", "Delacroix J nephrectomy". */
+function opensOperation(rest: string): boolean {
+  if (PRODUCT.test(rest)) return false;
+  // Only what stands near, so a long text costs no more for each word.
+  let body = rest.slice(0, 120).replace(/^,?\s+\p{L}\.?(?=\s)/u, "").replace(BEFORE_CASE, "").toLowerCase();
+  // "SMITH IDDM TKA", "Moore OCD lap chole": up to four words of the history stand between.
+  for (let n = 0; n < 5; n++) {
+    const operation = procedureIn(body);
+    if (operation?.setupIds.length && body.startsWith(operation.text.toLowerCase())) return true;
+    const [word, w] = /^(\p{L}[\p{L}\d'’&-]*)[\s,;]+/u.exec(body) ?? [];
+    if (!word || !signWords.has(w)) return false;
+    body = body.slice(word.length);
+  }
+  return false;
+}
+/** S-771: what stands before a name as the age does: the ASA class, the weight, the sex as a word. */
+const FACT = /(?<![\p{L}\d./-])(?:asa\s*(?:class\s*)?(?:[1-6]|iv|vi?|i{1,3})\s*e?|\d{1,3}(?:\.\d)?\s*(?:kgs?|kilos?|lbs?|pounds?)|male|female)(?![\p{L}\d/-])[\s,;:|–—-]*/giu;
+/** S-771: a word that is nobody's in none of Gas's lists: not known, or known as a surname or a first name as well. */
+const person = (w: string) => ALSO_A_NAME.has(plain(w)) || (!isKnown(w) && mayBeName(w) && (givenNames.has(plain(w)) || !/\p{L}{4}ed$/iu.test(w)));
+/** S-771: after the ASA class or the weight these are the disease or the catheter, though each is a surname too. */
+const NAMED_DISEASE =
+  /^(?:addison|alport|angelman|barlow|bartter|becker|behcet|buerger|castleman|charcot|conn|crohn|cushing|down|dravet|duchenne|ebstein|ehlers|eisenmenger|fabry|fahr|friedreich|gaucher|gilbert|gitelman|goodpasture|graves|hashimoto|hodgkin|hunter|huntington|hurler|kabuki|kartagener|kawasaki|kennedy|lewy|lynch|marfan|mcardle|morquio|noonan|paget|parkinson|pompe|raynaud|rett|sheehan|sjogren|steinert|still|sturge|takayasu|tourette|turner|wegener|wilson|swan|hickman|shiley|argyle|walker|burns|stone|cross)$/;
+/** "Parker tube", "Rose allergy", "Quillen 20 mg": the word before is a thing's, a disease's or a drug's. */
+export const OF_A_THING =
+  /^\s+(?:tubes?|drains?|blades?|catheters?|masks?|lines?|airways?|arm\s*boards?|lungs?|bod(?:y|ies)|frames?|tables?|\d(?:\.\d)?(?=\s*(?:$|[,;|]))|disease|syndrome|palsy|crisis|storm|lift|sling|bed|allerg\w*|intoleran\w*|\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|units?|meq|fr)\b)/i;
+/** S-780: surnames so common that they are the person in any letters, where the line has its operation beside them: those of
+ * COMMON_SURNAME and these, which name an operation only with a second word. */
+const MORE_SURNAMES = /^(?:crawford|gupta|johnson|jones|lewis|ma|mason|pena|thompson|warren|washington|wells|williams|wilson|woods|wu|xu|yu)$/;
+/** The same for words of every day, only with a capital: "lap chole Young", not "ASA 2, young". */
+const WORD_NAMES =
+  /^(?:bird|bishop|black|bond|brown|burns|cash|church|cross|day|flowers|fox|french|gay|good|gray|green|hill|ho|hope|hunt|king|lamb|land|le|li|little|long|love|marsh|may|moon|ng|noble|page|park|parks|pope|power|powers|price|ray|reader|rich|rose|sharp|sharpe|short|snow|spring|strong|summers|swan|sweet|van|vo|walker|ward|waters|way|west|white|wild|winter|winters|wise|wolf|wood|worth|young)$/;
+/** One of the last two, by itself. */
+export const commonName = (w: string) => MORE_SURNAMES.test(plain(w)) || COMMON_SURNAME.test(plain(w)) || (!LOWER.test(w) && WORD_NAMES.test(plain(w)));
+/** S-769: robots and an adjective that open an operation: "Rosa TKA", "Long lap chole". */
+const NOT_OPENER = /^(?:rosa|cori|mako|long)$/;
+/** S-460: the age after "KIM - 62M TKA". */
+const JOINED = /^ - (?=\d{1,3} ?(?:[MF]|y\/?o ?[MF]?)(?![\p{L}\d]))/iu;
+/** The age and the sex at once after a word. */
+const AGE_NEXT = /^\s+\d{1,3}\s*(?:[mf]|y\/?o|yrs?|years?|mos?|months?)(?!\p{L})/iu;
+const JOINED_AGE = /^ - \d{1,3} ?(?:[MF]|y\/?o ?[MF]?)(?![\p{L}\d])/iu;
+/** S-769, S-779: an initial that ends the name's part of the line: "Nguyen Y", "lindqvist m /". */
+const LAST_INITIAL = /^,?\s+[b-z]\.?(?=\s*(?:$|[|;,\t]|\s[/–—-]\s))/iu;
+/** The same before the age: "Osei A 85m". */
+const INITIAL_THEN_AGE = /^,?\s+[a-z]\.?(?=[\s,]+\d{1,3}\s*(?:[mf]|y\/?o|yrs?|years?|mo|months?)(?!\p{L}))/iu;
+/** "PatientAge", a heading: two words Gas knows, not "McCoy". */
+const twoWords = (w: string) => /\p{Ll}\p{Lu}/u.test(w) && w.split(/(?<=\p{Ll})(?=\p{Lu})/u).every(isKnown);
+/** "Bad IBS", "HIGH RSI": of the disease, though a surname too. */
+const HOW_BAD = /^(?:bad|full|hard|high|light|low|major|mild|minor|new|old|poor)$/;
+const DISEASE_NEXT = /^\s+\p{Lu}{3,}(?!\p{L})/u;
+/** An operation by itself too: "62M Warren GETA" keeps it, "31F Pena epidural" is the patient. */
+const NAMED_CASE = /^(?:pena|ray|warren|wells|winter)$/;
+const LABOR = /^\s+(?:labou?r|epidural|cse)\b/i;
+const INITIAL_THEN_CASE = /^,?\s+[a-z]\.?(?=\s+\p{L}{2})/iu;
+/** Marks that part a line. */
+const MARK = /(?:[|;\t]|\s[/–—-]\s| {2})\s*$/;
 
 /**
  * S-599: how far a pregnancy is, as a board writes it, with what may stand before it: "38w5d", "38 5/7", "38+5", "39wks",
@@ -908,7 +1006,7 @@ export function laterNames(
   // S-455: the rules around a word read plain letters, the word lists the word as typed.
   masked = plainLetters(masked);
   const words = wordsOf(masked, line, staff);
-  if (!words.some((x) => /^(?:name|maybe|surname)$/.test(x.kind))) return [];
+  if (!words.some((x) => /^(?:name|maybe|surname)$/.test(x.kind) || commonName(x.w) || isSurnameToo(x.w))) return [];
   const starts = new Set<number>();
   // The sex and the ASA class are never the first word of a name ("62 yo M Jane Example" keeps its M).
   const between: [number, number][] = [];
@@ -919,13 +1017,68 @@ export function laterNames(
     starts.add(start);
     between.push([m.index, start]);
   }
+  const facts = new Set([...masked.matchAll(FACT)].map((m) => m.index + m[0].length));
   for (const m of masked.matchAll(/\b(?:for|baby(?:\s+(?:boy|girl|of))?|BB|BG)\s+/gi)) starts.add(m.index + m[0].length);
   const found: Finding[] = [];
   let done = 0;
   words.forEach((x, i) => {
     if (x.start < done || between.some(([a, b]) => x.start >= a && x.start < b)) return;
     const opens = !/[\p{L}\d]/u.test(masked.slice(0, x.start));
-    const run = runFrom(masked, words, i, starts.has(x.start) || opens || (unlisted(x.w) && ENDS_PART.test(masked.slice(x.end))));
+    const after = masked.slice(x.end);
+    const cell = opens || MARK.test(masked.slice(Math.max(0, x.start - 200), x.start));
+    // S-780: also with no age, and "38F hip pinning tanaka", where the lists hold the operation and no setup does. A line that
+    // the age opens is read from there ("52F lap chole GETA, Example"), and any line from the mark before.
+    const [age] = between;
+    const before = () => {
+      const back = masked.slice(Math.max(0, x.start - 120, age && age[1] <= x.start ? age[1] : 0), x.start);
+      const part = back.replace(/^.*(?:[|;,\t]|\s[/–—-]\s)/, "");
+      // S-780: with no age on the line too: "TKA, Smith", "TKA / Smith / GETA".
+      const whole = !age || (age[1] <= x.start && !/[\p{L}\d]/u.test(masked.slice(0, age[0])));
+      // "Second IV in the left hand. Swan - RIJ" is prose: what is before the sentence is no case.
+      const sentence = !age && /^(?:\S+\s+){5}/u.test(back.trimStart()) && /[.!?]\s+$/.test(back);
+      return [part, whole && !sentence ? back.replace(/(?:[\s,;.|]|\s[/–—-](?=\s))+$/, " ") : ""].filter((t) => /\p{L}[\s,]*$/u.test(t));
+    };
+    const endsCase = () => ENDS_PART.test(after) && !/\([^)]*$/.test(masked.slice(Math.max(0, x.start - 120), x.start)) && before().some(afterCase);
+    // S-460: "KIM - 62M TKA", as oneSpelling writes "KIM-62M-TKA": a surname, its age and its operation.
+    const joinedName =
+      opens && JOINED.test(after) && !x.staff && !isCaseWord(x.w) && !isClinical(x.w) &&
+      (!known(x.w) || isSurnameToo(x.w) || ALSO_A_NAME.has(plain(x.w)) || givenNames.has(plain(x.w))) &&
+      !(isOperation(x.w) && !opensOperation(after.replace(JOINED_AGE, "")));
+    // "GLASS IDDM TKA": before a disease in capitals and an operation a word is the patient, unless it is an operation or a drug.
+    const beforeDisease =
+      opens && !x.staff && !LOWER.test(x.w) && !HOW_BAD.test(plain(x.w)) && (mayBeSurname(x.w) || isSurnameToo(x.w)) && !isOperation(x.w) && !isCaseWord(x.w) &&
+      DISEASE_NEXT.test(after) && diseaseWords.has(/\p{L}+/u.exec(after)![0].toLowerCase()) && opensOperation(after);
+    // S-769, S-771, S-780: a common surname that Gas knows as a word, before the operation, after a fact or after the case.
+    const common =
+      commonName(x.w) && !x.staff && !inPhrase(words, i) && !OF_A_THING.test(after) && !SURGERY.test(after) && !EPONYM_NOUN.test(after) &&
+      !LEG.test(after) && !NAMED_DISEASE.test(plain(words[i - 1]?.w ?? "")) &&
+      ((facts.has(x.start) && !NAMED_DISEASE.test(plain(x.w)) && (ENDS_PART.test(after) || opensOperation(after))) ||
+        // S-426: "62M johnson lap chole", "62M XU TKA", "31F Le epidural".
+        (starts.has(x.start) &&
+          // Read again, "[NAME] Jones GETA" keeps the operation.
+          !/\[NAME\][\s,]*$/.test(line.slice(Math.max(0, x.start - 40), x.start)) &&
+          (opensOperation(after) || (ANESTHETIC.test(after) && !LOWER.test(x.w) && !isOperation(x.w) && (!NAMED_CASE.test(plain(x.w)) || LABOR.test(after))))) ||
+        (opens && !NOT_OPENER.test(plain(x.w)) && opensOperation(after)) ||
+        endsCase());
+    const next = words[i + 1];
+    // The ending of "xiuying" looks clinical, so it is no unlisted word.
+    const filled = cell && x.kind === "name" && x.w.length > 3 && !isClinical(x.w) && !!next && commonName(next.w) && !next.staff && /^\s+$/.test(masked.slice(x.end, next.start)) && /^\s*(?:$|[|;\t]|[/–—-]\s)/.test(masked.slice(next.end));
+    if (filled) {
+      done = next.end;
+      found.push({ type: "NAME", text: line.slice(x.start, next.end), start: x.start, end: next.end });
+      return;
+    }
+    // "JONES, MARCUS" goes whole, below.
+    const more = () => (runFrom(masked, words, i, true)?.count ?? 0) > 1;
+    if ((joinedName || ((common || beforeDisease) && !more())) && !STAFF_DUTY.test(masked.slice(0, x.start)) && !/\b(?:dr\.?|attending:?)\s+$/i.test(masked.slice(0, x.start))) {
+      // The dash that oneSpelling wrote goes with it.
+      // "62F lewis m TKA": the initial too.
+      done = x.end + (joinedName ? 2 : starts.has(x.start) ? (INITIAL_THEN_CASE.exec(after)?.[0].length ?? 0) : 0);
+      found.push({ type: "NAME", text: line.slice(x.start, done), start: x.start, end: done });
+      return;
+    }
+    const fact = facts.has(x.start) && person(x.w) && !NAMED_DISEASE.test(plain(x.w)) && !OF_A_THING.test(after);
+    const run = runFrom(masked, words, i, starts.has(x.start) || opens || fact || (cell && unlisted(x.w)) || (unlisted(x.w) && ENDS_PART.test(masked.slice(x.end))));
     if (!run) return;
     const alone =
       (inNote || run.count > 1) &&
@@ -937,16 +1090,22 @@ export function laterNames(
     // S-455: a word with an accent that no list knows, and "de la Cruz", are names wherever they stand.
     const accent = (run.plainNames || run.count === 1 || run.led) && /[^\x00-\x7f’]|^(?:de|del|van|von)\s/i.test(line.slice(run.from, run.to));
     // S-661: "71F tka ormond": on a line the age opens, a word no list knows that ends its part after a case.
-    const [age] = between;
-    const last = () => run.count === 1 && !!age && !/[\p{L}\d]/u.test(masked.slice(0, age[0])) && ENDS_PART.test(rest) && unlisted(x.w) && afterCase(masked.slice(age[1], x.start));
-    if (!starts.has(x.start) && !alone && !first && !run.sure && !accent && !(run.upper && run.count > 1) && !last()) return;
+    const last = () => run.count === 1 && unlisted(x.w) && !twoWords(x.w) && !AFTER_NAME.test(plain(x.w)) && ENDS_PART.test(rest) && before().some(afterCase);
+    // S-769: "Smith TKA", "Nguyen Y": the surname opens the line, and its operation or one initial follows.
+    const only = run.count === 1 && person(x.w) && !WHOLE_OPERATION.test(plain(x.w));
+    const initial = only && cell && !inPhrase(words, i) && !takesLetter(x.w) ? (LAST_INITIAL.exec(masked.slice(run.to))?.[0].length ?? 0) : 0;
+    const opener = only && opens && !NOT_OPENER.test(plain(x.w)) && opensOperation(rest);
+    // S-780: "/ xiuying okafor /": two words that no list knows and that fill their cell; of "xiuying johnson" above, one.
+    const pair = run.plainNames && run.count === 2 && cell && /^\s*(?:$|[|;\t]|[/–—-]\s)/.test(rest) && masked.slice(run.from, run.to).split(/[\s,]+/).some(unlisted);
+    if (!starts.has(x.start) && !alone && !first && !run.sure && !accent && !(run.upper && run.count > 1) && !fact && !initial && !opener && !pair && !last()) return;
     // S-664: "Mason Likar leads", "Christian Weber disease", "break for Alice Kim".
     if ((run.count > 1 && NAMED_AFTER.test(rest)) || NOT_A_PATIENT.test(masked.slice(run.from, run.from + 40).replace(/[ \t-]+/g, " "))) return;
     if (STAFF_DUTY.test(masked.slice(0, run.from))) return;
     done = run.to;
     // "Dr. Ada Example" is staff; the older rules read titled names.
     if (/\b(?:dr\.?|attending:?)\s+$/i.test(masked.slice(0, run.from))) return;
-    found.push({ type: "NAME", text: line.slice(run.from, run.to), start: run.from, end: run.to });
+    const to = run.to + (run.count === 1 ? ((LAST_INITIAL.exec(masked.slice(run.to)) ?? INITIAL_THEN_AGE.exec(masked.slice(run.to)))?.[0].length ?? 0) : 0);
+    found.push({ type: "NAME", text: line.slice(run.from, to), start: run.from, end: to });
   });
   return found;
 }

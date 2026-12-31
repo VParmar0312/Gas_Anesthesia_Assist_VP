@@ -61,8 +61,8 @@ const wrongIn = (set: Cells) =>
 
 test("S-620, S-621: on 200 cells written before the rule no patient's is kept, and nothing is refused that was not before", () => {
   assert.deepEqual([cells.site, cells.attending].map((x) => [x.refuse.length, x.keep.length]), [[43, 78], [37, 42]]);
-  // Scored once, 23 Dec 2026: before, 65 of a patient were kept and 10 others refused, these 6 among them.
-  assert.deepEqual(wrongIn(cells), ["Cook County", "WakeMed Cary", "Cooper Camden", "Jefferson Einstein", "Mother Baby Unit", "John Hunter"].map((c) => `refused in site: ${c}`));
+  // Scored once, 23 Dec 2026: before, 65 of a patient were kept and 10 others refused, these 5 among them ("Mother Baby Unit" until S-427).
+  assert.deepEqual(wrongIn(cells), ["Cook County", "WakeMed Cary", "Cooper Camden", "Jefferson Einstein", "John Hunter"].map((c) => `refused in site: ${c}`));
 });
 
 const SITES = ["Parkland John Smith", "newborn girl Smith", "BB Smith", "Smith twin A"];

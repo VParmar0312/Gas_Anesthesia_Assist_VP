@@ -102,14 +102,14 @@ test("S-346: the blind set, scored once: no name that no list knows is kept; the
   const left = (await leaks(items)).map((x) => x.word);
   assert.equal(all.length, 108);
   assert.deepEqual(left.filter((w) => !knownWord(w)), []);
-  // The known miss (THREAT-MODEL T22): 6 of the 42 name words in the 40 lines whose surname is also a word.
-  assert.deepEqual(left, ["Cross", "sharp", "Major", "Major", "Power", "Cotton"]);
-  // The mask does this, not the reader before it: readCapture alone leaves 43 (60 before S-572, 58 before S-627, 44 before S-661).
+  // The known miss (THREAT-MODEL T22): 4 of the 42 name words (6 before S-426) in the 40 lines whose surname is also a word.
+  assert.deepEqual(left, ["sharp", "Major", "Major", "Cotton"]);
+  // The mask does this, not the reader before it: readCapture alone leaves 36 (60 before S-572, 58 before S-627, 44 before S-661, 43 before S-426, 40 before S-780, 39 before S-771).
   const before = items.flatMap((x: { text: string; words: string[]; staff: string[] }) => {
     const { clean } = readCapture(x.text, x.staff).parsed;
     return x.words.filter((w) => has(clean, w));
   });
-  assert.equal(before.length, 43);
+  assert.equal(before.length, 36);
 });
 
 test("S-346: what the mask costs over the golden notes", () => {

@@ -4,11 +4,13 @@
  * asks here, so no two of them can take one name for two people.
  */
 import { baseLetters, DEGREE_AFTER, EPONYM, type Finding, findIdentifiers, isAged, isKnown, patientBefore, plainLetters, STAFF_DUTY, staffName, WORD_SURNAME } from "../../utils/deidentify";
+import { everydayWords } from "../../utils/everydayWords";
+import { gasWords } from "../../utils/gasWords";
 import { givenNames, surnameWords } from "../../utils/givenNames";
 import { keepLast } from "../../utils/keepLast";
 import { isClinical } from "../../utils/clinicalWords";
 import { isProcedureWord } from "../../utils/procedureWords";
-import { unlisted } from "./laterNames";
+import { commonName, mayBeName, OF_A_THING, takesLetter, unlisted } from "./laterNames";
 
 /** Surnames that are words on an OR line and in none of Gas's lists: "ICG green angiography", "visual fields", "Black male". */
 const ALSO_WORD = /^(?:black|brown|gr[ae]y|green|rose|hill|fields|banks|grant|marks|graves|swan|lance|waters)$/i;
@@ -155,8 +157,9 @@ const stranger = (start: number, end: number): Person => ({ i: -1, start, end, f
 const CELL_NAME = /^\s*(\p{L}[\p{L}’-]+)(,\s*|\s+(?:\p{L}\.?\s+)?)(\p{L}[\p{L}’-]*)\.?(?:\s+\p{L}\.?)?\s*$/u;
 function patientsCell(text: string): boolean {
   const [, a, gap, b] = CELL_NAME.exec(text) ?? [];
-  if (!a) return false;
-  if (b.length < 2) return gap.includes(",") && surnameLike(a);
+  if (!a || OF_A_THING.test(text.slice(text.indexOf(a) + a.length))) return false;
+  // S-779: "lindqvist m" too, where the first word is nobody's in Gas's lists: "hip r" is a side.
+  if (b.length < 2) return gap.includes(",") ? surnameLike(a) : (nameWord(a) || commonName(a)) && !takesLetter(a);
   return surnameLike(a) && surnameLike(b) && [a, b].some((w) => givenNames.has(w.toLowerCase())) && [a, b].some(nameWord);
 }
 const PATIENT_COLUMN = /^\W*(?:(?:patient|pt)(?:['’]?s)?(?:\s+name)?|name|last,?\s+first)\W*$/i;
@@ -186,6 +189,8 @@ const AGE_NEXT = new RegExp(`^(?:\\s+\\p{L}\\.?(?!\\p{L}))?[\\s,|/;–—-]*(?:$
 const AGE_BEFORE = new RegExp(`(?:${FACT.source})[\\s,|/;–—-]*$`, "iu");
 const SUFFIX = /^,?\s+(?:jr|sr|i{2,3})\.?(?=[\s,|;/]|$)/i;
 
+/** "tka / staffing okafor": what the attending does, not his first name. */
+const STAFFED = /^(?:staff\w*|attending\w*|cover(?:ed|ing|s)?|supervis\w*|precept\w*|pair(?:ed|ing)|faculty|mda|md|do|crna|srna|caa|docs?|profs?|professor|oncall|pager|locums?|float|backup)$/i;
 /** The letters before and after a surname that are the same person's: "Bruce Lee", "LEE JR, BRUCE J.", "Ross, D |". `other`:
  * the saved word may be the first name of somebody else ("HOLLIS, KIM", "Kim Smith 41F"), so he is not the attending. */
 function firstName(line: string, start: number, end: number, cell: string, saved: (w: string) => boolean): [back: number, on: number, other?: boolean] {
@@ -198,7 +203,7 @@ function firstName(line: string, start: number, end: number, cell: string, saved
   // "Mark" and "May" are words too, so with one of those the name has to end its cell.
   const given = (w: string, ended: boolean) => givenNames.has(w.toLowerCase()) && (ended || !isKnown(w)) && !saved(w);
   // Two words that fill their cell or stand beside the age are one person, whichever of them is saved.
-  const person = (w: string) => !saved(w) && !LABEL.test(w) && surnameLike(w);
+  const person = (w: string) => !saved(w) && !LABEL.test(w) && !STAFFED.test(w) && surnameLike(w);
   // Both are written alike: "Lee Xiuying", "LEE XIUYING", not "Lee lapchole", "Lee ESWL".
   const written = (w: string) => (/^\p{Ll}/u.test(w) ? 0 : /\p{Ll}/u.test(w) ? 1 : 2);
   const beside = (w: string, from: string, to: string) =>
@@ -211,9 +216,11 @@ function firstName(line: string, start: number, end: number, cell: string, saved
   if (tag && LABEL.test(cell.slice(0, -tag.length))) return [tag.length, suffix];
   const [led, first] = /(?<![\p{L}\p{N}’-])(\p{L}[\p{L}’-]+)\s+(?:\p{L}\.?\s+)?$/u.exec(cell) ?? [];
   const named = cell.slice(0, cell.length - (led?.length ?? 0));
-  const from = named.replace(LABEL, "");
+  const from = named.slice(0, -80) + named.slice(-80).replace(LABEL, "");
   // "Dr. Xiuying Lee": after a title any name is his first name.
   const titled = roleBefore(named, "", true) === "attending" && rank(named) < 2;
+  // S-780: "/ xiuying okafor /": two words that fill their cell, the first in none of Gas's lists.
+  if (led && led.trim() === first && first.length > 3 && !NOTHING.test(line.slice(0, start - led.length)) && (NOTHING.test(named) || OPENS.test(named) || /\s[/–—-]\s+$/.test(named)) && ends(after) && mayBeName(first) && !everydayWords.has(first.toLowerCase()) && !gasWords.has(first.toLowerCase()) && !STAFFED.test(first) && !ofCase(first) && !saved(first) && !LABEL.test(first)) return [led.length, suffix];
   if (led && (given(first, titled || (ends(after) && bound(from))) || (titled && led.trim() === first && person(first) && !after.startsWith(",")))) return [led.length, suffix];
   // Not "POA LEE, GRACE".
   const listing = nameWord(/^, *(\p{L}[\p{L}’-]+)/u.exec(after)?.[1] ?? "");
@@ -460,7 +467,9 @@ function readLine(typed: string, staff: string[], heading: string): Reading {
   }
   const soft = cells.length > 1 ? cells : parts;
   const strangers = soft.filter((c) => isPersonCell(c.text) && !found.some((p) => p.start >= c.start && p.start < c.end));
-  const opener = !named && strangers.find((c) => OPENS.test(line.slice(0, c.start)));
+  // S-779: "TKA | GETA | Hollis J | Walsh": a surname with one initial is how a board writes the patient.
+  const initialed = strangers.filter((c) => /^\s*\p{L}[\p{L}’-]+,?\s+\p{L}\.?\s*$/u.test(c.text));
+  const opener = !named && (strangers.find((c) => OPENS.test(line.slice(0, c.start))) ?? (initialed.length === 1 ? initialed[0] : undefined));
   if (!named && !opener) for (const p of loose) if (OPENS.test(line.slice(0, p.from))) theirs.add(p);
   // A person of whom nothing is said may be the attending too, unless he is the patient or on the surgeon's side.
   const besideFact = (c: Cell) => facts.some((f) => (c.end <= f.start ? NOTHING.test(line.slice(c.end, f.start)) : c.start >= f.end && NOTHING.test(line.slice(f.end, c.start))));

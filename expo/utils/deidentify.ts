@@ -14,8 +14,8 @@
  */
 import { clinicalShape, isClinical } from "./clinicalWords";
 import { everydayWords } from "./everydayWords";
-import { gasWords } from "./gasWords";
-import { givenNames, givenWords, surnameWords } from "./givenNames";
+import { caseForms, eponyms, gasWords, signWords } from "./gasWords";
+import { drugGiven, givenNames, givenWords, surnameWords } from "./givenNames";
 import { namedPlace } from "./namedPlaces";
 import { isProcedureWord } from "./procedureWords";
 import { drugWords, setupWords } from "./setupWords";
@@ -73,7 +73,30 @@ export const staffName = (name: string): string =>
  * inside a word. The readers call it first, so a name has one spelling in all of them. S-460: a long run of blanks,
  * which is slow to read, becomes two spaces (the board reads those as a column gap) or one tab. */
 export const oneSpelling = (typed: string): string =>
-  spelled(typed.replace(/[^\S\r\n]{3,}/g, (run) => (run.includes("\t") ? "\t" : "  ")));
+  spelled(typed.replace(/[^\S\r\n]{3,}/g, (run) => (run.includes("\t") ? "\t" : "  ")))
+    // "KIM-62M-TKA": one word that is not the case keeps a dash, which tells laterNames.ts that a name stands there.
+    .replace(JOINED_AGE, (all, left: string, age: string, right: string, at: number, line: string) =>
+      isSize(age) && (TUBE.test(left) || (TUBE.test(right) && (isCaseWord(left) || isClinical(left)))) ? all : `${left}${isCaseWord(left) || isClinical(left) || /\p{L}[^\n]*$/u.test(line.slice(Math.max(0, at - 40), at)) ? " " : " - "}${age} `)
+    .replace(GLUED_NAME, (all, age: string, word: string, at: number, line: string) => (staysGlued(age, word, line.slice(0, at), line.slice(at + all.length + word.length)) ? all : `${age} `));
+/** S-460: "TELLEZ-71F-CABG": hyphens that join the age and the sex to a word on both sides part them, as a blank does. S-771: "62MAli TKA"
+ * and "62MSMITH TKA" too. */
+const GLUED_NAME = /(?<![\p{L}\d./-])(\d{1,3}[MF])(?=(\p{L}{2,}))/gu;
+const JOINED_AGE = /(?<![\p{L}\p{M}\d'’-])(\p{L}[\p{L}'’]+)-(\d{1,3} ?(?:[MF]|y\/?o ?[MF]?))-(?=(\p{L}[\p{L}'’&]*))/giu;
+/** Tubes, sheaths, veins and sides with a French size: "Cordis-9F-RIJ", "14FSheath", "DLT-37F-left". No tube is over 40. */
+const TUBE =
+  /^(?:cordis|e?sheath\w*|introducer|dlt|ett|foley|coude|council|multi\w*|three|triport|silastic|silicone|latex|angio\w*|arrow|cath\w*|tube|chest|ct|drain|blake|swan|pigtail|picc|cvc|cvl|cvp|mac|trialysis|quinton|shiley|hickman|broviac|port|perm\w*|triple|double|single|lumen|ngt?|ogt?|ngtube|salem|dobhoff|peg|stent|ureteral|nephro\w*|impella|ecmo|cannula|dilator|vascath|quad|[rl]ij|[rl]sc|[rl]cfv|[rl]fv|[rl]fem\w*|ij|sc|fem\w*|ax\w*|radial|art\w*|vein|left|right|bilat\w*|[lr])$/i;
+const isSize = (age: string): boolean => /f$/i.test(age) && parseInt(age, 10) <= 40;
+/** A unit or the sex in letters: "5MLS", "62MALE", "10MIN", "16FR". The first letter was read as the sex. */
+const UNIT = /^(?:m(?:ale?s?|an|cgs?|gs?|e?q|ls?|l\/.*|mol|mhg|ms?|ins?|inutes?|onths?|os?|hz|illion|eds?)|f(?:r|rench|t|eet|oot|emales?|em))$/i;
+/** An age and its sex anywhere: beside one, "18F" is a size. */
+const ANOTHER_AGE = /(?<![\w./-])\d{1,3}\s?-?(?:[MF]\b|y\/?o|yrs?\b|years?\b|mos?\b|months?\b)/i;
+/** What stays joined to "62M": the rest of a unit, a catheter after its size, and any word after a size where the line gives an age.
+ * Robinson and Jackson are a catheter and a drain too, but not where the number opens the line. */
+const staysGlued = (age: string, word: string, before: string, after: string): boolean =>
+  UNIT.test(age.slice(-1) + word) ||
+  // "62MRI", "45FNB": one word, not a name. In one kind of letters a name has three or more.
+  (!/^\p{Lu}\p{Ll}{2}/u.test(word) && (word.length < 3 || isKnown(age.slice(-1) + word))) ||
+  (isSize(age) && (TUBE.test(word) || ANOTHER_AGE.test(before) || ANOTHER_AGE.test(after) || /^\s+(?:drain|cath\w*|tube|sheath)\b/i.test(after) || (/^(?:robinson|jackson)$/i.test(word) && /\p{L}/u.test(before))));
 const spelled = (text: string): string =>
   /[^\x00-\x7f]|`/.test(text)
     ? text
@@ -110,7 +133,9 @@ export function isAged(name: string, after: string): boolean {
   return words.some((w) => !isThing(w)) || (Number(size) > 36 && (CATHETER.test(last) || surnameWords.has(last) || WORD_SURNAME.has(last)));
 }
 const PERSON_CUES =
-  "[Ww]ith|[Bb]y|[Ii]s|[Ss]aw|[Ss]ee|[Ss]een|[Cc]alled|[Cc]all|[Vv]isited|[Ss]on|[Dd]aughter|[Ww]ife|[Hh]usband|[Mm]other|[Ff]ather|[Ss]ister|[Bb]rother|[Pp]artner|[Ff]riend";
+  "[Ww]ith|[Bb]y|[Ii]s|[Ss]aw|[Ss]ee|[Ss]een|[Cc]alled|[Cc]all|[Vv]isited|[Ss]on|[Dd]aughter|[Ww]ife|[Hh]usband|[Mm]other|[Ff]ather|[Ss]ister|[Bb]rother|[Pp]artner|[Ff]riend|" +
+  // S-817: the relative's own name goes and the word for the relative stays: "Niece Example will drive home".
+  "(?:[Ss]tep|[Gg]rand|[Gg]od)-?(?:son|daughter|mother|father|mom|dad|sister|brother|ma|pa|niece|nephew)|[Nn]iece|[Nn]ephew|[Aa]unt(?:ie)?|[Uu]ncle|[Cc]ousin|[Ss]ibling|[Ss]pouse|[Ff]ianc[eé]e?";
 const DATE_CUES =
   "[Oo]n|[Tt]o|[Ff]rom|[Ss]ince|[Uu]ntil|[Tt]ill|[Bb]y|[Ss]cheduled|[Ss]urgery|[Aa]dmitted|[Dd]ischarged|[Ee]xtubated|[Ii]ntubated|[Ss]een|[Dd]ated|[Dd]ate|[Dd]os|[Oo]p";
 
@@ -446,13 +471,15 @@ export const isReading = (text: string, start: number, end: number): boolean =>
 
 /** Six digits or more with no label, in groups or not. */
 const BARE_NUMBER = /(?<!\b1:)\b\d(?:[\s-]?\d){5,}\b/g;
+const AGE_FOLLOWS = /^[\s-]?(?:[MF]\b|(?:yo|y\/o|y\.o|yrs?|years?|y|mos?|months?|fe?male|male)(?![a-z]))/i;
 /** "Priya is a 45-year-old", "Kayleigh D'Angelo is a 34 yo": a name (up to three words, E-03e) before an age description
  * (isAged; pronouns and "Next is a 42 yo F" excluded). */
 const AGED_NAME = new RegExp(
   `\\b(?!(?:She|He|They|It|This|That|Patient|Pt|Who|Here|There|Next|Case|First|Second|Last|Baby|Infant|Newborn|Mother|Mom|Temp|Temperature|Age)\\b)${NW}(?:\\s+${NW}){0,2}(?=\\s+(?:is|was)\\s+(?:an?\\s+)?\\d{1,3}[- ]?[a-zA-Z])`,
   "g",
 );
-const patterns: [IdentifierType, RegExp][] = [
+/** `shape`: the rule goes by the shape of the text alone, so words of the case at either end are no part of the name (S-427). */
+const patterns: [type: IdentifierType, re: RegExp, shape?: true][] = [
   // Labelled identifiers and dates of birth. V-D52u (run 144): the cue must end its word, or the case-insensitive "DOB"
   // swallows any word that starts with it ("dobutamine" came back as a date of birth) and "born" swallows "borne".
   // E-03f review: a month name glued to the cue ("DOBJan 3, 1950") is still a date of birth.
@@ -554,6 +581,7 @@ const patterns: [IdentifierType, RegExp][] = [
       `\\b${NW}(?:\\s+${NW})?,\\s+${NW}\\b(?=\\s+[-–—]\\s|\\s*[|;(]|,\\s*\\d|\\s*$)`,
       "g",
     ),
+    true,
   ],
   // "Delgado, 54F", "Brooks 72 M", "Kim Nguyen-Tran, 41 y/o": a name right before an age and sex.
   [
@@ -562,6 +590,7 @@ const patterns: [IdentifierType, RegExp][] = [
       `\\b${NOT_TITLE}${NW}(?:\\s+${NW}){0,2}(?=,?\\s+\\d{1,3}\\s?(?:M|F|yo|y\\/o|y\\.o\\.|years?[- ]old|-year-old)\\b)`,
       "g",
     ),
+    true,
   ],
   // "with Henrik", "signed by Rosalind Achterberg", "son Benedikt", "Saw Ingrid Solberg": after a person cue.
   [
@@ -570,8 +599,9 @@ const patterns: [IdentifierType, RegExp][] = [
       `(?<=\\b(?:${PERSON_CUES})\\s+)${NOT_TITLE}${NW}(?:\\s+${NW}){0,2}\\b(?![\\d₀-₉])`,
       "g",
     ),
+    true,
   ],
-  ["NAME", AGED_NAME],
+  ["NAME", AGED_NAME, true],
   // "Mateusz Zielinski (DOB …": a name right before a labelled identifier.
   [
     "NAME",
@@ -579,6 +609,7 @@ const patterns: [IdentifierType, RegExp][] = [
       `\\b${NOT_TITLE}${NW}(?:\\s+${NW}){0,2}(?=\\s*\\((?:DOB|D\\.O\\.B|MRN))`,
       "g",
     ),
+    true,
   ],
   // L-19: initials before an age and sex ("J.S. 45M", "pt K.M., 62F", "patient JS 45M"); "M.D." in a sentence stays.
   // Those after a title or "pt" are in extraNames (CUED_INITIALS), with the surname after them.
@@ -644,6 +675,12 @@ const NOT_NAME = new Set(
   ).split(" "),
 );
 const TITLE = /^(?:mr|mrs|ms|miss|mx|dr)$/i;
+/** S-817: a relative, also "stepson" and "grand-niece", is said of a person and names none. In capitals or Title case only the
+ * joined ones: "Son" is a surname too. */
+const KIN = new RegExp(`^(?:(?:step|grand|half|foster|god|great)-?(?:${RELATIVE}|mom|mum|dad|child|niece|nephew|aunt|uncle|ma|pa)|aunt|auntie|uncle|niece|nephew|cousin|twin|fianc[eé]e?|sibling)$`, "i");
+const isKin = (w: string) => KIN.test(w) || new RegExp(`^(?:${RELATIVE})$`).test(w);
+/** S-817: the unit of "70yo," is no word of a name. */
+const AGE_UNIT = /^(?:y|yo|yrs?|years?|mos?|months?|wks?|weeks?|d|days?|old)$/i;
 type WordClass = "lower" | "upper";
 const wordClass = (w: string): WordClass =>
   /^[a-z]/.test(w) ? "lower" : "upper";
@@ -651,7 +688,7 @@ const wordClass = (w: string): WordClass =>
 function nameCandidate(w: string): boolean {
   if (!/^[A-Za-z][A-Za-z'’-]*[A-Za-z]$/.test(w)) return false;
   const k = w.toLowerCase();
-  if (NOT_NAME.has(k) || isClinical(k) || TITLE.test(k)) return false;
+  if (NOT_NAME.has(k) || isClinical(k) || TITLE.test(k) || isKin(w)) return false;
   // Capitals with no vowel are acronyms ("CHF", "HTN"), not names.
   if (w === w.toUpperCase() && !/[AEIOUY]/.test(w)) return false;
   return true;
@@ -709,7 +746,7 @@ function wordsBackward(
   let comma = false;
   while (spans.length < 3) {
     const m = /[A-Za-z][A-Za-z'’-]*$/.exec(text.slice(0, j));
-    if (!m || !nameCandidate(m[0])) break;
+    if (!m || !nameCandidate(m[0]) || (AGE_UNIT.test(m[0]) && /\d[\s-]?$/.test(text.slice(0, m.index)))) break;
     const c = wordClass(m[0]);
     if (cls && c !== cls) break;
     cls = c;
@@ -744,6 +781,7 @@ export const WORD_SURNAME = new Set(
     "house journey kite lake land law leaf little loan long lord luck marble marine mark market master mayor mcbride " +
     "mccoy merchant moon mount oak olive page park pepper pine pond pool pratt priest queen rain reader rich river " +
     "royal salmon sand seal shell silver singer snow spring stokes storm strange street sweet sword temple trail usher " +
+    "gupta caine mccaine lauria luria dauria renaldi " +
     "valley walker washington weather west wheat white wild wind winter wonder young zimmer"
   ).split(" "),
 );
@@ -834,6 +872,8 @@ export const EPONYM = new RegExp(
     ["ross|norwood|konno|glenn|cox|david|warren", "procedure|operation"],
     ["glenn|warren", "shunt"],
     ["cox|barnes", "maze"],
+    ["brooks|gallie", "fusion"],
+    ["swanson", "implant"],
     ["horner|turner|hunter|williams|noonan|hurler|pfeiffer|conn", "syndrome"],
     ["conn", "adenoma"],
     ["lambert", "eaton"],
@@ -1032,6 +1072,30 @@ function isWholeName(name: string, typed: string, after: string): boolean {
   return !surnameWords.has(w) && procedureWord(/^[ \t]+([a-z][a-z0-9&-]*)/i.exec(after)?.[1]);
 }
 
+/** S-613: a word in letters that have no capitals, so no rule above sees one: Han, Hangul, Arabic, Hebrew, Thai, Devanagari. */
+const UNCASED = "[\\p{Script=Han}\\p{Script=Hangul}\\p{Script=Arabic}\\p{Script=Hebrew}\\p{Script=Thai}\\p{Script=Devanagari}]";
+const UNCASED_NAME = new RegExp(`${UNCASED}(?:${UNCASED}|\\p{M}|[-’'\u00b7](?=${UNCASED})){0,29}(?:,? (?:${UNCASED}|\\p{M}){1,20}){0,3}`, "gu");
+const AGE_BESIDE = /^[\s,;|/(-]*(?:\d{1,3}\s?-?(?:[MFmf]|yo|y\/o|y\.o\.?|years?|yrs?|y|mos?|months?|wks?|weeks?|days?)(?![a-z])|\[AGE>89\])/i;
+const AGE_BACK = /(?:\d{1,3}\s?-?(?:[MF]|yo|y\/o|y\.o\.?|years?(?:[ -]old)?|yrs?|y|mos?|months?|wks?|weeks?|days?)(?:\s?(?:[MF]|male|female))?|\[AGE>89\])[\s,;|/)-]*$/i;
+/** S-613: such a word is a name beside a personal number or an age, after "for", "with", "pt" or a title, or in a cell of its
+ * own. In a sentence it stays. */
+export function uncasedNames(text: string, found: Finding[]): Span[] {
+  if (!/[^\x00-\u052f]/.test(text)) return [];
+  const personal = found.filter((f) => isPersonal(f, text));
+  return [...text.matchAll(UNCASED_NAME)]
+    .map((m): Span => [m.index, m.index + m[0].length])
+    .filter(([start, end]) => {
+      const [before, after] = [text.slice(Math.max(0, start - 40), start), text.slice(end, end + 24)];
+      return (
+        AGE_BESIDE.test(after) ||
+        AGE_BACK.test(before) ||
+        /(?:^|[\s(])(?:for|with|pt|patient|name|mrs?|ms|miss)\b[\s.:=-]*$/i.test(before) ||
+        (/(?:^|[\n|;\t]|\s[/–—-]\s)\s*$/.test(before) && /^\s*(?:$|[\n|;\t]|[/–—-]\s)/.test(after)) ||
+        personal.some((f) => TOUCHES.test(f.end <= start ? text.slice(f.end, start) : f.start >= end ? text.slice(end, f.start) : "x"))
+      );
+    });
+}
+
 /** A label before a number that is no person's: a device, a lot, a room. */
 const THING_NUMBER = /\b(?:lot|batch|serial|s\/?n|ref\.?|model|udi|plate|room|rm)(?:\s+(?:no\.?|number))?[\s:#]*$/i;
 /** True for a record number, phone, e-mail or labelled birth date: not a web address, a device, or spaced values. */
@@ -1053,7 +1117,9 @@ function extraNames(text: string, typed: string, staff: Staff): Span[] {
   const add = (spans: Span[], titled = false) => {
     const drugs = drugsAmong(text, spans, titled);
     const kept = spans.filter((_, i) => !drugs[i]);
-    if (kept.length) out.push([kept[0][0], kept[kept.length - 1][1]]);
+    if (!kept.length) return;
+    const [from, to] = (titled ? undefined : nameIn(kept.map((x) => text.slice(...x)), text.slice(kept.at(-1)![1], kept.at(-1)![1] + 24))) ?? [0, titled ? kept.length : 0];
+    if (to > from) out.push([kept[from][0], kept[to - 1][1]]);
   };
   // S-572: the surname after them goes too, unless that is another identifier's text ("Mr. J. DOB 3/4/1960").
   for (const { index: at, 0: initials } of text.matchAll(CUED_INITIALS)) {
@@ -1381,7 +1447,131 @@ const drugsAmong = (text: string, words: Span[], titled: boolean): boolean[] =>
     const w = text.slice(start, end);
     return isDrug(w) || (DRUG_CLASS.test(w) && i > 0 && isDrug(text.slice(...words[i - 1])) && !text.slice(words[i - 1][1], start).trim());
   });
+/** "daughter Remi", "Spoke with Remi", not "TIVA with Remi". */
+const SAID_OF_PERSON = new RegExp(`\\b(?:${RELATIVE}|(?:step|grand|god)-?(?:son|daughter|mother|father|mom|dad|sister|brother|ma|pa|niece|nephew)|niece|nephew|aunt(?:ie)?|uncle|cousin|sibling|spouse|fianc[eé]e?|friend|(?:spoke|spoken|speaking|talked|met) (?:with|to)|visited(?: by)?|called by)\\s+$`, "i");
+/** What is left of a shape rule's match without the case at either end of it, or null. */
+function withoutCase(m: RegExpExecArray, text: string): RegExpExecArray | null {
+  const words = [...m[0].matchAll(/[^\s,]+/g)];
+  const span = nameIn(words.map((w) => w[0]), text.slice(m.index + m[0].length, m.index + m[0].length + 24), text.slice(Math.max(0, m.index - 24), m.index));
+  if (!span) return null;
+  const [start, end] = [words[span[0]].index, words[span[1] - 1].index + words[span[1] - 1][0].length];
+  if (end - start === m[0].length) return m;
+  // "Down Syndrome 6F", "Kidney Stone 62M": a word of Gas's beside the case is a surname only to the board's reader, which knows the
+  // phrases of the setups.
+  if (words.slice(...span).every((w) => isKnown(w[0]) && !givenNames.has(w[0].toLowerCase()) && !drugGiven.has(w[0].toLowerCase()) && !soundsOnly(w[0].toLowerCase()))) return null;
+  // "TIVA with Remi", and "Vitamin K" on the next line: the cue was the drug's. A word Gas does not know there is still a name.
+  const first = words[span[0]][0].toLowerCase();
+  if (m[0].slice(0, start).includes("\n") && isKnown(first) && !givenNames.has(first)) return null;
+  // "Ross Procedure, Bilateral", "Ivor Lewis Esophagectomy 62M".
+  if (new RegExp(`^(?:${EPONYM_BEFORE.source})[a-z]+$`, "i").test(m[0].slice(start, end))) return null;
+  const at = m.index + start;
+  const before = text.slice(Math.max(0, at - 24), at);
+  if ([...(before + text.slice(at, at + 24)).matchAll(new RegExp(EPONYM_BEFORE.source, "gi"))].some((e) => e.index + e[0].length === before.length)) return null;
+  return Object.assign([m[0].slice(start, end)] as unknown as RegExpExecArray, { index: at });
+}
 const NAMES_PERSON = /^(?:Mr|Mrs|Ms|Miss|Mx|patient name|name)\b/i;
+/** S-629: words of Gas's setups and lists that are names as well, though the lists of surnames do not hold them. */
+export const NAME_TOO = new Set(
+  (
+    "large blue hands clamp plate cone joint blood burn cutter patch screws lobe legg shoulders nurse rector wax wisdom " +
+    "nail nails pin rod cheek cord brace cast bridge canal crown mallet button buttons lash falls fell gore still main fine " +
+    "broad comfort eagle lemon march noon spikes down parkinson paget pott colles syme magill leiden akin mumford quinton " +
+    "blakemore lichtenstein ganz bier codman fogarty frey salter stamm turco wada yount ober kirschner " +
+    "sheehan beckwith binder osler osgood baer belmont raney kawasaki tuohy epley gent ponte bascom cormack bland meek kind moro"
+  ).split(" "),
+);
+
+/** S-427: surnames among the words of Gas's lists, which the lists of surnames do not hold. Each is the patient in a name's
+ * place: "Bland 45F". A body part, a device or an operation is not here: "Finger 45F". */
+const LONE_SURNAME = new Set(
+  (
+    "ng bland dye caines meek sheehan beckwith osler osgood penrose baer belmont kind moro raney kawasaki macintosh tuohy hasson epley stryker gent " +
+    "orth ponte bascom cormack berne candy chamberlain collis cushing dandy galen goldberg hopkins janetta senning " +
+    "stamm weil wattson whitlow wick wicks yacoub hood hoke clay minor sam king queen price power light early last " +
+    "white black brown gray grey green may will art ace blood cutter legg nurse rector rod cheek bridge crown lash fell gore still main fine broad comfort " +
+    "eagle lemon march noon down parkinson paget pott colles syme magill akin mumford quinton blakemore lichtenstein ganz bier codman fogarty frey salter " +
+    "turco wada yount ober kirschner"
+  ).split(" "),
+);
+/** S-427: words of the case that are a rare surname: they go only with a listed first name beside them ("Mary Finger 45F"). */
+const CASE_SURNAME = new Set(
+  (
+    "tongue finger fingers skin skull scalp leg legs limb arm arms toe thumb disc cleft access packing mapping laser tube tubes " +
+    "buckle wedge wire wires moles blade seed seeds bay sling slings bump cold bent dark cough coil coils shield mask leech binder call toy toys reason " +
+    "lapidus arch bars bartholin battery bead beads billroth boxer boxers bullet bullets canker chests coins corner corns cones dog dor drum glue harness harvest horse " +
+    "lift lunch lump maze mini nuck pig pill pouches radar rib ribs rug scald shave shark ski slide sleeve " +
+    "spider spot spots spacer springs stain staples swallow tailors tapping tar tap tram trigger trunk tug twin twins washer watchman wine " +
+    "mouth nails manta mako hinge cast cone chip full floor service well easy belsey ivor kaposi monarch studer sugiura tarlov wilms dinner"
+  ).split(" "),
+);
+const surnameAlone = (k: string) => surnameWords.has(k) || WORD_SURNAME.has(k) || LONE_SURNAME.has(k);
+/** A surname or a first name among the words of Gas's lists that stand for a thing, a drug or an operation. */
+export const isSurnameToo = (w: string): boolean => surnameAlone(w.toLowerCase()) || drugGiven.has(w.toLowerCase());
+/** S-427: known only by its sound: "Lauria" ends as a disease does and "Caine" as a drug, and each is a surname too. */
+const soundsOnly = (k: string) =>
+  clinicalShape(k) && !(isClinical(k) || drugWords.has(k) || caseForms.has(k) || gasWords.has(k) || setupWords.has(k) || isProcedureWord(k)) && /(?:caine|emi?as?|urias?|ator|[aeio])$/.test(k);
+/** S-427: a word that is the case (an operation, a technique, a drug, a device, a diagnosis, a position, a sign) in any letters, and
+ * that is nobody's first name or surname. `besideGiven`: a listed first name stands next to it, where a rare surname goes with it.
+ * `afterCase`: the case stands before it, so a word of NAME_TOO right before the age is the patient: "Lap chole Brace 45F". */
+export const isCaseWord = (w: string, besideGiven = false, afterCase = false): boolean => {
+  const k = w.toLowerCase();
+  // "PCNL Child 62M".
+  if (!besideGiven && k === "child") return true;
+  if (DRUG_CLASS.test(k) || givenNames.has(k) || givenWords.has(k) || surnameAlone(k) || (besideGiven && CASE_SURNAME.has(k)) || ((besideGiven || afterCase) && NAME_TOO.has(k))) return false;
+  if (isClinical(k) || clinicalShape(k) || drugWords.has(k) || caseForms.has(k) || signWords.has(k) || NOT_NAME.has(k)) return !eponyms.has(k) || (!besideGiven && isProcedureWord(k));
+  return !besideGiven && (isProcedureWord(k) || gasWords.has(k) || setupWords.has(k));
+};
+/** "Propofol, Miller 2" and "Ross Procedure, Bilateral": what is left without the case is a blade or an operation. */
+const cutsEponym = (rest: string, cut: boolean) => cut && EPONYM.test(rest);
+/** An age after the words: "Smith 45F". */
+const AGE_AFTER = /^[\s,(|]*\d/;
+/** S-427, S-709: the shape rules take a run of words, and the case at either end of it is no part of the name: "Smith Sigmoid
+ * 62M" is Smith, "Osborne, Ex Lap" Osborne, "Wheezy 45F" nobody. The words left, or none. `after`: what follows the run.
+ * `before`: what stands before it, for "daughter Remi" and "Remi 45F" that opens its line, not "TIVA Remi 45F". */
+export function nameIn(words: string[], after = "", before = "x"): [from: number, to: number] | null {
+  const next = /^\s+(\p{L}+)/u.exec(after)?.[1] ?? "";
+  const ofPerson = SAID_OF_PERSON.test(before);
+  const opens = !/[\p{L}\d][^\n]*$/u.test(before);
+  // Not "Femoral IM Nail": a short form belongs to the word after it.
+  const afterCase = /\p{L}{3}[\s|,]*$/u.test(before) && AGE_AFTER.test(after);
+  const key = (i: number) => (words[i] ?? "").toLowerCase().replace(/\.$/, "");
+  const given = (i: number) => givenNames.has(key(i));
+  const initial = (i: number) => /^\p{L}\.?$/u.test(words[i] ?? "");
+  // "Mary J. Example": an initial between does not part them.
+  const near = (i: number, test: (at: number) => boolean) => test(i - 1) || test(i + 1) || (initial(i - 1) && test(i - 2)) || (initial(i + 1) && test(i + 2));
+  const inCaps = (w: string) => w.length > 1 && w === w.toUpperCase();
+  const somebody = (i: number) => !!words[i] && !initial(i) && (given(i) || surnameAlone(key(i)) || !isKnown(key(i)));
+  const ofCase = (i: number) => {
+    // "Remi Quillen", "daughter Remi", "Allegra 45F", but "TIVA with Remi"; "Lauria, Mary".
+    if (drugGiven.has(key(i))) return !(ofPerson || near(i, somebody) || (words.length === 1 && opens && AGE_AFTER.test(after)));
+    if (soundsOnly(key(i)) && (ofPerson || near(i, somebody))) return false;
+    return (
+      isCaseWord(words[i], near(i, given), afterCase && words.length === 1) ||
+      // "ACB Sims": a short form in capitals beside a name that is not.
+      (inCaps(words[i]) && !initial(i) && words[i].length < 5 && !given(i) && words.some((w) => w.length > 1 && !inCaps(w))) ||
+      // "Bronchial Blocker", "Tranexamic Acid".
+      (DRUG_CLASS.test(words[i]) && i > 0 && isCaseWord(words[i - 1])) || /^ex-fix$/i.test(words[i]) || (words[i].includes("-") && key(i).split("-").every((x) => isCaseWord(x))) || (/^ex$/i.test(words[i]) && /^(?:lap|fix)$/i.test(words[i + 1] ?? next))
+    );
+  };
+  let [from, to] = [0, words.length];
+  while (from < to && ofCase(from)) from++;
+  while (from < to && ofCase(to - 1)) to--;
+  const [left, cut] = [words.slice(from, to), [...words.slice(0, from), ...words.slice(to)]];
+  // "Meckel's Diverticulectomy".
+  if (!left.length || (cut.length && left.length === 1 && /['’]s$/i.test(left[0]))) return null;
+  // "Von Willebrand": a small word is nobody by itself, nor is "Tee,No" or "Block". "Le is a 45 yo" is.
+  if (cut.length && left.every((w) => /^(?:van|von|de|del|della|der|den|di|da|dos|du|la|le|el|al|bin|st\.?)$/i.test(w) || (!AGE_AFTER.test(after) && !givenNames.has(w.toLowerCase()) && surnameWords.get(w.toLowerCase()) === "given")))
+    return null;
+  // "Whipple, Bilateral": what is left beside a clinical word has to be a name itself.
+  if (cutsEponym(words.slice(from).join(" ") + after, cut.length > 0)) return null;
+  // "declined regional", "Vitamin" after "Remi": words that Gas knows and that are no surname.
+  const word = (w: string) => {
+    const k = w.toLowerCase();
+    return (isKnown(k) || (k.includes("-") && k.split("-").every(isKnown))) && !givenNames.has(k) && !givenWords.has(k) && !surnameAlone(k) && !eponyms.has(k) && !soundsOnly(k);
+  };
+  return words.length > 1 && left.every(word) ? null : [from, to];
+}
+
 /** S-700: "with Remifentanil" and "Fentanyl, Rocuronium" are no person. The drugs are cut off either end, so "with Maria
  * Fentanyl" still loses Maria. */
 function withoutDrugs(m: RegExpExecArray): RegExpExecArray | null {
@@ -1476,12 +1666,13 @@ function findOnce(typed: string, keepNames: string[], ageTaken: boolean): Findin
   const isPatient = (start: number, end: number) =>
     isAged(text.slice(start, end), text.slice(end, end + 24)) || (patientBefore(text.slice(Math.max(0, start - 40), start), text.slice(end, end + 24)) && !DEGREE_AFTER.test(text.slice(end, end + 24)));
   const found: Finding[] = [];
-  for (const [type, re] of patterns) {
+  for (const [type, re, shape] of patterns) {
     re.lastIndex = 0;
     for (let m = re.exec(text); m; m = re.exec(text)) {
       const whole = m[0].length;
       if (re === AGED_NAME && !isAged(m[0], text.slice(m.index + whole, m.index + whole + 24))) continue;
       if (type === "NAME" && !(m = withoutDrugs(m))) continue;
+      if (shape && !(m = withoutCase(m, text))) continue;
       const start = m.index;
       const end = start + m[0].length;
       if (found.some((f) => start < f.end && end > f.start)) {
@@ -1497,6 +1688,8 @@ function findOnce(typed: string, keepNames: string[], ageTaken: boolean): Findin
           }
         continue;
       }
+      // S-460: "OR 10 0730 45 yo M": a room, a time and an age.
+      if (re === BARE_NUMBER && /^(?:\d{1,2}\s+)?(?:[01]\d|2[0-3])[0-5]\d\s+(?:\d{1,2}|1[01]\d|120)$/.test(m[0]) && AGE_FOLLOWS.test(text.slice(end, end + 12))) continue;
       // "BP 3/4/1960 120 80 72", read again with its date gone: short numbers with spaces are values.
       if (re === BARE_NUMBER && /\[DATE\]\s$/.test(text.slice(Math.max(0, start - 7), start)) && !/\d{6}|-/.test(m[0])) continue;
       if (re === SHORT_AGE && (TEMP_CUE.test(text.slice(Math.max(0, start - 16), start)) || isReading(text, start, end))) continue;
@@ -1604,7 +1797,7 @@ function findOnce(typed: string, keepNames: string[], ageTaken: boolean): Findin
   const staff: Staff = { typed, names: () => (names ??= keepNames.map(nameWords).filter((name) => name.length)) };
   // L-18: join each extra name with any NAME finding it overlaps ("John" grows to "Smith, John"); never across
   // another kind of identifier.
-  for (const [s0, e0] of [...extraNames(text, typed, staff), ...namesBeside(text, found, staff), ...namesAfterWord(text, staff)]) {
+  for (const [s0, e0] of [...extraNames(text, typed, staff), ...namesBeside(text, found, staff), ...uncasedNames(typed, found), ...namesAfterWord(text, staff)]) {
     let start = s0,
       end = e0;
     if (found.some((f) => f.type !== "NAME" && start < f.end && end > f.start))

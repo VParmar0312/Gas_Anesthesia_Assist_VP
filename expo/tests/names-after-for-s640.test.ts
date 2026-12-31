@@ -98,8 +98,8 @@ test("S-640: the blind set, written before the rule: 50 of 53 names go whole, 3 
   assert.deepEqual([set.lines.length, set.lines.filter((l) => l.names.length).length], [169, 53]);
   // No word before the name; "whitlow" is a disease; a saved surname after another person's first names stays.
   assert.deepEqual(kept, ["Bauer, Stephen: AVF revision", "EGD on Nancy Whitlow, prop gtt", "ankle block for Deborah Lynn Marsh"]);
-  // As before the rule.
-  assert.deepEqual(lost, ["NIM", "Mercy", "Hospital"]);
+  // As before the rule; "NIM" went too until S-427.
+  assert.deepEqual(lost, ["Mercy", "Hospital"]);
 });
 
 test("S-631: a saved attending's name after \"patient\" or \"Mrs.\" is the patient's, and after \"Dr.\" the attending's", () => {

@@ -146,8 +146,9 @@ test("S-741: a line of two drug names stays as typed; a name in that form still 
     assert.equal(setNote(emptyPlanForm(NOW), "notes", pair, [], NOW).form.notes.notes, pair);
   }
   // "Stone" and "Young" are words Gas knows, and surnames.
-  for (const who of ["Zebra, John", "ZEBRA, JOHN", "Young, Rose", "Stone, Zofran", "Zebra, Toradol"])
-    assert.deepEqual(cleanMessage(`Pain: TAP\n${who}`, "", []), { text: "Pain: TAP\n[NAME]", taken: "1 name" }, who);
+  for (const [who, left] of [["Zebra, John", ""], ["ZEBRA, JOHN", ""], ["Young, Rose", ""], ["Stone, Zofran", ", Zofran"], ["Zebra, Toradol", ", Toradol"]])
+    // S-427: the drug beside the name stays.
+    assert.deepEqual(cleanMessage(`Pain: TAP\n${who}`, "", []), { text: `Pain: TAP\n[NAME]${left}`, taken: "1 name" }, who);
   // A surname that is also the start of another word takes only itself along.
   assert.equal(cleanMessage("Cho 62M, Chole", "", []).text, "[NAME] 62M, Chole");
 });
@@ -161,10 +162,10 @@ test("S-737: a blade, a frame, a dose or a length of stay stays in what the form
     "MAC 3 OR 4", "Anxious patient\nKetamine 20 mg",
   ])
     assert.equal(kept(words), words);
-  // A name in the same place goes, and so does a room beside a letter.
+  // A name in the same place goes, the drug or position before it stays (S-427), and so does a room beside a letter.
   for (const [words, clean] of [
-    ["Prone, Jackson", "[NAME]"], ["Toradol, Zebra", "[NAME]"], ["Propofol, Zebra 2", "[NAME] 2"], ["Propofol, Miller 62M", "[NAME] 62M"], ["Propofol, Miller 2 yo", "[NAME] 2 yo"], ["Zebra, Miller 2", "[NAME] 2"], ["Zofran, Zebra chair 4", "[NAME] chair 4"],
-    ["Toradol, Zebra stay overnight", "[NAME] stay overnight"], ["Propofol, Miller 2; Toradol, Zebra", "Propofol, Miller 2; Toradol, [NAME]"],
+    ["Prone, Jackson", "Prone, [NAME]"], ["Toradol, Zebra", "Toradol, [NAME]"], ["Propofol, Zebra 2", "Propofol, [NAME] 2"], ["Propofol, Miller 62M", "Propofol, [NAME] 62M"], ["Propofol, Miller 2 yo", "Propofol, [NAME] 2 yo"], ["Zebra, Miller 2", "[NAME] 2"], ["Zofran, Zebra chair 4", "Zofran, [NAME] chair 4"],
+    ["Toradol, Zebra stay overnight", "Toradol, [NAME] stay overnight"], ["Propofol, Miller 2; Toradol, Zebra", "Propofol, Miller 2; Toradol, [NAME]"],
     ["TAP, OR 7 L knee", "TAP, L knee"], ["TAP, OR 7 PO midaz", "TAP, PO midaz"], ["TAP, OR 7G", "TAP"], ["TAP, ICU 12G", "TAP"], ["TAP, ICU 4L", "TAP"], ["TAP, ICU #7 L", "TAP, L"], ["Versed 2 mg OR 4L TKA", "Versed 2 mg TKA"], ["62M OR 7", "62M"], ["Versed 2 mg OR 7", "Versed 2 mg"], ["MAC 3 OR 12", "MAC 3"],
     ["Anxious patient\nZebra", "Anxious [NAME]"],
   ])

@@ -184,7 +184,8 @@ test("S-690, S-692: a name taken out with a family word changes no weight and no
     ["6yo T&A, stepmom 44F 89 kg", undefined, 72, CHILD],
     ["6yo T&A, bio mom 44F 89 kg", undefined, 72, CHILD],
     ["6yo T&A, mom 44 yo, weighs 89 kg", undefined, 72, CHILD],
-    ["T&A 6yo, nana 60F 82 kg", undefined, undefined, undefined],
+    // S-817: until then the age went with the grandmother.
+    ["T&A 6yo, nana 60F 82 kg", undefined, 72, CHILD],
     ["80 Kg 70M CABG", 80, 840, OLD],
     ["80 kilos 70M CABG", 80, 840, OLD],
   ]);

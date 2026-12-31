@@ -271,7 +271,7 @@ const MORE_GIVEN =
   "yusuke yutaka yuto yuuki yuvraj yves yvon zachery zahra zainabu zaira zaki zander zanele zariah zayden zayn " +
   "zaynab zbigniew zdenek zeenat zeina zeinab zenaida ziad ziyad zodwa zofia zoltan zoraida zoran zubair zulma " +
   "zuzana zygmunt " +
-  "heaven tom guy bailey brooke graham lane wren nate nick stu toby barb bess bette bev edie jen marge meg roz mercy ginger";
+  "heaven tom guy bailey brooke graham lane wren nate nick stu toby barb bess bette bev edie jen marge meg roz mercy ginger euphemia jeremias noemia artemia renaldo salvator angiolino";
 export const givenNames: ReadonlySet<string> = new Set(`${GIVEN} ${MORE_GIVEN}`.split(" "));
 
 /** Surnames that Gas also knows as ordinary words. They count as a name only right after another name word. */
@@ -300,13 +300,19 @@ export const surnameWords: ReadonlyMap<string, "any" | "given"> = new Map([
 
 /** First names that Gas also knows as words, so they are a name only right before a surname, or after one and a comma
  * ("Pia Larson", "LARSON, PIA"). */
-const WORD_NAMES = "ed kit les mel pia quinton rae rees rod skip uri";
+const WORD_NAMES = "ed kit les mel peg pia quinton rae rees rod skip uri";
 /** The same, for words too common to read as a name in lower case. */
 const COMMON_WORD_NAMES =
   "ace aki al alba an autumn brady buck buddy can chance chin chip clay cliff crystal duke norm page rich summer woody constant da diep do early fai free galen gu " +
   "hang he indigo jet jo lar lata link mac major mar marshal mo nash noe peng pip ranger red rue si so stanford " +
   "steel stone storm sun tex thu tia to tong trace trip true tuna wave way wing urs xi yo york";
+/** S-427: first names that are a drug or a short form as well: a name only beside another name, after a word for a person or alone
+ * before the age ("Remi Quillen", "daughter Remi"), not "TIVA with Remi". */
+/** S-427: an operation ("Indiana pouch"), read the same way. */
+const CASE_NAMES = "indiana";
+const DRUG_NAMES = "remi allegra neo gad arni lyrica humira lada";
+export const drugGiven: ReadonlySet<string> = new Set(`${DRUG_NAMES} ${CASE_NAMES}`.split(" "));
 export const givenWords: ReadonlyMap<string, "any" | "shown"> = new Map([
   ...WORD_NAMES.split(" ").map((w) => [w, "any"] as const),
-  ...COMMON_WORD_NAMES.split(" ").map((w) => [w, "shown"] as const),
+  ...`${COMMON_WORD_NAMES} ${DRUG_NAMES}`.split(" ").map((w) => [w, "shown"] as const),
 ]);

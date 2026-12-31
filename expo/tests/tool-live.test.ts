@@ -1475,7 +1475,9 @@ test("S-212: a result line from Gas's own tool goes into the notes byte for byte
     const t = tool(id);
     const line = toolNoteLine(t, v, liveResults(t, v)!);
     lines[id] = line;
-    assert.notEqual(deidentify(line, []).clean, line, `${id}: the de-identifier alone reads Gas's own text as a name`);
+    // It took "Adult" of "(see Adult body size)" and a word of the blocks until S-427; those two lines pass by themselves now.
+    if (id === "crcl" || id === "block-compare") assert.equal(deidentify(line, []).clean, line, id);
+    else assert.notEqual(deidentify(line, []).clean, line, `${id}: the de-identifier alone reads Gas's own text as a name`);
     assert.deepEqual(gasToolLines(line), [[0, line.length]], `${id}: read as Gas's own line`);
     assert.ok(lineKeptAsIs(line), `${id}: the button is offered`);
     const c = { ...synthetic(`case-${id}`), notes: "Synthetic note." };
@@ -1490,8 +1492,12 @@ test("S-212: a result line from Gas's own tool goes into the notes byte for byte
   const crcl = tool("crcl");
   const cv = { sex: "female", age: "71", weight: "58", cr: "1.3" };
   const named = toolNoteLine(crcl, { ...cv, weight: "Pt Kestrel Moon" }, liveResults(crcl, cv)!);
-  const edited = lines.crcl.replace(/Creatinine clearance [\d.]+/, "Creatinine clearance 40");
-  assert.notEqual(edited, lines.crcl);
+  // A changed crcl line is typed text too; no word of it reads as a name since S-427, so the refusal is shown on adult-ett's.
+  const changed = lines.crcl.replace(/Creatinine clearance [\d.]+/, "Creatinine clearance 40");
+  assert.notEqual(changed, lines.crcl);
+  assert.deepEqual(gasToolLines(changed), []);
+  const edited = ett.replace(/\d+(?:\.\d+)?(?= (?:mm|cm))/, "40");
+  assert.notEqual(edited, ett);
   for (const line of [typed, named, edited]) {
     assert.deepEqual(gasToolLines(line), [], line);
     assert.equal(lineKeptAsIs(line), false, line);

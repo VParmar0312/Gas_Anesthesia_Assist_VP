@@ -13,6 +13,7 @@ import {
   type IdentifierType,
   DRUG_CLASS,
   isKnown,
+  isSurnameToo,
   oneApostrophe,
   oneSpelling,
   ORDINAL,
@@ -29,10 +30,13 @@ export const tagsIn = (clean: string): IdentifierType[] =>
 
 const temperature =
   /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
+/** S-709: "afebrile 45F" is a patient: no fever is read under 90 F. */
+const FEVER = /\b(?:a?febrile|fever)\s*:?\s*$/i;
 /** The age a line gives, unless it is a temperature. */
 export function ageOf(line: string) {
   const age = boardAge(plainLetters(line));
-  if (!age || temperature.test(line.slice(0, line.indexOf(age.text))))
+  const before = age ? line.slice(0, line.indexOf(age.text)) : "";
+  if (!age || (temperature.test(before) && !(FEVER.test(before) && parseInt(/\d+/.exec(age.text)?.[0] ?? "90", 10) < 90)))
     return null;
   return age;
 }
@@ -148,6 +152,10 @@ function partTitle(raw: string, staff: string[]): string {
     if (f.type !== "NAME" || !/^[^\S\n]+\d/.test(raw.slice(f.end))) continue;
     // S-700: "EGD Blocker 59F" is the patient, "Bronchial Blocker 45M" is not.
     if (DRUG_CLASS.test(f.text)) continue;
+    // S-427: "Dye 62M TKA": a surname that is a word too, and no operation by itself. After other words of the case it is one
+    // of them: "VATS Wedge 60M".
+    const opens = !/\p{L}/u.test(raw.slice(raw.lastIndexOf("\n", f.start - 1) + 1, f.start));
+    if (opens && isSurnameToo(f.text) && !findProcedure(f.text)?.setupIds.length) continue;
     // S-661: of "RECTAL CANCER WALKER 61F" only the last word is the patient.
     const diagnosis = [...f.text.matchAll(/\s+/g)].map((m) => f.start + m.index).findLast((at) => endsDiagnosis(raw.slice(0, at)));
     const at = caseWords(f.text.split(/\s+/), raw.slice(0, f.start)) ? f.end : diagnosis;

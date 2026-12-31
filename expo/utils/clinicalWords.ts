@@ -58,7 +58,7 @@ const ROOTS = new RegExp(
 /** Endings of diseases and drugs that isClinical leaves out, because the older rules must not know them. Not every
  * "-emic" and "-penic": Demic, Jeremic and Stepenic are surnames. */
 const MORE_SUFFIX =
-  /(?:itis|osis|(?:cyto|tro|uko|steo|rco|pho)penic|phasic|phagic|phonic|^(?:an|ur|vir|tox|acid|isch|lip)emic|[a-z]{3}(?:an|ur|ch|c|x|ol|al|atr|er|id|th|uk|ot|ss|in|on|os)emic|febrile|[a-z]{4}(?:cele|gram|graft)|[a-z]{3}plasia|[a-z]{4}[^r]eal|[a-z]{4}ular|emia|uria|pathy|algia|plegia|megaly|ectasis|lithiasis|stomy|tomy|scopic|ectomized|[a-z]{4}oma|olol|pril|sartan|statin|azole|cillin|mycin|floxacin|gliptin|gliflozin|glutide|parin|xaban|curium|caine|fentanil|zepam|zolam|[a-z]{3}mab|tinib|triptan|setron|dipine|ator)s?$/;
+  /(?:itis|osis|(?:cyto|tro|uko|steo|rco|pho)penic|phasic|phagic|phonic|^(?:an|ur|vir|tox|acid|isch|lip)emic|[a-z]{3}(?:an|ur|ch|c|x|ol|al|atr|er|id|th|uk|ot|ss|in|on|os)emic|febrile|[a-z]{4}(?:cele|gram|graft)|[a-z]{3}plasia|[a-z]{4}[^r]eal|[a-z]{4}ular|emia|uria|pathy|algia|plegia|megaly|ectasis|lithiasis|phobic|handed|ictal|stomy|tomy|scopic|ectomized|[a-z]{4}oma|olol|pril|sartan|statin|azole|cillin|mycin|floxacin|gliptin|gliflozin|glutide|parin|xaban|curium|caine|fentanil|zepam|zolam|[a-z]{3}mab|tinib|triptan|setron|dipine|ator)s?$/;
 /** A word with the parts or the ending of a clinical one. Read by the later rules only (S-338 in content/acgme/laterNames.ts,
  * S-572 in utils/deidentify.ts). */
 export const clinicalShape = (w: string) => MORE_SUFFIX.test(w) || (w.length > 5 && ROOTS.test(w));

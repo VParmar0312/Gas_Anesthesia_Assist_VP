@@ -14,10 +14,12 @@ import {
   deidentify,
   findIdentifiers,
   Finding,
-  isDrug,
+  nameIn,
+  NAME_TOO,
   isKnown,
   NAME_WORD,
   oneSpelling,
+  uncasedNames,
   plainLetters,
 } from "../../utils/deidentify";
 import { isClinical } from "../../utils/clinicalWords";
@@ -673,16 +675,6 @@ const isCaseName = (words: string[]) =>
 /** S-599: a short form in capitals that Gas knows ends a name ("RLTCS Ormond 34F"). */
 const endsRun = (w: string) => CAPS.test(w) && !isClinical(w) && !mayBeName(w) && !BIRTH_WORD.test(w);
 
-/** S-629: words of Gas's setups and lists that are names as well, though mayBeSurname does not hold them. */
-const NAME_TOO = new Set(
-  (
-    "large blue hands clamp plate cone joint blood burn cutter patch screws lobe legg shoulders nurse rector wax wisdom " +
-    "nail nails pin rod cheek cord brace cast bridge canal crown mallet button buttons lash falls fell gore still main fine " +
-    "broad comfort eagle lemon march noon spikes down parkinson paget pott colles syme magill leiden akin mumford quinton " +
-    "blakemore lichtenstein ganz bier codman fogarty frey salter stamm turco wada yount ober kirschner"
-  ).split(" "),
-);
-
 /** S-629: a word of a body part, a disease or an operation ("Wedge", "Distal") that is no surname. An everyday word
  * ("With"), an eponym ("Slocum", "Paget") and a word like "Whiting" may be one. */
 const ofTheCase = (word: string) => {
@@ -748,7 +740,7 @@ function nameRun(
         mask.slice(f.end);
   // A nickname in quotes ("Robert \"Bobby\" Kessler") reads as one more name word (D-32g).
   mask = mask.replace(/["“”]/g, " ");
-  const end = /[\s|,;:()\[\]–—-]*$/.exec(mask)!.index;
+  let end = /[\s|,;:()\[\]–—-]*$/.exec(mask)!.index;
   const words: { w: string; s: number }[] = [];
   let i = end;
   // S-627: "DOWN SYNDROME WALKER 14F": one word after a diagnosis is the patient, in capitals or small letters too.
@@ -793,7 +785,7 @@ function nameRun(
   while (words.length && PARTICLE.test(words[0].w)) words.shift();
   const core = words.filter((x) => !SUFFIX.test(x.w) || x !== words.at(-1));
   if (!core.length || core.every((x) => INITIAL.test(x.w))) return null;
-  const start = words[0].s;
+  let start = words[0].s;
   const atLineStart = /^[\s|,;:()\[\]–—-]*$/.test(mask.slice(0, start));
   const lower = core.filter(
     (x) => LOWER.test(x.w) && !PARTICLE.test(x.w),
@@ -814,6 +806,14 @@ function nameRun(
     core.every((x) => !mayBeName(x.w))
   )
     return null;
+  // S-427, S-709: the case at either end is no part of the name: "Smith Sigmoid 62M", "Sleepy 45F".
+  // After a title any word is a name: "Dr Example 45F".
+  if (!weeks && !lower && !caps && !core.some((x) => /^(?:dr|mr|mrs|ms|miss|mx|prof)\.?$/i.test(x.w))) {
+    const mine = nameIn(core.map((x) => x.w), " 45F", mask.slice(0, start));
+    if (!mine) return null;
+    if (mine[1] < core.length) end = core[mine[1] - 1].s + core[mine[1] - 1].w.length;
+    start = core[mine[0]].s;
+  }
   const text = before.slice(start, end);
   if (onlySaved(text, attendings)) return null;
   if (lower && isCaseName(core.map((x) => x.w))) return null;
@@ -893,8 +893,12 @@ function removePatientNames(
   // "Lastname, Firstname" opening a line is a name.
   const comma = COMMA_NAME.exec(plainLetters(rest));
   // S-455: the name as typed; the plain letters only show where it ends.
-  const name = comma ? rest.slice(comma[0].length - comma[1].length, comma[0].length) : "";
-  if (name && !name.split(/,\s*/).some(isClinical) && !name.split(/,\s*/).every(isDrug)) {
+  const both = comma ? rest.slice(comma[0].length - comma[1].length, comma[0].length) : "";
+  // S-427: "Osborne, Ex Lap" is Osborne and her operation, and "Sevo, Nitrous" nobody.
+  const parts = both.split(/,\s*/);
+  const mine = both && nameIn(parts, rest.slice(comma![0].length));
+  const name = !mine ? "" : mine[1] - mine[0] === 2 ? both : parts[mine[0]];
+  if (name && !parts.slice(...(mine as [number, number])).some(isClinical)) {
     boardNames.push({
       type: "NAME",
       text: name,
@@ -989,16 +993,23 @@ export function boardPatientNames(
 ): string[] {
   const line = oneSpelling(typed);
   const attendings = staff.map(oneSpelling);
-  const text = withoutPeople(line, readPeople(line, attendings)).rest.replace(ROOM, " ").replace(TIME, " ");
+  const people = withoutPeople(line, readPeople(line, attendings));
+  const text = people.rest.replace(ROOM, " ").replace(TIME, " ");
   return [
     ...new Set(
       [
+        // S-780: a patient with a saved surname, by the whole name: the surname alone may be the attending's elsewhere. S-779: also by
+        // the surname and one initial, "DIAZ J".
+        ...people.names.filter((n) => /\p{L}[^\p{L}]+\p{L}/u.test(n.text) && /\p{L}{2}/u.test(n.text)),
         ...removePatientNames(text, attendings).names,
         ...removeMoreNames(text, attendings).names,
         ...namesAfterAge(line, attendings),
-      ].map((n) => n.text),
+        // S-613: beside the age, which the message leaves out before its last check.
+        ...uncasedNames(typed, []).map(([a, b]) => ({ text: typed.slice(a, b) })).filter((n) => !attendings.some((a) => a.split(/[\s,]+/).includes(n.text))),
+      ].map((n) => n.text.replace(/ -$/, "")),
     ),
-  ];
+    // The longest first: of "John" and "John Zebra" the whole name has to go.
+  ].sort((a, b) => b.length - a.length);
 }
 
 /** S-601: a "C/S" or "CS" that may be a cesarean: nothing shows a neck, a consult or a culture, and no other operation is named. */
