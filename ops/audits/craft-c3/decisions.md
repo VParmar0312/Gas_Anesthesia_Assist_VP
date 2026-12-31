@@ -217,3 +217,12 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   With the clamp of Segmented.tsx taken out it fails in two places, 16.7 and 27.2 pt.
 - So C3.6c, S-898, S-900 and S-901 go to main together with C3.6d, by the gates r16 and the simulator run r16.
 
+## 30 Dec 2026, gates r16 and r17, simulator run r16
+
+- r16 (56e1f1b8): legacy RED 12 of 13, S-324's end-to-end test went to the list while the answer to Submit was leading there (r13 too); reanimated RED 12 of 13,
+  the time test of an import at 1.09 s on an overloaded Mac (0.7 s alone). The first is mended by waiting for the answer (219a302a): with the mock's answer held back 300 ms
+  all end-to-end tests pass, so filing itself bears a slow server. The second is left as it is.
+- Rule for the rounds to come: while a gate runs, no more than one builder works, and none while its unit tests run.
+- Simulator r16 at bf008e8d (what ships is the same at 219a302a): A to H passed, nothing blocks; S-888 items 121 to 123.
+  Not run: VoiceOver, a phone, a development build with the newer engine or on the 17 Pro.
+
