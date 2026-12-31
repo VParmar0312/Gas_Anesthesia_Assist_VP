@@ -18,6 +18,149 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## The pause after Build A: what to look at and what to decide • written 31 December 2026
+
+Build A is the next big test build. It is made after session K1 (typed text and privacy). When it is on your phone, look at it
+for 15 minutes, then answer below. Session K2 (filing and storage) can run meanwhile. Session C4 (Today and capture) waits for your
+word. Anything you do not mention takes its default.
+
+Codes in brackets are search words. GAS2-… is an older question in this file, S-… a row in `ops/LEDGER.md`, D-… a decision in `ops/DECISIONS.md`.
+"Needed by" names the session that builds the answer. What was built since the last TestFlight build has been seen on simulators and in a browser only, never on a phone.
+
+**Reply to paste** (the letters are the defaults; change what you want. P17 has no default that can ship: P17a is what I recommend):
+
+```text
+P1a P2a P3a P4a P5a P6a P7a P8a P9a P10a P11a P12a (credit) P12a (small pictures) P13a P14a P15a P16a P17a P18a P19a P20c
+P21 engine: (numbers, or "not measured")
+```
+
+### Crisis
+
+**P1. The Crisis button on Today and OR.** Where: `expo/features/CrisisChip.tsx:19`, drawn on Today and at the top of OR.
+- Choices: (a) as now, a pale rose button; (b) a filled row, which stands out more.
+- If you say nothing: (a). A test holds today's look (`expo/tests/crisis-chip.test.ts:16`). It stays one button on each screen either way (D-74).
+- Needed by: C4 for Today, C5 for OR.
+
+**P2. The Crisis button on sheets.** Where: four sheets on the iPhone draw it solid red: Start a case, Starting totals, Wrap up and About your training
+(`expo/app/_layout.tsx:60`, `:75`; `expo/features/CaseEditorSheet.tsx:518`). The other sheets, such as the log sheet, already draw it pale rose.
+- Choices: (a) solid red on those four, as now; (b) pale rose there too, as in the bar at the top of a page.
+- If you say nothing: (a). A test holds it (`expo/tests/editor-layout.test.ts:155`).
+
+**P3. "Action acknowledged (clinical reassessment still required)".** Where: every step of a crisis page (`expo/app/(tabs)/or/crisis/[protocolId].tsx:441`).
+- Choices: (a) under every step, as now; (b) once above step 1 and beside the clock.
+- If you say nothing: (a). Needed by: C9.
+
+**P4. Cautions beside their steps, and the word "Next".** Where: the cautions stand after the last step (same file, line 455).
+- Choices: (a) neither; (b) only the word "Next" on the first step without a tick; (c) both.
+- (b) and (c) need an attending's look first. (c) also changes the order of clinical statements, which your decision D-129 rules out for the crisis
+  redesign. Choosing (c) means changing D-129.
+- If you say nothing: (a). Session C9 then marks the first open step with a grey mark and no word. Needed by: C9.
+
+**P5. Crisis pressed while a sheet slides (new, found in session C3).** Where: every sheet the iPhone draws (S-899). iOS gives no app any touch while a
+sheet slides: 601 ms coming up and 528 ms going away, measured on an iPhone SE simulator. A new press on Crisis in that time is lost; a second press works.
+- Choices: (a) keep the slide, as other iPhone apps do; (b) Gas's sheets come and go at once, without a slide.
+- If you say nothing: (a), and the lost half second stays.
+
+### Calculators
+
+**P6. The caution above the inputs.** Where: every tool page of 2.0 (`expo/features/ToolPanel.tsx:250`). At the largest text size on an iPhone SE you scroll past several
+screens of caution before the first input (GAS2-S9-17, S-423).
+- Choices: (a) leave it; (b) at large text sizes only, a button above the caution that goes to the first input; (c) the caution under the inputs.
+- If you say nothing: (a). Needed by: C9.
+
+**P7. How many digits a result shows.** Where: every tool page of 2.0 (`expo/content/tools.ts:170`). Up to six digits now, for example BMI 24.2215 (GAS2-S4-2, S-194).
+- Choices: (a) keep them; (b) round what is shown and leave the calculation alone; (c) a rule for each tool, set with an attending.
+- If you say nothing: (a). The unit that would change it (C9.7) is blocked until you answer.
+
+### Look and feel
+
+**P8. Rounded digits on dose lines.** Where: drug pages and other dose lines. Counts on Today, Plan, Log, the case page and weekly review are rounded already;
+doses are not (`expo/constants/theme.ts:133`).
+- Choices: (a) no; (b) yes. If you say nothing: (a).
+
+**P9. A soft tap in the hand for each checklist tick.** Where: checklists, never crisis pages (`expo/utils/hapticRules.ts:11`). A finished section already gives a light tap.
+- Choices: (a) none for a single tick; (b) a soft one. If you say nothing: (a).
+
+**P10. Long page titles at the largest text sizes.** Where: every page title (GAS2-U16-1, then GAS2-C1-2).
+- Choices: (a) a title with a very long word is drawn smaller so that the word stays whole, never under 30 pt (built); (b) full size, and the word may split.
+- If you say nothing: (a). Four titles still split on an iPhone SE at the largest size (S-857).
+
+**P11. Plan when cases are planned.** Where: the dark "Start a case" card at the top of Plan (`expo/app/(tabs)/plan/index.tsx:327`).
+- Choices: (a) the card stays on top; (b) the days lead, and the card shows only when nothing is planned.
+- If you say nothing: (a). Needed by: C5.
+
+**P12. Pictures on nerve block pages.** Two questions. Where: `expo/features/BlockImages.tsx:266` and `:374`.
+- The credit line: (a) under each picture, as now; (b) one for all pictures on a page. Small pictures in lists: (a) none, as now; (b) add them.
+- (b) for the credit changes your decision D-40, which says each picture keeps its author credit.
+- If you say nothing: (a) for both. Needed by: C8.
+
+**P13. The number on the Log tab (cases ready to file).** Where: `expo/components/shell/NativeShellTabs.ios.tsx:144`. iOS draws it red, but in Gas red
+means crisis or delete (D-60).
+- Choices: (a) keep red; (b) grey-blue; (c) teal; (d) no number on the tab, the count inside Log instead.
+- If you say nothing: red stays. A colour looks possible: the installed library has a setting for it
+  (`expo/node_modules/expo-router/build/native-tabs/types.d.ts:281`). Nobody has tried it on a simulator or a phone.
+
+**P14. A tab bar that shrinks as you scroll.** Where: Library and Log (`expo/components/shell/NativeShellTabs.ios.tsx:99`).
+- Choices: (a) never; (b) on those two. If you say nothing: (a). With (b), iOS could move the "In room" line into the bar.
+
+### Words and places
+
+**P15. "What Dr A prefers" on the case page.** Where: about three screens down (`expo/features/case/CaseSetupList.tsx:71`; GAS2-S7-6 part 1, S-570).
+- Choices: (a) leave it; (b) move it up, which adds a control to a page already over its limit.
+- If you say nothing: (a). Session C10 plans to open the same page from the attending's name at the top.
+
+**P16. Three airway tools with almost the same name.** Where: the Tools list (S-197): "Airway assessment before induction" (`expo/content/tools.ts:1820`),
+"Airway & OSA assessment" (`expo/content/catalog.ts:852`) and "Airway assessment" (`expo/content/appstore/library.ts:117`).
+- Choices: (a) keep the names; (b) session C9 proposes clearer names and you approve them. The third is from version 1.0.0, whose text does not change
+  without your word and a source (D-12).
+- If you say nothing: (a), three near-twins in one list.
+
+**P17. The card that asks before a plan goes to the AI.** Where: `expo/content/aiConsent.ts:55` (GAS2-S8-1, S-549). It says the text goes "as you accepted it on the
+review screen". A pasted plan has that screen; the plan form does not.
+- Choices: (a) correct the words and ask everyone once more (recommended); (b) correct them without asking again; (c) add the review step.
+- If you say nothing: the card stays wrong for the plan form, and it must not reach the App Store like that.
+
+**P18. Erase without an account.** Where: the Account page, the only place that offers it (`expo/app/account.tsx:130`; GAS2-S8-3, S-551).
+- Choices: (a) as now: erase is offered only while you delete an account, so without one you delete the app; (b) add Erase to Preferences, Data, for everyone.
+- If you say nothing: (a). Needed by: C10.
+
+### Updates sent to tester phones
+
+**P19. Should updates be signed?** Where: `ops/guides/TESTFLIGHT-LOOP.md:113`. A signature lets a phone refuse an update that did not come from you. It needs a paid Expo plan; the price
+was not looked up.
+- Choices: (a) unsigned, for tester builds only; the App Store build takes no updates (D-142); (b) signed.
+- If you say nothing: (a). Settle it before anyone else gets a build.
+
+**P20. The Expo sign-in on this Mac.** While you are signed in, any program here could send an update to tester phones (GAS2-C0A-1, S-825).
+- Choices: (a) sign out after each build and each update; (b) a rule in the coding tool that blocks the update command, which you set; (c) rely on the written rule.
+- If you say nothing: (c).
+
+### To measure
+
+**P21. Which motion engine ships (D-133).** Where: Preferences, "About Gas: version and image credits" shows the launch times and the memory. The session prepares two updates of one commit; you publish them.
+- For each, first the present engine and then the newer one: publish, open Gas twice, then force-quit and open it ten times. Note the middle launch time and the memory.
+  Keep the app lock the same throughout.
+- The newer one ships only if launch is at most 100 ms slower, memory at most 25 MB higher, the code at most 1.2 MB larger, and all checks pass on both.
+- Known so far (row T-C3.1): the code is 1.08 MB larger and memory 3 to 5 MB higher. Launch on simulators: SE 1,064 against 1,085 ms; 17 Pro 1,133 against
+  1,264 ms, which is 131 ms and over the limit, but a second 17 Pro set went the other way. So the phone decides.
+- If you say nothing: the present engine ships. It is a complete product.
+
+### To look at in the 15 minutes
+
+- Crisis from every tab and from a sheet; Face ID and the app switcher; sheets with the keyboard up; how taps and swipes feel; VoiceOver on one case and one crisis page.
+- The new page colours, light and dark. You approved them on the condition that you judge them in Build A (D-135).
+- The eight points of GAS2-C1-8. Two are questions: should the tint return to the heads of amber and rose boxes, and should Gas follow the iPhone's
+  Increase Contrast setting? If you say nothing: both stay as they are.
+- The five tab icons (GAS2-C2-3). If you say nothing: they stay.
+
+### Not asked, because it is settled
+
+- **Case titles in widgets: counts only.** The plan would ask only if the test of widgets passed for titles. It did not: hiding a title on a locked phone was never shown, and the
+  title stayed readable in the shared storage (`ops/spikes/c0b/S7.md:23`, `:78`; D-141).
+- **Crisis list and crisis titles at the largest text** (GAS2-S4-4): answered by D-137.
+- **When the first live ACGME filing happens:** after session C7 (D-145).
+- **The fourteen points approved with the plan** are D-132 to D-145. Three leave something for this pause: the colours (D-135), signing (D-142), the engine (D-133).
+
 ## From craft session C2, rounds 4 and 5 (bars, launch, signatures) • 27 December 2026
 
 Nothing here blocks the next session. Everything below was seen on simulators only, never on a phone.
@@ -261,7 +404,7 @@ This list replaces the one from 24 December UTC (sessions 6 to 8), which follows
 |---|---|---|---|
 | 1 | **Build 0 and the ten-minute look** | Export a full backup on the phone first. Then `python3 scripts/testflight.py build` from `main` (`ops/guides/TESTFLIGHT-LOOP.md` steps 1 to 4). Look for ten minutes; run phone checks 461 and 463 (`ops/TESTFLIGHT-REVIEW.md`). Publish no update to this build. **Build 0 carries S-821 (open, severity 4, privacy): after a fatal error near start-up a tester build can send up to 1,024 characters of the error's text to Expo with its next update check. Install it on your own phone only; add no tester or group until K1 round 1 closes S-821** | The first build of the native shell and of the update module on a phone. Findings go to K1's first round |
 | 2 | **GAS2-C0A-1: the Expo sign-in on this Mac** (S-825) | Choose: (a) `eas logout` after each build and each publish; (b) a deny rule for `eas update` in the coding tool's settings; (c) leave it to the rule (default) | Until updates are signed, any process on the Mac can publish JavaScript to tester builds |
-| 3 | **Install Maestro** | `brew install maestro` (not on this Mac on 24 Dec) | The smoke flows of C7 and C13 |
+| 3 | **Install Maestro** | `curl -fsSL "https://get.maestro.mobile.dev" \| bash` (not on this Mac on 24 Dec) | The smoke flows of C7 and C13 |
 | 4 | **GAS2-HQ-2: the textbook folder in Drive** (S-103) | As before: Restricted access, then decide about the IDs in this repository | Privacy and copyright; nothing in the build |
 | 5 | **Two letters to send** (S-362) | ASRA and MHAUS, both ready | The answers can take weeks |
 | 6 | **Redeploy `case-build` to gas-dev** | When convenient: `_shared/deidentify.ts` changed in sessions 9 and 10 | A deployed function with older rules can refuse text Gas now allows |

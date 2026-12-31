@@ -828,7 +828,7 @@ brew tap mobile-dev-inc/tap
 ```
 
 ```bash
-brew install maestro
+curl -fsSL "https://get.maestro.mobile.dev" | bash
 ```
 
 **At the pause (after session 2).** Build A and the ten-minute phone look; go or notes; the "Asked at the pause"
