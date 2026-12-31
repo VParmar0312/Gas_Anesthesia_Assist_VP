@@ -71,9 +71,14 @@ test("S-821: an error that cannot be read is still reported, and a long one cost
     const e = Object.assign(new Error(text), { name: text, componentStack: text });
     for (const stack of [text, `Error: ${text}\n${text}`]) {
       e.stack = stack;
-      const from = performance.now();
-      withoutWords(e);
-      assert.ok(performance.now() - from < 100, `${text.slice(0, 20)} took too long`);
+      // The processor's own time, the quickest of three: a clock would count the waiting on a busy computer (S-826).
+      const took = Math.min(...[1, 2, 3].map(() => {
+        const from = process.cpuUsage();
+        withoutWords(e);
+        const { user, system } = process.cpuUsage(from);
+        return (user + system) / 1000;
+      }));
+      assert.ok(took < 100, `${text.slice(0, 20)} took ${took} ms`);
     }
   }
 });
