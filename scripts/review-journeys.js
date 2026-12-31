@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Z-02: time the four journeys of ops/design/CASE-WORKSPACE.md §2 (Logger, Planner, Power user, Learner) on the web
- * export, offline, with synthetic text only (D-07). Feeds ops/review-pack/FLOWS.md and CASE-FLOW-TODAY.md.
+ * Z-02: time the four journeys (Logger, Planner, Power user, Learner; ops/design/IA.md §7) on the web
+ * export, offline, with synthetic text only (D-07).
  *
  *   node scripts/review-journeys.js expo/dist [--json out.json] [--only planner] [--dump] [--report-only]
  *        [--shots <dir>]

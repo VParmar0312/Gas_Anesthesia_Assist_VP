@@ -137,14 +137,14 @@ Siri source is wired in this build, `expo/services/siriBridge.ts:18-19`), and a 
 ## 3. Deployed state (must match before the page goes live)
 
 From the owner papers, not checked again on 23 December 2026: gas-dev has every migration of run 144, `delete-account`
-v1 and `case-build` v12 (`ops/OWNER-REVIEW.md:461`). The production build points at gas-prod (`expo/eas.json:50`), which
-has none of Gas's migrations, functions or the Anthropic key (GAS2-PROD-2, `ops/OWNER-REVIEW.md:19`). The page is not
+v1 and `case-build` v12 (read 23 December 2026). The production build points at gas-prod (`expo/eas.json:50`), which
+has none of Gas's migrations, functions or the Anthropic key (GAS2-PROD-2). The page is not
 true for App Store users until gas-prod has them and `cron.job` there holds `gas-purge-delinked-usage`.
 
 ## 4. Other texts that do not match (not changed here)
 
-- L-23's old finding, that the stores are in iCloud and computer backups: `ops/THREAT-MODEL.md:80` (and T18, `:40`, "exclusion from phone backups" open), the L-23 ledger row,
-  `ops/audits/2026-12-16-app-review-dry-run.md:16`, `ops/audits/2026-12-11-privacy-inventory.md:13`.
+- L-23's old finding, that the stores are in iCloud and computer backups: `ops/THREAT-MODEL.md:80` (and T18, `:40`, "exclusion from phone backups" open), the L-23 ledger row.
+  Decision D-152 (31 December 2026) puts the cases into iPhone backups after all: the draft page and this paper must follow it (rows C-19, S-962).
 - The AI consent says the text is sent "as you accepted it on the review screen" (`expo/content/aiConsent.ts:55`). Only
   Paste a plan has that screen. It also says "Never the original text", but text with nothing to remove is sent as
   written, and it does not name the setup names that are sent.

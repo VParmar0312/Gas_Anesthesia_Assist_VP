@@ -1,6 +1,6 @@
 /**
- * B-42 (P-04): screen performance on the web export, measured the way ops/audits/2026-12-07-plugin-audit.md §2b did,
- * so B-37 to B-41 compare before and after numbers taken the same way. Synthetic cases only.
+ * B-42 (P-04): screen performance on the web export, always the same way, so that before and after numbers
+ * compare. Synthetic cases only.
  *
  * Run from the repo root after `cd expo && npx expo export --platform web`:
  *   node scripts/perf-check.js expo/dist [--cases 0,300,1000,3000] [--throttle 4] [--json out.json]

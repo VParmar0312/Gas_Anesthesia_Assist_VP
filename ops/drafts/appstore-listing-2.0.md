@@ -87,14 +87,29 @@ Gas 2.0 is a new app around the case.
 | 59 calculators and tools, the ones named | catalog `tool` pages (59, run 144); each named tool is in that list |
 | Crisis within two taps of every screen | flow-audit "crisis 2 from every listed screen" (S-006, 26 of 26 flows within budget) |
 | AI suggestions need a free account; de-identified on the phone; shown before sending; marked Suggested | D-57, E-33i, E-04 review screen, C-28 marker, D-21 allowance |
-| No patient identifier field; cases stay on the phone | D-07; privacy inventory `ops/audits/2026-12-11-privacy-inventory.md` |
+| No patient identifier field; cases stay on the phone | D-07; what leaves the phone: `ops/drafts/app-privacy-label-2.0.md`. **Check the words again:** iPhone backups will hold the cases (D-152) |
 | Face ID lock on by default | B-14 |
 | No ads, no tracking, no paywall | D-03; `ops/drafts/app-privacy-label-2.0.md` (no tracking) |
 | Not affiliated with ACGME | Product fact; the ACGME name is used only to say what the app files to |
 
+## Screenshots: five, taken from the signed candidate
+
+The first three must work without the description.
+
+| # | Words above it | Screen |
+|---|---|---|
+| 1 | Plan tomorrow's cases | Plan, Tomorrow chosen, one checklist partly done |
+| 2 | Pick up where you left off | OR with the same procedure, its checklist and the crisis shortcut |
+| 3 | Log once. See what's left. | Today, one unfinished case and its missing fields |
+| 4 | Keep references close | Library search and a page with its sources |
+| 5 | Review your week | Weekly totals, resident role |
+
+Invented cases with dates that agree. Never a patient detail, a real staff name, another company's sign-in screen, an implied endorsement, or a
+feature the build does not have.
+
 ## Not claimed, on purpose
 
-- Siri: the in-app inbox exists (B-29k) but the native intents ship in 3.0 (B-29c), so 2.0 cannot be used by voice.
+- Siri: the in-app inbox exists (B-29k); the native shortcuts are planned for unit C11.3. Claim them only if the submitted build has them.
 - Counts the live listing used and 2.0 does not support: "80+ drugs" (67 monographs) and "15+ crisis protocols" (13).
 - Any accuracy figure for the AI suggestions (L-15 re-measures on the release model).
 

@@ -1,7 +1,7 @@
 # App Store privacy label for Gas 2.0 (draft, C-19 and L-13)
 
 Answers for App Store Connect, App Privacy, that match `ops/drafts/privacy-policy-2.0.html`. Read from the code at
-commit cc94f33c, 23 December 2026. Apple's definitions are taken from `ops/audits/2026-12-11-privacy-inventory.md`
+commit cc94f33c, 23 December 2026. Apple's definitions as noted on 11 December 2026
 (collected = sent off the device and kept longer than needed to answer the request in real time; linked = tied to an
 account; tracking = linking with other companies' data for ads, or sharing with data brokers). They were not re-read
 against Apple's page in this run; check the wording when filling the form. The live v1.0.0 listing says "Data Not
@@ -58,7 +58,7 @@ answer "not collected" for it, only after zero data retention is confirmed in wr
   account (`ops/drafts/privacy-policy-2.0-sources.md` §2 item 10). Whether Apple wants a data type for that was not
   settled; read Apple's wording when filling the form.
 - The label describes the repository. The production build points at gas-prod (`expo/eas.json:50`), which has none of
-  Gas's migrations, functions or the Anthropic key yet (GAS2-PROD-2). gas-dev has them (`ops/OWNER-REVIEW.md:461`).
+  Gas's migrations, functions or the Anthropic key yet (GAS2-PROD-2). gas-dev has them (read 23 December 2026).
 - No email hash is kept after deletion (D-71), so there is nothing to add for it.
 - Unlinked usage rows are deleted daily at 00:15 UTC where the database offers `pg_cron`. Check that the job
   `gas-purge-delinked-usage` exists on gas-prod.
