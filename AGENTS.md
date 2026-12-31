@@ -29,7 +29,7 @@ program requirements; clinical features that work offline, with VoiceOver, the l
 | `expo/tests/` | Node test runner suites (`npm test`); `appstore-parity.test.ts` guards D-12 |
 | `docs/` | `privacy-policy.html`, linked from the App Store |
 | `ops/BATON.md`, `ops/ROADMAP.md`, `ops/HANDOFF.md` | The run in hand; sessions and stages; starting checks, lessons, where other papers are |
-| `ops/FOR-REVIEW.md`, `ops/FEEDBACK-LOG.md` | The one page the owner reads after a session; his answers, and what became of them |
+| `ops/FOR-REVIEW.md`, `ops/FEEDBACK-LOG.md` | The one page the owner reads after a session; the answers given, and what became of them |
 | `ops/CLINICAL-REVIEW.md` | What a physician checks at the end |
 | `ops/LEDGER.md`, `ops/LATER.md`, `ops/archive/` | Open rows of 2.0; later rows; done rows (all through `scripts/ledger.py`) |
 | `ops/DECISIONS.md`, `ops/CORRECTIONS.md` | The owner's decisions; every change to clinical wording, with its source |

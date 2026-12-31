@@ -19,12 +19,10 @@ Write the number there, for example `log 1 no`, to change one. The five you are 
 
 ## Part 1. Before the next session
 
-**1. Tell me now, in one line:** which version was on your phone when you wrote your notes on 31 December, which
-iPhone you have, and which iOS version. In Gas: Today, Preferences, "About Gas: version and image credits" (older
-versions: "About this build"). The last upload on record is from 18 December, so some of your notes may be about
-screens that have changed since.
-- **Default:** we take your notes as they stand and check each against the present code. **By:** now, in typed text
-  and privacy (K1).
+**1. Tell me in one line:** which iPhone you have, and which iOS version (Settings, General, About). Your notes of
+31 December are read as notes on version 1.1.16, the build you made that day; it holds everything up to the third
+design session (C3). If you used an older one, say so.
+- **Default:** tests go on with simulated iPhone SE and 17 Pro. **By:** Build A, at the end of this session (K1).
 
 <sub>OL-2, OL-9, M-09</sub>
 

@@ -91,10 +91,13 @@ Decisions D-128, D-142 and D-150.
 - **The runtime string** (`runtimeVersion` in `expo/app.json`) is set by hand. The lead raises it in the same commit as any native change; a build
   loads only updates with its own string. `expo/tests/runtime-version.test.ts` fails when a build's ingredients change without it. `npm audit fix`
   moves packages, so it raises the string too. `ops/BATON.md` names each build's string. Publish nothing for a string that no build of yours has.
-- **When an update is taken (D-150).** Only when no case is In room, nothing is being filed and no crisis event is running. App code
-  may check for, fetch and hold an update; it never reloads Gas by itself. **Not built yet** (row S-823): today the module takes a
-  downloaded update at the next cold start, and iOS can end Gas in the background during a case. Until it is built, publish when no tester has
-  a case in the room, and do not force-quit Gas mid-case.
+- **When an update is taken (D-150).** Only at a start of Gas with no case In room, nothing being filed and no crisis event running, as Gas
+  was last left. `expo/services/updateHold.ts` looks for an update when Gas opens or comes back, at most every 30 minutes, only in front and with
+  nothing under way; it holds one back while a case is under way and never reloads Gas. "About Gas" says whether an update waits and why.
+  Builds before runtime `2.0.0-n3` take a downloaded update at any cold start.
+- **Rolling back:** `eas update:roll-back-to-embedded` does nothing on builds from `2.0.0-n3` on. Replace a broken update with a new, good one.
+  An update that fails before its first screen closes Gas once; the next opening runs the bundle inside the build. So open each update twice on
+  your own phone before testers get it.
 - **Unsigned.** Signing needs a paid Expo plan. Until then these can change the code on testers' phones: whoever can sign in to the
   Expo account, any program on this Mac while `eas login` holds, an access token of the account, and a network whose certificate the phone trusts.
   Keep two-factor sign-in on; `eas logout` after a build or a publish closes the second door (row S-825).
@@ -105,7 +108,7 @@ Decisions D-128, D-142 and D-150.
 - **The EAS environment.** The printed command names `production`, as the testflight build does. Variables stored there replace the ones in the
   command. Once, before the first update, run `eas env:list production` in `expo/`: it must show no `APP_VARIANT`, `EAS_BUILD_PROFILE`,
   `EAS_BUILD_GIT_COMMIT_HASH` or `EXPO_PUBLIC_` name.
-- **What a tester build sends when it checks,** at each cold start, to Expo's server: runtime string, platform, channel, a random
+- **What a tester build sends when it checks,** when Gas opens or comes back and nothing is under way, at most every 30 minutes, to Expo's server: runtime string, platform, channel, a random
   installation id (kept on the phone and in its backup), the ids of its bundles and of any that failed, headers the server asked for, and after a
   fatal error near start-up up to 1,024 characters of its text. Expo sees the IP address, iOS version and language, as with any
   request. No case field is sent on purpose; an error's text could quote one (row S-821, session K1).

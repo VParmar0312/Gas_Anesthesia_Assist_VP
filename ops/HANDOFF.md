@@ -227,7 +227,7 @@ For the owner: `ops/FOR-REVIEW.md`. For a physician, before launch: `ops/CLINICA
 | `ops/BATON.md`, `scripts/pickup.py` | The run in hand; the report after a switch of model |
 | `ops/ROADMAP.md` | Sessions, status, what waits for whom. Made by `scripts/ledger.py` |
 | `ops/LEDGER.md`, `ops/LATER.md`, `ops/archive/LEDGER-DONE.md` | Open rows of 2.0; later rows; done rows. Rules: `ops/standards/LEDGER-SPEC.md` |
-| `ops/DECISIONS.md`, `ops/FEEDBACK-LOG.md` | The owner's decisions, never asked again; his notes and what was done |
+| `ops/DECISIONS.md`, `ops/FEEDBACK-LOG.md` | The owner's decisions, never asked again; the notes given and what was done |
 | `ops/CORRECTIONS.md` | Every change to clinical wording, with its source |
 | `ops/prompts/CRAFT-PROGRAM.md` | The run plan. Never edited (D-123); old names in section 1 here |
 | `ops/design/FLOWLINE-2.md` section 13, `ops/audits/craft-k1/decisions.md`, `ops/audits/craft-k2/` | The lead's rulings by unit: read the unit's part before you change its files |

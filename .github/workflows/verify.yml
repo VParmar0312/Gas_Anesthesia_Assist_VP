@@ -25,6 +25,7 @@ jobs:
       # The TestFlight helper and the gate script, against stand-ins: no login, no build, no network. First, so that it
       # runs while `npm run check` is red on this runner (ledger row S-826).
       - run: python3 -B scripts/test_testflight.py
+      - run: python3 -B scripts/test_ledger.py
         working-directory: .
       - run: npm ci
       - run: npm run check
