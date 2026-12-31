@@ -46,18 +46,22 @@ const STANDS_IN: Record<string, unknown> = {
   "PressabilityPerformanceEventEmitter.js": { __esModule: true, default: { emitEvent() {} } },
 };
 const loaded = new Map<string, { exports: any }>();
+const compiled = new Map<string, (...args: unknown[]) => void>();
 function installed(file: string): any {
   const had = loaded.get(file);
   if (had) return had.exports;
   const module = { exports: {} as any };
   loaded.set(file, module);
-  const preset = [need.resolve("@react-native/babel-preset"), { enableBabelRuntime: false }];
-  const { code } = need("@babel/core").transformSync(readFileSync(file, "utf8"), { filename: file, babelrc: false, configFile: false, presets: [preset] });
+  if (!compiled.has(file)) {
+    const preset = [need.resolve("@react-native/babel-preset"), { enableBabelRuntime: false }];
+    const { code } = need("@babel/core").transformSync(readFileSync(file, "utf8"), { filename: file, babelrc: false, configFile: false, presets: [preset] });
+    compiled.set(file, new Function("module", "exports", "require", "__DEV__", code) as (...args: unknown[]) => void);
+  }
   const ask = (id: string) => {
     if (basename(id) in STANDS_IN) return STANDS_IN[basename(id)];
     return id.startsWith(".") ? installed(resolve(dirname(file), id).replace(/(?<!\.js)$/, ".js")) : need(id);
   };
-  new Function("module", "exports", "require", "__DEV__", code)(module, module.exports, ask, false);
+  compiled.get(file)!(module, module.exports, ask, false);
   return module.exports;
 }
 const RN = join(ROOT, "node_modules/react-native");

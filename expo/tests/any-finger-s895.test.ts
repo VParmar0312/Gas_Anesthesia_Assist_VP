@@ -28,7 +28,7 @@ async function crisis(t: TestContext, { os = "ios", any = true, prop, leaving = 
 /** Today, as a hand sees it: Crisis in the bar, a second one lower down, a row, a protocol and empty page, in one scroll view. */
 async function screen(t: TestContext, turned: { fingers: boolean; views: boolean }) {
   const guard = await import("../utils/tapGuard");
-  const own = guard.spotGuard();
+  const own = guard.spotGuard(() => Date.now());
   const bin = nativeBinary({ present: [], given: { "utils/tapGuard": { ...guard, spot: own } } });
   t.after(() => bin.close());
   const { Pressable, AnyFinger } = bin.load("components/ui/Pressable");
@@ -51,11 +51,12 @@ async function screen(t: TestContext, turned: { fingers: boolean; views: boolean
   for (const n of tree.filter((x: any) => x.type === "Pressable")) assert.ok(!("anyFinger" in n.props), n.props.testID);
   const box = (name: string, rect: number[]) => new Box(name, pressable(tree.find((n: any) => n.props.testID === name)!.props), scroll, rect);
   const crisis = box("Crisis", [283, 16, 76, 48]);
+  const row = box("Repeat last", [0, 380, 390, 60]);
   return {
-    ...touchPhone(turned), did, page, scroll,
+    ...touchPhone(turned), did, page, scroll, own,
     /** As a press of a keyboard or of a helper that sends no touch. */
     spoken: () => tree.find((n: any) => n.props.testID === "Crisis")!.props.onPress({ nativeEvent: {} }),
-    crisis, label: new Box("its label", {}, crisis), below: box("Crisis below", [0, 500, 390, 56]), row: box("Repeat last", [0, 380, 390, 60]), protocol: box("Protocol", [0, 200, 390, 60]),
+    crisis, label: new Box("its label", {}, crisis), row, rowLabel: new Box("the row's label", {}, row), below: box("Crisis below", [0, 500, 390, 56]), protocol: box("Protocol", [0, 200, 390, 60]),
   };
 }
 type Screen = Awaited<ReturnType<typeof screen>>;
@@ -80,6 +81,22 @@ const FINGERS: [string, (s: Screen) => unknown, string[]][] = [
     s.up([1]);
     for (let i = 1; i < 5; i++) s.move([[0, 100 + (i % 3), 400]]);
     s.up([0]);
+  }, ["Crisis"]],
+  ["two contacts of a hand on one row, on its label and beside it", (s) => {
+    s.down([[0, 140, 410, s.rowLabel]]);
+    s.down([[1, 320, 40, s.crisis]]);
+    s.down([[2, 100, 400, s.row]]);
+    s.up([0]);
+    s.up([2]);
+    s.up([1]);
+  }, ["Crisis"]],
+  ["two contacts of a hand on one row, the label's lifted first and the other trembles", (s) => {
+    s.down([[0, 140, 410, s.rowLabel], [2, 100, 400, s.row]]);
+    s.down([[1, 320, 40, s.crisis]]);
+    s.up([0]);
+    s.up([1]);
+    for (let i = 1; i < 5; i++) s.move([[2, 100 + (i % 3), 400]]);
+    s.up([2]);
   }, ["Crisis"]],
   ["two fingers on Crisis, one after the other", (s) => (s.down([[0, 310, 40, s.crisis]]), s.down([[1, 330, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
   ["two fingers on Crisis at once", (s) => (s.down([[0, 310, 40, s.crisis], [1, 330, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],

@@ -1,6 +1,6 @@
 import React, { type ComponentProps, createContext, useContext, useRef } from "react";
 import { type GestureResponderEvent, Platform, Pressable as NativePressable, type ViewProps } from "react-native";
-import { changed, type Finger, landedOn, othersOn } from "../../utils/ownFinger";
+import { changed, type Finger, landedOn } from "../../utils/ownFinger";
 import { spot } from "../../utils/tapGuard";
 
 /**
@@ -33,13 +33,16 @@ let acted = 0;
 /** How far that finger may move: further, and it scrolls the page (iOS begins at about 10 pt, and tells the touches nothing of it). */
 const STILL = 10;
 
+/** The control hears the touches itself, so a caller cannot. */
+type PressableProps = Omit<ComponentProps<typeof NativePressable>, "onTouchStart" | "onTouchMove" | "onTouchEnd" | "onTouchCancel"> & { anyFinger?: boolean };
+
 /**
  * S-409 to S-416: React Native's Pressable, and the only one Gas draws: a touch that `spot` refused (utils/tapGuard.ts)
  * does nothing here. The refusal is asked for here and not by a view at the root taking the touch, as iOS then stops every
  * scroll view under that view: a page just opened did not scroll. A press that comes without a touch always counts.
  * C3.1 (S-850): a refused touch is not drawn as a press either, so nothing dims under a tap that does nothing.
  */
-export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, anyFinger: any, ...rest }: ComponentProps<typeof NativePressable> & { anyFinger?: boolean }) {
+export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, anyFinger: any, ...rest }: PressableProps) {
   const refused = useRef(false);
   const leaving = useContext(Leaving);
   const { taken } = useContext(Dragged);
@@ -52,13 +55,23 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
   const openedThen = useRef(0);
   // What a press is compared with is read once, as its finger comes down on the control. React Native can say "pressed in" again for the
   // same touch: with two fingers down it follows the first in iOS's list, which may be the other hand's, and the row's own seems to leave and return.
-  const held = useRef(false);
+  const down = useRef(new Set<Finger["identifier"]>());
   const read = () => {
     began.current = taken.current;
     openedThen.current = opened;
     refused.current = spot.refused();
   };
-  const left = (e: GestureResponderEvent) => void (held.current = othersOn(e));
+  /** Fingers that land on the control or on anything in it (iOS tells of each view by itself). True when no other is on it. */
+  const land = (e: GestureResponderEvent) => {
+    const now = landedOn(e).map((f) => f.identifier);
+    // iOS may never have told of the end of an earlier touch.
+    const there = e.nativeEvent.touches;
+    down.current.forEach((id) => void ((now.includes(id) || (there && !there.some((t) => t.identifier === id))) && down.current.delete(id)));
+    const first = !down.current.size;
+    now.forEach((id) => down.current.add(id));
+    return first;
+  };
+  const left = (e: GestureResponderEvent) => changed(e).forEach((f) => down.current.delete(f.identifier));
   const onPressIn = leaving ? undefined : pressIn;
   const unlessRefused = (act: typeof onLongPress) =>
     act && !leaving
@@ -80,9 +93,12 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
     });
   const touches: ViewProps = {
     onTouchStart: (e) => {
-      read();
-      held.current = true;
-      if (!refused.current) opened++;
+      const no = spot.refused();
+      if (land(e)) read();
+      // A second finger that is refused leaves the first one's press alone.
+      if (no) return;
+      refused.current = false;
+      opened++;
       actedThen.current = acted;
       landedOn(e).forEach((f) => on.current.set(f.identifier, f));
     },
@@ -101,12 +117,10 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
       if (!on.current.size) actedThen.current = -1;
     },
   };
-  // React Native says "pressed in" before it tells of the touch itself, in one turn: both read the same. The first finger reads in any case,
-  // as iOS may never have told of the end of an earlier touch.
+  // React Native says "pressed in" before it tells of the touch itself, in one turn: both read the same.
   const once: ViewProps = {
     onTouchStart: (e) => {
-      if (!othersOn(e)) read();
-      held.current = true;
+      if (land(e)) read();
     },
     onTouchEnd: left,
     onTouchCancel: left,
@@ -118,7 +132,7 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
       style={typeof style === "function" ? (state) => style({ ...state, pressed: state.pressed && !refused.current && !leaving }) : style}
       onPressIn={(e) => {
         // Said again of a touch that is on: nothing is read anew.
-        if (held.current) return void (refused.current || onPressIn?.(e));
+        if (down.current.size) return void (refused.current || onPressIn?.(e));
         began.current = taken.current;
         openedThen.current = opened;
         refused.current = spot.refused();
