@@ -26,6 +26,11 @@ export class GasStorage implements Omit<RawStorage, "clear"> {
   finishErase: () => Promise<void> = async () => {
     throw new Error(NOT_SAVED);
   };
+  /**
+   * S-962: set once by app/_layout.tsx: keeps the file of one key out of the phone's own backups (services/gasSystem.ts);
+   * false where it cannot. The case records then know a phone that was set up from such a backup.
+   */
+  leaveOut?: (key: string) => boolean;
   private known?: Promise<void>;
   private finishing?: Promise<void>;
   constructor(readonly inner: RawStorage) {}

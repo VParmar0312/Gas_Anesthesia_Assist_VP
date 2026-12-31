@@ -4,7 +4,7 @@
  * hidden or after it was removed (§6.4). Storage: services/caseRecords.ts and services/caseRecordsMigrate.ts.
  */
 import type { AcgmeCase } from "./acgme/caseModel";
-import { isByWord, isFilingStates, isSent, moreAdvanced, pressedMark, type FilingState } from "./acgme/filingStatus";
+import { isByWord, isFilingStates, isSent, mayBeOffered, moreAdvanced, pressedMark, type FilingState } from "./acgme/filingStatus";
 import { isAcgmeCases } from "./acgme/quickLog";
 import { isTrash, type Trashed } from "./acgme/trash";
 import { isGasCases, type GasCase } from "./caseWorkspace";
@@ -398,6 +398,23 @@ export function afterRemoval(marker: Marker, all: boolean, records: Records, now
         days.push((p === "pages" ? (value as GasCase).draft : p === "log" ? (value as AcgmeCase) : (value as Trashed).case).date);
   const day = days.reduce((a, b) => (b > a ? b : a));
   return { ...marker, removed: { day, ...(all || marker.removed?.all ? { all: true } : {}) } };
+}
+/**
+ * S-962 (D-13): the filing list of a phone set up from its own backup. What was not sent when the backup was made may have
+ * been sent since, so it is held. A page dated after today and not logged cannot be on ACGME yet.
+ */
+export function heldUnsent(lists: CaseLists, now: Date): CaseLists["filing"] {
+  const today = localDate(now);
+  const cases = [
+    ...lists.log,
+    ...lists.trash.map((t) => t.case),
+    ...lists.pages.filter((c) => c.loggedAt || c.draft.date <= today).map((c) => c.draft),
+  ];
+  const filing = { ...lists.filing };
+  for (const c of cases)
+    if (!isSample(c) && mayBeOffered(filing[c.caseId]))
+      filing[c.caseId] = { status: "held", heldAt: now.toISOString(), from: "restore", ...pressedMark(filing[c.caseId]) };
+  return filing;
 }
 /** Each label's receipt when it says the case was sent, else held: the write that was lost may have been the Submit. */
 const receiptsLeft = (u: Unread, labels: string[], now: Date) =>

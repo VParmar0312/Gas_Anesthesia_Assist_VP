@@ -255,7 +255,7 @@ test("S-573: on a phone the field takes the cursor when its sheet is up, and aga
   assert.deepEqual([web.field.autoFocus, web.sheet.onShown], [true, undefined]);
 
   // The sheet hands it to its Modal, which the lock cover takes away whole (GuardedModal), so nothing asks under it.
-  const router = { usePreventRemove: () => {}, useRouter: () => ({ canGoBack: () => true }), useNavigation: () => ({}) };
+  const router = { usePreventRemove: () => {}, useIsFocused: () => true, useRouter: () => ({ canGoBack: () => true }), useNavigation: () => ({}) };
   const sheet = screen("features/CaseEditorSheet.tsx", data, {
     "expo-router": router,
     "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },

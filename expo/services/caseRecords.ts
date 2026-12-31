@@ -11,6 +11,7 @@ import {
   changeRecords,
   emptyLists,
   hasRow,
+  heldUnsent,
   isEmptyCase,
   isMarker,
   isStoredCase,
@@ -39,7 +40,7 @@ import { backToOld, moveCases, removeOldStores, saveOldMarker, type OldStores } 
 import { readMany, type GasStorage } from "./gasStorage";
 import { markLogged, owedOnRows } from "./logTrash";
 import { RecoveryCopies, readsAs } from "./recoveryCopies";
-import { NOT_SAVED, Store, type KeyValue, type Read, type Snapshot, type StoreView } from "./store";
+import { IN_MANIFEST, NOT_SAVED, Store, type KeyValue, type Read, type Snapshot, type StoreView } from "./store";
 import { finishLogged } from "./workspaceLog";
 
 const PARTS: { [P in Part]: { key: string; validate: (v: unknown) => v is CaseLists[P] } } = {
@@ -57,6 +58,12 @@ const GROUP = 100;
 const NONE: ReadonlySet<Part> = new Set();
 const DAY = 86_400_000;
 const UNREADABLE = "Gas could not read your cases.";
+/**
+ * S-962 (D-13): one random value in two places. The first has a file of its own, which the phone's backups leave out, and the
+ * second is in them. The second alone says that this phone was set up from a backup, older than what Gas did since.
+ */
+const THIS_PHONE = "gas:this-phone:v1";
+const PHONE_MARK = "gas:phone-mark:v1";
 const PAGE_AGAIN =
   "This case's page is in Gas again, so this copy was not restored. To restore this copy, delete that page first.";
 
@@ -105,6 +112,8 @@ export class CaseRecords implements Cases {
   private notMoved?: "full" | "unreadable";
   private olderBuild = false;
   private owesOld = false;
+  /** THIS_PHONE and PHONE_MARK are there. Erase takes them. */
+  private marked = false;
   /** Gas works on the four old stores: they could not be moved. */
   onOld = false;
   private loading?: Promise<void>;
@@ -143,7 +152,10 @@ export class CaseRecords implements Cases {
     try {
       await this.storage.ready();
       // An erase that was refused again: nothing to show, and the next write finishes it.
-      if (this.storage.lock === "open") await this.read();
+      if (this.storage.lock === "open") {
+        await this.read();
+        await this.fromPhoneBackup();
+      }
     } catch {
       this.error = UNREADABLE;
     }
@@ -174,6 +186,58 @@ export class CaseRecords implements Cases {
     }
     this.marker = marker;
     await this.readRecords(new Set(keys.filter(recordNumber)));
+  }
+  /** S-962: before any case is shown, so that none is ever offered on a phone set up from an older backup. */
+  private async fromPhoneBackup() {
+    if (!this.storage.leaveOut || this.error) return;
+    const got = await readMany(this.storage.inner, [THIS_PHONE, PHONE_MARK]);
+    const [mine, mark] = [THIS_PHONE, PHONE_MARK].map((k) => {
+      const read = got.get(k)!;
+      if ("error" in read) throw new Error(UNREADABLE);
+      return read.text?.trim();
+    });
+    this.marked = !!mark && mark === mine;
+    // Not all held, or not saved: the next launch does it again.
+    if (this.marked || (mark && !(await this.holdUnsent()))) return;
+    await this.markPhone();
+  }
+  private async markPhone() {
+    const { inner, leaveOut } = this.storage;
+    if (!leaveOut || this.marked) return;
+    const mark = `${this.now().getTime()}-${Math.random().toString(36).slice(2)}`;
+    try {
+      if (this.onOld) await this.settleOld();
+      await inner.setItem(THIS_PHONE, mark.padEnd(IN_MANIFEST + 1));
+      // The second comes last: cut short before it, this phone is not taken for a new one.
+      if (leaveOut(THIS_PHONE)) await inner.setItem(PHONE_MARK, mark);
+      else await inner.multiRemove([THIS_PHONE, PHONE_MARK]);
+      this.marked = true;
+    } catch {
+      // The next launch tries again.
+    }
+  }
+  /** Every case that may have been sent since the backup, and each one logged again up to tomorrow (§6.4). True once saved. */
+  private async holdUnsent(): Promise<boolean> {
+    if (this.onOld) {
+      // All that the load reads is read, so this write does not wait for its end.
+      this.storage.caseLoad = async () => {};
+      return this.oldCases
+        .change((now) => ({ next: { ...now, filing: heldUnsent(now, this.now()) }, result: now.whole, quiet: true }))
+        .catch(() => false);
+    }
+    const { lists, twice } = listsOf(this.cases);
+    const seen = new Map([...this.cases].filter(([n]) => !twice.includes(n)));
+    const change = changeRecords(seen, lists, { ...lists, filing: heldUnsent(lists, this.now()) }, this.next, () => undefined);
+    this.marker = afterRemoval(this.marker ?? { version: 1, state: "done" }, true, new Map(), this.now());
+    try {
+      await this.storage.inner.setItem(MARKER, JSON.stringify(this.marker));
+      await this.save(change);
+      return true;
+    } catch {
+      // Refused: held all the same while Gas is open.
+      for (const n of change.order) this.cases.set(n, change.next.get(n)!);
+      return false;
+    }
   }
   /** §4.1, "What the next launch finds". */
   private async readRecords(listed: ReadonlySet<string>) {
@@ -300,6 +364,8 @@ export class CaseRecords implements Cases {
       const marker: Marker = { version: 1, state: "done" };
       await raw.setItem(MARKER, JSON.stringify(marker));
       this.marker = marker;
+      // After Erase the two values are gone too, and a backup may be made before the next launch.
+      await this.markPhone();
     }
     for (let i = 0; i < fresh.length; i += GROUP) {
       const group = fresh.slice(i, i + GROUP).map((n) => [n, stamped(n)] as const);
@@ -541,6 +607,7 @@ export class CaseRecords implements Cases {
       this.unread = [];
       this.repeated = [];
       this.marker = null;
+      this.marked = false;
       this.error = null;
       this.notComplete = 0;
       this.notMoved = undefined;

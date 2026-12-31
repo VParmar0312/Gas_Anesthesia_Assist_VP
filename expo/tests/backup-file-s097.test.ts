@@ -738,12 +738,14 @@ test("S-533: remembered spellings that cannot be read are named as left out too"
   assert.match(b.said().join(" "), /Backup exported\. The ACGME spellings Gas remembers are not in this backup\./);
 });
 
-test("S-548: Gas says the phone's own backup leaves its cases out, and that is what the storage library does", async (t) => {
+test("S-548, S-962: Gas says the phone's own backup has its cases, and that is what this build tells the storage library", async (t) => {
   const a = await open(t);
   assert.ok(a.said(a.about, "Txt").some((x) => x.startsWith(PHONE_BACKUP) && /Before you change phones/.test(x)));
   assert.ok(a.said(a.about, "Txt").some((x) => /not encrypted storage/.test(x) && x.includes(PHONE_BACKUP) && !/Device backups/.test(x)));
-  // The default in the library's iOS code, and no key in app.json that turns it off.
+  // S-962 (D-152), table procedure: was "leave your cases out" with no key in app.json. The library's own default leaves them
+  // out, so the words are true only while app.json holds the key as false, and nothing else sets it.
   const ios = readFileSync("node_modules/@react-native-async-storage/async-storage/ios/RNCAsyncStorage.mm", "utf8");
   assert.match(ios, /if \(isExcludedFromBackup == nil\) \{[^}]*isExcludedFromBackup = @YES;/);
-  for (const f of ["app.json", "app.config.ts"]) assert.doesNotMatch(readFileSync(f, "utf8"), /RCTAsyncStorageExcludeFromBackup/);
+  assert.equal(JSON.parse(readFileSync("app.json", "utf8")).expo.ios.infoPlist.RCTAsyncStorageExcludeFromBackup, false);
+  assert.doesNotMatch(readFileSync("app.config.ts", "utf8"), /RCTAsyncStorageExcludeFromBackup/);
 });

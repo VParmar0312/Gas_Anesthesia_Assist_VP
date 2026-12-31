@@ -5,14 +5,15 @@
  * - only a build EAS makes with the testflight or development profile can receive an update; every other build (the
  *   store's, a preview, a simulator build, anything built on a laptop) has updates switched off and holds no update
  *   address, in the config and in the Expo.plist prebuild writes;
- * - a launch never waits for an update check, and a downloaded update is used at the next cold start: no code
- *   reloads Gas under the resident (a case in the room, a filing, a crisis event);
+ * - a launch never waits for an update check, and an update is used at a cold start only: no code reloads Gas under the
+ *   resident, and none is taken during a case in the room, a filing or a crisis event (tests/update-hold.test.ts);
  * - the runtime string is set by hand (tests/runtime-version.test.ts guards when it must be raised);
  * - nothing publishes an update but the owner: the helper script only prints the command (scripts/test_testflight.py).
  * The rule in words: ops/guides/TESTFLIGHT-LOOP.md, "Updates". Threat-model rows T5 and T14.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -59,11 +60,12 @@ async function configFor(profile: string | null, onEas: boolean): Promise<Made> 
   }
 }
 
-test("app.json: one update address for this EAS project, no launch wait, the check at launch", () => {
+test("app.json: one update address for this EAS project, no launch wait, no check by itself", () => {
   assert.equal(appJson.updates.url, `https://u.expo.dev/${appJson.extra.eas.projectId}`);
   // 0: the launch uses what is on the phone at once; the check runs after the app has started.
   assert.equal(appJson.updates.fallbackToCacheTimeout, 0);
-  assert.equal(appJson.updates.checkAutomatically, "ON_LOAD");
+  // D-150: the module never checks by itself; services/updateHold.ts looks when no case, filing or crisis is under way.
+  assert.equal(appJson.updates.checkAutomatically, "NEVER");
   // app.json never switches updates on or off by itself: app.config.ts decides per profile.
   assert.equal("enabled" in appJson.updates, false);
   // No signing certificate until the owner answers at the Build A pause (craft program §9): updates are unsigned.
@@ -173,24 +175,31 @@ function sources(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-test("no app code reloads Gas, fetches an update or touches the update module at all", () => {
-  // An update is downloaded by the native module after launch and used at the next cold start. App code that reloads
-  // (expo-updates, expo's reloadAppAsync, React Native's DevSettings) would restart Gas under the resident; app code
-  // that fetches, checks or sets request headers would move the timing or the channel into the bundle. No app file
-  // imports expo-updates today, so the import itself is refused: the unit that first needs it (C3.1, the update id on
-  // About this build) changes this test by the table procedure and names the one file.
+test("no app code reloads Gas; one file checks for, fetches and holds an update, and calls nothing else of the module", () => {
+  // App code that reloads (expo-updates, expo's reloadAppAsync, React Native's DevSettings) would restart Gas under the
+  // resident. S-823 (D-150): services/updateHold.ts alone checks, fetches and sets the headers that hold an update back
+  // (tests/update-hold.test.ts). The JavaScript package, which can also reload, is still imported nowhere.
   const SKIP = new Set(["node_modules", "tests", "scripts", "dist", "ios", "android", "docs", "assets", "test-results"]);
   const dirs = readdirSync(root).filter((d) => !SKIP.has(d) && !d.startsWith(".") && statSync(join(root, d)).isDirectory());
   for (const must of ["app", "components", "content", "features", "services", "utils"]) assert.ok(dirs.includes(must), must);
   const files = dirs.flatMap((d) => sources(join(root, d)));
   assert.ok(files.length > 200, "the app's sources were read");
-  const BAD = /\b(reloadAsync|fetchUpdateAsync|checkForUpdateAsync|reloadAppAsync|setUpdateRequestHeadersOverride)\b|["']expo-updates["']|DevSettings\.reload\(/;
-  const hits = files.filter((f) => BAD.test(readFileSync(f, "utf8")));
-  assert.deepEqual(hits.map((f) => f.slice(root.length + 1)), []);
+  const having = (what: RegExp) => files.filter((f) => what.test(readFileSync(f, "utf8"))).map((f) => f.slice(root.length + 1));
+  assert.deepEqual(having(/\b(reloadAsync|reloadAppAsync|setUpdateURLAndRequestHeadersOverride|setExtraParamAsync)\b|["']expo-updates["']|DevSettings\.reload\(/), []);
+  const HOLD = "services/updateHold.ts";
+  assert.deepEqual(having(/\b(fetchUpdateAsync|checkForUpdateAsync|setUpdateRequestHeadersOverride|getExtraParamsAsync)\b/), [HOLD]);
+  const hold = readFileSync(join(root, HOLD), "utf8");
+  assert.deepEqual([...new Set([...hold.matchAll(/\bnative!?\??\.(\w+)\(/g)].map((m) => m[1]))].sort(), [
+    "checkForUpdateAsync",
+    "fetchUpdateAsync",
+    "getExtraParamsAsync",
+    "setUpdateRequestHeadersOverride",
+  ]);
+  assert.doesNotMatch(hold, /\breload\b|native!?\??\.?\[/, "the module's own reload is not named");
   // C3.1 (S-824): the running update's id is read from the native module's own constants, in one file, which calls nothing.
-  const asks = files.filter((f) => /ExpoUpdates/.test(readFileSync(f, "utf8"))).map((f) => f.slice(root.length + 1));
-  assert.deepEqual(asks, ["services/updateInfo.ts"]);
-  const text = readFileSync(join(root, asks[0]), "utf8");
+  assert.deepEqual(having(/ExpoUpdates/), [HOLD, "services/updateInfo.ts"]);
+  assert.equal(hold.split("ExpoUpdates").length - 1, 1);
+  const text = readFileSync(join(root, "services/updateInfo.ts"), "utf8");
   assert.equal(text.split("ExpoUpdates").length - 1, 1);
   assert.match(text, /type Native = \{ isEnabled\?: boolean; updateId\?: string \| null; runtimeVersion\?: string \| null; isEmbeddedLaunch\?: boolean \};/);
   assert.doesNotMatch(text, /native\??\.\w+\(/, "nothing of the module is called");

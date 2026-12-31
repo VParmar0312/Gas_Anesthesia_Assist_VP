@@ -51,7 +51,13 @@ export class LockSession {
     this.set({ locked: false });
   }
 
-  onAppState(status: string, setting: LockSetting, now: number) {
+  /**
+   * What the app switcher may not show: with the lock on, any page; with it off, a sheet that holds typed text (`typed`,
+   * S-834, D-153) with the page under it.
+   */
+  hides = (setting: LockSetting, typed: boolean) => typed || (setting.enabled && this.state.canLock);
+
+  onAppState(status: string, setting: LockSetting, now: number, typed = false) {
     // Face ID and passcode sheets can send inactive → active in either order
     // relative to the result. Cover the snapshot, but time only real exits.
     if (status !== "active") {
@@ -59,7 +65,7 @@ export class LockSession {
         this.leftAt = now;
         this.backgroundCount++;
       }
-      this.set({ hidden: setting.enabled && this.state.canLock });
+      this.set({ hidden: this.hides(setting, typed) });
       return;
     }
     const relock =

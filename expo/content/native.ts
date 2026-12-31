@@ -28,6 +28,7 @@ export const NATIVE_IMAGE_EFFECTS: boolean = false; // deferred: no unit of C3 d
 export const NATIVE_SHARING: boolean = false; // C10 (PDF export, recap image)
 export const NATIVE_STORE_REVIEW: boolean = false; // S-101
 export const NATIVE_GAS_SYSTEM: boolean = true; // C3.1 (services/launchReadout.ts: tester builds only; draws nothing of its own)
+export const NATIVE_PRIVACY_COVER: boolean = true; // S-891 (services/gasSystem.ts): the blank page over Gas in the app switcher
 
 /**
  * A setting under which the React twin is drawn although the surface could be.
@@ -98,6 +99,9 @@ export const NATIVE = {
   storeReview: { on: NATIVE_STORE_REVIEW, minIOS: 0, module: "ExpoStoreReview", fallsBack: [] },
   // The local module: modules/gas-system/ios/GasSystemModule.swift:9 (processStartMs, memoryFootprintBytes).
   gasSystem: { on: NATIVE_GAS_SYSTEM, minIOS: 0, module: "GasSystem", fallsBack: [] },
+  // S-891 (D-151), the same module: modules/gas-system/ios/PrivacyCover.swift. The twin is the cover features/AppLock.tsx draws,
+  // which is drawn under this one too. A binary whose module has no setPrivacyCover has the twin alone (services/gasSystem.ts).
+  privacyCover: { on: NATIVE_PRIVACY_COVER, minIOS: 0, module: "GasSystem", fallsBack: [] },
 } satisfies Record<string, NativeEntry>;
 
 export type NativeFeature = keyof typeof NATIVE;

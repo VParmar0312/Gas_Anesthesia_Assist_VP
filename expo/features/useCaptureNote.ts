@@ -9,8 +9,11 @@ import { staffNames } from "../content/acgme/quickLog";
 import { heldCaptures } from "../content/captureHold";
 import { caseStaff } from "../content/caseWorkspace";
 import { captureNote } from "../services/captureNote";
+import { keepOutOfPhoneBackup } from "../services/gasSystem";
 import { acgmeCaseStore, attendingPrefsStore, workspaceStore } from "../services/data";
 import { useLocalDay } from "../services/useServiceDay";
+
+captureNote.leaveOut = keepOutOfPhoneBackup;
 
 /** The names Capture keeps. A store not read yet gives none, so more is taken out, never less. */
 const staff = () => [

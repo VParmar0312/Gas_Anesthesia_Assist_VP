@@ -260,6 +260,14 @@ export function releaseRun(token?: string): void {
   if (token === undefined || live?.token === token) live = null;
 }
 
+/** S-823: the File to ACGME screens that are open, in memory only. A screen calls it as an effect. */
+let screens = 0;
+export const filingScreen = () => {
+  screens++;
+  return () => void screens--;
+};
+export const filingScreenOpen = () => screens > 0;
+
 const CASE_ID = /^G-[2-9A-HJ-NP-Z]{5}$/;
 
 /** Route parameters that carry a running Submit all to the next case's screen. */

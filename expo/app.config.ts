@@ -94,7 +94,8 @@ export const DEV_CLIENT_PLUGIN: [string, Record<string, unknown>] = [
  * on a laptop with no EAS profile, the local development variant included) switches updates off and takes the address
  * out, so that binary has no update server to ask (Expo.plist: EXUpdatesEnabled false, no EXUpdatesURL) and starts from
  * the bundle built into it. A launch does not wait for an update check (fallbackToCacheTimeout 0 in app.json), and a
- * downloaded update is used at the next cold start: Gas's own code never reloads it. The rule for publishing is in
+ * downloaded update is used at a cold start: services/updateHold.ts decides which one may (D-150: never with a case In
+ * room, a filing or a crisis under way), and Gas's own code never reloads. The rule for publishing is in
  * ops/guides/TESTFLIGHT-LOOP.md ("Updates: the rule"); tests/updates-config.test.ts pins all of this, down to what
  * prebuild writes into Expo.plist.
  */

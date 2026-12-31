@@ -39,8 +39,8 @@ const ENGINE_PACKAGES = [
 ];
 /** Folders of ours no crisis route may reach. */
 const ENGINE_FOLDERS = ["components/motion/", "components/native/"];
-/** C3.1: the launch readout and what it asks the native modules (GasSystem, ExpoUpdates). */
-const READOUT = ["services/launchReadout.ts", "services/updateInfo.ts", "features/useLaunchMark.ts", "features/LaunchReadout.tsx"];
+/** C3.1: the launch readout and what it asks the native modules (GasSystem, ExpoUpdates). S-823: and the updates' own file. */
+const READOUT = ["services/launchReadout.ts", "services/updateInfo.ts", "services/updateHold.ts", "features/useLaunchMark.ts", "features/LaunchReadout.tsx"];
 const forbiddenPackage = (name: string) => ENGINE_PACKAGES.find((p) => name === p || name.startsWith(`${p}/`));
 const forbiddenFile = (file: string) => ENGINE_FOLDERS.find((d) => file.startsWith(d)) ?? READOUT.find((f) => file === f);
 

@@ -58,6 +58,8 @@ function phone(t: TestContext, { profile = "testflight", present = ["GasSystem",
       expo: { requireOptionalNativeModule: (name: string) => (present.includes(name) ? modules[name] : null) },
       "expo-constants": { __esModule: true, default: { expoConfig: { runtimeVersion: "2.0.0-n1", extra: { buildProfile: profile } } } },
       "services/data": {
+        // S-823: nothing In room, nothing filed, no event.
+        ...Object.fromEntries([["workspaceStore", []], ["filingStore", {}], ["crisisStore", []]].map(([name, data]) => [name, { snapshot: () => ({ data, loaded: true, error: null }) }])),
         gasStorage: { getItem: async (k: string) => kept.get(k) ?? null, setItem: async (k: string, v: string) => void kept.set(k, v) },
       },
       "components/ui": { Txt: "Txt" },
@@ -129,6 +131,11 @@ test("S-824: About Gas on a tester build names the running bundle, its runtime a
   assert.equal((await line({ updates: { isEnabled: false } }))[0], "Running the built-in bundle · runtime 2.0.0-n2 · motion legacy");
   assert.equal((await line({ present: [] }))[0], "Running the built-in bundle · runtime 2.0.0-n1 · motion legacy");
   assert.deepEqual(await line({ profile: "production" }), []);
+  // S-823: and whether an update waits, on a build that takes updates.
+  const holds = { checkAutomatically: "NEVER", channel: "testflight", setUpdateRequestHeadersOverride() {} };
+  assert.equal((await line({ updates: holds }))[1], "No update is waiting.");
+  assert.doesNotMatch((await line({})).join(), /update is waiting/);
+  assert.deepEqual(await line({ profile: "production", updates: holds }), []);
   // It stands under the build line and the ACGME host line, inside the closed About Gas fold.
   assert.match(fileText("app/(tabs)/today/about.tsx"), /<Txt>\{hostLabel\(acgmeHostMode\(\)\)\}<\/Txt>\s*<LaunchReadout \/>/);
 });

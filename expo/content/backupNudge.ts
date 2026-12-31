@@ -9,10 +9,12 @@ import { dayTitleIn } from "../utils/dayTitle";
 
 const MONTH = 30;
 /**
- * S-548: the storage library marks Gas's folder as left out of the phone's own backups (RCTAsyncStorageExcludeFromBackup,
- * on unless app.json says otherwise), so a file is the only copy.
+ * S-962 (D-152; was S-548, "leave your cases out"): the storage library leaves Gas's folder out of the phone's own backups
+ * unless RCTAsyncStorageExcludeFromBackup is false, as app.json has it. A phone may have no such backup, so the file stays.
  */
-export const PHONE_BACKUP = "iCloud and computer backups of this phone leave your cases out.";
+export const PHONE_BACKUP = "If you back up this iPhone to iCloud or a computer, your cases are in that backup, and a new phone set up from it has them.";
+/** Kept out of it: the keychain's items are for this device only, the web view's folders by modules/gas-system/ios/PhoneBackup.swift. */
+export const NOT_IN_PHONE_BACKUP = "Your sign-ins and calendar links are not in it: sign in to ACGME and to Gas, and connect your calendar, again.";
 const dayOf = (iso: string) => localDate(new Date(iso));
 const daysTo = (day: string, today: string) => Math.round((Date.parse(today) - Date.parse(day)) / 86_400_000);
 

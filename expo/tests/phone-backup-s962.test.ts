@@ -1,0 +1,158 @@
+/**
+ * S-962 (D-152, D-13): the cases are in the phone's own backup, so a phone can be set up from one that is older than what
+ * was filed since. Such a phone holds every case that was not sent in it, and each one logged again, until the ACGME list
+ * is checked. The storage is a model of iOS (tests/helpers/iosStorage.ts). Synthetic data only.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readyToFile } from "../content/acgme/batch";
+import { isHeld, type FilingState } from "../content/acgme/filingStatus";
+import type { CaseLists } from "../content/storedCase";
+import { eraseGas } from "../services/account";
+import { openCases } from "../services/caseRecords";
+import { GasStorage } from "../services/gasStorage";
+import { bin, byWord, filed, later, NOW, oldPhone, page, row, submitted } from "./helpers/cases";
+import { Disk, IosStorage } from "./helpers/iosStorage";
+import { fileText } from "./helpers/source";
+
+/** One launch on an iPhone whose native part leaves `out` out of its backups; `can`: it is able to. */
+async function open(disk: Disk, { at = NOW, can = true, raw = new IosStorage(disk) } = {}) {
+  const out = new Set<string>();
+  const storage = new GasStorage(raw);
+  storage.leaveOut = (key) => can && disk.files.has(key) && !!out.add(key);
+  const records = openCases(storage, () => at);
+  const views = { pages: records.view("pages"), log: records.view("log"), trash: records.view("trash"), filing: records.view("filing") };
+  /** What the screens are given, from the first time on. */
+  const shown: CaseLists["filing"][] = [];
+  views.filing.subscribe(() => shown.push(views.filing.snapshot().data));
+  await records.load();
+  const lists = (): CaseLists => ({ pages: views.pages.snapshot().data, log: views.log.snapshot().data, trash: views.trash.snapshot().data, filing: views.filing.snapshot().data });
+  return { disk, raw, storage, records, ...views, lists, shown, out, ready: () => readyToFile(lists().log, lists().filing, new Map(), "2026-12-31").map((c) => c.caseId) };
+}
+const OWN = "gas:this-phone:v1";
+/** A phone set up from the backup made of this disk: the file left out is not there, its key still is. */
+function fromBackup(disk: Disk, out: Iterable<string> = [OWN]) {
+  const d = disk.clone();
+  for (const key of out) d.files.delete(key);
+  return d;
+}
+/** Logged: 2 and 3 not sent, 4 filed, 5 submitted, 6 on ACGME by word. 7 is in Trash; not logged: 8 of today, 9 of next week. */
+async function used() {
+  const a = await open(new Disk());
+  await a.log.update(() => [2, 3, 4, 5, 6].map((n) => row(`G-CASE${n}`)));
+  await a.filing.update(() => ({ "G-CASE2": { status: "ready" }, "G-CASE4": filed(), "G-CASE5": submitted, "G-CASE6": byWord }) as Record<string, FilingState>);
+  await a.trash.update(() => [bin("G-CASE7")]);
+  await a.pages.update(() => [page("p1", "G-CASE8", false, "2026-12-22"), page("p2", "G-CASE9", false, "2026-12-29")]);
+  return a;
+}
+
+test("S-962: a phone set up from its own backup offers no case that may have been filed since; what was sent stays as it was", async () => {
+  const a = await used();
+  assert.deepEqual(a.ready().sort(), ["G-CASE2", "G-CASE3"]);
+  assert.deepEqual([...a.out], [OWN]);
+  const b = await open(fromBackup(a.disk, a.out), { at: later(3) });
+  assert.deepEqual(b.ready(), []);
+  const { filing } = b.lists();
+  assert.deepEqual(Object.keys(filing).filter((id) => isHeld(filing[id])).sort(), ["G-CASE2", "G-CASE3", "G-CASE7", "G-CASE8"]);
+  assert.deepEqual([filing["G-CASE4"], filing["G-CASE5"], filing["G-CASE6"], filing["G-CASE9"]], [filed(), submitted, byWord, undefined]);
+  // Never shown as ready, not even for a moment.
+  assert.ok(b.shown.length > 0 && b.shown.every((f) => isHeld(f["G-CASE2"]) && isHeld(f["G-CASE3"])));
+  assert.equal(b.lists().log.length, 5, "every case is there");
+});
+
+test("S-962: held once: after the resident's answer the case is ready at every later launch, on that phone and its next one", async () => {
+  const b = await open(fromBackup((await used()).disk), { at: later(3) });
+  await b.filing.update((s) => ({ ...s, "G-CASE2": { status: "ready" } }));
+  const again = await open(b.disk, { at: later(4) });
+  assert.deepEqual(again.ready(), ["G-CASE2"]);
+  assert.deepEqual((await open(fromBackup(b.disk), { at: later(5) })).ready(), []);
+});
+
+test("S-962: a case filed after the backup is not on the new phone; logged again there it is held, and one of a later day is not", async () => {
+  const b = await open(fromBackup((await used()).disk), { at: later(3) });
+  await b.log.update((v) => [...v, row("G-CASEX", "2026-12-24"), row("G-LATER", "2026-12-28")]);
+  assert.ok(isHeld(b.lists().filing["G-CASEX"]));
+  assert.deepEqual(b.ready(), ["G-LATER"]);
+});
+
+test("S-962: the phone itself holds nothing: at each launch, after the update that brings this, and where nothing can be left out", async () => {
+  const a = await used();
+  for (let i = 0; i < 3; i++) assert.deepEqual((await open(a.disk)).ready().sort(), ["G-CASE2", "G-CASE3"]);
+  // A build before this one kept no mark, and its backups had no cases.
+  const older = a.disk.clone();
+  for (const key of [OWN, "gas:phone-mark:v1"]) {
+    older.files.delete(key);
+    delete older.manifest[key];
+  }
+  assert.deepEqual((await open(older)).ready().sort(), ["G-CASE2", "G-CASE3"]);
+  assert.deepEqual((await open(fromBackup(older))).ready(), [], "marked by that launch");
+  const none = await open(new Disk(), { can: false });
+  await none.log.update(() => [row("G-CASE2")]);
+  assert.ok(!none.disk.keys().some((k) => /phone/.test(k)));
+  assert.deepEqual((await open(none.disk, { can: false })).ready(), ["G-CASE2"]);
+});
+
+test("S-962: cut short at any step, the launch after the backup or the next one holds them; none is ever offered", async () => {
+  const start = fromBackup((await used()).disk);
+  for (let k = 0; ; k++) {
+    const disk = start.clone();
+    const raw = new IosStorage(disk, k);
+    const cut = await open(disk, { raw, at: later(3) });
+    assert.deepEqual(cut.ready(), [], `killed at ${k}`);
+    assert.deepEqual((await open(disk, { at: later(3) })).ready(), [], `the launch after, killed at ${k}`);
+    if (!raw.dead) break;
+  }
+  // A full phone: nothing can be saved, and the cases are held all the same, now and at the next launch.
+  const full = start.clone();
+  const refused = await open(full, { raw: new IosStorage(full, Infinity, () => true), at: later(3) });
+  assert.equal(refused.lists().log.length, 5);
+  assert.deepEqual(refused.ready(), []);
+  assert.deepEqual((await open(full, { at: later(3) })).ready(), []);
+});
+
+test("S-962: a first launch cut short at any step does not take the phone for a new one", async () => {
+  const start = (await used()).disk;
+  for (const key of [OWN, "gas:phone-mark:v1"]) {
+    start.files.delete(key);
+    delete start.manifest[key];
+  }
+  for (let k = 0; ; k++) {
+    const disk = start.clone();
+    const raw = new IosStorage(disk, k);
+    await open(disk, { raw });
+    assert.deepEqual((await open(disk)).ready().sort(), ["G-CASE2", "G-CASE3"], `killed at ${k}`);
+    if (!raw.dead) return;
+  }
+});
+
+test("S-962: after Erase, a case logged before the next launch is held on a phone set up from the backup of that day", async () => {
+  const a = await used();
+  await eraseGas(a.storage, { stores: [a.pages, a.log, a.trash, a.filing], links: null, linkKeys: [], notifications: null });
+  assert.deepEqual(a.disk.keys(), []);
+  await a.log.update(() => [row("G-LATER")]);
+  assert.deepEqual(a.ready(), ["G-LATER"]);
+  assert.deepEqual((await open(a.disk)).ready(), ["G-LATER"]);
+  assert.deepEqual((await open(fromBackup(a.disk))).ready(), []);
+});
+
+test("S-962: cases still in the four old stores are held too, whether they can be moved on the new phone or not", async () => {
+  const disk = await oldPhone({ log: [row("G-CASE2"), row("G-CASE4")], filing: { "G-CASE4": filed() } });
+  // No room for the records, so Gas stays on the old stores.
+  const full = (d: Disk) => new IosStorage(d, Infinity, (step, _, key) => step === "file" && key.startsWith("gas:case-store:v1:probe"));
+  const a = await open(disk, { raw: full(disk) });
+  assert.deepEqual([a.records.onOld, a.ready()], [true, ["G-CASE2"]]);
+  for (const room of [false, true]) {
+    const d = fromBackup(disk);
+    const b = await open(d, { raw: room ? undefined : full(d), at: later(3) });
+    assert.deepEqual([b.records.onOld, b.ready(), b.lists().filing["G-CASE4"]], [!room, [], filed()]);
+    // Another store's write is not kept waiting.
+    await b.storage.setItem("gas:preferences:v1", "{}");
+    await b.filing.update((s) => ({ ...s, "G-CASE2": { status: "ready" } }));
+    assert.deepEqual((await open(d, { raw: room ? undefined : full(d), at: later(4) })).ready(), ["G-CASE2"]);
+  }
+});
+
+test("S-962: the app asks its native part for it before any store is read", () => {
+  assert.match(fileText("app/_layout.tsx"), /gasStorage\.leaveOut = keepOutOfPhoneBackup;\nvoid gasStorage\.ready\(\)/);
+  assert.match(fileText("services/gasSystem.ts"), /keepOutOfPhoneBackup\?\.\(key\)\) === true/);
+});

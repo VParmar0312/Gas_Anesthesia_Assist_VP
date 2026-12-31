@@ -1,12 +1,50 @@
 import Darwin
 import ExpoModulesCore
+import UIKit
 
-// The local Expo module of Gas (craft program section 4). Build A holds the launch readout only (spike S12,
-// ops/spikes/c0b/S12.md): two numbers JavaScript cannot see. Nothing here is stored or sent; unit C3.1 shows them
-// on About this build for testers (D-60 FR3). Unit C11.0 extends this module for Build B.
+// The local Expo module of Gas (craft program section 4). Build A holds the launch readout (spike S12,
+// ops/spikes/c0b/S12.md): two numbers JavaScript cannot see, never stored or sent by this file; unit C3.1 shows them
+// on About this build for testers (D-60 FR3). It also holds the privacy cover (S-891, PrivacyCover.swift) and what
+// stays out of the phone's own backups (S-962, PhoneBackup.swift). Unit C11.0 extends this module for Build B.
 public final class GasSystemModule: Module {
+  // Used on the main thread only.
+  private var cover: PrivacyCover?
+
   public func definition() -> ModuleDefinition {
     Name("GasSystem")
+
+    OnCreate {
+      PhoneBackup.leaveOutWebSession()
+      DispatchQueue.main.async {
+        let cover = PrivacyCover()
+        cover.start()
+        self.cover = cover
+      }
+    }
+
+    OnDestroy {
+      DispatchQueue.main.async { [cover] in cover?.stop() }
+    }
+
+    OnAppEntersBackground {
+      PhoneBackup.leaveOutWebSession()
+    }
+
+    // Whether the cover goes up when Gas leaves the front, and its colour. Never called, there is no cover.
+    Function("setPrivacyCover") { (wanted: Bool, color: UIColor) in
+      DispatchQueue.main.async { self.cover?.want(wanted, color) }
+    }
+
+    // JavaScript has drawn what belongs in front (its lock cover, or the page): the cover may go.
+    Function("privacyCoverDone") {
+      DispatchQueue.main.async { self.cover?.pageReady() }
+    }
+
+    // Keeps the file of one stored value out of the phone's backups; false when it is not there or iOS refused. Asked after
+    // each write, which makes a new file.
+    Function("keepOutOfPhoneBackup") { (key: String) -> Bool in
+      return PhoneBackup.leaveOut(key: key)
+    }
 
     // Wall-clock time the kernel recorded for this process, in milliseconds since 1970. -1 when it cannot be read.
     Function("processStartMs") { () -> Double in

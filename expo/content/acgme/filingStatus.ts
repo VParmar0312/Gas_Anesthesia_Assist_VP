@@ -83,6 +83,13 @@ export const isSent = (s: Has): boolean =>
 export const isRead = <S extends Has>(s: S): s is Extract<S, { status: "filed" | "changed" }> =>
   s?.status === "filed" || s?.status === "changed";
 
+/**
+ * S-823: Submit was tapped less than 24 hours from `now`, either way (a clock can be set back), and the case is not read on
+ * the resident's list yet. One left longer no longer keeps an update of Gas waiting.
+ */
+export const isBeingFiled = (s: FilingState | undefined, now: number): boolean =>
+  s?.status === "submitted" && Math.abs(now - Date.parse(s.submittedAt)) < 24 * 3600000;
+
 /** S-238: it may be on ACGME and Gas has not seen it there: looked for on the list, never offered for filing. */
 export const isHeld = (s: Has): boolean => s?.status === "held";
 

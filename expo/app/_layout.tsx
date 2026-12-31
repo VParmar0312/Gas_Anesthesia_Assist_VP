@@ -33,7 +33,9 @@ import { finishErase } from "../services/account";
 import { keychain } from "../services/supabase";
 import { chunkedStore } from "../services/supabaseCore";
 import { finishLoggedOnce } from "../services/workspaceLog";
+import { keepOutOfPhoneBackup } from "../services/gasSystem";
 import { openedOn } from "../services/launchReadout";
+import { holdUpdates, updatePath } from "../services/updateHold";
 import { afterFrames, holdSplash, splashOptions, splashReady } from "../services/splash";
 import { NATIVE_SHEET, nativeSheetOn } from "../content/shell";
 
@@ -50,6 +52,8 @@ gasStorage.finishErase = async () => {
     phone ? { cancelAll: Notifications.cancelAllScheduledNotificationsAsync } : null,
   );
 };
+// S-962: how a phone set up from its own backup is known (services/caseRecords.ts).
+gasStorage.leaveOut = keepOutOfPhoneBackup;
 void gasStorage.ready().catch(() => {});
 const hideSplash = holdSplash(() => SplashScreen.hide());
 /**
@@ -153,6 +157,9 @@ function Layout() {
   const path = usePathname();
   // C3.1: the launch readout counts only a launch that opened on Today.
   useEffect(() => openedOn(path), [path]);
+  // S-823 (D-150): an update is taken only when no case is In room, nothing is being filed and no crisis event runs.
+  useEffect(() => updatePath(path), [path]);
+  useEffect(holdUpdates, []);
   const reduced = useReducedMotion();
   const revealApp = useEffectEvent(() => {
     SplashScreen.setOptions(splashOptions(reduced, path));

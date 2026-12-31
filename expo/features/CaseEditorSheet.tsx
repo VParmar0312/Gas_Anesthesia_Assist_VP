@@ -56,6 +56,7 @@ import { useSheetGuard } from "./useSheetGuard";
 import { sheetIsPage } from "./useSheetRoute";
 import { useStillThere } from "./useStillThere";
 import { useJustLeft } from "./useJustLeft";
+import { useTypedOnScreen } from "./useTypedOnScreen";
 import { moveReader } from "./moveReader";
 import { MoreBelow, Rising, SheetEdge, SheetFooter, SheetGrabber, SheetShown } from "./SheetFooter";
 import { useMoreBelow } from "./useMoreBelow";
@@ -169,6 +170,7 @@ export function CaseEditorSheet({
   below,
   shows,
   losing = "Only the edits in this window will be lost. Saved cases stay unchanged.",
+  typed: holdsText = dirty || guard,
 }: PropsWithChildren<{
   title: string;
   actions?: React.ReactNode;
@@ -187,6 +189,8 @@ export function CaseEditorSheet({
   nativeSheet?: boolean;
   /** U2.2: a swipe down is blocked while this holds; `dirty` unless the owner keeps a draft this sheet does not show. */
   guard?: boolean;
+  /** S-834 (D-153): it holds typed text, so the app switcher hides it; given where the sheet asks nothing before it closes. */
+  typed?: boolean;
   /** U2.2: called when a swipe down was blocked; shows the discard bar unless given. */
   onBlocked?: () => void;
   /** U2.2 fix: runs before the native sheet steps aside for another page (Crisis, a link): the owner holds its draft. */
@@ -259,6 +263,7 @@ export function CaseEditorSheet({
       else setConfirm(true);
     },
   );
+  useTypedOnScreen(holdsText);
   // S-138 (5): while a save runs the swipe down is not blocked above (the save replaces the route itself), so on the
   // native sheet the gesture is switched off instead: the save finishes and opens its page.
   useSheetGesture(nativeSheet, busy);

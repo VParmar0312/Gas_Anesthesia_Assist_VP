@@ -48,6 +48,12 @@ export const RUNTIMES: { runtime: string; inputs: string; since: string }[] = [
     since:
       "craft C3.1, 29 Dec 2026: the native set of n1, with GAS_MOTION_ENGINE no longer counted: it chooses JavaScript at every export, so a later change of engine reaches Build A as an update",
   },
+  {
+    runtime: "2.0.0-n3",
+    inputs: "015fed05d3250e560b44ab8a3212c6761025ada5bee1f7f430c86eaffb3e1e4d",
+    since:
+      "craft K1, 31 Dec 2026: Build A's native set. The local module gas-system gains the app switcher cover and the marks for what stays out of phone backups (S-891, S-834, S-962); in app.json, cases are in the phone's own backup and automatic update checks are off (D-150, D-152)",
+  },
 ];
 
 /** app.json keys that never reach the native project or the update protocol. Everything else is fingerprinted. */

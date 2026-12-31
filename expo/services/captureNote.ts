@@ -123,6 +123,8 @@ export class CaptureNotes {
   private listeners = new Set<() => void>();
   /** The last draft cleaned: iOS says "inactive" and then "background", and reading a long note takes time. */
   private cleaned = { from: "", text: "" };
+  /** S-962 (D-152): the phone's own backups hold the cases, and not this note, which nobody has read yet (features/useCaptureNote.ts). */
+  leaveOut: (key: string) => unknown = () => {};
   constructor(private kv: NoteStorage) {}
 
   /** A page that opens asks for the note once more when the first read failed. */
@@ -168,6 +170,7 @@ export class CaptureNotes {
         this.stored = true;
         // S-597: padded, so a long note that gets short stays in its file, which iOS replaces whole.
         await this.kv.setItem(CAPTURE_NOTE_KEY, pack({ version: 1, notes: Object.fromEntries(this.notes) }));
+        this.leaveOut(CAPTURE_NOTE_KEY);
       } else if (this.stored) {
         await this.kv.removeItem(CAPTURE_NOTE_KEY);
         this.stored = false;

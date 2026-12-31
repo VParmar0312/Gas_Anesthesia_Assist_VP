@@ -113,6 +113,7 @@ import {
 import { rowOwes } from "../../content/todayCases";
 import {
   filingAll,
+  filingScreen,
   holdRun,
   parseRun,
   clearInterrupted,
@@ -217,6 +218,7 @@ function FilingSession({
   at?: string;
   token?: string;
 }) {
+  React.useEffect(filingScreen, []);
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const { data: states } = useCurrentFilings();

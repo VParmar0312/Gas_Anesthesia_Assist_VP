@@ -75,6 +75,7 @@ export function CaseSuggestions({ c }: { c: GasCase }) {
           <CaseEditorSheet
             title={open.title}
             dirty={false}
+            typed={!!held[0]}
             closeLabel="Close"
             onCancel={() => {
               setInPlace(null);

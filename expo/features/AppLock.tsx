@@ -2,7 +2,8 @@
  * B-14, L-20: the app lock (rules in content/appLock.ts). Gas asks for Face ID, or the phone's passcode, before it shows
  * the resident's own record when it starts and when it returns after the timeout; the ACGME tab's sign-in stays on the
  * phone (D-50), so the lock is its guard. Reference, calculators and crisis checklists stay open while locked. While
- * Gas is not in front, private screens are covered so the app switcher's snapshot shows nothing personal.
+ * Gas is not in front, private screens are covered so the app switcher's snapshot shows nothing personal. On an iPhone
+ * the native part puts a blank page over all of it first (S-891, services/gasSystem.ts), for this cover is drawn late.
  * iOS and Android only: the web preview has no lock.
  */
 import React from "react";
@@ -15,7 +16,10 @@ import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { AnyFinger } from "../components/ui/Pressable";
 import { StaticScope } from "../components/ui/StaticScope";
+import { coverDone, wantCover } from "../services/gasSystem";
 import { LockSession } from "../services/lockSession";
+import { afterFrames } from "../services/splash";
+import { typedSheets } from "../services/typedSheets";
 import { clearWhenAway, clearWhenLocked, clearWhenOff, NBSP } from "../content/sharedValues";
 import { appLockStore, preferencesStore, useStore } from "../services/data";
 import {
@@ -104,6 +108,7 @@ export async function afterCheck(change: () => Promise<void>) {
 /** Root layout: track the lock and the background cover. */
 export function useAppLock() {
   const { data: setting, loaded } = useStore(appLockStore);
+  const { bg } = useTheme();
   // Read by the AppState listener below; kept current after each render (layout effects run before that effect).
   const settingRef = React.useRef(setting);
   React.useLayoutEffect(() => {
@@ -112,9 +117,15 @@ export function useAppLock() {
   React.useEffect(() => {
     if (!native || !loaded) return;
     let cancelled = false;
+    let stop = () => {};
     const onChange = (status: string) =>
-      session.onAppState(status, settingRef.current, Date.now());
-    const sub = AppState.addEventListener("change", onChange);
+      session.onAppState(status, settingRef.current, Date.now(), typedSheets.any());
+    const sub = AppState.addEventListener("change", (status) => {
+      onChange(status);
+      stop();
+      // S-891: the native cover goes once what belongs in front is drawn: the page, or the lock's cover over it.
+      if (status === "active") stop = afterFrames(coverDone);
+    });
     if (AppState.currentState) onChange(AppState.currentState);
     void LocalAuthentication.getEnrolledLevelAsync()
       .then((level) => level > LocalAuthentication.SecurityLevel.NONE)
@@ -125,9 +136,18 @@ export function useAppLock() {
       });
     return () => {
       cancelled = true;
+      stop();
       sub.remove();
     };
   }, [loaded]);
+  // S-891, S-834: told ahead, for as Gas leaves the front there is no time to ask.
+  React.useEffect(() => {
+    if (!native || !loaded) return;
+    const tell = () => wantCover(session.hides(setting, typedSheets.any()), bg);
+    tell();
+    const off = [session.subscribe(tell), typedSheets.subscribe(tell)];
+    return () => off.forEach((f) => f());
+  }, [loaded, setting, bg]);
   // Turning the lock off in Preferences unlocks at once.
   React.useEffect(() => {
     if (loaded && !setting.enabled) session.disable();

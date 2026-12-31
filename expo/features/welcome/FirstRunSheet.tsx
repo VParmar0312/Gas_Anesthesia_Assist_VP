@@ -260,6 +260,8 @@ function Training({ native, draft }: { native: boolean; draft: Draft }) {
       onEscape={native ? () => router.back() : () => hold.done(draft)}
       shows={`refused ${top}`}
       actions={<Button title="Done" onPress={done} />}
+      // S-834: a site, an attending or a start typed and not saved yet.
+      typed={hold.worth(draft)}
     >
       {problem && !at ? <Notice key={refused} error appear>{problem}</Notice> : null}
       {/* U3.7 fix pass 2 (density): one line of intro and the three roles on one row, so the Year chips sit

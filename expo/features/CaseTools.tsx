@@ -64,6 +64,7 @@ export function useToolOpener(caseId?: string): {
       <CaseEditorSheet
         title={def.title}
         dirty={false}
+        typed={!!held[0]}
         closeLabel="Close"
         onCancel={() => {
           setInPlace(null);

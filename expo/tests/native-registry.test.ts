@@ -72,12 +72,14 @@ test("C1.1: the registry lists every native surface of Build A, and every one is
     "sharing",
     "storeReview",
     "gasSystem",
+    "privacyCover",
   ]);
   for (const f of nativeFeatures) {
     // S-878, table procedure: barItems was on (C2.5). C3.1 (T-C3.1), table procedure: gasSystem was off; its one reader is
     // services/launchReadout.ts, on tester builds, and it draws nothing.
     // C3.5 (T-C3.5), table procedure: previewLink was off; its one reader is components/shell/RowMenu.ios.tsx.
-    const on = f === "gasSystem" || f === "previewLink";
+    // S-891, table procedure: privacyCover is new; its one reader is services/gasSystem.ts.
+    const on = f === "gasSystem" || f === "previewLink" || f === "privacyCover";
     assert.equal(NATIVE[f].on, on, `${f} is ${on ? "on" : "off"}`);
     assert.equal(nativeOn(f, env()), on, `${f} on the newest iPhone with every module`);
     assert.ok(Number.isInteger(NATIVE[f].minIOS) && NATIVE[f].minIOS >= 0, `${f}: minIOS`);
@@ -95,6 +97,7 @@ test("C1.1: the registry lists every native surface of Build A, and every one is
       sharing: ["ExpoSharing", 0],
       storeReview: ["ExpoStoreReview", 0],
       gasSystem: ["GasSystem", 0],
+      privacyCover: ["GasSystem", 0],
     },
   );
   // Spike S5: glass in the light appearance only. Craft program §3.3 and spike S2: the React bar for glove mode, OR-dim,
@@ -118,6 +121,7 @@ test("C1.1: each module name is the one the installed package registers", () => 
     sharing: ["node_modules/expo-sharing/src/SharingNativeModule.ts", /requireNativeModule<SharingModule>\('ExpoSharing'\)/],
     storeReview: ["node_modules/expo-store-review/src/ExpoStoreReview.native.ts", /requireNativeModule\('ExpoStoreReview'\)/],
     gasSystem: ["modules/gas-system/ios/GasSystemModule.swift", /Name\("GasSystem"\)/],
+    privacyCover: ["modules/gas-system/ios/GasSystemModule.swift", /Name\("GasSystem"\)/],
   };
   for (const f of nativeFeatures) {
     const [file, line] = cited[f];

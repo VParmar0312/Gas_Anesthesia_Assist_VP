@@ -33,7 +33,7 @@ async function sheet(t: TestContext, draft: Partial<AcgmeCase>, owed: Parameters
       "features/AppLock": { GuardedModal: (props: object) => (away ? null : { type: "Modal", props }), GuardedSheet: "GuardedSheet" },
       "services/useServiceDay": { useLocalDay: () => TODAY },
       "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) },
-      "expo-router": { useRouter: () => ({ push: (to: string) => void went.push(to), canGoBack: () => true }), usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {} }) },
+      "expo-router": { useRouter: () => ({ push: (to: string) => void went.push(to), canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {} }) },
     });
   let flow = open();
   const now = () => data.workspaceStore.snapshot().data[0] as GasCase;
