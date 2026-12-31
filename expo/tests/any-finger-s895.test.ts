@@ -39,11 +39,13 @@ test("S-895: a finger that comes down on Crisis and is lifted there opens it, th
   p.onTouchMove(at(330, 60));
   p.onTouchEnd(at(330, 60));
   assert.equal(opened(), 1);
-  // And the press that React Native makes late, once the resting finger is lifted, opens nothing more.
-  later(480);
-  p.onPress(at());
-  assert.equal(opened(), 1);
-  later(600);
+  // And the press that React Native makes late, once the resting finger is lifted, opens nothing more, however long that finger
+  // rested: at 550 ms and later a second list came over the first on both simulators (r18).
+  for (const ms of [480, 70, 2000, 60_000]) {
+    later(ms);
+    p.onPress(at());
+    assert.equal(opened(), 1, `${ms} ms more`);
+  }
   p.onTouchStart(at());
   p.onTouchEnd(at());
   assert.equal(opened(), 2, "Crisis is itself again");
@@ -76,6 +78,31 @@ test("S-895: no touch opens it that slid off, was taken by a scroll, came down e
     const { p, opened } = await crisis(t, way);
     fingers(p);
     assert.equal(opened(), 0, what);
+  }
+});
+
+test("S-895: a row under the resting finger does nothing as that finger is lifted once Crisis was opened; the next press on it counts", async (t) => {
+  for (const os of ["ios", "web"] as const) {
+    const bin = nativeBinary({ present: [], os, given: { "utils/tapGuard": { ...(await import("../utils/tapGuard")), spot } } });
+    t.after(() => bin.close());
+    const { Pressable } = bin.load("components/ui/Pressable");
+    const did: string[] = [];
+    const draw = async (props: object) => (await bin.render(bin.h(Pressable, props))).find((n: any) => n.type === "Pressable")!.props as Record<string, any>;
+    const row = await draw({ onPress: () => did.push("Repeat last"), onLongPress: () => did.push("menu") });
+    const crisis = await draw({ onPress: () => did.push("Crisis"), anyFinger: true });
+    row.onPressIn(at(100, 400));
+    if (os === "web") crisis.onPress(at());
+    else {
+      crisis.onTouchStart(at());
+      crisis.onTouchEnd(at());
+    }
+    row.onLongPress(at(100, 400));
+    row.onPress(at(100, 400));
+    assert.deepEqual(did, os === "web" ? ["Crisis", "menu", "Repeat last"] : ["Crisis"], os);
+    row.onPress({ nativeEvent: {} });
+    row.onPressIn(at(100, 400));
+    row.onPress(at(100, 400));
+    assert.deepEqual(did.slice(os === "web" ? 3 : 1), ["Repeat last", "Repeat last"], "VoiceOver's press, and a new touch");
   }
 });
 
