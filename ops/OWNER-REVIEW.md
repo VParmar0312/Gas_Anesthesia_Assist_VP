@@ -595,6 +595,12 @@ Choices: (a) the approved words; (b) add a line that says so. Default: (a).
 sure words for an empty list, so it reads such a page as "could not be read" and does not offer "Not on ACGME". Needed: the words on the
 page of a resident with no cases in the chosen dates, typed out, without names. If nothing is decided: it stays careful, as now.
 
+**GAS2-K1-1: a word that may be a name or a clinical word (K1, names).** Where: every typed, dictated or pasted line. Graves, Bland, Dye and
+Parker are surnames and clinical words; each rule that hides more names also hides more clinical words. Choices: (a) when in doubt, hide it;
+(b) when in doubt, hide it in all that leaves the phone (the message to the attending, files, the AI) and keep it on your own screens with a mark, so
+that one tap hides or keeps it; (c) when in doubt, keep it. Recommended: (b), which adds a mark to the note and is new work. If nothing is decided:
+today's rule, the name is hidden first and at most one more clinical word in 1,000 is lost.
+
 **GAS2-S6-8: opening the ACGME totals again (S-355).** Where: Log, Progress, ACGME totals. The sheet opens with your saved numbers and
 today's date, and says to check them all. Saved without a change, cases finished since the old date add 0 until Gas files
 them (35 becomes 31). Choices: (a) as built, low and never double; (b) open it with blank fields. Default: (a).

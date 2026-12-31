@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode craft program, Claude on the Mac, session c3 (resumed on 29 Dec 2026 on the owner's word) |
-| Updated | 2026-12-31, 02:30 EST, before simulator r18 and gate r18 |
-| Branch | claude/craft-c3 (from main at b9b9ba1a) |
-| Last pushed commit | the commit this file is in, on the branch; `main` is at 219a302a |
-| Last reviewed commit | b9b9ba1a. 6159e7f2 (C3.R) was read by its own reviewer except its last fix (account.tsx, screenshots.js, text-match.js); the read of the whole round is still owed |
-| Starting checks | `npm run check` 4,894 of 4,894 and `npm run test:e2e` 208 of 208 with C3.7 (scratch/ultracode/c3/logs/lead-c37e-*.log) |
-| Row in hand | main is at 219a302a: all of C3.6. On the branch: C3.7a (S-899, S-902; simulator r17b passed) and C3.7 (T-C3.7, T-C3.D, S-895, S-882). K1 is being built in scratch/ultracode/wt/k1-n (names), k1-w (ages and weights) and k1-r (S-821, S-841), patches in scratch/ultracode/k1/patch, rules in scratch/ultracode/k1/rules.md |
-| Next step | (1) Simulator r18 (scratch/ultracode/c3/native/r18/BRIEF.md), two gates on the same commit, then main. (2) K1 unit by unit, each read by two who did not build it. (3) T-C3.P, the session end, and for the owner the ranked list with the part on sessions side by side (S-890; draft scratch/ultracode/c3/owner/OWNER-LIST.md). S-834 and S-891 wait for the owner. K1 must close before Build A |
-| Uncommitted intentions | none. The seven worktrees of C2 and the Release apps in scratch/ultracode/c2/release: the owner was asked on 27 Dec whether to delete them at the end of C3 and has not answered. A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off, and let no simulator driver tap by a loose name: on 30 Dec `Log` matched `Log and file now` and opened the filing screen (off mode, copy list only) |
-| Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
+| Held by | Nobody. Session c3 of the UltraCode craft program (Claude on the Mac) is closed; the next is K1, on the owner's word |
+| Updated | 2026-12-31, 08:00 EST, at the end of session c3 |
+| Branch | claude/craft-c3 (all of C3 and K1.R). Work not in it: claude/craft-k1 (K1 units 1 and 2, joined, not passed), claude/craft-k2 (K2, built early) |
+| Last pushed commit | the commit this file is in, on the branch; `main` is at 70d9d2a2; the full check of e7eed67e is running |
+| Last reviewed commit | c05be962. Each unit of C3 was read by one or two who did not build it (ops/audits/craft-c3/decisions.md) |
+| Starting checks | ops/HANDOFF.md §3. 4,924 of 4,924 unit tests and 208 of 208 browser tests at 70d9d2a2 (gate r18) |
+| Row in hand | T-K1.1 (ages and weights) and the surname rows of T-K1.2 to T-K1.5: both built on claude/craft-k1. What stops them is in ops/audits/craft-k1/numbers-open.md and names-open.md; the measuring kit is beside them in kit/ |
+| Next step | K1: (1) mend the two lists, one unit at a time, and have each read by somebody who did not build it, with lines of their own; (2) S-834 and S-891 if the owner has answered (GAS2-C0B-4, S-891); (3) S-903, a long paste that freezes; (4) S-821 on a Release build; (5) simulator, gates, main; (6) the `build-a` tag (T-C3.P) and Build A by the owner. K2 goes to main after K1 (D-123) |
+| Uncommitted intentions | none. The seven worktrees of C2 and the Release apps in scratch/ultracode/c2/release wait for the owner's yes or no (item 18 of ops/OWNER-LIST.md). A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off, and let no simulator driver tap by a loose name |
+| Owner items waiting | `ops/OWNER-LIST.md`, ranked, with a reply to paste. Choices and defaults: ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
 ## Hand-over note
@@ -54,7 +54,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 - Add to case: features/case/AddToCase.tsx on library, drug and tool pages; content/caseWorkspace.ts addLibraryRef (one source per page). Check with node scripts/add-to-case-check.js expo/dist.
 - Favorites: features/today/todayView.ts todayFavorites (max 6) draws Today's strip; library, drug and tool pages toggle favorites with the header star (features/FavoriteIcon.tsx). Check with node scripts/favorites-check.js expo/dist.
 - Note: the header icon (features/EntryNote.tsx NoteIcon) opens EntryNoteCard's editor through openEntryNote(entryId). Check with node scripts/note-check.js expo/dist.
-- Swipe: use components/flow/SwipeRow.tsx (PanResponder). Never import ReanimatedSwipeable or react-native-reanimated: B-06i stubs them and the screen goes blank. Check with node scripts/swipe-check.js expo/dist.
+- Swipe: use components/flow/SwipeRow.tsx. Reanimated, Worklets and gesture-handler are imported in components/motion/ only (C3.1); which engine runs is GAS_MOTION_ENGINE. Check with node scripts/swipe-check.js expo/dist.
 - Surface budgets count the 5 tab-bar buttons (GAS2-S006-1). Do not change the counting or raise a budget.
 - S-002 needs an iPhone. S-004 and S-005 remain open for device checks and owner choices.
 - No live tests from cloud. Use only synthetic data. No production access or build upload.
