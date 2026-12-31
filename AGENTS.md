@@ -180,8 +180,8 @@ binding everywhere:
 - **Plan sessions before build sessions.** A new phase starts with a session that only fills the ledger table and the
   plan; building starts in the next session.
 - **Batch reads:** read a file once, in full, rather than many small slices; send independent tool calls together.
-- **Do not re-index the textbooks** and do not list the Drive folders again. Use the file IDs in
-  `ops/knowledge/anesthesia/DRIVE-FILES.csv` and the chapter map in `REFERENCE-INDEX.md`; download only the
+- **Do not re-index the textbooks** and do not list the Drive folders again. Use the private list of file
+  IDs (`ops/knowledge/anesthesia/scripts/fetch.md`; never commit an ID, D-149) and the chapter map in `REFERENCE-INDEX.md`; download only the
   chapters the current row needs (`ops/knowledge/anesthesia/HOW-TO-READ.md`).
 - **Subagents are allowed where they improve the quality, speed or efficiency of the work** (owner, 16 Dec 2026).
   Give each a narrow, self-contained brief (goal, files, the rules it must keep, how to verify), run parallel builds in

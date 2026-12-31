@@ -1,14 +1,14 @@
 <!-- CANONICAL COPY. Edit here, then regenerate the Drive copy (see "Keeping copies in sync" below). -->
 > **Canonical copy** of the anesthesia textbook index for every studio project. Moved here on 27 Nov 2026 from
 > `lag-anesthesia-subi/design/review/REFERENCE-INDEX.md` (commit `e44de3a`). Titles, chapter maps and Drive file IDs only:
-> no textbook text. The per-file list with Drive IDs is [`DRIVE-FILES.csv`](DRIVE-FILES.csv) (313 PDFs); how to fetch
+> no textbook text. The per-file list is [`DRIVE-FILES.csv`](DRIVE-FILES.csv) (313 PDFs; the Drive IDs are in a private copy, D-149); how to fetch
 > and read the books is [`HOW-TO-READ.md`](HOW-TO-READ.md).
 >
 > **"Reference for" columns** name units of the LA General sub-I site (`lag-anesthesia-subi`). Other projects record their
 > own mapping in their own repo (or in [`FEATURE-MINING.md`](FEATURE-MINING.md)); do not add product columns here.
 >
 > **Keeping copies in sync** (proposal D3 in `ops/DECISIONS.md`, not yet decided): this file is the source; the Drive copy
-> `_REFERENCE-INDEX.md` (file `1Lxu-mjl6j2OF1QuGet2vW6Te-ythqwLO`) is generated from it plus `DRIVE-FILES.csv` by
+> `_REFERENCE-INDEX.md` (file `(ID in the private list, D-149)`) is generated from it plus `DRIVE-FILES.csv` by
 > `scripts/drive_copy.py`, and `python3 scripts/drive_copy.py --check <downloaded copy>` reports drift.
 >
 > **Errata found while moving (27 Nov 2026):**
@@ -16,13 +16,13 @@
 >    the Phase A table. The original line said 19 and 10; corrected below.
 > 2. Ehrenwerth: the Drive copy is the **2nd edition (2013)**, but the lag-anesthesia-subi ledger cites "Ehrenwerth 3e"
 >    131 times and the site's visible citations mix "2e" and "3e". Logged in `OWNER-QUEUE.md`; the title page of file
->    `1_` (ID `16Cm618R0FRlqfLo1InCnrLpKkeT-1zmr`) settles which edition was read.
+>    `1_` (ID `(ID in the private list, D-149)`) settles which edition was read.
 
 # Reference index: textbooks in the Drive folder "Anesthesia Reference"
 
 **Built:** 13 November 2026 (Phase A of `NEXT-SESSION-PROMPT.md`). **Scope:** titles and mappings only. No textbook text is stored in this repository.
 
-**Folder:** <https://drive.google.com/drive/folders/1EV2BEz-a3UPvANYBQdJ_ARcjsjpZJLXw> · 15 subfolders · 314 files (313 PDFs, 1 `.DS_Store`). The per-file list with Drive file IDs is the "Textbook index" table in `PROGRESS-LEDGER.md`.
+**Folder:** "Anesthesia Reference" in the owner's Google Drive (Restricted) · 15 subfolders · 314 files (313 PDFs, 1 `.DS_Store`). The per-file list with Drive file IDs is the "Textbook index" table in `PROGRESS-LEDGER.md`.
 
 ## How to use this index
 
@@ -59,7 +59,7 @@
 
 ## 1. Morgan & Mikhail's Clinical Anesthesiology, 7th edition (Butterworth, Mackey, Wasnick; McGraw Hill, 2022)
 
-**Drive folder:** `1ISL34ZuGYl_qQQNugxzPJOm3aESmaQON` · **Use:** Core text for most Learn pages, drug cards and calculators.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Core text for most Learn pages, drug cards and calculators.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -125,7 +125,7 @@
 
 ## 2. Miller's Basics of Anesthesia, 8th edition (Pardo; Elsevier, 2023)
 
-**Drive folder:** `1sw8xNME7tq7RaXTDy8C4h4kpmLeIxsfr` · **Use:** Sub-I and CA-1 depth; first choice for Learn page wording and quick questions.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Sub-I and CA-1 depth; first choice for Learn page wording and quick questions.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -181,7 +181,7 @@
 
 ## 3. Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th edition (Cullen, Stock, Ortega, Sharar, Holt, Connor, Nathan; Wolters Kluwer, 2024)
 
-**Drive folder:** `1IzfP9HBkeTkme1aACNP0wkI6shJyk4NP` · **Use:** Comprehensive reference. In the folder in place of the full Miller's Anesthesia.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Comprehensive reference. In the folder in place of the full Miller's Anesthesia.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -249,7 +249,7 @@ Appendices (Formulas; Atlas of Electrocardiography; Pacemaker and ICD Protocols;
 
 ## 4. Stoelting's Pharmacology & Physiology in Anesthetic Practice, 6th edition (Flood, Rathmell, Urman; Wolters Kluwer, 2022)
 
-**Drive folder:** `1kKyhaPKq3vVivIRoW6ONDyoi0amo8-7K` · **Use:** Drug onset, peak, duration and hemodynamic effect for drug cards and the simulator.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Drug onset, peak, duration and hemodynamic effect for drug cards and the simulator.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -303,7 +303,7 @@ Appendices (Formulas; Atlas of Electrocardiography; Pacemaker and ICD Protocols;
 
 ## 5. Nunn's Applied Respiratory Physiology, 8th edition (Lumb; Elsevier, 2017)
 
-**Drive folder:** `1npa8kFi5ytslwewK4Pzh9x4dyVrl6yk9` · **Use:** Hypoxemia, apnea, shunt and ventilation physiology for the simulator and respiratory talks.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Hypoxemia, apnea, shunt and ventilation physiology for the simulator and respiratory talks.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -344,7 +344,7 @@ Appendices (Formulas; Atlas of Electrocardiography; Pacemaker and ICD Protocols;
 
 ## 6. Anesthesia Equipment: Principles and Applications, 2nd edition (Ehrenwerth, Eisenkraft, Berry; Elsevier, 2013)
 
-**Drive folder:** `1vu2RYgL074w41j62s4kzNGuhVeqfRzXf` · **Use:** Primary source for the virtual anesthesia machine.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Primary source for the virtual anesthesia machine.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -385,7 +385,7 @@ Appendices (Formulas; Atlas of Electrocardiography; Pacemaker and ICD Protocols;
 
 ## 7. The MGH Textbook of Anesthetic Equipment, 1st edition (Sandberg, Urman, Ehrenfeld; Elsevier, 2011)
 
-**Drive folder:** `1YDD0aASMD_zbNJUXDfcN-YOlXX_GkuzC` · **Use:** Second source for the virtual anesthesia machine and equipment explainers.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Second source for the virtual anesthesia machine and equipment explainers.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -422,7 +422,7 @@ Appendices (Formulas; Atlas of Electrocardiography; Pacemaker and ICD Protocols;
 
 ## 8. Chestnut's Obstetric Anesthesia: Principles and Practice, 6th edition (Elsevier, 2020)
 
-**Drive folder:** `1MxHRf15KUEUVEBtmllazBOWa5vwHaLoZ` · **Use:** Obstetric worked example, primer and talks.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Obstetric worked example, primer and talks.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -483,7 +483,7 @@ Appendices (Formulas; Atlas of Electrocardiography; Pacemaker and ICD Protocols;
 
 ## 9. Cottrell and Patel's Neuroanesthesia, 6th edition (Elsevier, 2017)
 
-**Drive folder:** `1T8wnBBFXaDOLm-P_ZsNEbFDTuN9C6J2r` · **Use:** Neuro talk, craniotomy case pack and worked example.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Neuro talk, craniotomy case pack and worked example.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -521,7 +521,7 @@ The folder has no file starting at PDF page 1; `2_` is the first file and holds 
 
 ## 10. Practical TEE (transesophageal echocardiography), 2nd edition as labelled in the file (Elsevier, © 2018). The title page is not in the split files, so the exact title and editors are not confirmed
 
-**Drive folder:** `1fh5WJRjsueggiLNjZePSe7OeYN0tv3hU` · **Use:** Cardiac primer and TEE basic views.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** Cardiac primer and TEE basic views.
 
 | Ch | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -549,7 +549,7 @@ The folder has no file starting at PDF page 1; `2_` is the first file and holds 
 
 ## 11. Crisis Management in Anesthesiology, 3rd edition (Gaba, Fish, Howard, Burden; Elsevier; the file carries a © 2027 notice)
 
-**Drive folder:** `1tgGFvMAWN4p0dsFYTWd4HopeabYqXHCn` · **Use:** event-by-event source for the simulator response matrix (Phase C1) and for `/emergencies`.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** event-by-event source for the simulator response matrix (Phase C1) and for `/emergencies`.
 
 | File | Contents |
 |---|---|
@@ -665,7 +665,7 @@ Chapters 1–4 back the Sim Lab facilitator guide, team mode and debrief.
 
 ## 12. Anesthesiologist's Manual of Surgical Procedures, 6th edition (Jaffe, Schmiesing, Golianu; Wolters Kluwer, 2020)
 
-**Drive folder:** `1wJx7vtHRggl6N-ZCItIo65bXOwM-ZKqV` · **Use:** surgical details (position, incision, time, blood loss, special instrumentation) and anesthetic considerations for the pre-chart worked examples, case packs and cases.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** surgical details (position, incision, time, blood loss, special instrumentation) and anesthetic considerations for the pre-chart worked examples, case packs and cases.
 
 | Section | Title | Starts in | Reference for |
 |---|---|---|---|
@@ -739,7 +739,7 @@ File `1_` also holds the front matter and contents. Sections 2 (ophthalmic) and 
 
 ## 13. Hadzic's Textbook of Regional Anesthesia and Acute Pain Management: Self-Assessment and Review (Hadzic, Balocco; McGraw Hill, 2019)
 
-**Drive folder:** `1VYQt1r4e8XXVTxHHqvUaPcJ_7tuTmpEE` · **Use:** checking regional, neuraxial and local anesthetic content. Question-and-answer format; chapter numbers follow the parent textbook. Printed page = PDF page − 20.
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** checking regional, neuraxial and local anesthetic content. Question-and-answer format; chapter numbers follow the parent textbook. Printed page = PDF page − 20.
 
 | Files | Contents | Reference for |
 |---|---|---|
@@ -761,7 +761,7 @@ The part-to-file map for Hadzic is derived from the contents page and printed pa
 
 ## 14. Stanford Emergency Manual: Cognitive Aids for Perioperative Crises, v4.4 (Stanford Anesthesia Cognitive Aid Program, 2022)
 
-**Drive folder:** `1O9yuvniW4i2HTMaZK5ydQOc6oUeNc6LJ` · **Use:** the 26 simulator scenarios follow this manual one for one; also `/emergencies`. Two files: `1_` (PDF pages 1–36) and `37_` (pages 37–61).
+**Drive folder:** `(ID in the private list, D-149)` · **Use:** the 26 simulator scenarios follow this manual one for one; also `/emergencies`. Two files: `1_` (PDF pages 1–36) and `37_` (pages 37–61).
 
 | No. | Event | File | Scenario id |
 |---|---|---|---|
@@ -796,7 +796,7 @@ Crisis resource management pages and the phone list are at the end of `37_`.
 
 ## 15. American Heart Association 2025 algorithm sheets
 
-**Drive folder:** `1ehjlIdgU1zO7LM7z3L6AHl1ay5ZdOoE-` · One page each. Ten sheets are present twice (a second copy with ` (1)` in the name, identical byte size).
+**Drive folder:** `(ID in the private list, D-149)` · One page each. Ten sheets are present twice (a second copy with ` (1)` in the name, identical byte size).
 
 | File (without `.pdf`) | Sheet | Reference for |
 |---|---|---|

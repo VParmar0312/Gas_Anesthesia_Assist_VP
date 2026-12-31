@@ -17,6 +17,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+# The list with the Drive IDs is private (D-149); see fetch.md.
+CSV = os.environ.get("GAS_DRIVE_FILES") or os.path.join(HERE, *[".."] * 4, "scratch", "private", "DRIVE-FILES.csv")
+if not os.path.exists(CSV):
+    sys.exit("No list of Drive IDs here (D-149): download _GAS-DRIVE-FILES.csv from the Drive folder 'Anesthesia "
+             "Reference' to scratch/private/DRIVE-FILES.csv, or name its place in GAS_DRIVE_FILES. Never commit it.")
 
 DRIVE_HEADER = """# _REFERENCE-INDEX — Anesthesia Reference library (shared across all anesthesia projects)
 
@@ -39,7 +44,7 @@ def canonical_body():
 
 
 def appendix():
-    rows = list(csv.DictReader(open(os.path.join(ROOT, "DRIVE-FILES.csv"), encoding="utf-8")))
+    rows = list(csv.DictReader(open(CSV, encoding="utf-8")))
     out = [
         "# Appendix: per-file Drive IDs (from DRIVE-FILES.csv)",
         "",

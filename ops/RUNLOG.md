@@ -885,7 +885,7 @@ unhelpful yet. P-01 stays blocked (HQ-11). Done without plugins: P-04 measured b
 - New rows M-12 (concise key points per section, needs writing per case) and M-15 (checklist on tonight's board and the to-do list).
 
 **This run (owner, 6 Dec: Drive reorganized into four collections with eleven new books, D-43; feedback that case checklists were generic, D-44; will test TestFlight builds from `main`, D-45):**
-- studio-hq knowledge v2.1: folder IDs for all collections and books (GUIDE.md §2), Hadzic 2e ingested (31 files, 104-row chapter map, book page = PDF page − 29), `collection` column in DRIVE-FILES.csv, Drive `_REFERENCE-INDEX.md` replaced (new ID `11_r_7ZStj4oj5k3mwoB7j6-7TiRrgD_X`). Ten other new books are folder-level only (studio-hq K-08).
+- studio-hq knowledge v2.1: folder IDs for all collections and books (GUIDE.md §2), Hadzic 2e ingested (31 files, 104-row chapter map, book page = PDF page − 29), `collection` column in DRIVE-FILES.csv, Drive `_REFERENCE-INDEX.md` replaced (new ID `(ID in the private list, D-149)`). Ten other new books are folder-level only (studio-hq K-08).
 - M-06: the six September procedure cards are retired; their ids redirect to Jaffe setups (`procedureRedirects` in `content/catalog.ts`).
 - M-07: every setup page opens with a checklist built from its own Jaffe text (`content/caseChecklists.ts`, `features/CaseChecklist.tsx`).
 - M-08 (in progress): cesarean checklist written from Jaffe 6e 8.3, Chestnut 6e ch 26/37 and M&M 7e ch 41: 30 cited items, 5 source differences on the page (TESTFLIGHT-REVIEW 123). Scratch texts of those chapters were read with targeted searches; nothing committed.

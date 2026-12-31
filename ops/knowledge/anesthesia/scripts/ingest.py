@@ -19,7 +19,10 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CSV = os.path.join(os.path.dirname(HERE), "DRIVE-FILES.csv")
+CSV = os.environ.get("GAS_DRIVE_FILES") or os.path.join(HERE, *[".."] * 4, "scratch", "private", "DRIVE-FILES.csv")
+if not os.path.exists(CSV):
+    sys.exit("No list of Drive IDs here (D-149): download _GAS-DRIVE-FILES.csv from the Drive folder 'Anesthesia "
+             "Reference' to scratch/private/DRIVE-FILES.csv, or name its place in GAS_DRIVE_FILES. Never commit it.")
 
 
 def safe(name):

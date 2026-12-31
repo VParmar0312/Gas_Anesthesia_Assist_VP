@@ -12,7 +12,7 @@ Exact tool calls: [`scripts/fetch.md`](scripts/fetch.md).
 1. **Never commit textbook files or extracted text** to any repository. Everything below happens in the session's
    scratch directory, which is deleted with the session.
 2. **Never re-list the Drive folders.** The search tool returns full metadata per file (about 600 tokens each; the full
-   folder is about 190,000 tokens). Every file ID is already in [`DRIVE-FILES.csv`](DRIVE-FILES.csv).
+   folder is about 190,000 tokens). Every file ID is in the private list (D-149; [`scripts/fetch.md`](scripts/fetch.md)).
 3. **Download only what the current row needs.** Find the chapter in [`REFERENCE-INDEX.md`](REFERENCE-INDEX.md)
    ("Starts in" gives the file prefix and the page inside it), then download that file and, if the chapter runs on,
    the next one.
@@ -26,7 +26,7 @@ Exact tool calls: [`scripts/fetch.md`](scripts/fetch.md).
 
 - `REFERENCE-INDEX.md` → the book's section → the chapter row → "Starts in" (for example `95_` p38 = file `95_`,
   page 38 of that file). The reverse lookup at the end maps a site unit to chapters.
-- `DRIVE-FILES.csv` → the row with that `ledger_label` and `file_prefix` → `drive_file_id`.
+- The private list (`scripts/fetch.md`) → the row with that `ledger_label` and `file_prefix` → `drive_file_id`.
 - Or list the IDs not yet on disk for one or more books:
   `SCRATCH=$SCRATCH python3 ops/knowledge/anesthesia/scripts/ingest.py --todo 'Morgan & Mikhail 7e'`.
 
