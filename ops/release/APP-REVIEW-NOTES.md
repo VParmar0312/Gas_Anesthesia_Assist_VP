@@ -1,48 +1,38 @@
-# App Store review notes, Gas 2.0 (ledger row L-10)
+# The App Store release of Gas 2.0: notes, listing, candidate, recovery
 
-**Written:** 16 December 2026, against commit 6f86040. **Brought up to date:** 23 December 2026, against commit
-cc94f33c. **App:** Gas: Anesthesia Companion, bundle
-`app.rork.anesthassist-medical-suite`, App Store ID 6759681611.
+Bundle `app.rork.anesthassist-medical-suite`, App Store ID 6759681611. Everything one needs at Submit for Review except the drafts in `ops/drafts/`
+(policy, privacy label, listing text) and the open security steps in `ops/release/SECURITY-PRIVACY-CHECKLIST.md`. The steps in order:
+`ops/prompts/ULTRACODE-PROGRAM.md` section 8. The Notes text was checked against commit cc94f33c on 23 December 2026: read it again at the release.
+Only the owner uploads, submits or releases.
 
-## For the owner: where this goes and what to do first
+## 1. Before you submit
 
-1. **Where:** App Store Connect → Apps → Gas: Anesthesia Companion → the 2.0 version page → App Review Information →
-   **Notes**. Paste everything inside the box in "Notes text" below, unchanged. It is 3,978 characters (App Store
-   Connect allows 4,000), counted with Python `len()` on the text between the fences.
-2. **Sign-In Information (same section):** Gas does not require sign-in, so "Sign-in required" can stay off. The Notes
-   point the reviewer to a review address for the two things that need an account (AI suggestions and Delete account).
-   Sign-in is a one-time code sent by email, so the reviewer must be able to read that mailbox. Fill:
-   - User name: **[OWNER FILLS: reviewer test email address]**
-   - Password: **[OWNER FILLS: how the reviewer reads the code, e.g. the password of that mailbox]**
-   No session invents this account. If you give no review account, delete the last sentence of "HOW TO REVIEW" before
-   pasting, and expect App Review to ask for one (5.1.1(v) deletion is behind sign-in).
-3. **Before you submit** (each is an existing row or owner item, not new work):
-   - **Privacy page (C-19, review F1, release blocker).** The live
-     https://vparmar0312.github.io/Gas_Anesthesia_Assist_VP/privacy-policy.html is still the v1.0.0 text
-     (`docs/privacy-policy.html:105` "Last updated: February 25, 2026"; `docs/privacy-policy.html:127` "never leaves your
-     device"). The Notes describe 2.0 (email sign-in, AI, server usage records). Copy `ops/drafts/privacy-policy-2.0.html` over `docs/privacy-policy.html` first, or the
-     Notes and the policy disagree.
-   - **gas-prod (GAS2-PROD-2, L-27).** The production build profile points at gas-prod (`expo/eas.json`
-     build.production), which has no migrations, functions or Anthropic key yet. Until it does, sign-in, AI suggestions
-     and Delete account fail in the build the reviewer gets, and the review account cannot work.
-   - **Sign-in email carries a code (GAS2-SMTP-1, GAS2-34).** The Notes say the email holds a one-time code. On gas-dev
-     the sender and the code templates are set since 18 Dec 2026 (`ops/guides/SIGN-IN-SETUP.md`, Status); one sign-in on
-     a phone is still to do (C-06a). gas-prod's email template has not been read: check that it sends the code, not only
-     a link.
-   - **Delete account on a device (C-08, TESTFLIGHT-REVIEW item 334).** Built, deployed to gas-dev (delete-account v1,
-     smoke test GET 405 and bad token 401, `ops/HANDOFF.md`), not yet tried end to end with a throwaway account.
-   - **Filing on the live ACGME site (D-31, GAS2-L17-1).** Filing has run only on the mock site. The Notes describe what
-     the code does. The listing draft keeps filing out until a consenting resident has filed a real case; decide the same
-     for the ACGME section of the Notes.
-   - **What the AI consent card says.** It says the text goes "as you accepted it on the review screen"
-     (`expo/content/aiConsent.ts:55`). A case's plan form has no review screen: Save cleans the notes, sends them and then
-     says what was removed (`expo/app/case-plan.tsx:301-333`). The Notes say so. Change the card's words or add the step.
-   - **Zero data retention.** The Notes repeat the consent text's line "Anthropic keeps no copy (zero data
-     retention)" (`expo/content/aiConsent.ts:37-39,48`). D-67: Anthropic confirmed by phone on 14 Dec 2026; the written
-     confirmation is still to come. If it does not arrive, change the line here and in the consent text together.
-4. **Support and Privacy URL fields** on the App Information page: the same two URLs as at the end of the Notes.
+Where the Notes go: App Store Connect, Gas, the 2.0 version page, App Review Information, **Notes**: everything inside the box below, unchanged. It is
+3,978 characters; the limit is 4,000. "Sign-in required" stays off. For the review of suggestions and Delete account the reviewer needs an
+account and must be able to read its mailbox:
 
-## Notes text (paste this)
+- User name: **[OWNER FILLS: reviewer test email address]**
+- Password: **[OWNER FILLS: how the reviewer reads the code, e.g. the password of that mailbox]**
+
+No session invents this account. Without one, delete the last sentence of "HOW TO REVIEW" and expect Apple to ask (5.1.1(v)). The Support and
+Privacy fields on the App Information page are the two addresses at the end of the Notes.
+
+| What must be true first | Row |
+|---|---|
+| **The privacy page is the 2.0 text.** The live one is v1.0.0 and says data "never leaves your device". Copy `ops/drafts/privacy-policy-2.0.html` over `docs/privacy-policy.html`, set the date | C-19 |
+| **gas-prod works** (`ops/guides/GAS-PROD-SETUP.md`), or sign-in, suggestions and Delete account fail for the reviewer | L-27 |
+| The sign-in email carries a code, on gas-prod too; one sign-in done on a phone | C-06a, C-32 |
+| Delete account tried on a phone with a throwaway address (phone pack, step 12) | C-08 |
+| **The build chosen is a production build** with updates off (phone pack, item 463) | L-34 |
+| Filing on the live ACGME site has run only on the mock site. The listing leaves filing out until a consenting resident has filed a real case; decide the same for the ACGME part of the Notes | row D-31 |
+| The AI card says the text goes "as you accepted it on the review screen"; a case's plan form has no such screen. Change the card or the form (question 9 of `ops/FOR-REVIEW.md`) | S-549 |
+| "Anthropic keeps no copy (zero data retention)": confirmed by phone, not yet in writing (D-67). If it does not arrive, change this line and `expo/content/aiConsent.ts` together | C-24 |
+| The stronger AI model is measured (D-160, unit C5.8) and the Notes still say what is sent | T-C5.8 |
+| Phone backups hold the cases once S-962 is built (D-152). Then the policy says so, and guideline 5.1.3(ii), no personal health information in iCloud, rests on D-07: no field for a patient identifier | S-962, L-23 |
+| The guidelines are read again on the day. On 16 December 2026: 1.4.1, 5.1.1(v) and 5.1.2(i) met, 4.8 not applicable; to mend 2.3.7 (listing), 5.1.2 (label), 5.1.1(i) (policy link). 5.2.2 (ACGME) is with the owner, materials prepared (D-92) | L-11 |
+| Dose for a typed weight stays off (S-098). Guideline 1.4.2 wants dose calculators from an approved source; a store build cannot turn it on. Settle that before it is ever turned on | D-109 |
+
+## 2. Notes text (paste this)
 
 ```text
 Gas: Anesthesia Companion 2.0. Notes for App Review
@@ -76,7 +66,7 @@ Privacy: https://vparmar0312.github.io/Gas_Anesthesia_Assist_VP/privacy-policy.h
 Contact: apeironresearch01@gmail.com
 ```
 
-## Evidence for each statement
+## 3. Evidence for each statement
 
 Paths are from the repository root; `…/about.tsx` is `expo/app/(tabs)/today/about.tsx`. Lines are at cc94f33c.
 
@@ -125,3 +115,56 @@ Also not in the Notes, for the owner to know: the feedback form (on GitHub) and 
 be sent waits on the phone and is tried again (`expo/content/caseWorkspace.ts:1662-1664`); "Already on ACGME" marks a case
 by the resident's word (S-351); "Use ACGME's spelling" changes a field on ACGME's form after one tap and never submits
 (S-360); totals from ACGME are typed by the resident and never read from or sent to ACGME (S-354).
+
+## 4. The listing
+
+The live page as read on 16 December 2026 (v1.0.0): Education, free, 16+, 34.4 MB, iOS 15.1, English, 5.0 from 2 ratings. New text:
+`ops/drafts/appstore-listing-2.0.md`. What must change:
+
+1. **Privacy label (L-13).** It says "Data Not Collected". 2.0 sends an email address and an account id at sign-in, and usage records for suggestions
+   (`ops/drafts/app-privacy-label-2.0.md`).
+2. **Description.** It calls the app "AnesthAssist" and says nothing about filing, suggestions (optional, cleaned text, account), the case page, Today or
+   Plan. Check "80+ drugs" and "15+ protocols" before keeping them.
+3. **Privacy policy link:** the page of section 1, once it is the 2.0 text.
+4. **Support address:** not on the public page; look in App Store Connect (L-14).
+5. **Accessibility labels:** none declared. Declare only what was checked on a phone (S-013).
+6. **Screenshots:** all v1. New sets from the release build.
+7. **iOS:** 2.0 needs 16.4, so phones on 15.1 to 16.3 keep v1.0.0. Apple shows this by itself.
+8. **Copyright line** "© Medical Design Collective Inc." while the seller is Viren Parmar: the owner confirms the holder.
+
+## 5. The candidate and the last working version
+
+Write both down privately before anyone gets the build. Counts and invented fixtures only: no case text, no credentials, no real screenshots.
+
+| Record | Candidate | Last working version |
+|---|---|---|
+| Commit, build number, app version, EAS build id | | |
+| Channel, bundle ID, profile and server, read on the phone (About Gas) | | |
+| Function commit, deployed version, prompt version, migrations applied | | |
+| Stored formats read and written; backup tried; iOS of the test phone | | |
+| Upgrade and cold start result; the owner's go or hold, with the time in UTC | | |
+
+- Run the checks of `ops/HANDOFF.md` section 3 on this exact commit. Try an invented week after upgrading in place from the previous signed version,
+  and apart from that on a clean install. Never delete the only copy of a log.
+- Include: a save cut short, an old edit, a start without network, the lock, a refused permission, midnight, a filing left half way.
+- The `.dev` app cannot prove an upgrade. A changed candidate repeats the checks it touches. A green test is never permission to release.
+
+## 6. If it goes wrong
+
+**Stop at once for:** private text exposed; a case missing, doubled or edited in the wrong place; a submission nobody is sure of; a clinical number
+shown or computed wrongly; a crisis page that does not open; a crash at start; no way to recover on the phone. Write down the first bad build, the last
+good one, the shortest way to show the fault with invented data, and tell the owner.
+
+| Failure | First | Before going on |
+|---|---|---|
+| Stored cases or the move from an old version | Keep the installation as it is, stop writing, never reset first; copies stay on the phone | Shown again with invented data; case by case the same in every store after a restart |
+| ACGME, unsure whether it went | No more submits. The resident looks at the case list first; a timeout proves nothing | Exactly one row with that label and date; retry only the status on the phone |
+| A clinical number | Name the screens and versions; an attending and D-52 | A cited Corrections line if it changed, and tests of the sum and the display |
+| Server | Keep the offline paths; find the exact function and schema pair; the owner decides | The function tried with both app versions; migrations only added; never roll back user data to roll back code |
+| The app | Keep the last good test build; a small fix on a branch from the known commit | The upgrade and the touched flows again; the signed build checked |
+
+**Recover forward.** Taking a commit back does not remove an app from phones. Send a corrected build with a higher build number on the same record; for the public
+app the owner can pause a phased release. An older TestFlight build only on data you can lose, after proving that it reads the new format. An update over
+the air repairs no native or stored-data change. Never rewrite `main`, never reuse a build number. Gas keeps a previous copy of each stored key, not one
+picture of everything: do not restore a single key by hand, it can bring back a duplicate or erase the only proof of an earlier submission. Close it when the owner has
+recorded the versions, the check, what is still limited and the date, and a test holds the fault.
