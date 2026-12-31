@@ -13,11 +13,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Nobody. Session c3 of the UltraCode craft program (Claude on the Mac) is closed; the next is K1, on the owner's word |
-| Updated | 2026-12-31, 08:00 EST, at the end of session c3 |
-| Branch | claude/craft-c3 (all of C3 and K1.R). Work not in it: claude/craft-k1 (K1 units 1 and 2, joined, not passed), claude/craft-k2 (K2, built early) |
-| Last pushed commit | the commit this file is in, on the branch; `main` is at 70d9d2a2; the full check of e7eed67e is running |
+| Updated | 2026-12-31, 08:20 EST, at the end of session c3 |
+| Branch | claude/craft-c3 (all of C3 and K1.R). Work not in it: claude/craft-k1 (K1 units 1 and 2, joined, not passed; two tests red by the join), claude/craft-k2 (K2, built early) |
+| Last pushed commit | the commit this file is in, on the branch; `main` is at e7eed67e; the commits after it are papers only |
 | Last reviewed commit | c05be962. Each unit of C3 was read by one or two who did not build it (ops/audits/craft-c3/decisions.md) |
-| Starting checks | ops/HANDOFF.md §3. 4,924 of 4,924 unit tests and 208 of 208 browser tests at 70d9d2a2 (gate r18) |
+| Starting checks | ops/HANDOFF.md §3. 4,925 of 4,925 unit tests and 208 of 208 browser tests at e7eed67e (gate r19) |
 | Row in hand | T-K1.1 (ages and weights) and the surname rows of T-K1.2 to T-K1.5: both built on claude/craft-k1. What stops them is in ops/audits/craft-k1/numbers-open.md and names-open.md; the measuring kit is beside them in kit/ |
 | Next step | K1: (1) mend the two lists, one unit at a time, and have each read by somebody who did not build it, with lines of their own; (2) S-834 and S-891 if the owner has answered (GAS2-C0B-4, S-891); (3) S-903, a long paste that freezes; (4) S-821 on a Release build; (5) simulator, gates, main; (6) the `build-a` tag (T-C3.P) and Build A by the owner. K2 goes to main after K1 (D-123) |
 | Uncommitted intentions | none. The seven worktrees of C2 and the Release apps in scratch/ultracode/c2/release wait for the owner's yes or no (item 18 of ops/OWNER-LIST.md). A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off, and let no simulator driver tap by a loose name |

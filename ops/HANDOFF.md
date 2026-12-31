@@ -21,7 +21,7 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
-**Craft session C3, motion and sheets (27 to 31 Dec 2026; branch `claude/craft-c3`, in `main` at 70d9d2a2 with K1's first round).** The lead's
+**Craft session C3, motion and sheets (27 to 31 Dec 2026; branch `claude/craft-c3`, in `main` at e7eed67e with K1's first round and S-826).** The lead's
 rulings, unit by unit, are in `ops/audits/craft-c3/decisions.md`: read the part of a file's unit before changing it.
 - **Two motion engines, one kit (T-C3.1: f6b1d3cd, dada450c).** `GAS_MOTION_ENGINE` = `legacy` (default) or `reanimated`, chosen when the bundle is
   made. Every named motion is in `components/ui/Motion.tsx`; Reanimated, Worklets and gesture-handler hooks are imported in `components/motion/` only.
@@ -36,12 +36,14 @@ rulings, unit by unit, are in `ops/audits/craft-c3/decisions.md`: read the part 
 - **K1.R (21d48c0a):** `expo/index.ts` is the app's first code and loads `services/crashGate` before the router, so a crash reports its kind and place, never the words;
   files made from the v1.0.0 log have identifiers replaced.
 - **S-900:** expo-router keeps a stale copy of a route's parameters; `scripts/patch-router.js` runs after `npm ci` and mends it. A checkout whose `node_modules` was copied needs it run once.
-- **K2 is prepared and partly built** on `claude/craft-k2` (`ops/audits/craft-k2/README.md`); S-888 is split into S-912 to S-924.
+- **S-826 (94084a40):** a list of 500 cases is read in 73 to 110 ms where it took about 680; speed tests count work (`tests/helpers/speed.ts`), not seconds.
+- **K1 is begun, not finished.** Units 1 and 2 (ages and weights; names) are built and joined on `claude/craft-k1`; neither passed its last read. Mend `ops/audits/craft-k1/numbers-open.md` and `names-open.md`, unit by unit.
+- **K2 is prepared and mostly built** on `claude/craft-k2` (its own `ops/audits/craft-k2/README.md` says what is left). It goes to `main` after K1 (D-123). S-888 is split into S-912 to S-924.
 **Lessons.** (1) Two green gates do not show what a finger does: look on the simulator first, then run the gates. Twice in C3 it was the other way round and both gates were run again.
 (2) A driver whose fingers stand perfectly still hides faults: let the resting one tremble by 1 to 3 pt and let two fingers land in one frame. (3) Test a press against the library's real touch code with
 random fingers (`tests/random-fingers-s895.test.ts`): it found in seconds what four hand-written lists had missed. (4) A stopwatch test on a busy Mac fails: measure the processor's time.
 (5) One heavy command at a time on this Mac, and a gate alone; with the load over 100 even a green commit goes red. (6) A reader who did not build the unit found a fault in every unit of C3.
-(7) Never commit before the results are read: once a red line was found after the push.
+(7) Never commit before the results are read: once a red line was found after the push. (8) A kit's own lines repeat, so "0 lines worse" there is no proof: a reader's word lists (drugs, allergens, first names, relatives, donors) found faults the kit cannot hold.
 No dose, source or clinical wording changed in C3. Nothing was seen on a phone; iOS 18 was not run (S-840).
 
 **Craft session C2, rounds 4 and 5: bars, launch, signatures (26 to 27 Dec 2026; branch `claude/craft-c2`, then `main`).**
@@ -827,8 +829,8 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 `cd expo && npm ci` also mends expo-router (S-900); it prints "S-900 put right" or "already put right".
 
-**At the end of C3** (gates `scratch/ultracode/c3/gate/r18-legacy` and `r18-reanimated`, GREEN 13 of 13 each at 70d9d2a2; one gate about 16 minutes on a quiet Mac): tests 4,924 of
-4,924; typecheck and lint 0; content check valid; e2e 208 of 208; journeys 20 OK, 0 stopped; axe 0 on 28 routes; swipe checks 48 of 48; unit-wrap-check 32 screens,
+**At the end of C3** (gates `scratch/ultracode/c3/gate/r19-legacy` and `r19-reanimated`, GREEN 13 of 13 each at e7eed67e; one gate about 14 minutes on a quiet Mac): tests 4,925 of
+4,925; typecheck and lint 0; content check valid; e2e 208 of 208; journeys 20 OK, 0 stopped; axe 0 on 28 routes; swipe checks 48 of 48; unit-wrap-check 32 screens,
 278 doses, 0 misses. The other engine: `scripts/gate.sh <checkout> <out dir> reanimated`, with `GATE_PORT_BASE=8411` beside another server. Not in the gate and run by hand after a change
 of presses: `second-tap-check.js`, `bug-bash-taps-check.js` (S-922). The END browser scripts of C2 were not all run again at the end of C3.
 
