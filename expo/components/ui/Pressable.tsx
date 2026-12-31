@@ -1,6 +1,6 @@
 import React, { type ComponentProps, createContext, useContext, useRef } from "react";
 import { type GestureResponderEvent, Platform, Pressable as NativePressable, type ViewProps } from "react-native";
-import { type Finger, landed, sameFinger } from "../../utils/ownFinger";
+import { changed, type Finger, landedOn } from "../../utils/ownFinger";
 import { spot } from "../../utils/tapGuard";
 
 /**
@@ -23,18 +23,20 @@ export const Dragged = createContext<{ held: boolean; taken: { current: number }
  */
 export const AnyFinger = createContext(false);
 /**
- * S-895: goes up as a finger comes down on such a control, and as the control acts. A press on any control counts only while it still
- * reads what it read as it began. So a hand that rested on a row while Crisis was pressed does not act on that row as it is lifted,
- * before or after ("Repeat last" logged a case behind Crisis); and React Native's late report of a press already made does nothing.
+ * S-895. `opened` goes up as a finger comes down on such a control, and as one acts. A press on any other control counts only while it
+ * still reads what it read as it began. So a hand that rested on a row while Crisis was pressed does not act on that row as it is
+ * lifted, before or after ("Repeat last" logged a case behind Crisis). `acted` goes up only as one acts: of the fingers on such
+ * controls the first one lifted counts, once, and React Native's late report of a press already made does nothing.
  */
 let opened = 0;
+let acted = 0;
 /** How far that finger may move: further, and it scrolls the page (iOS begins at about 10 pt, and tells the touches nothing of it). */
 const STILL = 10;
 
 /**
  * S-409 to S-416: React Native's Pressable, and the only one Gas draws: a touch that `spot` refused (utils/tapGuard.ts)
  * does nothing here. The refusal is asked for here and not by a view at the root taking the touch, as iOS then stops every
- * scroll view under that view: a page just opened did not scroll. A press by VoiceOver is not a touch and always counts.
+ * scroll view under that view: a page just opened did not scroll. A press that comes without a touch always counts.
  * C3.1 (S-850): a refused touch is not drawn as a press either, so nothing dims under a tap that does nothing.
  */
 export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, anyFinger: any, ...rest }: ComponentProps<typeof NativePressable> & { anyFinger?: boolean }) {
@@ -44,39 +46,46 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
   const began = useRef(0);
   const round = useContext(AnyFinger);
   const anyFinger = (round || !!any) && Platform.OS !== "web" && !!onPress && !leaving && !rest.disabled;
-  const from = useRef<Finger | null>(null);
+  // Every finger on it, where it came down: a palm may come to rest beside the one that presses.
+  const on = useRef(new Map<Finger["identifier"], Finger>());
+  const actedThen = useRef(0);
   const openedThen = useRef(0);
   const onPressIn = leaving ? undefined : pressIn;
   const unlessRefused = (act: typeof onLongPress) =>
     act && !leaving
       ? (e: GestureResponderEvent) => {
-          const over = began.current !== taken.current || openedThen.current !== opened;
+          const over = began.current !== taken.current || (anyFinger ? actedThen.current !== acted : openedThen.current !== opened);
           if (over && "changedTouches" in e.nativeEvent) return;
-          if (anyFinger && !refused.current) opened++;
+          if (anyFinger && !refused.current) {
+            opened++;
+            acted++;
+          }
           if (!refused.current || !("changedTouches" in e.nativeEvent)) act(e);
         }
       : undefined;
-  const near = (f: Finger) => !!from.current && Math.hypot(f.pageX - from.current.pageX, f.pageY - from.current.pageY) <= STILL;
+  /** For each finger of the event that is still on it: whether it is where it came down. */
+  const each = (e: GestureResponderEvent, then: (id: Finger["identifier"], still: boolean) => void) =>
+    changed(e).forEach((f) => {
+      const was = on.current.get(f.identifier);
+      if (was) then(f.identifier, Math.hypot(f.pageX - was.pageX, f.pageY - was.pageY) <= STILL);
+    });
   const touches: ViewProps = {
     onTouchStart: (e) => {
       began.current = taken.current;
       refused.current = spot.refused();
-      openedThen.current = refused.current ? opened : ++opened;
-      from.current = landed(e);
+      if (!refused.current) opened++;
+      actedThen.current = acted;
+      landedOn(e).forEach((f) => on.current.set(f.identifier, f));
     },
-    onTouchMove: (e) => {
-      const f = sameFinger(e, from.current);
-      if (f && !near(f)) from.current = null;
-    },
-    onTouchCancel: (e) => {
-      if (sameFinger(e, from.current)) from.current = null;
-    },
+    onTouchMove: (e) => each(e, (id, still) => void (still || on.current.delete(id))),
+    onTouchCancel: (e) => each(e, (id) => void on.current.delete(id)),
     onTouchEnd: (e) => {
-      const f = sameFinger(e, from.current);
-      if (!f) return;
-      const on = near(f);
-      from.current = null;
-      if (on) unlessRefused(onPress)?.(e);
+      each(e, (id, still) => {
+        on.current.delete(id);
+        if (still) unlessRefused(onPress)?.(e);
+      });
+      // React Native reports a press before it tells of the lift: one that comes later is of a hand lifted elsewhere.
+      if (!on.current.size) actedThen.current = -1;
     },
   };
   return (
@@ -86,8 +95,7 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
       style={typeof style === "function" ? (state) => style({ ...state, pressed: state.pressed && !refused.current && !leaving }) : style}
       onPressIn={(e) => {
         began.current = taken.current;
-        // Such a control reads it as the finger comes down on it, which React Native tells it just after this.
-        if (!anyFinger) openedThen.current = opened;
+        openedThen.current = opened;
         refused.current = spot.refused();
         if (!refused.current) onPressIn?.(e);
       }}

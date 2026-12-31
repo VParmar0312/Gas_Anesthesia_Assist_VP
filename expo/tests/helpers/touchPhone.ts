@@ -2,7 +2,8 @@
  * Fingers on a small screen, told as an iPhone tells them (S-895). Real: React Native's installed responder system
  * (ReactNativeResponder.js) and Pressability.js, which decide which control hears a press and when. Modelled: the tree of views, the
  * scroll view's answers (ScrollView.js), and iOS's events (RCTSurfaceTouchHandler.mm): one for each touched view, which holds every
- * finger that changed in that frame, while its own pageX and pageY are of any one of them (`first`).
+ * finger that changed in that frame, while its own pageX and pageY are of any one of them (`first`). iOS promises no order, neither of
+ * the fingers in `touches` nor of the views: `backwards` tells both the other way round.
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -68,8 +69,12 @@ export function pressable(p: Props): Props {
   return { ...new Pressability({ disabled: p.disabled, onPress: p.onPress, onPressIn: p.onPressIn, onLongPress: p.onLongPress }).getEventHandlers(), ...own };
 }
 
-export function touchPhone() {
-  const { processResponderEvent } = installed(join(RN, "src/private/renderer/events/ReactNativeResponder.js"));
+export function touchPhone(backwards = false) {
+  const order = <T,>(x: T[]) => (backwards ? x.reverse() : x);
+  // As after a start of the app. The file keeps one count of fingers for all, and two that land on one view in one frame spoil it.
+  const responder = join(RN, "src/private/renderer/events/ReactNativeResponder.js");
+  loaded.delete(responder);
+  const { processResponderEvent } = installed(responder);
   type Down = { identifier: number; pageX: number; pageY: number; box: Box };
   const fingers = new Map<number, Down>();
   const told = ({ box: _, ...f }: Down) => f;
@@ -80,8 +85,8 @@ export function touchPhone() {
   const fire = (what: string, ids: number[], first = ids[0]) => {
     const changed = ids.map((i) => fingers.get(i)!);
     const gone = /End|Cancel/.test(what);
-    const touches = [...fingers.values()].filter((f) => !(gone && ids.includes(f.identifier)));
-    for (const box of new Set(changed.map((f) => f.box)))
+    const touches = order([...fingers.values()].filter((f) => !(gone && ids.includes(f.identifier))));
+    for (const box of order([...new Set(changed.map((f) => f.box))]))
       say(box, what, {
         ...told(fingers.get(first)!),
         touches: touches.map(told),
@@ -91,6 +96,7 @@ export function touchPhone() {
     if (gone) ids.forEach((i) => fingers.delete(i));
   };
   return {
+    left: () => fingers.size,
     down(list: [...Point, Box][], first?: number) {
       for (const [identifier, pageX, pageY, box] of list) fingers.set(identifier, { identifier, pageX, pageY, box });
       fire("TouchStart", list.map((l) => l[0]), first);

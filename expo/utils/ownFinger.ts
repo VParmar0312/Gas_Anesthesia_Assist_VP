@@ -6,10 +6,14 @@
 export type Finger = { identifier?: number | string; pageX: number; pageY: number };
 type Touched = { nativeEvent: Finger & { changedTouches?: readonly Finger[]; targetTouches?: readonly Finger[] } };
 
-/** The finger that has come down on this view. */
-export function landed({ nativeEvent: e }: Touched): Finger {
-  return e.changedTouches?.find((c) => e.targetTouches?.some((t) => t.identifier === c.identifier)) ?? e;
-}
+/** The fingers that have just come down on this view. */
+export const landedOn = ({ nativeEvent: e }: Touched): readonly Finger[] =>
+  e.targetTouches ? (e.changedTouches ?? []).filter((c) => e.targetTouches!.some((t) => t.identifier === c.identifier)) : [e];
+/** The one that has, where one is enough. */
+export const landed = (e: Touched): Finger => landedOn(e)[0] ?? e.nativeEvent;
+/** The fingers a later event tells of. */
+export const changed = ({ nativeEvent: e }: Touched): readonly Finger[] => e.changedTouches ?? [e];
+
 /** That finger in a later event, or undefined when the event is about others. */
 export function sameFinger({ nativeEvent: e }: Touched, was: Finger | null): Finger | undefined {
   if (!was) return undefined;

@@ -26,7 +26,7 @@ async function crisis(t: TestContext, { os = "ios", any = true, prop, leaving = 
 }
 
 /** Today, as a hand sees it: Crisis in the bar, a second one lower down, a row, a protocol and empty page, in one scroll view. */
-async function screen(t: TestContext) {
+async function screen(t: TestContext, backwards: boolean) {
   const guard = await import("../utils/tapGuard");
   const own = guard.spotGuard();
   const bin = nativeBinary({ present: [], given: { "utils/tapGuard": { ...guard, spot: own } } });
@@ -48,9 +48,12 @@ async function screen(t: TestContext) {
     onTouchEnd: (e: any) => (touching = e.nativeEvent.touches.length > 0),
   }, root);
   const box = (name: string, rect: number[]) => new Box(name, pressable(tree.find((n: any) => n.props.testID === name)!.props), scroll, rect);
+  const crisis = box("Crisis", [283, 16, 76, 48]);
   return {
-    ...touchPhone(), did, page, scroll,
-    crisis: box("Crisis", [283, 16, 76, 48]), below: box("Crisis below", [0, 500, 390, 56]), row: box("Repeat last", [0, 380, 390, 60]), protocol: box("Protocol", [0, 200, 390, 60]),
+    ...touchPhone(backwards), did, page, scroll,
+    /** As a press of a keyboard or of a helper that sends no touch. */
+    spoken: () => tree.find((n: any) => n.props.testID === "Crisis")!.props.onPress({ nativeEvent: {} }),
+    crisis, label: new Box("its label", {}, crisis), below: box("Crisis below", [0, 500, 390, 56]), row: box("Repeat last", [0, 380, 390, 60]), protocol: box("Protocol", [0, 200, 390, 60]),
   };
 }
 type Screen = Awaited<ReturnType<typeof screen>>;
@@ -71,11 +74,18 @@ const FINGERS: [string, (s: Screen) => unknown, string[]][] = [
   ]),
   ["two fingers on Crisis, one after the other", (s) => (s.down([[0, 310, 40, s.crisis]]), s.down([[1, 330, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
   ["two fingers on Crisis at once", (s) => (s.down([[0, 310, 40, s.crisis], [1, 330, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
-  ["a finger on each of two Crisis controls", (s) => (s.down([[0, 200, 520, s.below]]), s.down([[1, 320, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
+  ["a finger on each of two Crisis controls: the first one lifted counts", (s) => (s.down([[0, 200, 520, s.below]]), s.down([[1, 320, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis below"]],
+  ["the same, and the palm on the second slides off", (s) => (s.down([[1, 320, 40, s.crisis]]), s.down([[0, 200, 520, s.below]]), s.up([1]), s.move([[0, 200, 600]]), s.up([0])), ["Crisis"]],
+  ["one on its ground, one on its label", (s) => (s.down([[0, 290, 20, s.crisis]]), s.down([[1, 330, 40, s.label]]), s.up([1]), s.up([0])), ["Crisis"]],
+  ["a palm comes to rest on the same Crisis, and the finger is lifted", (s) => (s.down([[1, 300, 40, s.crisis]]), s.down([[0, 350, 40, s.crisis]]), s.up([1])), ["Crisis"]],
+  ["a hand on a row, two fingers on Crisis: one slides off, one is lifted", (s) => (s.down([[2, 100, 400, s.row]]), s.down([[1, 300, 40, s.crisis]]), s.down([[0, 350, 40, s.crisis]]), s.move([[0, 350, 140]]), s.up([1]), s.up([0, 2])), ["Crisis"]],
+  ["a hand on the page, a finger that strays 15 pt on Crisis: nothing, not later either", (s) => (s.down([[0, 100, 600, s.scroll]]), s.down([[1, 300, 40, s.crisis]]), s.move([[1, 315, 40]]), s.up([1]), s.up([0])), []],
   ["the same, the other way round", (s) => (s.down([[0, 200, 520, s.below]]), s.down([[1, 320, 40, s.crisis]]), s.up([1]), s.up([0])), ["Crisis"]],
   ["a scroll of 30 pt that begins on Crisis", (s) => (s.down([[1, 200, 520, s.below]]), s.move([[1, 200, 508]]), s.scrolled(s.scroll), s.move([[1, 200, 490]]), s.scrolled(s.scroll), s.up([1])), []],
   ["a scroll of 30 pt that begins on a row", (s) => (s.down([[1, 100, 400, s.row]]), s.move([[1, 100, 388]]), s.scrolled(s.scroll), s.move([[1, 100, 370]]), s.scrolled(s.scroll), s.up([1])), []],
   ["a finger that slides off Crisis while a hand rests", (s) => (s.down([[0, 100, 600, s.scroll]]), s.down([[1, 320, 40, s.crisis]]), s.move([[1, 320, 140]]), s.up([1]), s.up([0])), []],
+  ["a scroll that begins on Crisis and comes back to it", (s) => (s.down([[1, 200, 520, s.below]]), s.move([[1, 200, 490]]), s.scrolled(s.scroll), s.move([[1, 200, 520]]), s.up([1])), []],
+  ["a hand on a row, and Crisis pressed with no touch", (s) => (s.down([[0, 100, 400, s.row]]), s.spoken(), s.up([0])), ["Crisis"]],
   ["a finger the phone takes away", (s) => (s.down([[1, 320, 40, s.crisis]]), s.cancel([1])), []],
   ["a hand on a row, its finger alone", (s) => (s.down([[0, 100, 400, s.row]]), s.up([0])), ["Repeat last"]],
   // Written down, not wished for: Crisis counts as a page that still coasts is stopped by the touch on it; another row does not.
@@ -83,10 +93,13 @@ const FINGERS: [string, (s: Screen) => unknown, string[]][] = [
   ["a tap on a row that stops a coasting page", (s) => ((s.page.coasting = true), s.down([[1, 100, 220, s.protocol]]), s.up([1])), []],
 ];
 test("S-895: Crisis opens once for each finger that presses it, whatever another hand does, and that hand presses nothing", async (t) => {
-  for (const [what, fingers, does] of FINGERS) {
-    const s = await screen(t);
+  for (const [name, fingers, does] of FINGERS) for (const backwards of [false, true]) {
+    const s = await screen(t, backwards);
+    const what = `${name}${backwards ? " (told the other way round)" : ""}`;
     await fingers(s);
     assert.deepEqual(s.did, does, what);
+    if (s.left()) s.up([0]);
+    assert.deepEqual([s.did, s.left()], [does, 0], what);
     // The next honest tap counts, on a row and on Crisis (past the 500 ms of a bounce, elsewhere on the control).
     s.page.coasting = false;
     s.down([[2, 300, 430, s.row]]);

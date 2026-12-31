@@ -126,14 +126,15 @@ test("S-895, S-899: a hand that rests elsewhere and moves, or is lifted, is not 
   const on = { identifier: 2, ...ON }, hand = { identifier: 1, pageX: 60, pageY: 500 };
   // iOS tells of both in one event, whose own place is that of either.
   const told = (own: object, changedTouches: object[]) => ({ nativeEvent: { ...own, changedTouches, targetTouches: [on] } });
+  const slides = { ...on, pageX: 200 };
   for (const [what, then, stack] of [
-    ["trembles", (v) => v.onTouchMove(told(hand, [hand, on])), [LOG, LIST]],
+    ["trembles", (v) => (v.onTouchStart(told(on, [on])), v.onTouchMove(told(hand, [hand, on]))), [LOG, LIST]],
     ["comes down in the same frame", (v) => v.onTouchStart(told(hand, [hand, on])), [LOG, LIST]],
-    ["is lifted", (v) => v.onTouchEnd(told(hand, [hand])), [LOG, LIST]],
-    ["trembles as the finger slides off", (v) => v.onTouchMove(told(hand, [hand, { ...on, pageX: 200 }])), [LOG]],
+    ["comes down in the same frame, and the finger slides off", (v) => (v.onTouchStart(told(hand, [hand, on])), v.onTouchMove(told(slides, [slides]))), [LOG]],
+    ["trembles as the finger slides off", (v) => (v.onTouchStart(told(on, [on])), v.onTouchMove(told({ ...hand, ...ON }, [{ ...hand, ...ON }, slides]))), [LOG]],
   ] as [string, (v: any) => void, string[]][]) {
     const p = await totals(t);
-    await p.step("tap", () => (hold(p)!.onTouchStart(told(on, [on])), then(hold(p)!)));
+    await p.step("tap", () => then(hold(p)!));
     await p.save();
     assert.deepEqual(p.nav.now(), stack, what);
     await p.close();
@@ -184,7 +185,7 @@ test("S-899: a second finger that is down as Crisis takes the sheet away opens n
     for (const second of ["down", "refused", "refused and lifted"]) {
       const p = await totals(t, { sheet });
       // A busy phone: the router takes the press a moment later, and the second finger comes in between.
-      p.nav.slow(60);
+      p.nav.slow(400);
       const view = hold(p)!;
       const press = crisisPress(p);
       await p.step("tap", () => (view.onTouchStart(touch()), view.onTouchEnd(touch()), press()));
@@ -210,7 +211,7 @@ test("S-899: two or three presses before the router has taken the first open the
     const now = t.mock.method(performance, "now", () => clock);
     const p = await totals(t, { sheet });
     const press = crisisPress(p);
-    p.nav.slow(60);
+    p.nav.slow(400);
     await p.step("tap", () => (press(), press(), press()));
     assert.equal(p.crisis().length, 1, sheet ? "its own page" : "drawn");
     // Should the page not have come, a press is never refused for long.
@@ -240,7 +241,7 @@ test("S-899: Wrap up: the case is logged once with a finger on Crisis; the case 
     await lay(p);
     // Crisis's own press comes between the other control and the router: both are heard, and Crisis is what stays.
     const press = finger === "down" ? null : crisisPress(p);
-    if (press) p.nav.slow(60);
+    if (press) p.nav.slow(400);
     else await p.step("tap", () => hold(p)!.onTouchStart(touch()));
     const at = p.parts().find((x) => x.props.onPress && (x.props.title === way || (way === "Log" && /^Log 1/.test(x.props.title ?? ""))));
     assert.ok(at, `${way}: ${p.parts().map((x) => x.props.title).filter(Boolean).join(" | ")}`);
