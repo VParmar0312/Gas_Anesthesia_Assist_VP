@@ -18,6 +18,7 @@ import cells from "./fixtures/import-cells-s592.json";
 import { row } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
 import { appStores, DRAWN, press, screen, textIn } from "./helpers/screen";
+import { yardsticks } from "./helpers/speed";
 
 const DAY = "2026-12-23";
 type Data = ReturnType<typeof appStores>["data"];
@@ -497,4 +498,27 @@ test("S-574, S-584, S-592: 500 rows against 500 cases, read and read again on Ad
   });
   // The processor's own time, for the other test files share this machine; the best of three, and twice the 0.5 s of the brief.
   assert.ok(Math.min(...took) < 1000, `${took.map(Math.round).join(", ")} ms`);
+  // S-826: and on a machine of any speed. 0.8 to 1.4 yardsticks each when this was written (2.1 on a busy Mac), about 7 before.
+  const before = read(text, log).rows;
+  for (const [what, work] of [
+    ["read", () => { const { rows } = read(text, log); similarCases(rows, log, [], likeCases(rows, log)); }],
+    ["read again on Add", () => asksAgain(before, before, read(text, log).rows, log, () => false)],
+  ] as const) {
+    const took = yardsticks(work, 3);
+    assert.ok(took < 3, `${what}: ${took.toFixed(1)} yardsticks`);
+  }
+});
+
+test("S-826: 500 rows with 500 operations, no two alike, are read in time on a machine of any speed", () => {
+  // Nothing that was read for one row serves another here, so this is the time of the readers of a line.
+  const kinds = ["Lap chole", "TKA", "THA", "CABG x3", "L4-5 PLIF", "Craniotomy for tumor", "Carotid endarterectomy", "Thyroidectomy", "Robotic prostatectomy", "Labor epidural", "C-section", "Tonsillectomy", "Hernia repair", "EGD", "ORIF distal radius", "AV fistula", "Whipple", "Liver resection", "TURBT", "Mastectomy"];
+  const all = kinds.flatMap((k) => ["", "left ", "right ", "bilateral ", "redo "].flatMap((side) => ["", " with block", " and drain", " supine", " with ICG"].map((end) => `${side}${k}${end}`)));
+  assert.equal(new Set(all).size, 500);
+  const log = Array.from({ length: 500 }, (_, i) => here(`G-${String(i).padStart(5, "2")}`, all[i], { asa: 1 + (i % 4), attending: `Attending ${i % 7}` }));
+  const text = list(...all.map((operation, i) => line(operation, 1 + (i % 3), `Attending ${i % 5}`, `Tower ${i % 6}`)));
+  // The readers are run in first, or the answer depends on the tests before this one: 9.5 to 11 by itself, 5.4 to 7 in the whole file.
+  // So run in, 6.3 to 6.6 on this Mac either way. Readers 2.5 times slower are over 12.
+  for (let i = 0; i < 6; i++) all.forEach((operation) => read(list(line(operation)), []));
+  const took = yardsticks(() => { const { rows } = read(text, log); similarCases(rows, log, [], likeCases(rows, log)); }, 12);
+  assert.ok(took < 12, `${took.toFixed(1)} yardsticks`);
 });

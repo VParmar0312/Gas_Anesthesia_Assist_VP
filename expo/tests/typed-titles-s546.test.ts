@@ -14,6 +14,7 @@ import { caseNamed } from "../scripts/minimumSetups";
 import { fileText } from "./helpers/source";
 import { readCapture } from "../features/capture/readCapture";
 import { readers, score, titles } from "./typedTitles";
+import { cpuMs } from "./helpers/speed";
 
 const ctx = { today: "2026-12-23", yearInProgram: 1 as const, site: "", attending: "" };
 type Said = { anesthesia: string[]; category?: string };
@@ -136,9 +137,8 @@ test("S-546: a patient's initials CS are no cesarean", () => {
 
 test("S-546: a long line after CS is read at once", () => {
   // Two ways to match one word once made this take longer than a person would wait.
-  const start = performance.now();
-  parseBoardLine(`CS ${"spinal, fetal distress 32 F 39 wks G2P1 ".repeat(100)}x`, []);
-  assert.ok(performance.now() - start < 5000);
+  const took = cpuMs(() => parseBoardLine(`CS ${"spinal, fetal distress 32 F 39 wks G2P1 ".repeat(100)}x`, []));
+  assert.ok(took < 5000, `${took} ms`);
 });
 
 test("S-546: C/S after an infection, a washing or a sample is a culture", () => {

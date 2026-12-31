@@ -28,11 +28,13 @@ export function pages(first: string[], home = LOG) {
     stack = to;
     listeners.forEach((f) => f());
   };
-  let after = 0;
-  /** The router takes what it was asked one drawing later, or `after` ms, in the order it was asked. */
+  let waiting: (() => void)[] | undefined;
+  /** The router takes what it was asked one drawing later, in the order it was asked; while it is busy it takes nothing. */
   const soon = (what: string, to: () => string[]) => {
     did.push(what);
-    setTimeout(() => go(to()), after);
+    const take = () => go(to());
+    if (waiting) waiting.push(take);
+    else setTimeout(take, 0);
   };
   const router = {
     push: (href: string) => soon(`push ${href}`, () => [...stack, href]),
@@ -45,7 +47,16 @@ export function pages(first: string[], home = LOG) {
   const useStack = () => React.useSyncExternalStore((f) => (listeners.add(f), () => void listeners.delete(f)), () => stack);
   return {
     did, router, Route, useStack,
-    slow: (ms: number) => void (after = ms),
+    /** S-826: a busy phone, whose router takes nothing until the test says so: never by the clock, which a busy Mac outruns. */
+    busy: () => {
+      const all: (() => void)[] = (waiting = []);
+      return function free() {
+        const take = all.shift();
+        if (!take) return void (waiting = undefined);
+        take();
+        setTimeout(free, 8);
+      };
+    },
     now: () => stack,
     pull: () => go(stack.slice(0, -1)),
     /** As the router tells a page of its own slide. */

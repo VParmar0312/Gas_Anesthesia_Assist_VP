@@ -585,6 +585,19 @@ function anesthesiaFrom(text: string): AnesthesiaType[] {
     : (parseBoardLine(`x ${text}`, [])?.anesthesia ?? []);
 }
 
+/**
+ * S-826: `read`, asked once for each text. A list of 500 rows has the same operations and techniques many times over, and reading
+ * them was most of its time. Made anew for each reading of a list, so no text outlives it (D-07).
+ */
+function once<T>(read: (text: string, staff: string[]) => T): (text: string, staff?: string[]) => T {
+  const known = new Map<string, T>();
+  return (text, staff = []) => {
+    const key = JSON.stringify([text, ...staff]);
+    if (!known.has(key)) known.set(key, read(text, staff));
+    return known.get(key)!;
+  };
+}
+
 /** What the de-identifier leaves in the place of what it took out. */
 const MARK = /\[(?:NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/;
 /** The text without the marks, and without the comma or dash that stood beside one. */
@@ -623,6 +636,12 @@ function labelFrom(masked: string, staff: string[]): string {
     if (!findings.length) return label;
     label = less(clean);
   }
+}
+/** S-458: an operation read for names as a typed line is ("62F Jane Example TKA"), and what was taken out of it. */
+function operationFrom(cell: string, staff: string[]): { procedure: string; findings: Removed[] } {
+  const masked = maskNames(oneSpelling(cell), staff);
+  const findings = [...masked.matchAll(new RegExp(MARK, "g"))].map(([mark]) => ({ type: mark.slice(1, -1) as IdentifierType }));
+  return { procedure: labelFrom(masked, staff), findings };
 }
 const lostOf = (gave: { site: string; attending: string }, kept: { site: string; attending: string }) =>
   (["site", "attending"] as const).filter((k) => gave[k] && !kept[k]);
@@ -679,20 +698,22 @@ function rowsInLog(rows: (Given | undefined)[], log: AcgmeCase[], pairs: readonl
     else byShape.set(shape(c), [i]);
   });
   const here = (r: Given, c: number) => !!r.site && sameName(pairs, "site", r.site, log[c].site);
-  // Many rows of one day say the same: each is compared once.
+  // Many rows of one day say the same, wherever they were: each is compared once.
   const compared = new Map<string, number[]>();
   const could = rows.map((r) => {
     if (!r) return [];
     const { draft: d } = r;
-    const key = JSON.stringify([shape(d), d.kind === "procedure" && r.asa && [d.asa, d.emergency], categoryOf(d), r.category, r.attending, r.site]);
-    const known = compared.get(key);
-    if (known) return known;
-    const all = (byShape.get(shape(d)) ?? []).filter((c) => canBe(r, log[c], pairs));
+    const like = shape(d);
+    const key = JSON.stringify([like, d.kind === "procedure" && r.asa && [d.asa, d.emergency], categoryOf(d), r.category, r.attending]);
+    let alike = compared.get(key);
+    if (!alike) {
+      const all = (byShape.get(like) ?? []).filter((c) => canBe(r, log[c], pairs));
+      alike = [...all.filter((c) => categoryOf(d) === categoryOf(log[c])), ...all.filter((c) => categoryOf(d) !== categoryOf(log[c]))];
+      compared.set(key, alike);
+    }
     // The nearest first: at its own site, then of its category.
-    const alike = [...all.filter((c) => categoryOf(r.draft) === categoryOf(log[c])), ...all.filter((c) => categoryOf(r.draft) !== categoryOf(log[c]))];
-    const nearest = [...alike.filter((c) => here(r, c)), ...alike.filter((c) => !here(r, c))];
-    compared.set(key, nearest);
-    return nearest;
+    const atSite = new Set(alike.filter((c) => here(r, c)));
+    return atSite.size ? [...atSite, ...alike.filter((c) => !atSite.has(c))] : alike;
   });
   const taken = new Map<number, number>();
   const pair = (row: number, tried: Set<number>): boolean => {
@@ -756,18 +777,32 @@ function readOtherwise(a: string, b: string): boolean {
  */
 function farFrom(a: Facts, b: Facts): number | undefined {
   if (a.kind !== b.kind) return undefined;
-  const known = a.all.map((x, i) => !!x && !!b.all[i]);
-  const off = a.all.filter((x, i) => known[i] && x !== b.all[i]).length;
-  if (a.op && b.op) return a.op === b.op || readOtherwise(a.op, b.op) ? off : undefined;
-  const who = [0, 1, 2].filter((i) => known[i]);
-  return off <= 2 && (!who.length || who.some((i) => a.all[i] === b.all[i])) ? off : undefined;
+  if (a.op && b.op && a.op !== b.op && !readOtherwise(a.op, b.op)) return undefined;
+  // S-826: asked of every row with every case of its day, so it makes no list of its own. The first three facts are who and where.
+  let off = 0;
+  let known = false;
+  let same = false;
+  for (let i = 0; i < a.all.length; i++) {
+    if (!a.all[i] || !b.all[i]) continue;
+    const is = a.all[i] === b.all[i];
+    if (!is) off++;
+    if (i > 2) continue;
+    known = true;
+    same ||= is;
+  }
+  return (a.op && b.op) || (off <= 2 && (!known || same)) ? off : undefined;
 }
 
 /** For each row that is or may become a case, every logged case it is like, the nearest first. The sample is nobody's case. */
 export function likeCases(rows: readonly ImportRow[], log: readonly AcgmeCase[]): Map<ImportRow, { label: string; off: number }[]> {
   const days = new Set(rows.map((r) => r.draft.date));
   const byDay = new Map<string, Facts[]>();
-  for (const c of log) if (days.has(c.date) && !isSample(c)) byDay.set(c.date, (byDay.get(c.date) ?? []).concat(factsOf(c)));
+  for (const c of log) {
+    if (!days.has(c.date) || isSample(c)) continue;
+    const that = byDay.get(c.date);
+    if (that) that.push(factsOf(c));
+    else byDay.set(c.date, [factsOf(c)]);
+  }
   const like = new Map<ImportRow, { label: string; off: number }[]>();
   const compared = new Map<string, { label: string; off: number }[]>();
   for (const r of rows) {
@@ -776,15 +811,17 @@ export function likeCases(rows: readonly ImportRow[], log: readonly AcgmeCase[])
     const mine = factsOf(asListed(r));
     // Many rows of one day say the same: each is compared once.
     const key = JSON.stringify([r.draft.date, mine.kind, mine.op, mine.all]);
-    const all =
-      compared.get(key) ??
-      that
-        .flatMap((c) => {
-          const off = farFrom(mine, c);
-          return off === undefined ? [] : [{ label: c.label, off }];
-        })
-        .sort((a, b) => a.off - b.off);
-    compared.set(key, all);
+    let all = compared.get(key);
+    if (!all) {
+      // By how far each is, and of those as far in the order of the log.
+      const byFar: { label: string; off: number }[][] = [];
+      for (const c of that) {
+        const off = farFrom(mine, c);
+        if (off !== undefined) (byFar[off] ??= []).push({ label: c.label, off });
+      }
+      all = byFar.flat();
+      compared.set(key, all);
+    }
     if (all.length) like.set(r, all);
   }
   return like;
@@ -856,8 +893,7 @@ export function similarOlder(
 export function asksAgain(adding: readonly ImportRow[], was: readonly ImportRow[], now: readonly ImportRow[], log: readonly AcgmeCase[], since: (label: string) => boolean, like = likeCases(now, log)): ImportRow[] {
   return adding.filter((r) => {
     const again = now[was.indexOf(r)];
-    const could = [...(again.logged?.could ?? []), ...(like.get(again) ?? []).map((c) => c.label)];
-    return (!!again.skip && again.skip !== r.skip) || could.some(since);
+    return (!!again.skip && again.skip !== r.skip) || !!again.logged?.could.some(since) || !!like.get(again)?.some((c) => since(c.label));
   });
 }
 
@@ -937,6 +973,9 @@ export function readCaseList(
   const trusted = trustedRows(body, columns);
   const dateAt = columnOf.get("date") ?? -1;
   const dates = listDays(datesOf(body, trusted, dateAt), thisYear(defaults.today), order, statedOrder(head[dateAt] ?? ""));
+  const operationOf = once(operationFrom);
+  const categoryIn = once((text) => parseBoardLine(text, [])?.category);
+  const techniquesOf = once(anesthesiaFrom);
   const given: (Given | undefined)[] = [];
   const rows = body.map(({ cells, line }, at): ImportRow => {
     if (!trusted[at]) return notRead(line, defaults);
@@ -946,13 +985,11 @@ export function readCaseList(
     const findings: Removed[] = [...inSite, ...inAttending];
     const staff = [defaults.attending, attending].filter((x) => x);
     const [date = "", ...orDays] = dates.days[at];
-    // S-458: the procedure is read for names as a typed line is ("62F Jane Example TKA").
-    const masked = maskNames(oneSpelling(get("procedure")), staff);
-    for (const [mark] of masked.matchAll(new RegExp(MARK, "g"))) findings.push({ type: mark.slice(1, -1) as IdentifierType });
-    const procedure = labelFrom(masked, staff);
+    const { procedure, findings: inProcedure } = operationOf(get("procedure"), staff);
+    findings.push(...inProcedure);
     const categoryText = get("category");
     const named = (procedureCategories as readonly string[]).find((c) => c.toLowerCase() === categoryText.toLowerCase());
-    const category = named ?? parseBoardLine(`x ${procedure} ${categoryText}`, [])?.category;
+    const category = named ?? categoryIn(`x ${procedure} ${categoryText}`);
     const asa = asaFrom(get("asa"));
     const year = Number(
       /(?<!\d)[1-4](?!\d)/.exec(get("year"))?.[0] ?? yearOn(residency, date) ?? defaults.yearInProgram,
@@ -981,7 +1018,7 @@ export function readCaseList(
       kind: "procedure",
       asa: asa ?? 2,
       emergency: /[1-6]\s*E\b/i.test(get("asa")),
-      anesthesia: anesthesiaFrom(get("anesthesia")),
+      anesthesia: [...techniquesOf(get("anesthesia"))],
       category: category as ProcedureCategory | undefined,
       lifeThreatening: "None",
       difficultAirway: "None",

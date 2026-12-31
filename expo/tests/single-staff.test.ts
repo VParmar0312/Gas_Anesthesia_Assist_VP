@@ -10,6 +10,7 @@ import {
   parseBoardLine,
   patientCueBefore,
 } from "../content/acgme/board";
+import { cpuMs } from "./helpers/speed";
 
 test("S-034a: a titled name right before age and sex is the patient's: no offer", () => {
   for (const line of [
@@ -480,9 +481,7 @@ test("S-034e: the patient-cue check reads only the text near the title, in linea
     "att ".repeat(15000),
     "x".repeat(60000) + " ",
   ]) {
-    const t = performance.now();
-    assert.equal(patientCueBefore(before), false);
-    const ms = performance.now() - t;
+    const ms = cpuMs(() => assert.equal(patientCueBefore(before), false));
     assert.ok(ms < 50, `${before.length} chars took ${ms.toFixed(1)} ms`);
   }
   // A cue near the title is still seen after a long prefix; a far one is not needed and a word cut at the window's

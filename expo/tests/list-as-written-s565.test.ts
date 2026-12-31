@@ -14,6 +14,7 @@ import * as logListsModel from "../features/log/logListsModel";
 import { row } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
 import { appStores, DRAWN, press, screen, textIn } from "./helpers/screen";
+import { yardsticks } from "./helpers/speed";
 
 const DAY = "2026-12-23";
 type Data = ReturnType<typeof appStores>["data"];
@@ -395,6 +396,9 @@ test("S-565 to S-569: 500 rows of one day and operation against 500 cases take w
     return (user + system) / 1000;
   });
   assert.ok(Math.min(...took) < 1000, `${took.map(Math.round).join(", ")} ms`);
+  // S-826: and on a machine of any speed. 0.3 to 0.5 yardsticks when this was written, about 4 before.
+  const all = yardsticks(() => { const { rows } = read(text, log); similarCases(rows, log, [], likeCases(rows, log)); }, 1);
+  assert.ok(all < 1, `${all.toFixed(2)} yardsticks`);
 });
 
 test("S-565, second read: only a header with nothing but the attending's name in it is read; any other word leaves the attending owed", async (t) => {

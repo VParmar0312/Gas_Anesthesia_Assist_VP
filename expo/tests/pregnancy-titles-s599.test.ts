@@ -30,6 +30,7 @@ import { launch, NOW, row } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
 import { fileText } from "./helpers/source";
 import { appStores, DRAWN, nodes, screen, textIn } from "./helpers/screen";
+import { cpuMs } from "./helpers/speed";
 
 const TODAY = "2026-12-22";
 const ctx = { today: TODAY, yearInProgram: 2 as const, site: "Main OR", attending: "Attending A" };
@@ -174,9 +175,8 @@ test("S-601: a C/S that may be a cesarean is asked about; a read one, a neck, a 
   ])
     assert.equal(parseBoardLine(title, [])?.askCategory, undefined, title);
   const long = `CS ${"cs c/s spinal case ".repeat(400)}`;
-  const from = Date.now();
-  parseBoardLine(long, []);
-  assert.ok(Date.now() - from < 4000, `${Date.now() - from} ms`);
+  const took = cpuMs(() => parseBoardLine(long, []));
+  assert.ok(took < 4000, `${took} ms`);
 });
 
 /** A title as the board keeps it, its ASA class and age band answered. */

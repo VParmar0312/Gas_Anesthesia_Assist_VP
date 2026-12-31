@@ -11,6 +11,7 @@ import { parsePlanText } from "../content/acgme/parsePlan";
 import { plannedForLog } from "../content/acgme/planToCase";
 import { readCapture, removedShown } from "../features/capture/readCapture";
 import { deidentify, describeFindings, findIdentifiers, oneSpelling } from "../utils/deidentify";
+import { cpuMs } from "./helpers/speed";
 
 const clean = (text: string) => readCapture(text, []).parsed.clean;
 const N = "[NAME]";
@@ -49,9 +50,7 @@ test("S-460: a line with 2,000 blanks is read in under 100 ms, and each finding 
   // The best of five runs: other work on the computer can slow one of them.
   let best = Infinity;
   for (let i = 0; i < 5 && best >= 100; i++) {
-    const from = performance.now();
-    assert.equal(clean(`62M Example${gap}lap chole`), `62M ${N}  lap chole`);
-    best = Math.min(best, performance.now() - from);
+    best = Math.min(best, cpuMs(() => assert.equal(clean(`62M Example${gap}lap chole`), `62M ${N}  lap chole`)));
   }
   assert.ok(best < 100, `${best} ms`);
   assert.equal(oneSpelling("a   b\t \tc  d e"), "a  b\tc  d e");

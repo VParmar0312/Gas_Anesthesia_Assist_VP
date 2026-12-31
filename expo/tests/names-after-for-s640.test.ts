@@ -18,6 +18,7 @@ import { deidentify, findIdentifiers } from "../utils/deidentify";
 import { row } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
 import { appStores, press, screen } from "./helpers/screen";
+import { cpuMs } from "./helpers/speed";
 
 const STAFF = ["Lee", "Kim", "Marsh", "Ada Okafor"];
 const clean = (text: string) => deidentify(text, STAFF).clean;
@@ -211,9 +212,8 @@ test("S-631: a saved attending typed \"LAST, FIRST\" in the last column of a lin
 });
 
 test("S-631: a long line of rooms and times is read at once", () => {
-  const start = performance.now();
-  parsePlanText(`${"OR 2 ".repeat(40)}${"0730 | ".repeat(40)}Lee Lee Lee x`, STAFF);
-  assert.ok(performance.now() - start < 1000);
+  const took = cpuMs(() => parsePlanText(`${"OR 2 ".repeat(40)}${"0730 | ".repeat(40)}Lee Lee Lee x`, STAFF));
+  assert.ok(took < 1000, `${took} ms`);
 });
 
 test("S-640, S-631: a logged case and a spoken one keep neither name", () => {

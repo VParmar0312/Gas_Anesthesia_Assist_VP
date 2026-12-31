@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseFeed } from "../content/schedule";
+import { cpuMs } from "./helpers/speed";
 
 const ev = (...l: string[]) => ["BEGIN:VEVENT", ...l, "END:VEVENT"].join("\r\n");
 const feed = (...parts: string[]) =>
@@ -255,8 +256,8 @@ test("K-42 review: a VTIMEZONE listing thousands of RDATE onsets is capped and s
   const many = Array.from({ length: 5000 }, (_, i) => `RDATE:${2000 + (i % 50)}0101T000000`);
   const vtz = ["BEGIN:VTIMEZONE", "TZID:Made Up Time", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0100", ...many, "END:STANDARD", "END:VTIMEZONE"].join("\r\n");
   const events = Array.from({ length: 200 }, (_, i) => timed(`e${i}`, "Made Up Time", "20270111T070000", "20270111T170000"));
-  const t0 = Date.now();
-  const out = times(feed(vtz, ...events), "UTC");
-  assert.ok(Date.now() - t0 < 2000, `${Date.now() - t0} ms`);
+  let out: string[] = [];
+  const took = cpuMs(() => (out = times(feed(vtz, ...events), "UTC")));
+  assert.ok(took < 2000, `${took} ms`);
   assert.equal(out[0], "2027-01-11 06:00 2027-01-11T16:00");
 });

@@ -22,6 +22,7 @@ import { readCapture } from "../features/capture/readCapture";
 import { erasePhoneData } from "../services/account";
 import { CAPTURE_NOTE_KEY, CAPTURE_NOTE_MAX, CaptureNotes, noteToKeep, stillHolds } from "../services/captureNote";
 import { fileText } from "./helpers/source";
+import { cpuMs } from "./helpers/speed";
 
 const fixture = (name: string) => JSON.parse(readFileSync(join(__dirname, "fixtures", name + ".json"), "utf8"));
 const draft = (text: string, more: Partial<OpenCapture> = {}): OpenCapture => ({ into: "", text, saving: false, ...more });
@@ -434,9 +435,8 @@ test("S-346: a held board stays a board, and a lapsed held draft is not kept", (
 
 test("S-346: long and damaged values, and no second copy under any other key", async () => {
   assert.equal(noteToKeep(draft("lap chole " + "GETA ".repeat(CAPTURE_NOTE_MAX / 5)), []), "");
-  const start = performance.now();
-  assert.equal(noteToKeep(draft("lap" + " ".repeat(20_000) + "chole 45F"), []), "lap chole 45F");
-  assert.ok(performance.now() - start < 2000, "a run of spaces is not read as it stands (S-460)");
+  const took = cpuMs(() => assert.equal(noteToKeep(draft("lap" + " ".repeat(20_000) + "chole 45F"), []), "lap chole 45F"));
+  assert.ok(took < 2000, "a run of spaces is not read as it stands (S-460)");
   for (const bad of ["{", "null", '{"version":2,"notes":{}}', '{"version":1,"notes":{"":{"text":1}}}']) {
     const kv = spy({ [CAPTURE_NOTE_KEY]: bad });
     const notes = new CaptureNotes(kv);

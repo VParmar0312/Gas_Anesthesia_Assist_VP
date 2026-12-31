@@ -185,7 +185,7 @@ test("S-899: a second finger that is down as Crisis takes the sheet away opens n
     for (const second of ["down", "refused", "refused and lifted"]) {
       const p = await totals(t, { sheet });
       // A busy phone: the router takes the press a moment later, and the second finger comes in between.
-      p.nav.slow(400);
+      const free = p.nav.busy();
       const view = hold(p)!;
       const press = crisisPress(p);
       await p.step("tap", () => (view.onTouchStart(touch()), view.onTouchEnd(touch()), press()));
@@ -195,6 +195,7 @@ test("S-899: a second finger that is down as Crisis takes the sheet away opens n
         if (second === "refused and lifted") view.onTouchEnd(touch());
       });
       assert.ok(hold(p), "the sheet is still there");
+      free();
       await until(() => !hold(p));
       await p.settle();
       refused.mock.restore();
@@ -211,7 +212,7 @@ test("S-899: two or three presses before the router has taken the first open the
     const now = t.mock.method(performance, "now", () => clock);
     const p = await totals(t, { sheet });
     const press = crisisPress(p);
-    p.nav.slow(400);
+    p.nav.busy();
     await p.step("tap", () => (press(), press(), press()));
     assert.equal(p.crisis().length, 1, sheet ? "its own page" : "drawn");
     // Should the page not have come, a press is never refused for long.
@@ -241,17 +242,18 @@ test("S-899: Wrap up: the case is logged once with a finger on Crisis; the case 
     await lay(p);
     // Crisis's own press comes between the other control and the router: both are heard, and Crisis is what stays.
     const press = finger === "down" ? null : crisisPress(p);
-    if (press) p.nav.slow(400);
-    else await p.step("tap", () => hold(p)!.onTouchStart(touch()));
+    const free = press ? p.nav.busy() : () => {};
+    if (!press) await p.step("tap", () => hold(p)!.onTouchStart(touch()));
     const at = p.parts().find((x) => x.props.onPress && (x.props.title === way || (way === "Log" && /^Log 1/.test(x.props.title ?? ""))));
     assert.ok(at, `${way}: ${p.parts().map((x) => x.props.title).filter(Boolean).join(" | ")}`);
     await p.step("tap", () => at.props.onPress());
     if (press) {
       assert.ok(hold(p), "the sheet is still there");
       await p.step("tap", press);
+      free();
     }
     await until(() => !hold(p));
-    // A page asked for late comes as late as the router is slow.
+    // A page asked for late comes late.
     await p.step("later", () => {}, press ? 200 : 40);
     assert.deepEqual(p.nav.now(), [LOG, LIST], `${way}, ${finger}: ${p.nav.did.join(", ")}`);
     if (!press) assert.deepEqual(p.nav.did.slice(1), ["close /wrap-up", `push ${LIST}`], way);

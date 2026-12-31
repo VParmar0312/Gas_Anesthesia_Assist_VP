@@ -25,6 +25,7 @@ import { editCaseFields, editPages, finishLogged } from "../services/workspaceLo
 import { heldBy, launch, NOW, oldPhone, OLD_KEYS, page, row, same, submitted, type Launch } from "./helpers/cases";
 import { Disk, IosStorage } from "./helpers/iosStorage";
 import { appStores, button, press, progressScreen, screen, textIn } from "./helpers/screen";
+import { cpuMs } from "./helpers/speed";
 
 const TODAY = "2026-12-23";
 const ID = "G-AAAAA";
@@ -447,9 +448,8 @@ test("S-555: a week away does not take the calendar's block with it, wherever th
 
 test("S-555: a leave with no real end is read at once", () => {
   const shifts = feed(BLOCK, ["Medical leave", "2026-12-20", "9999-12-31"]);
-  const from = performance.now();
-  assert.equal(rotationLine("cardiac", knownRotations([], shifts), TODAY), "");
-  assert.ok(performance.now() - from < 1000);
+  const took = cpuMs(() => assert.equal(rotationLine("cardiac", knownRotations([], shifts), TODAY), ""));
+  assert.ok(took < 1000, `${took} ms`);
 });
 
 test("S-555: generated calendars: a day is on the rotation exactly when no run of two named days holds it", () => {

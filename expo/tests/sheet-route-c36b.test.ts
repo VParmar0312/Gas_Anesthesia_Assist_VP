@@ -167,10 +167,11 @@ test("S-898: a save that ends as Crisis is pressed closes its own sheet and neve
   t.mock.method(p.data.startingTotalsStore, "update", async (change: Parameters<typeof update>[0]) => (await held, update(change)));
   await p.tap("Save totals");
   // The router is still at the tap on Crisis as the sheet asks to be closed.
-  p.nav.slow(60);
+  const free = p.nav.busy();
   const crisis = p.parts().find((x) => x.props.title === "Crisis")!;
   await p.step("tap", () => (crisis.props.onPress(), go()), 40);
   await until(() => p.nav.did.at(-1) === `close ${SHEET}`);
+  free();
   await p.step("later", () => {}, 80);
   assert.deepEqual(p.nav.did.slice(1), ["dismissTo /(tabs)/or/crisis", `close ${SHEET}`], "asked in this order");
   assert.deepEqual([p.nav.now(), p.totals()!.counts], [[LOG, "/(tabs)/or/crisis"], { spinal: 31 }]);
