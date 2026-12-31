@@ -47,6 +47,8 @@ async function screen(t: TestContext, backwards: boolean) {
     onTouchStart: () => (touching = true),
     onTouchEnd: (e: any) => (touching = e.nativeEvent.touches.length > 0),
   }, root);
+  // React Native's own view is never handed the word: it does not know it.
+  for (const n of tree.filter((x: any) => x.type === "Pressable")) assert.ok(!("anyFinger" in n.props), n.props.testID);
   const box = (name: string, rect: number[]) => new Box(name, pressable(tree.find((n: any) => n.props.testID === name)!.props), scroll, rect);
   const crisis = box("Crisis", [283, 16, 76, 48]);
   return {
