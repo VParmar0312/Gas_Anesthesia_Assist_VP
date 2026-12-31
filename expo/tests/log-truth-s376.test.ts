@@ -160,7 +160,9 @@ test("S-377: cards, shortcut words, search and every export leave out what nobod
   }
   const { owed } = toFinishCard(c, DAY);
   assert.deepEqual([...owed].sort(), ["ASA class", "Patient age band"]);
-  assert.doesNotMatch(caseWords(c), /ASA|undefined/);
+  // Without its own label, which is drawn at random: "G-8RASA" once made this red.
+  assert.ok(caseWords(c).includes(c.caseId));
+  assert.doesNotMatch(caseWords(c).replaceAll(c.caseId, ""), /ASA|undefined/);
   const [head, line] = acgmeCasesCsv(given, false).split("\r\n").map((r) => r.slice(1, -1).split('","'));
   const cell = (k: string) => line[head.indexOf(k)];
   assert.equal(cell("asa"), "");

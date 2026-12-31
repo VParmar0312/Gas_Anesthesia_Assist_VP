@@ -851,6 +851,7 @@ async function logTab(p: Phone, to: string) {
     "expo-router": {
       useFocusEffect: (f: () => unknown) => void f(),
       useRouter: () => ({ setParams: (x: object) => Object.assign(params, x), push: () => {}, replace: () => {} }),
+      useNavigation: () => ({ setParams: (x: object) => Object.assign(params, x) }),
       useLocalSearchParams: () => ({ ...params }),
     },
     "features/log/caseLine": caseLine,

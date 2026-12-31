@@ -330,7 +330,8 @@ async function play(browser, base, largeBase, motion) {
     const play = page.getByRole("button", { name: "Play the motions" });
     const leaver = page.locator('[data-testid="motion-leave"]');
     let swiped = null;
-    for (let i = 0; i < 12 && !swiped; i++) {
+    // A busy Mac misses the 120 ms: 12 tries were once too few (gate r14). It ends with the first that lands.
+    for (let i = 0; i < 30 && !swiped; i++) {
       await play.click();
       await page.waitForTimeout(700);
       await play.scrollIntoViewIfNeeded();
