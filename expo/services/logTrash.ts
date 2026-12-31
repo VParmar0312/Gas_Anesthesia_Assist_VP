@@ -218,16 +218,11 @@ function pagesIn(text: string | null): { pages: GasCase[]; damaged?: ReadonlySet
     return { pages: [] };
   }
 }
-/** Its class and band are those of its delete. After an earlier Reset it can have a later answer of its page than the copy before. */
-function asDeleted({ case: c, pageFields: then }: Trashed): boolean {
-  const now = fieldMarks(c);
-  return !!then && ["asa", "emergency", "ageBand"].every((f) => now[f] === then[f]);
-}
 /**
  * S-439: owedOnRows when the list of pages (`held`) cannot be read. A page of it that does read tells what it asked; for
  * another the copy before the last change (`before`) does. A log row is in step with its page, so its own class and band are
- * the later ones. A page goes on without its Trash entry, so the entry takes what the copy was given since the delete, and
- * where nothing tells which is later it says so of a class or band that the copy has otherwise. A row that neither tells of
+ * the later ones. A page goes on without its Trash entry, and what was changed last is what cannot be read, so the copy never
+ * decides: the entry keeps its own, and says of a class or band that the copy has otherwise that it may not be the answer. A row that neither tells of
  * keeps its values, and says of a class or band that can be a placeholder that it may not have been answered, as in a backup
  * made then. Not one of a sent case (D-13).
  */
@@ -248,7 +243,6 @@ export function doubtOnRows(lists: CasesNow, held: string | null, before: string
   const entry = (t: Trashed) => {
     if (known(t.case, t.pageId)) return t;
     const page = older.get(t.pageId ?? "") ?? older.get(t.case.caseId);
-    if (page && tookMark(t) && asDeleted(t) && t.pageId === page.id) return owing(lists, page, sent).entry(t);
     const kept = doubt(t.case, page);
     const noted = (prefix: string) => notedFields(kept.reconcile, prefix);
     const differ = page ? saidOtherwise(kept, page).filter((f) => !noted(FINISH).includes(f) && !noted(UNSURE).includes(f)) : [];

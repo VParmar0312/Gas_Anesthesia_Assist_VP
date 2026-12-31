@@ -204,7 +204,7 @@ test("S-439, old stores: after a Reset, a plans file that says the same as the l
   assert.deepEqual([ready(b.lists()), b.lists().pages[0].asks], [[ID], undefined]);
 });
 
-test("S-439, old stores: a deleted case answered on its page, and only the copy before the last change reads: after the Reset its Trash entry has that answer, and asks the other alone", async (t) => {
+test("S-439, old stores: a deleted case answered on its page, and only the copy before the last change reads: after the Reset its Trash entry keeps its own values and asks both", async (t) => {
   for (const marked of [true, false]) {
     at(t, NOW);
     const a = await open(t, await oldPhone({ pages: [cesarean(ID, ["asa", "ageBand"]), page("p2", OTHER, false)], log: [cesarean(ID, ["asa", "ageBand"]).draft], trash: [], filing: {} }), true);
@@ -217,8 +217,8 @@ test("S-439, old stores: a deleted case answered on its page, and only the copy 
     await b.data.workspaceStore.startFresh();
     const [t1] = b.lists().trash;
     const notes = t1.case.reconcile?.join(" | ");
-    if (marked) assert.deepEqual([values(t1.case)[0], notes], [4, "Finish: Patient age band"]);
-    else assert.deepEqual([values(t1.case)[0], notes], [2, "Finish: Patient age band, ASA class"]);
+    // The copy is not the page's last word: what was changed last is what cannot be read.
+    assert.deepEqual([values(t1.case)[0], notes], [2, "Finish: Patient age band, ASA class"], `marked: ${marked}`);
   }
 });
 test("S-439, old stores: a Trash entry with no word of when its page changed, and a page in the copy before the last change with another class: the entry keeps its own and says that it may not be the answer", async (t) => {
@@ -246,5 +246,61 @@ test("S-439, old stores: a second Reset, with an older copy of the pages, never 
     assert.deepEqual(values(c), want, "and the second leaves it");
     // The copy of the pages says otherwise, so Gas asks and never files it unasked.
     assert.ok(c.reconcile?.some((r) => r.includes(field === "asa" ? "ASA class" : "Patient age band")), JSON.stringify(c.reconcile));
+  }
+});
+/** Logged and deleted, answered on its page (each a change of its own), Reset; then the pages cannot be read, and Reset again. */
+async function resetTwice(t: Parameters<typeof open>[0], was: GasCase, answers: (readonly ["asa" | "ageBand" | "category", string])[]) {
+  at(t, NOW);
+  const { loggedAt: _, ...open0 } = was;
+  const a = await open(t, await oldPhone({ pages: [open0 as GasCase], log: [], trash: [], filing: {} }), true);
+  await saveToLog(a.data.caseRecords, [was.id], NOW, "ready", undefined, a.data.maybeSent);
+  assert.deepEqual(ready(a.lists()), [ID], "complete before the delete");
+  await deleteLogged(a.data.caseRecords, a.lists().log[0], NOW, a.data.maybeSent);
+  for (const [field, said] of answers)
+    if (field === "category") await a.data.workspaceStore.update((v) => v.map((c) => ({ ...c, draft: { ...c.draft, category: said } as AcgmeCase })));
+    else await editCaseFields(a.data.caseRecords, was.id, (c) => changeLogAnswer(c, field, [said], later(1)), [field], a.data.maybeSent);
+  await a.data.workspaceStore.startFresh();
+  const once = a.lists().trash[0].case;
+  const b = await unread(t, a.disk, true);
+  await b.data.workspaceStore.startFresh();
+  const twice = b.lists().trash[0].case;
+  await restoreLogged(b.data.caseRecords, b.lists().trash[0], later(1), b.data.maybeSent);
+  const c = await open(t, b.disk, true);
+  return { once, twice, lists: c.lists() };
+}
+test("S-439, old stores: a Trash entry that has the page's last answer from a Reset keeps it at a second Reset, where only an older copy of the page reads, and asks", async (t) => {
+  const was = page("p1", ID);
+  for (const [field, said, value, name] of [["asa", "4", [4, "12 to <65 years"], "ASA class"], ["ageBand", "≥65 years", [2, "≥65 years"], "Patient age band"]] as const) {
+    const { once, twice, lists } = await resetTwice(t, was, [[field, said]]);
+    assert.deepEqual([values(once), once.reconcile], [value, undefined], `${field}: the first Reset`);
+    assert.deepEqual([values(twice), twice.reconcile], [value, [UNSURE + name]], `${field}: the second Reset`);
+    assert.deepEqual([values(lists.log[0]), ready(lists)], [value, []], `${field}: restored, and asked`);
+  }
+});
+test("S-439, old stores: a category changed twice on the page of a deleted case is the last one after two Resets", async (t) => {
+  const { twice, lists } = await resetTwice(t, page("p1", ID), [["category", "Cesarean section"], ["category", "High-risk cesarean section"]]);
+  const category = (c: AcgmeCase) => (c as { category?: string }).category;
+  assert.deepEqual([category(twice), twice.reconcile, category(lists.log[0]), ready(lists)], ["High-risk cesarean section", undefined, "High-risk cesarean section", [ID]]);
+});
+test("S-439, old stores: the copy before the last change never decides: a class or band answered after the delete is asked, also when the last change put the first one back", async (t) => {
+  const ADULT = "12 to <65 years";
+  for (const [field, answers, name] of [
+    ["asa", ["4"], "ASA class"],
+    ["asa", ["4", "2"], "ASA class"],
+    ["asa", ["4", "3"], "ASA class"],
+    ["ageBand", ["≥65 years", ADULT], "Patient age band"],
+  ] as const) {
+    at(t, NOW);
+    const a = await open(t, await oldPhone({ pages: [page("p1", ID), page("p2", OTHER, false)], log: [row(ID)], trash: [], filing: {} }), true);
+    await deleteLogged(a.data.caseRecords, a.lists().log[0], NOW, a.data.maybeSent);
+    for (const said of answers) await editCaseFields(a.data.caseRecords, "p1", (c) => changeLogAnswer(c, field, [said], later(1)), [field], a.data.maybeSent);
+    // One answer: another change after it, so the copy has it.
+    if (answers.length === 1) await editPages(a.data.caseRecords, (v) => v.map((c) => (c.id === "p2" ? { ...c, notes: "a note" } : c)));
+    const b = await unread(t, a.disk, true);
+    await b.data.workspaceStore.startFresh();
+    const [{ case: c }] = b.lists().trash;
+    assert.deepEqual([values(c), c.reconcile], [[2, ADULT], [UNSURE + name]], answers.join(", then "));
+    await restoreLogged(b.data.caseRecords, b.lists().trash[0], later(1), b.data.maybeSent);
+    assert.deepEqual(ready(b.lists()), [], `${answers.join(", then ")}: restored, and asked before it is ready`);
   }
 });

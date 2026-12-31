@@ -22,7 +22,8 @@ Filing and tool rows: S-762, S-520, S-676, S-742 (612bad1c). Two readers passed 
 - The time a form was left (`leftAt`) is lost by Reset ACGME filing status and by a restore of an older receipt that says more; the count then errs as before S-520.
 
 Storage rows, joined on the same branch: S-482, S-577, S-743, S-925, S-744, S-439, S-797, S-666 (parts 1 and 2), S-459 (parts 3, 5 and 6), S-791, S-508, S-563. The code reader passed it. The data reader asked
-for one change, a second Reset that put an earlier ASA class back on a Trash entry; it is made (`asDeleted` in `services/logTrash.ts`, last test of `owed-after-erase-s439.test.ts`) and was not read again. Not seen on a simulator.
+for changes to one line of `doubtOnRows` (`services/logTrash.ts`), which took the copy of the pages before their last change as an answer. The line is gone: a Trash entry keeps its own values and
+asks where the copy says otherwise, one question more in a very rare case. Two tests of this unit that pinned the guess were rewritten. Neither the final cure nor its tests were read by somebody else yet. Not seen on a simulator.
 
 What the data reader leaves:
 - Severity 2 to 4, older in effect, disclosed by the builder, needs the lead's ruling (S-439, old stores): on a deleted case's page the resident answers ASA 4 and corrects it to 3 as the very last change. The pages then cannot be read; Reset; restore from Trash. The case is ready to file with 4 and no note (old code: ready with 2, also wrong, also no note). In 35,000 random orders 37 ended ready with an earlier ASA class and 2 with an earlier band. My view: the page changed after the copy was made, so an answer taken from the copy could carry the doubt note at the cost of one tap. That touches the ruling 'never asked twice', so it is the lead's to decide.
@@ -37,3 +38,7 @@ What the code reader leaves:
 - Severity 3, rare, much better than before this unit: on the old stores a deleted case is answered ASA 4 and then ASA 3 on its page, and the ASA 3 is the last change and cannot be read. After Reset the Trash entry keeps 4 with no word on the class. Restored from Trash, only the age band is asked, so the case can be filed with the earlier answer. The builder already asks the lead about this.
 - Severity 2, new with S-666 (2) and following the rule of S-488: a full backup that carries the pressed mark of a case only in Trash (or emptied from it), restored on a phone that does not know that label, holds every unsent case there that came from the older log. In my run two ready cases became held, from 'older'; before this unit they stayed ready. On a new phone nothing differs, because every restored case is held anyway.
 - Severity 1: an unreadable case that comes back from an older log file still unfinished has no word under Pace on Today any more. Progress still names it ('1 saved case doesn't count yet'). Any other unfinished case is treated the same way on Today.
+- From the last read, older (both versions), severity 4, very rare, old stores: a logged case whose page still asks class and band; the log cannot be read; the page is deleted; the log reads again, and the row
+  is ready to file with placeholders nobody gave.
+- From the last read, older, severity 4 in effect, very rare: ASA 4 is the very last change on a deleted case's page and the pages cannot be read: after Reset and Restore it is ready with ASA 2, because the copy says 2 too.
+  Asking for every such entry would close it; that is one question per case.
