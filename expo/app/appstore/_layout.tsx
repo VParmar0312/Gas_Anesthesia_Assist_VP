@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BAR_EDGE_INSET, BarBack, Button, useTheme } from "../../components/ui";
 import { OrOriginPalette } from "../../components/shell/OrOriginPalette";
 import { statusInk } from "../../components/ui/BarSystem";
+import { useFirstPage } from "../../components/ui/StackPlace";
 import { StaticScope } from "../../components/ui/StaticScope";
 import { WEB_BAR_FIT } from "../../components/ui/MotionStack";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
@@ -28,6 +29,7 @@ function AppStoreStack() {
   // B-13: push and pop without sliding when Reduce Motion is on, as in every other stack.
   const reducedMotion = useReducedMotion();
   const router = useRouter();
+  const first = useFirstPage();
   // S-247: a v1 screen draws to both edges of the page. On an iPhone Duo the camera, the clock and Back stand in a strip
   // down one side, over the page, so the stack keeps its screens clear of it; on every other iPhone both insets are 0.
   const { left, right } = useSafeAreaInsets();
@@ -53,12 +55,12 @@ function AppStoreStack() {
   );
   return (
     <Stack
-      screenOptions={({ navigation, route }) => ({
+      screenOptions={({ route }) => ({
         headerShown: true,
         // S-667: iOS draws Back only above another screen of the same stack, and this stack's first screen has none, so a
         // crisis protocol opened from the crisis list had no way back but a swipe. Its first screen draws the kit's Back; on
         // the web too, where a page opened by its address had none.
-        ...(navigation.getState().routes[0]?.key === route.key
+        ...((first ?? route.key) === route.key
           ? { headerLeft: () => <BarBack onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} /> }
           : null),
         animation: reducedMotion ? "none" : "default",

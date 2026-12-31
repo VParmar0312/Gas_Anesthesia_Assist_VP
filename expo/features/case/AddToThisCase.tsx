@@ -18,6 +18,7 @@ import { addPreference, prefProblem } from "../../services/attendingNotes";
 import { describeTaken } from "../../content/planCheck";
 import { AddFromLibrary } from "./AddFromLibrary";
 import type { Say } from "./usePageState";
+import { counted } from "../../utils/counted";
 
 /**
  * U2.1 (S-076): the case page's "Add to this case" fold: the plan form, an item of the resident's own, a pasted plan,
@@ -151,7 +152,7 @@ export function AddToThisCase({
                 setPicking(false);
                 setNote(
                   n
-                    ? `Added ${n} items from “${l.title}”.`
+                    ? `Added ${counted(n, "item")} from “${l.title}”.`
                     : `Everything in “${l.title}” is already on the case.`,
                 );
               }}

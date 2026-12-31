@@ -65,7 +65,11 @@ test("stack screens: Back and Crisis share the stack's bar; a crisis protocol ha
   // The fallback asks this stack alone: canGoBack() bubbles to the tabs and would hide Back on a screen opened first in
   // another tab's stack (Plan > Crisis to /or/crisis).
   assert.match(ui, /const ownBack = !!onBack \|\| \(back && firstInStack\);/);
-  assert.match(ui, /stack\.routes\.findIndex\(\(r\) => r\.key === route\.key\) <= 0/);
+  // C3.6d (S-255), table procedure: was `navigation.getState()` read while drawing, of which React Navigation warns. The same
+  // question of the same stack, by its hook, asked of this page's own key.
+  assert.match(ui, /const under = useAnotherUnder\(useRoute\(\)\.key\);\s*return <Page \{\.\.\.props\} under=\{under\} \/>;/);
+  assert.match(ui, /const firstInStack = !under;/);
+  assert.match(read("components/ui/StackPlace.ts"), /useNavigationState\(\(stack\) => stack\.routes\.findIndex\(\(r\) => r\.key === key\) > 0\)/);
   assert.doesNotMatch(ui, /navigation\.canGoBack\(\)/);
   assert.equal((read("kit").match(/accessibilityLabel="Back"/g) ?? []).length, 1, "one Back button, in the bar (BarBack)");
   assert.match(read("components/ui/BarBack.tsx"), /accessibilityLabel="Back"[\s\S]*onPress=\{onPress\}/);

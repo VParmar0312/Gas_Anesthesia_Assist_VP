@@ -151,7 +151,7 @@ function WrapUpCases({ native, draft, live }: { native: boolean; draft: Draft; l
   const { at, answered } = useReadAfterFold((id) => wrapUpFolded(id, plan.ready, reopened), (id) => afterFold(cards, answers, id));
   const listening = useScreenReader();
   const left = wrapUpLeft(cards, answers);
-  const foot = wrapUpFooter(plan.log.length, left, plan.unchecked.length, wrapUpOwing(cards, answers));
+  const foot = wrapUpFooter(plan.log.length, left, plan.unchecked.length, wrapUpOwing(cards, answers), cards.length);
   const empty = storesLoaded && cards.length === 0;
   const logAll = async () => {
     if (!plan.log.length || !live || hold.draft()?.logging) return;

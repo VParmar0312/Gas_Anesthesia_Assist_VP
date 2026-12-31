@@ -150,6 +150,7 @@ test("papercut 9: a badge on the bare page takes the surface, as Library's do", 
 
 test("papercut 10: the pediatric panel names no age or weight until both are typed", () => {
   const src = flat("app/(tabs)/today/pediatric-setup.tsx");
-  assert.ok(src.includes("subtitle={age.trim() && weight.trim() ? `For ${age} months and ${weight} kg` : undefined}"));
+  // C3.6d (S-888, 93), table procedure: was "months" for an age of 1 too; drawn in small-rows-c36d.test.ts.
+  assert.ok(src.includes("subtitle={age.trim() && weight.trim() ? `For ${age} ${monthsOf(Number(age))} and ${weight} kg` : undefined}"));
   assert.doesNotMatch(src, /\|\| "\?"/);
 });

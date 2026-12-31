@@ -50,6 +50,7 @@ const KIT = [
   "components/ui/Section.tsx",
   "components/ui/Segmented.tsx",
   "components/ui/Skeleton.tsx",
+  "components/ui/StackPlace.ts",
   "components/ui/StaticScope.tsx",
   "components/ui/SwitchRow.tsx",
   "components/ui/Symbol.ios.tsx",

@@ -28,6 +28,7 @@ import { FilledButtons } from "../components/ui/theme";
 import { BAR_CAP_MARK, capAt, largeContent } from "../components/ui/Txt";
 import { ScrolledBy } from "../components/ui/Motion";
 import { Leaving } from "../components/ui/Pressable";
+import { useFirstInApp } from "../components/ui/StackPlace";
 import { StaticScope } from "../components/ui/StaticScope";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { FOOTER_TEXT_MAX_SCALE, FooterTextScale } from "../components/ui/Button";
@@ -206,7 +207,8 @@ export function CaseEditorSheet({
   const { fontScale, width, height } = useWindowDimensions();
   // S-337: opened cold from a link, the native sheet is the app's first page and iOS draws it over the whole screen.
   // Its bar then sat under the clock, where iOS takes the taps, so Cancel did nothing: it starts below the status bar.
-  const [firstPage] = useState(() => nativeSheet && !router.canGoBack());
+  const first = useFirstInApp();
+  const [firstPage] = useState(nativeSheet && first);
   const [size, setSize] = useState({ width, height });
   const [confirm, setConfirm] = useState(false);
   const [left, leave] = useJustLeft();

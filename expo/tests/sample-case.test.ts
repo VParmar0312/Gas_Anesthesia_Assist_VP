@@ -193,10 +193,12 @@ test("U3.7 export: CSV, JSON backup and the printable summary leave the sample o
   const json = JSON.parse(acgmeCasesJson(both, new Date("2026-12-16T12:00:00Z")));
   assert.deepEqual(json.cases.map((c: AcgmeCase) => c.caseId), [real.caseId]);
   const html = credentialingHtml(both, deriveRequirements([], both), new Date("2026-12-16T12:00:00Z"));
-  assert.match(html, /<p>1 cases logged in Gas/);
+  // C3.6d (S-888, 93), table procedure: was "1 cases".
+  assert.match(html, /<p>1 case logged in Gas/);
   assert.doesNotMatch(html, /G-SSSS2|Sample attending/);
   // The screens count and check what they export.
-  assert.match(read("features", "ExportCases.tsx"), /\$\{withoutSamples\(cases\)\.length\} cases\./);
+  // C3.6d (S-888, 93), table procedure: was `${withoutSamples(cases).length} cases.`, which said "1 cases."
+  assert.match(read("features", "ExportCases.tsx"), /\$\{counted\(withoutSamples\(cases\)\.length, "case"\)\}\./);
   assert.match(read("features", "LogNotices.tsx"), /yearMismatches\(withoutSamples\(cases\), residency\)/);
 });
 

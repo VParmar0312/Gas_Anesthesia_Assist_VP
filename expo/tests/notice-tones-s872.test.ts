@@ -272,8 +272,9 @@ test("S-872: Wrap up: cases to check on the ACGME list first are a caution; logg
     await press(draw(), draw().find((n) => n.type === "AsyncButton" || /^Log \d/.test(n.props.title ?? ""))!.props.title);
     await settle();
     const [said] = notices(draw());
-    if (held) assert.match(said, /^caution: Logged 1\. Check them on your ACGME list first\./);
-    else assert.match(said, /^note: Logged 1\. File them from Ready to file\./);
+    // C3.6d (S-888, 93), table procedure: was "them" for the one case logged.
+    if (held) assert.match(said, /^caution: Logged 1\. Check it on your ACGME list first\./);
+    else assert.match(said, /^note: Logged 1\. File it from Ready to file\./);
   }
 });
 

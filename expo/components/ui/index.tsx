@@ -40,6 +40,7 @@ import { BarBack } from "./BarBack";
 import { barGround, SystemItems, useSystemBar } from "./BarSystem";
 import { useBarEdge } from "./useBarEdge";
 import { useHeld, useHeldItems } from "./useHeldItems";
+import { useAnotherUnder } from "./StackPlace";
 import { NativeTabBar } from "./NativeTabBar";
 import { Button, DOCKED_TEXT_MAX_SCALE, DockedTextScale } from "./Button";
 import { BAR_EDGE_INSET, s } from "./styles";
@@ -200,20 +201,12 @@ function closeTabsCopy(navigation: Nav): boolean {
  */
 const asSpec = ({ onPress: _press, busy: _busy, selected: _selected, ...what }: BarAction): BarItemSpec => what;
 
-export function Screen({
-  title,
-  subtitle,
-  subtitleMaxScale,
-  children,
-  back = false,
-  crisis = true,
-  onBack,
-  actions,
-  barActions,
-  onRefresh,
-  steady = false,
-  arrived = false,
-}: {
+export function Screen(props: ScreenProps) {
+  // S-255: asked here, so that a page opened over this one does not draw it again: only the answer reaches it.
+  const under = useAnotherUnder(useRoute().key);
+  return <Page {...props} under={under} />;
+}
+type ScreenProps = {
   title: string;
   subtitle?: string;
   /** C2.R: the line's own text-size cap, where a part of it that must stay whole (a date) would not fit the page. */
@@ -237,7 +230,22 @@ export function Screen({
   steady?: boolean;
   /** C3.2: the shape of the content was drawn before it (useShapeDrawn), so it fades in over its place, once. */
   arrived?: boolean;
-}) {
+};
+const Page = React.memo(function Page({
+  title,
+  subtitle,
+  subtitleMaxScale,
+  children,
+  back = false,
+  crisis = true,
+  onBack,
+  actions,
+  barActions,
+  onRefresh,
+  steady = false,
+  arrived = false,
+  under,
+}: ScreenProps & { under: boolean }) {
   const [refreshing, setRefreshing] = useState(false);
   const t = useTheme(),
     scope = useContext(MotionScopeContext),
@@ -361,8 +369,7 @@ export function Screen({
   // The stack draws its own Back only above another screen in the same stack. Ask this stack alone: canGoBack() also
   // asks the tabs (which answer yes on every tab but Today), so a screen opened first in another tab's stack (Plan's
   // Crisis to /or/crisis, a link straight to /log/new-case) would have no Back at all.
-  const stack = navigation.getState();
-  const firstInStack = !stack || stack.routes.findIndex((r) => r.key === route.key) <= 0;
+  const firstInStack = !under;
   // U2.6 (S-006): a bar with nothing in it is not drawn. Only Today's root comes here: no Back, no gear (its foot
   // button is its way into Preferences), no header Crisis (D-74) and, outside tester builds, no Feedback; a tester
   // build keeps the bar for Feedback. Decided from the path while this screen is in front, so a screen pushed over
@@ -647,4 +654,4 @@ export function Screen({
     </SafeAreaView>
     </>
   );
-}
+});

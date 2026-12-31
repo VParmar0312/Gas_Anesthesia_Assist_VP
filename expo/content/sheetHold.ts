@@ -10,8 +10,8 @@
  *  - The page went by another way (Crisis, a link): a draft worth keeping stays, and the next tap on the opener gives it back,
  *    for half an hour of the same day, as Start a case does (content/captureHold.ts). While the sheet is up, or under the app
  *    lock, nothing lapses. `lapses: false`: for as long as Gas runs. For answers that cannot be taken for new ones, as they are
- *    given only where they still belong: to a case still to be logged, over a setting not stored since;
- *    a typed start date is saved by its own Save alone.
+ *    given only where they still belong: to a case still to be logged, or over a setting, a typed start
+ *    date too, that nothing else has stored since.
  *  - "Erase everything" (app/account.tsx): `forgetSheets` empties every holder there is.
  *
  * `done` may hand back what to say on the page under the sheet, and a page to open once that one is in front again.

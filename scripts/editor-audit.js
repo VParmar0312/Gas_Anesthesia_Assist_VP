@@ -471,11 +471,34 @@ async function firstRunSheet(browser) {
   await dialog.waitFor({ state: "hidden" });
   await setUp.click();
   assert.deepEqual([await site.inputValue(), await four.getAttribute("aria-pressed")], ["Main OR", "true"], "T-C3.6c: Escape only puts About your training away: the site and the length are there again");
+  // S-888 (90): what Done refuses is said under its box, both in view, and is over once it is put right.
+  const under = async (box, why, said) => {
+    await button("Done").click();
+    await why.waitFor();
+    // Past the bounce guard (S-409): the page has moved, so a second tap at once on the same spot does nothing.
+    await page.waitForTimeout(600);
+    const [head, at, reason, foot] = await Promise.all([button("Crisis"), box, why, button("Done")].map((l) => l.boundingBox()));
+    assert.ok(at.y >= head.y + head.height && reason.y >= at.y + at.height && reason.y - at.y - at.height <= 40 && reason.y + reason.height <= foot.y, `S-888 (90): ${said} at ${at.y} to ${at.y + at.height}, the reason from ${reason.y} to ${reason.y + reason.height}, Done from ${foot.y}`);
+  };
+  const attending = dialog.getByRole("textbox", { name: "Usual attending (optional)", exact: true });
+  await attending.fill("MRN 12345678");
+  const refusal = dialog.getByText(/^That looks like patient information\./);
+  await under(attending, refusal, "Usual attending");
+  await attending.fill("Attending A");
+  await refusal.waitFor({ state: "hidden" });
+  // S-888 (91): the exact start is one more box: one Program length, one filled button. Done keeps it.
+  await button("Enter the exact start date").click();
+  const start = dialog.getByRole("textbox", { name: "Residency start (YYYY-MM-DD)", exact: true });
+  assert.deepEqual([await dialog.getByRole("button", { name: /^Program length: / }).count(), await dialog.getByRole("button", { name: /^Save/ }).count()], [2, 0], "S-888 (91)");
+  await start.fill("2026-13-40");
+  await under(start, dialog.getByText(/^Use a real date that has already passed/), "Residency start");
+  const began = `${new Date().getFullYear() - 1}-08-15`;
+  await start.fill(began);
   await button("Done").click();
   await dialog.waitFor({ state: "hidden" });
   await setUp.waitFor({ state: "hidden" });
   const kept = await stored();
-  assert.deepEqual([kept.homeSite, kept.trainingAsked], ["Main OR", true]);
+  assert.deepEqual([kept.homeSite, kept.homeAttending, kept.residencyStart, kept.residencyYears, kept.trainingAsked], ["Main OR", "Attending A", began, "4", true]);
   await go("/first-run");
   await page.waitForURL(/\/today$/);
   assert.equal(await dialog.count(), 0);
@@ -795,7 +818,7 @@ async function shortcuts(browser) {
     console.log(`A refused Save (S-897): ${await totalsRefused(browser)}`);
     console.log(`Wrap up (T-C3.6c, K-23a): ${await wrapUp(browser)}; answers kept over Crisis; its address leads to Log`);
     await firstRunSheet(browser);
-    console.log("About your training (T-C3.6c): typed site kept over Crisis, Escape keeps the card, the site and the length, Done keeps the site; its address leads to Today");
+    console.log("About your training (T-C3.6c): typed site kept over Crisis, Escape keeps the card, the site and the length, what Done refuses is said under its box, one Program length (S-888), Done keeps the site and the exact start; its address leads to Today");
     await shortcuts(browser);
     console.log(
       "Today and Log: repeated template, repeat last and plain tab return in a single session",

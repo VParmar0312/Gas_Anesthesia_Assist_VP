@@ -21,6 +21,7 @@ import { deriveRequirements } from "../content/cases";
 import { localDate } from "./QuickLog";
 import { withoutSamples } from "../content/sample";
 import { notInFile } from "../content/storeHealth";
+import { counted } from "../utils/counted";
 
 export default function ExportCases() {
   const { data: cases, loaded: logLoaded, error } = useStore(acgmeCaseStore);
@@ -45,7 +46,7 @@ export default function ExportCases() {
       <Txt muted role="secondary">
         {/* U3.7 (S-083): the welcome sample is not exported, so it is not counted here. */}
         {/* S-788: a log that could not be read has no count. */}
-        {`${error || !logLoaded ? "" : `${withoutSamples(cases).length} cases. `}Exports stay on this device until you share them; choose where they go.`}
+        {`${error || !logLoaded ? "" : `${counted(withoutSamples(cases).length, "case")}. `}Exports stay on this device until you share them; choose where they go.`}
       </Txt>
       <Check
         label="Include private labels, notes, tags and complications in the CSV"

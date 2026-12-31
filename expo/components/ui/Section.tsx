@@ -11,20 +11,21 @@ import { useRoleProps, useRoleStyle } from "./Txt";
  * `first` is for the section that opens a page, which takes no space above.
  *
  * A screen's own gap (the kit's 16, components/ui/styles.ts) still applies between a Section and its neighbours; the
- * tier is the space the Section adds to it, so a page built from Sections alone reads 16 + 8 = 24. The screens move to
- * it in their own units; this unit shows it on /catalogue.
+ * tier is the space the Section adds to it, so a page built from Sections alone reads 16 + 8 = 24. `within`: the gap of what
+ * holds it where that is another (a sheet's 12). The screens move to it in their own units.
  */
 export function Section({
   label,
   tight = false,
   first = false,
+  within = SCREEN_GAP,
   children,
-}: PropsWithChildren<{ label?: string; tight?: boolean; first?: boolean }>) {
+}: PropsWithChildren<{ label?: string; tight?: boolean; first?: boolean; within?: number }>) {
   const t = useTheme();
   const style = useRoleStyle("groupLabel");
   const capProps = useRoleProps("groupLabel");
-  // The screen's gap is 16: the section adds what is missing to its tier.
-  const above = first ? 0 : (tight ? stack.sectionTight : stack.section) - SCREEN_GAP;
+  // The section adds what the gap lacks of its tier.
+  const above = first ? 0 : (tight ? stack.sectionTight : stack.section) - within;
   return (
     <View style={{ marginTop: above, gap: stack.tight }}>
       {label ? (

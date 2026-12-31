@@ -77,7 +77,7 @@ export function pages(first: string[], home = LOG) {
 
 /** The words of a stand-in for the kit, and what a screen of this kind needs of it. */
 export const kit = (more: object = {}) =>
-  new Proxy({ RevealContext: React.createContext(null), useTheme: () => ({ tones: { teal: {} } }), useGlove: () => false, useRoleStyle: () => ({}), useRoleProps: () => ({}), ...more } as Record<string, unknown>, { get: (o, k: string) => (k in o ? o[k] : k === "__esModule" ? true : k) });
+  new Proxy({ RevealContext: React.createContext(null), useTheme: () => ({ tones: { teal: {} } }), useGlove: () => false, useRoleStyle: () => ({}), useRoleProps: () => ({}), useRevealInScreen: () => () => {}, ...more } as Record<string, unknown>, { get: (o, k: string) => (k in o ? o[k] : k === "__esModule" ? true : k) });
 /** The component of `file` named `entry` on the page `home`, and its default one as the page `route`. */
 export async function sheetPhone(
   t: TestContext,
@@ -164,7 +164,7 @@ export const firstRun = (t: TestContext, { before, scale = 1, ...opts }: Partial
   t.after(() => void (textSize.scale = 1));
   return sheetPhone(t, {
     file: "features/welcome/FirstRunSheet.tsx", entry: "FirstRunSheet", route: "/first-run", home: "/today",
-    modules: { "features/TrainingSetup": DRAWN, "features/case/undoDelete": { refusedText: (e: Error) => e.message } },
+    modules: { "features/TrainingSetup": DRAWN, "features/Refused": DRAWN, "features/case/undoDelete": { refusedText: (e: Error) => e.message } },
     ...opts,
     before: async (data) => {
       await data.acgmeCaseStore.update(() => [{ ...row("G-22222"), sample: true } as never]);

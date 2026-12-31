@@ -45,6 +45,7 @@ import { type BuildOutcome, outcomeNote } from "./ai/caseBuildCall";
 import { cleanText, type Taken } from "./planCheck";
 import { isPlanForm, PlanForm, planFormLines } from "./planForm";
 import { saidOn, withLine, withNote, withoutPlan, withPlanAgain } from "./planRead";
+import { counted } from "../utils/counted";
 
 export type CaseStatus = "planned" | "prepared" | "done" | "ready" | "filed";
 export type InputKind =
@@ -531,7 +532,7 @@ export function addChecklist(
         {
           at: iso(now),
           input: "checklist",
-          added: `+${items.length} items from ${label}`,
+          added: `+${counted(items.length, "item")} from ${label}`,
           source: list.setupId,
           ...(trigger?.trim() ? { trigger: trigger.trim().slice(0, 80) } : {}),
         },
@@ -902,7 +903,7 @@ export function addMyChecklist(
       r.case,
       {
         input: "checklist",
-        added: `+${r.added} items from “${list.title}”`,
+        added: `+${counted(r.added, "item")} from “${list.title}”`,
         source,
       },
       now,
@@ -1225,7 +1226,7 @@ export function enrichFromPlan(
       parsed.plan.procedure?.text,
     );
     next = r.case;
-    if (r.added) added.push(`+${r.added} items from ${setupTitle(id)}`);
+    if (r.added) added.push(`+${counted(r.added, "item")} from ${setupTitle(id)}`);
   }
   return { case: { ...next, status: deriveStatus(next) }, added, kept: stays ? DETAILS_KEPT : "" };
 }
@@ -1499,7 +1500,7 @@ export function applyPlanForm(
     { ...r.case, planForm: form },
     {
       input: "manual",
-      added: `plan form saved${parts ? ` (${parts} items)` : ""}`,
+      added: `plan form saved${parts ? ` (${parts} ${r.added + removed === 1 ? "item" : "items"})` : ""}`,
     },
     now,
   );
@@ -1647,7 +1648,7 @@ export function applyCaseBuild(
       proc ? proc.evidence || [proc.value].flat()[0] : undefined,
     );
     next = r.case;
-    if (r.added) added.push(`+${r.added} items from ${setupTitle(id)}`);
+    if (r.added) added.push(`+${counted(r.added, "item")} from ${setupTitle(id)}`);
   }
   const attendingProposals = m.fields.attending
     ? m.attendingPrefs.map((p) => p.item)

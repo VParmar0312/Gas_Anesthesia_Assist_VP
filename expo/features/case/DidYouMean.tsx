@@ -4,6 +4,7 @@ import { checklistFor } from "../../content/caseChecklists";
 import { addChecklist, knownFacts, type GasCase } from "../../content/caseWorkspace";
 import { nearProcedure, type NearProcedure } from "../../content/nearProcedure";
 import { preferencesStore, usePreference } from "../../services/data";
+import { counted } from "../../utils/counted";
 
 /** S-386, S-680: the likely procedure for a name one letter off, until the resident says it is not that one. */
 export function useNearProcedure(name: string, ageBand?: string): NearProcedure | undefined {
@@ -65,7 +66,7 @@ export function DidYouMean({
           }
           return x;
         });
-        setNote(`Added ${n} items from ${found.setups.map((s) => s.title).join(" and ")}.`);
+        setNote(`Added ${counted(n, "item")} from ${found.setups.map((s) => s.title).join(" and ")}.`);
       }}
     />
   );

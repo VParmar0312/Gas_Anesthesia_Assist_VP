@@ -47,7 +47,9 @@ test("C1.3: the tiers are 8, 12 and 24 (20 tight), and Section draws them over t
   assert.deepEqual(stack, { tight: 8, related: 12, section: 24, sectionTight: 20 });
   assert.deepEqual([stack.tight, stack.related, stack.section, stack.sectionTight], [space.sm, space.md, space.xxl, space.xl]);
   const section = flat("components/ui/Section.tsx");
-  assert.ok(section.includes("const above = first ? 0 : (tight ? stack.sectionTight : stack.section) - SCREEN_GAP;"));
+  // C3.6d (T-C3.6), table procedure: was `- SCREEN_GAP`, which is now what `within` is unless a sheet, with a gap of 12, says its own.
+  assert.ok(section.includes("const above = first ? 0 : (tight ? stack.sectionTight : stack.section) - within;"));
+  assert.ok(section.includes("within = SCREEN_GAP,"));
   assert.ok(section.includes("const SCREEN_GAP = 16;"));
   // The screen's gap is still 16 (this unit does not change it), so a Section sits 24 or 20 under what is above it.
   assert.match(fileText("components/ui/styles.ts"), /screen: \{\s+padding: 20,\s+gap: 16,/);

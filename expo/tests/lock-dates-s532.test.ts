@@ -60,7 +60,7 @@ test("S-532: a form with no owner's state starts from the residency on file and 
 test("S-532: the first-run sheet keeps an exact start and length typed before the lock", async (t) => {
   for (const sheet of [true, false]) {
     const p = await firstRun(t, { sheet });
-    // The sheet's own "Program length" stands above the form's.
+    // C3.6d (S-888, 91): one "Program length" now, the sheet's own.
     const last = (label: string) => p.parts().filter((n) => n.props.label === label).at(-1)!.props;
     await p.tap("Set up");
     await p.tap("Enter the exact start date");
@@ -83,11 +83,20 @@ test("the first-run sheet's exact start date takes the program length chosen abo
   press(draw(), "Set up");
   field(LENGTH)[0].onChange("4 years");
   press(draw(), "Enter the exact start date");
-  assert.deepEqual(field(LENGTH).map((f) => f.value), ["4 years", "4 years"]);
+  // C3.6d (S-888, 91), table procedure: was the length twice, and the start stored by a Save of its own over Done. One length and one
+  // way to keep the start now: Done.
+  assert.deepEqual(field(LENGTH).map((f) => f.value), ["4 years"]);
+  assert.deepEqual(draw().map((n) => n.props.title).filter((x) => x === "Save" || x === "Done"), ["Done"]);
   field(START)[0].onChange("2025-07-15");
-  await press(draw(), "Save");
-  const { residencyStart, residencyYears } = data.preferencesStore.snapshot().data;
-  assert.deepEqual([residencyStart, residencyYears], ["2025-07-15", "4"]);
+  // The year answers the start too; asked for again, the exact start is empty.
+  const year = draw().find((n) => n.props.label === "Year")!.props;
+  year.onChange("CA-1");
+  assert.equal(field(START).length, 0);
   press(draw(), "Enter the exact start date");
   assert.equal(field(START)[0].value, "");
+  field(START)[0].onChange("2025-07-15");
+  press(draw(), "Done");
+  await new Promise((done) => setTimeout(done, 20));
+  const { residencyStart, residencyYears, trainingAsked } = data.preferencesStore.snapshot().data;
+  assert.deepEqual([residencyStart, residencyYears, trainingAsked], ["2025-07-15", "4", true]);
 });

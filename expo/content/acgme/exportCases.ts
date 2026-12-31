@@ -12,6 +12,7 @@ import { rules } from "./rules";
 import { withoutSamples } from "../sample";
 import { localDate } from "../serviceDay";
 import { notInFile } from "../storeHealth";
+import { counted } from "../../utils/counted";
 
 /** CSV cell: quoted, quotes doubled, and a leading = + - @ tab or CR neutralised so a spreadsheet never runs it. */
 export function csvCell(value: unknown): string {
@@ -156,7 +157,7 @@ export function credentialingHtml(
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left}td.n{text-align:right}
 @media print{body{margin:0}}</style></head><body>
 <h1>Case experience summary</h1>
-<p>${cases.length} cases logged in Gas, exported ${esc(localDate(now))}. ${independence} The program director verifies case logs.</p>${unread ? `\n<p>${esc(notInFile(unread, "summary"))}</p>` : ""}
+<p>${counted(cases.length, "case")} logged in Gas, exported ${esc(localDate(now))}. ${independence} The program director verifies case logs.</p>${unread ? `\n<p>${esc(notInFile(unread, "summary"))}</p>` : ""}
 <h2>ACGME minimum experiences (${esc(rules.source.title)}, effective ${esc(rules.source.effective)})</h2>
 <table><tr><th>Minimum</th><th>PR</th><th>Logged</th><th>Required</th></tr>${minRows}</table>
 <h2>Cases</h2>

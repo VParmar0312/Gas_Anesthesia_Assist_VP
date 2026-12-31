@@ -37,6 +37,7 @@ import { givenCases } from "../content/caseWorkspace";
 import { cardTitle, heldCases, loggedCard, offersEdit, openTarget, readyCases, waitingCases } from "./log/logListsModel";
 import { isSample, withoutSamples } from "../content/sample";
 import { useQuickLog } from "./log/QuickLog";
+import { counted } from "../utils/counted";
 
 /** `acgme` false (a student, B-18a): no filing buttons; the cases stay a personal log. */
 export default function CaseList({ acgme = true }: { acgme?: boolean }) {
@@ -272,7 +273,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                   {/* S-388: named as its card was, so two deleted cases of one day are told apart. */}
                   <Txt bold>{cardTitle(t.case)}</Txt>
                   <Txt>{`${dayTitleIn(t.case.date, today)} · ${t.case.caseId} · ${summary(givenCases([t.case], work)[0])}`}</Txt>
-                  <Txt muted>{`${daysLeft(t, now)} days left`}</Txt>
+                  <Txt muted>{`${counted(daysLeft(t, now), "day")} left`}</Txt>
                   <Button
                     title={`Restore ${cardTitle(t.case)}`}
                     label={`Restore ${cardTitle(t.case)}, ${t.case.caseId}`}

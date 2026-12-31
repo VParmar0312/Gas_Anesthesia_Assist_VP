@@ -457,14 +457,20 @@ test("T-C3.6c: a first-run answer the phone refuses is said in the sheet, which 
   await p.tap("Done");
   assert.match(said(p, "Notice")[0], /looks like patient information/);
   assert.equal(p.data.preferencesStore.snapshot().data.homeSite, undefined);
-  // S-897: it stays as the name is put right, or the field would go up under the typing, and is over with the next press.
-  await p.type("Main site", "Synthetic General");
+  // C3.6d (S-888, 90), table procedure: was a reason at the top, which stays, or the field would go up under the typing. It stands under
+  // its own box now, stays while that is still wrong, and goes once it is put right.
+  await p.type("Main site", "MRN 1234567");
   assert.match(said(p, "Notice")[0], /looks like patient information/);
+  await p.type("Main site", "Synthetic General");
+  assert.deepEqual(said(p, "Notice"), []);
   p.raw.refuse = () => true;
   await p.step("tap", () => p.parts().filter((x) => x.props.title === "Skip").at(-1)!.props.onPress(), 40);
   assert.deepEqual([said(p, "Notice"), p.nav.now()], [[NOT_SAVED], [HOME, FIRST]], "Skip too");
   await p.step("tap", () => p.parts().find((x) => x.props.title === "Done")!.props.onPress(), 40);
   assert.deepEqual([said(p, "Notice"), p.nav.now()], [[NOT_SAVED], [HOME, FIRST]], "and Done");
+  // S-897: what the phone refused is about no box: at the top, it stays under the typing until the next press.
+  await p.type("Main site", "Synthetic General");
+  assert.deepEqual(said(p, "Notice"), [NOT_SAVED]);
   assert.equal(p.field("Main site")!.value, "Synthetic General");
   await p.close();
 });

@@ -218,7 +218,14 @@ async function audit(browser) {
   await go("/case/" + suggested.id);
   await tap("About this result");
   await text("Version details were not saved for these suggestions.").waitFor();
-  await tap("Done");
+  // S-888 (79): it opens over a case, so Crisis is in its bar. What is only read has Close and no Done.
+  const about = page.getByRole("dialog");
+  const inBar = (name) => about.getByRole("button", { name, exact: true });
+  const [closes, crisis] = await Promise.all(["Close", "Crisis"].map((name) => inBar(name).boundingBox()));
+  assert.ok(closes.x < crisis.x && Math.abs(closes.y + closes.height / 2 - crisis.y - crisis.height / 2) <= 2, "Close leads and Crisis is last in the bar of About this result");
+  assert.equal(await inBar("Done").count(), 0);
+  await inBar("Close").click();
+  await about.waitFor({ state: "hidden" });
   await storage.write(page, "pages", [{...suggested, builds: [{at: "2026-12-12T12:00:00.000Z", model:"claude-haiku-5-5",prompt:"case-build-2026-12-09b",rules:MEASURED.version}]}]);
   await go("/case/" + suggested.id);
   await text("About this result").waitFor();
@@ -235,7 +242,12 @@ async function audit(browser) {
     return results.violations.map(v => [v.id,v.nodes.map(n=>n.html.slice(0,180))]);
   });
   assert.deepEqual(issues, []);
-  await tap("Done");
+  await inBar("Crisis").click();
+  await page.getByRole("button", { name: /Malignant hyperthermia/ }).filter({ visible: true }).first().waitFor();
+  assert.equal(await about.count(), 0, "Crisis stands over About this result");
+  await go("/case/" + suggested.id);
+  await tap("About this result");
+  await inBar("Close").click();
   await text("Prompt · case-build-2026-12-09b").waitFor({state:"hidden"});
   console.log("Suggestions: older cases, reported model and prompt, separate on-device measurement");
   const marked = { ...earlier, caseId: "G-5C4D3", procedure: "Ex lap for SBO, ASA 4E", emergency:false };

@@ -441,7 +441,7 @@ export default function Catalogue() {
         </CaseEditorSheet>
       )}
       <InfoSheet title="View details">
-        <Txt>Details open over the current page. Tap Done to return to the same place.</Txt>
+        <Txt>Details open over the current page. Tap Close to return to the same place.</Txt>
       </InfoSheet>
       <Card>
         <Txt>A plain card.</Txt>

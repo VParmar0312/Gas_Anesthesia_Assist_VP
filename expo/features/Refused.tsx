@@ -1,6 +1,8 @@
 import React, { type ComponentRef, type PropsWithChildren, useEffect, useRef } from "react";
-import { AccessibilityInfo, Platform, View } from "react-native";
+import { AccessibilityInfo, Platform, useWindowDimensions, View } from "react-native";
 import { Notice, useRevealInScreen } from "../components/ui";
+import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
+import { space, typeScale } from "../constants/theme";
 import { spot } from "../utils/tapGuard";
 
 /**
@@ -65,5 +67,22 @@ export function Refused({ reason }: { reason: string }) {
         {reason}
       </Notice>
     </Revealed>
+  );
+}
+
+/**
+ * S-888 (90): why the button at the end of a sheet refused, under the box it is about, which comes into view with it, as in Starting
+ * totals (S-897). `over`: about how tall what stands over the reason is drawn. The box's label is too tall to come with it at the accessibility sizes, so there the
+ * reason says its `name`. Give it a new `key` for each try, which is `ask`.
+ */
+export function RefusedAt({ ask, name, reason, over }: { ask: number; name?: string; reason: string; over: number }) {
+  const { fontScale } = useWindowDimensions();
+  const large = fontScale >= ACCESSIBILITY_SCALE;
+  return (
+    <ShownOnAsk ask={ask} over={Math.round(large ? 2 * space.lg + typeScale.body.line * fontScale : over * Math.max(1, fontScale))}>
+      <Notice error appear>
+        {large && name ? `${name}: ${reason}` : reason}
+      </Notice>
+    </ShownOnAsk>
   );
 }

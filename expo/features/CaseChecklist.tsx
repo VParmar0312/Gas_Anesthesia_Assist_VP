@@ -23,6 +23,7 @@ import { AddPartToCase } from "./case/AddToCase";
 import { Private, useLock } from "./AppLock";
 import { myChecklistStore } from "../services/data";
 import { lineFor, textRoles, typeScale, type Tone, type TypeSize } from "../constants/theme";
+import { counted } from "../utils/counted";
 
 /**
  * Text with doses and numbers in bold, in the phase's colour. U2.8c: a dose token never splits from its unit or its
@@ -329,7 +330,7 @@ export default function CaseChecklistView({
           </Panel>
         ) : (
           <Txt muted role="secondary">
-            {`The sources differ on ${list.differences.length} points (${list.differences
+            {`The sources differ on ${counted(list.differences.length, "point")} (${list.differences
               .map((d) => d.topic.toLowerCase())
               .join(", ")}); switch to In-depth to see them${
               list.differences.some((d) => d.adopted)

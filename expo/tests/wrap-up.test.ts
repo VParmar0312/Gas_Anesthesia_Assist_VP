@@ -355,7 +355,8 @@ test("U3.6: answers are applied in LOG_ORDER whatever order they were tapped in;
 test("U3.6: after a log the line says how many and where they are filed from", () => {
   assert.equal(wrapUpSaid(3, 0), "Logged 3. File them from Ready to file.");
   assert.equal(wrapUpSaid(2, 1), "Logged 2. File them from Ready to file. 1 case still needs a detail and stays in Wrap up.");
-  assert.equal(wrapUpSaid(1, 3), "Logged 1. File them from Ready to file. 3 cases still need a detail and stay in Wrap up.");
+  // C3.6d (S-888, 93), table procedure: was "File them" for one case too; one is "it".
+  assert.equal(wrapUpSaid(1, 3), "Logged 1. File it from Ready to file. 3 cases still need a detail and stay in Wrap up.");
   // S-178 fix pass 2: the line counts what was logged (plan.log less saveToLog's `left`); a case left out because it
   // changed is not counted with the skipped ones: it has its own clause (wrapUpChangedSaid, tested in S-178 below).
   assert.match(wrapSrc(), /wrapUpSaid\(plan\.log\.length - changed, plan\.skipped\.length\) \+ wrapUpChangedSaid\(changed\)/);
@@ -553,7 +554,8 @@ test("U3.6 rebase: a case owing nothing is not logged until its include tap; the
   assert.deepEqual([...wrapUpToggle(included, nothing.id)], []);
   // The view: the one Log logs plan.log (never plan.ready), and a case owing nothing is a check bound to `included`.
   const src = wrapSrc();
-  assert.match(src, /const foot = wrapUpFooter\(plan\.log\.length, left, plan\.unchecked\.length, wrapUpOwing\(cards, answers\)\);/);
+  // C3.6d (S-888, 93), table procedure: also told how many cases the sheet shows, for "This case needs" of one.
+  assert.match(src, /const foot = wrapUpFooter\(plan\.log\.length, left, plan\.unchecked\.length, wrapUpOwing\(cards, answers\), cards\.length\);/);
   // C3.6c (T-C3.6), table procedure: was `if (busy || !plan.log.length) return;`, by the draft as drawn. Now by the held one, so a
   // second press before the next draw does nothing either, and nor does one on a sheet that is leaving.
   assert.match(src, /if \(!plan\.log\.length \|\| !live \|\| hold\.draft\(\)\?\.logging\) return;/);
@@ -1128,7 +1130,8 @@ test("S-178 fix pass: a field answered on the sheet and filled by a write before
   const changed = result.left.length;
   assert.equal(
     wrapUpSaid(plan.log.length - changed, plan.skipped.length) + wrapUpChangedSaid(changed),
-    "Logged 1. File them from Ready to file. 1 case changed before it was logged; check it again in Wrap up.",
+    // C3.6d (S-888, 93), table procedure: was "File them".
+    "Logged 1. File it from Ready to file. 1 case changed before it was logged; check it again in Wrap up.",
   );
   // It stays in the wrap-up and comes back as an include check, its suggested attending on screen and marked.
   const [card] = wrapUpCards(wrapUpOpen(after, today), context);

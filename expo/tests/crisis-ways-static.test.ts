@@ -50,6 +50,7 @@ function phone({ locked = false, path = "/plan", segments = ["(tabs)", "plan"], 
     "components/ui/BarSystem": { useSystemBar: () => false, barGround: () => ({}), statusInk: () => ({}), SystemItems: "SystemItems" },
     "components/ui/useBarEdge": { useBarEdge: () => ({ edge: undefined, dragged: () => {} }) },
     "components/ui/GasMark": { GasMark: "GasMark" },
+    "components/ui/StackPlace": { useAnotherUnder: () => false, useFirstPage: () => "k", useFirstInApp: () => false },
     "features/Recovery": { __esModule: true, default: "Recovery" },
     "features/V1Frame": { useTitleOnScroll: () => ({}) },
     "features/titleBottom": { useTitleLayout: () => () => {} },
@@ -138,7 +139,7 @@ test("C3.1: both safety nets draw every way out under a broken engine", async ()
 test("C3.1: the bar over the v1.0.0 screens draws Back and Crisis under a broken engine", async () => {
   const p = phone();
   await p.draw(p.bin.h(p.bin.load("app/appstore/_layout").default));
-  const options = p.stack().screenOptions({ navigation: { getState: () => ({ routes: [{ key: "k" }] }) }, route: { key: "k" } });
+  const options = p.stack().screenOptions({ route: { key: "k" } });
   pressed(await p.draw(p.bin.h("Bar", null, options.headerRight())), "Crisis", p.pushed, LIST);
   assert.equal(wordsOf(await p.draw(p.bin.h("Bar", null, options.headerLeft()))), "Back");
 });

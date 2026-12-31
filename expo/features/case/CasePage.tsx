@@ -64,6 +64,7 @@ import { DELETED_MESSAGE } from "./undoDelete";
 import { CaseSay, InRoom, ShownCase, useFeedback, useOpenedInRoom, usePendingDelete } from "./usePageState";
 import { usePageSettled } from "./usePageSettled";
 import { FactLine } from "../../components/ui/FactLine";
+import { counted } from "../../utils/counted";
 
 /** U2.7: the stage control's words; the values stay prep, room and log. */
 const STAGE_TITLE: Record<Stage, string> = {
@@ -163,7 +164,7 @@ export function CasePage({
       n = r.added;
       return r.case;
     });
-    setNote(`Added ${n} room setup items, Machine to Special.`);
+    setNote(`Added ${counted(n, "room setup item")}, Machine to Special.`);
   };
   const message = shown.message ? <Toast {...shown} /> : null;
   if (deleting)
@@ -253,7 +254,7 @@ export function CasePage({
                     n = r.added;
                     return r.case;
                   });
-                  setNote(`Added ${n} airway plan items, Plans A–D.`);
+                  setNote(`Added ${counted(n, "airway plan item")}, Plans A–D.`);
                 }}
               />
             ) : null,

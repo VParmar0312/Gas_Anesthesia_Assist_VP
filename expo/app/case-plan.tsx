@@ -78,6 +78,7 @@ import {
 import { prefsFor } from "../content/attendingPrefs";
 import { CaseNotHere, StoreHealth } from "../features/StoreHealth";
 import { DICTATION_ENABLED } from "../content/dictation";
+import { counted } from "../utils/counted";
 
 /** What a fill switched on, in words ("Induction: Propofol, Rocuronium; Destination: PACU"). */
 /** U2.3c (D-60): a message that says identifiers were removed is a caution (amber, with its icon); others are slate. */
@@ -299,7 +300,7 @@ export default function CasePlan() {
               setNotes({ ...typed, [s.id]: stripDot(note) });
               setMessage(
                 n
-                  ? `Added ${n} items from “${l.title}” to the case.`
+                  ? `Added ${counted(n, "item")} from “${l.title}” to the case.`
                   : `Everything in “${l.title}” is already on the case.`,
               );
             }}
@@ -403,7 +404,7 @@ export default function CasePlan() {
       {PLAN_SECTIONS.map(section)}
       {repeats.length && !dirty ? (
         <Card>
-          <Heading>{`${repeats.length} of your plan's sentences repeat the form`}</Heading>
+          <Heading>{`${repeats.length} of your plan's sentences ${repeats.length === 1 ? "repeats" : "repeat"} the form`}</Heading>
           {repeats.map(({ it, k }) => (
             <Txt key={k}>{`• ${it.text}`}</Txt>
           ))}
@@ -419,7 +420,7 @@ export default function CasePlan() {
                 const r = removeItems(
                   x,
                   repeats.map((p) => p.k),
-                  `removed ${repeats.length} plan sentences the form covers`,
+                  `removed ${counted(repeats.length, "plan sentence")} the form covers`,
                   new Date(),
                 );
                 n = r.removed;

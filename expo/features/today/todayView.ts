@@ -15,6 +15,7 @@ import { byStanding, type PaceRow } from "../../content/acgme/pace";
 import { addDays } from "../../content/serviceDay";
 import { toFinish, upcoming } from "../../content/todayCases";
 import { filedInWeek, loggedInWeek, weekOf } from "../../content/week";
+import { counted } from "../../utils/counted";
 import { dayTitleIn } from "../../utils/dayTitle";
 export { mondayOf } from "../../content/week";
 
@@ -177,7 +178,7 @@ export function paceSummary(rows: readonly Pick<PaceRow, "status">[]): {
 /** The words under the ring. They name how many minimums it covers when that is not all of them. */
 export function paceWords({ total, unsure }: { total: number; unsure?: number }): string {
   if (!unsure) return "of minimums on pace";
-  return total ? `of ${total} minimums on pace` : "No pace from ACGME's numbers";
+  return total ? `of ${counted(total, "minimum")} on pace` : "No pace from ACGME's numbers";
 }
 
 /** The "N more" row under the hero: what the folded rows are, in words. */

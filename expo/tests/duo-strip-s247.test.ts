@@ -22,6 +22,7 @@ function v1Bar(at: number, canGoBack = true, os = "ios") {
   const layout = screen("app/appstore/_layout.tsx", data, {
     "react-native": { Platform: { OS: os }, View: "View" },
     "react-native-safe-area-context": { useSafeAreaInsets: () => STRIP },
+    "components/ui/StackPlace": { useFirstPage: () => "first" },
     "expo-router": {
       Stack: Object.assign(() => null, { Screen: "Screen" }),
       useRouter: () => ({ canGoBack: () => canGoBack, back: () => went.push("back"), replace: (to: string) => went.push(to) }),
@@ -31,7 +32,7 @@ function v1Bar(at: number, canGoBack = true, os = "ios") {
   const palette = layout.module.default();
   const stack = palette.props.children.type();
   const routes = [{ key: "first" }, { key: "second" }];
-  const options = stack.props.screenOptions({ navigation: { getState: () => ({ routes }) }, route: routes[at] });
+  const options = stack.props.screenOptions({ route: routes[at] });
   return { options, went };
 }
 

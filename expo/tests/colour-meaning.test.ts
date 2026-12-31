@@ -828,7 +828,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/log/QuickLog.tsx": 3,
       "features/log/QuickLogSheet.tsx": 1,
       // s5-a (U5.2), S-316: why Save (the detailed form) or Calculate (malignant hyperthermia) was refused.
-      "features/Refused.tsx": 1,
+      // C3.6d (S-888, 90), table procedure: was 1; the reason under the first run's own box is the second.
+      "features/Refused.tsx": 2,
       "features/StoreHealth.tsx": 3,
       // C2.3: in the pinned tray it leaves its mark out from ACCESSIBILITY_SCALE (glyph; notice-panel-c23.test.ts).
       "features/ToolPanel.tsx": 1,

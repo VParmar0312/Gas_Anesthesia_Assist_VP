@@ -84,6 +84,7 @@ const sizeRows: { key: keyof PediatricV1; label: string; unit: string }[][] = [
     { key: "fluidBolus20", label: "Fluid bolus 20 mL/kg", unit: "mL" },
   ],
 ];
+const monthsOf = (n: number | null) => (n === 1 ? "month" : "months");
 const sizeHeadings = ["Airway and fluids", "Drug doses", "Resuscitation"];
 
 function SizesAndDoses({ age, weight }: { age: string; weight: string }) {
@@ -203,7 +204,7 @@ function PediatricForm({
   // S-243: another day's measurements wait in a chip; never beside a case's own.
   const { savedAt } = session;
   const earlier = stale && !fromCase && savedAt !== null;
-  const months = session.ageMonths === 1 ? "month" : "months",
+  const months = monthsOf(session.ageMonths),
     when = earlier ? `saved ${whenWords(Date.parse(savedAt))}` : "";
   // S-484: on a case's page, when this case was saved; the session may be another child's.
   const shownSavedAt = caseId ? child.saved?.savedAt : savedAt;
@@ -299,7 +300,7 @@ function PediatricForm({
         <Panel
           title="Sizes and doses"
           // S-886 (10): none until both are typed; the panel's own line asks for them.
-          subtitle={age.trim() && weight.trim() ? `For ${age} months and ${weight} kg` : undefined}
+          subtitle={age.trim() && weight.trim() ? `For ${age} ${monthsOf(Number(age))} and ${weight} kg` : undefined}
           tone="slate"
           icon="baby"
         >

@@ -299,10 +299,10 @@ test("U2.2 (B-14b): every presentation other than a card is lock-aware", () => {
   const files = sourceFiles();
   assert.deepEqual(sheetGuardProblems(files), []);
   // The checker sees the presentations that exist today (a vacuous pass would hide a broken checker).
-  assert.match(
-    files.get("components/ui/InfoSheet.tsx")!,
-    /presentationStyle="pageSheet"/,
-  );
+  // C3.6d (S-888, 79), table procedure: was InfoSheet's `presentationStyle="pageSheet"`, the last one. It is the one sheet of the app now,
+  // and no page sheet is left; the checker's own proofs of one, guarded and not, are in "the guard checker flags" below.
+  assert.match(files.get("components/ui/InfoSheet.tsx")!, /<CaseEditorSheet title=\{title\} dirty=\{false\} closeLabel="Close"/);
+  assert.deepEqual([...files].filter(([, text]) => /presentationStyle=/.test(text)).map(([file]) => file), []);
   assert.match(files.get("app/_layout.tsx")!, /presentation: "formSheet"/);
   // T-C3.6b: and each route that is one, by name.
   assert.deepEqual(

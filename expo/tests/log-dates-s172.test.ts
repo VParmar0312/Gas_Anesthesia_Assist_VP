@@ -139,7 +139,8 @@ test("S-172 fix (native feel): Trash folds with the chevron row Logged and Older
   assert.doesNotMatch(list, /<Accordion\b/);
   assert.match(list, /<RowGroup> <Row title=\{`Trash \(\$\{trash\.data\.length\}\)`\} expanded=\{trashOpen\}/);
   const open = list.indexOf("{trashOpen ? (");
-  assert.ok(open > 0 && list.indexOf("{`${daysLeft(t, now)} days left`}", open) > open, "the entries show only while open");
+  // C3.6d (S-888, 93), table procedure: was `${daysLeft(t, now)} days left`, which said "1 days left".
+  assert.ok(open > 0 && list.indexOf('{`${counted(daysLeft(t, now), "day")} left`}', open) > open, "the entries show only while open");
 });
 
 test("S-172 fix (copy): an older-log record reads month · age band · ASA, with capitalised techniques", () => {

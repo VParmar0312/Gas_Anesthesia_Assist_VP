@@ -96,7 +96,7 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
             withCount(
               batchSaid(result.logged, toCheck.length, where(toCheck).pathname === "/log", later) +
                 (acgme && result.owed.length
-                  ? ` ${result.owed.length} still need details. See To finish on Today.`
+                  ? ` ${result.owed.length} still ${result.owed.length === 1 ? "needs" : "need"} details. See To finish on Today.`
                   : ""),
               acgme ? countLine(result.before, result.log) : null,
             ),

@@ -215,6 +215,12 @@ const JOURNEYS = {
     ["scene", "demo", -1], ["go", "/case/case-demo-lap-chole?log=1"], ["see", "Log and file now"],
     ["tap", "Log and file now"], ["url", /\/file\/G-[2-9A-HJ-NP-Z]{5}$/], ["fileOf", "case-demo-lap-chole"],
     ["shot", "file-after-log-and-file-now"], ["mark", "logged and on the filing screen"],
+    // K-23a: two taps and one for each question. A second tap right after a case has folded is held back (S-409), so each waits.
+    ["note", "Logger 7: Wrap up, five cases of three days, one question each"],
+    ["wrapDays"], ["go", "/log"], ["tap", /^Wrap up: 5 open cases/],
+    ...["one", "two", "three", "four", "five"].flatMap((n) => [["tap", `Synthetic ${n}: ASA class? 3`], ["wait", 500]]),
+    ["shot", "wrap-up-answered"], ["tap", "Log 5 cases"], ["see", /^Logged 5\. File them from Ready to file\./],
+    ["wrapLogged", 7], ["mark", "five cases logged"],
   ],
   learner: [
     ["note", "Learner A: look up a drug and read it in depth"],
@@ -406,6 +412,32 @@ const JOURNEYS = {
             localStorage.clear();
             for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
           }, seed);
+        } else if (kind === "wrapDays") {
+          // K-23a: the demo scene with five open cases of today, yesterday and the day before, each with its ASA class to answer.
+          const days = await page.evaluate(() => [0, 1, 2].map((back) => {
+            const d = new Date();
+            d.setDate(d.getDate() - back);
+            return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, "0")).join("-");
+          }));
+          const seed = { ...require("./synthetic-lists").sceneSeed("demo") };
+          const lists = storage.seed(seed);
+          const lap = lists.read("pages").find((c) => c.id === "case-demo-lap-chole");
+          lists.write("log", []);
+          lists.write("pages", ["one", "two", "three", "four", "five"].map((n, i) => ({
+            ...structuredClone(lap), id: `case-wrap-${n}`, asks: [{ field: "asa", question: "ASA class?", options: [] }],
+            draft: { ...lap.draft, procedure: `Synthetic ${n}`, caseId: `G-2222${i + 2}`, date: days[i % 3] },
+          })));
+          await page.evaluate((s) => {
+            localStorage.clear();
+            for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+          }, seed);
+        } else if (kind === "wrapLogged") {
+          // Each with its answer, on its own day, and no more taps than `a`.
+          await storage.waitFor(page, (s) => {
+            const rows = s.readOr("log", []).filter((r) => /^Synthetic /.test(r.procedure));
+            return rows.length === 5 && rows.every((r) => r.asa === 3) && new Set(rows.map((r) => r.date)).size === 3;
+          }, null, { timeout: 10000 });
+          if (seg.taps !== a) throw new Error(`${seg.taps} taps, where ${a} do it`);
         } else if (kind === "fileOf") {
           // The filing screen is the one for the named case, now logged: /file/<its ACGME case ID>.
           await storage.waitFor(page, (s, id) => {

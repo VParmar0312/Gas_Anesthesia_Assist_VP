@@ -132,7 +132,9 @@ test("U3.7 review fix: a site or attending typed in the first-run sheet or in Pr
   assert.match(sheet, /const kept = \{ site: homeName\(site\), attending: homeName\(role === "student" \? "" : attending\) \};/);
   // C3.6c (T-C3.6), table procedure: was `if (refused) return setProblem(refused);`. The reason is in the held draft, so it is there
   // after Crisis too, and at the largest text the form moves to it; drawn in sheet-routes-c36c.test.ts.
-  assert.match(sheet, /const wrong = kept\.site\.problem \?\? kept\.attending\.problem; if \(wrong\) return refuse\(wrong\);/);
+  // C3.6d (S-888, 90, 91), table procedure: was the reason alone. It goes with the box it is about, and an exact start that is no date
+  // is refused the same way.
+  assert.match(sheet, /const wrong = kept\.site\.problem \? "site" : kept\.attending\.problem \? "attending" : wrongIn\("start", given\) \? "start" : null; if \(wrong\) return refuse\(wrongIn\(wrong, \{ site, attending, start \}\[wrong\]\)!, wrong\);/);
   assert.match(sheet, /homeSite: kept\.site\.value, homeAttending: kept\.attending\.value, trainingAsked: true,/);
   // Preferences, You: both fields, saved on leaving the field or Return, through the same rules (review fix: the
   // sheet's "Change them later in Preferences" is true).
@@ -174,7 +176,9 @@ test("U3.7 review fix: a site or attending typed in the first-run sheet or in Pr
   assert.ok(save.indexOf("preferencesStore.update") > refused, "the write is after the refused branch's return");
   assert.doesNotMatch(save, /homeSite: site\b/, "the typed text is never stored as is");
   // C3.6c (S-897), table procedure: was the same words with neither a key nor a fade; each try is a reason of its own now.
-  assert.match(sheet, /\{problem \? <Notice key=\{refused\} error appear>\{problem\}<\/Notice> : null\}/, "the sheet's own refusal line, the one the card copies");
+  // C3.6d (S-888, 90), table procedure: was every reason at the top. There now only what the phone refused; Done's stand under their box.
+  assert.match(sheet, /\{problem && !at \? <Notice key=\{refused\} error appear>\{problem\}<\/Notice> : null\}/, "the sheet's own refusal line, the one the card copies");
+  assert.match(sheet, /problem && at === box && wrongIn\(box, \{ site, attending, start \}\[box\]\) \? <RefusedAt key=\{refused\} ask=\{refused\} name=\{BOXES\[box\]\} reason=\{problem\}/);
 });
 
 test("U3.7: homeAttending is guarded in the preferences store like homeSite", () => {
@@ -219,7 +223,10 @@ test("U3.7: the sheet is the one sheet of the app, lock-guarded, with the labels
   assert.match(sheet, /display=\{roleChip\}/);
   assert.deepEqual(["resident", "attending", "student"].map(roleChip), ["Resident", "Attending", "Student"]);
   assert.match(sheet, /residencyStart: caYearStart\(n, programYears, today\)/);
-  assert.match(sheet, /<ResidencyForm onSaved=/);
+  // C3.6d (S-888, 91), table procedure: was `<ResidencyForm onSaved=`, whose length and filled Save stood beside the sheet's own.
+  assert.match(sheet, /<Field label=\{START_LABEL\} value=\{start\}/);
+  assert.equal(sheet.match(/label="Program length"/g)?.length, 1);
+  assert.doesNotMatch(sheet, /ResidencyForm/);
   // No model, vendor or review-status words (D-51), no Suggested (D-60: purple is for suggestions only).
   assert.doesNotMatch(sheet, /Suggested|review|Claude|Anthropic|OpenAI/i);
 });
@@ -231,11 +238,13 @@ test("U3.7 fix pass 3: the sheet shows the stored site and attending as they are
   const sheet = flat("features", "welcome", "FirstRunSheet.tsx");
   // Today mounts the card before the preferences load, and its tab stays mounted while Preferences changes them; state read on
   // the first render would be "" or old, and Done writes kept.site.value.
-  assert.match(sheet, /const NOTHING: Draft = \{ changed: \{\}, exact: false, dates: NO_DATES, problem: "", refused: 0 \};/, "a new draft copies nothing");
+  assert.match(sheet, /const NOTHING: Draft = \{ changed: \{\}, exact: false, problem: "", at: "", refused: 0, top: 0 \};/, "a new draft copies nothing");
   assert.match(sheet, /const \{ data \} = useStore\(preferencesStore\); const \{ role, homeSite = "", homeAttending = "", residencyStart, residencyYears \} = data; const mine = unsaved\(draft, data\);/);
   assert.match(sheet, /const \{ site = homeSite, attending = homeAttending, length = [^}]*\} = mine;/);
   assert.doesNotMatch(sheet, /useState\(/, "nothing typed is kept in the page");
-  assert.deepEqual(sheet.match(/\banswer\("\w+", \w+\)/g), ['answer("site", v)', 'answer("attending", v)', 'answer("ca", v)', 'answer("length", v)'], "each control alone changes its own");
+  // C3.6d (S-888, 91), table procedure: was the four without the exact start, which only its own Save stored. Done stores it now, so it
+  // is held as they are; run in small-rows-c36d.test.ts.
+  assert.deepEqual(sheet.match(/\banswer\("\w+", \w+\)/g), ['answer("site", v)', 'answer("attending", v)', 'answer("ca", v)', 'answer("length", v)', 'answer("start", v)'], "each control alone changes its own");
 });
 
 test("U3.7: Today mounts the sheet, and the use question waits while it asks", () => {

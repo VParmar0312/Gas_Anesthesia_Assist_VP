@@ -12,6 +12,7 @@ import { wordFieldOf, wordQuestion, type WordField } from "../../content/acgme/c
 import { MatchCard, MatchRow } from "../../content/acgme/matchCard";
 import { independence } from "../../content/acgme/independence";
 import { type Offer, type Replaced, replacedBy } from "../../content/acgme/spelling";
+import { counted } from "../../utils/counted";
 
 const show = (v: string | string[] | null) =>
   v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
@@ -161,7 +162,7 @@ export default function MatchCardView({
         <Row key={r.id} row={r} onShowMe={onShowMe} onSpelling={onSpelling} onWords={onWords} taking={taking} />
       ))}
       {matches.length ? (
-        <Accordion title={`${matches.length} matching fields`} tone="green">
+        <Accordion title={counted(matches.length, "matching field")} tone="green">
           {matches.map((r) => (
             <Row key={r.id} row={r} />
           ))}

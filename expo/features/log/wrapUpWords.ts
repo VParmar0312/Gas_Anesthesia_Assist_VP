@@ -38,13 +38,14 @@ const questions = (n: number) => `${n} ${n === 1 ? "question" : "questions"}`;
  * Rebase fix pass: `ready` counts the cases the Log takes (plan.log); `unchecked` cases owe nothing and wait for their
  * check, and the line names them when no question is left. Fix pass (copy): this line is the one place that says to
  * check them (the row's hint only states "Owes nothing."); every line is one sentence with its object and a full stop,
- * and `owing` is how many cases the questions left would log (wrapUpOwing).
+ * and `owing` is how many cases the questions left would log (wrapUpOwing). S-888 (93): `open` is how many cases the sheet shows.
  */
 export function wrapUpFooter(
   ready: number,
   left: number,
   unchecked = 0,
   owing = 0,
+  open = 2,
 ): { log?: string; note?: string } {
   const owesNothing = (n: number, tail: string) =>
     `Check the ${cases(n)} that ${n === 1 ? "owes" : "owe"} nothing to log ${n === 1 ? "it" : "them"}${tail}.`;
@@ -55,7 +56,7 @@ export function wrapUpFooter(
   }
   if (left > 0) return { note: `Answer ${questions(left)} to log ${owing > 0 ? cases(owing) : "them"}.` };
   if (unchecked > 0) return { note: owesNothing(unchecked, "") };
-  return { note: "These cases need a detail typed in on their case page." };
+  return { note: open === 1 ? "This case needs a detail typed in on its case page." : "These cases need a detail typed in on their case page." };
 }
 
 /**
@@ -68,6 +69,7 @@ export function wrapUpSaid(n: number, skipped: number, held = 0): string {
   const rest = skipped
     ? ` ${cases(skipped)} still ${skipped === 1 ? "needs a detail and stays" : "need a detail and stay"} in Wrap up.`
     : "";
-  const check = held ? ` Check ${held === n ? "them" : held} on your ACGME list first.` : "";
-  return `${n ? `Logged ${n}.${held === n ? "" : " File them from Ready to file."}${check}` : "Nothing logged."}${rest}`;
+  const all = n === 1 ? "it" : "them";
+  const check = held ? ` Check ${held === n ? all : held} on your ACGME list first.` : "";
+  return `${n ? `Logged ${n}.${held === n ? "" : ` File ${all} from Ready to file.`}${check}` : "Nothing logged."}${rest}`;
 }

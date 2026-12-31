@@ -424,6 +424,9 @@ test("S-156: the native sheet's footer buttons stop growing at twice the size, s
 
 test("S-337: opened cold from a link, the native sheet keeps its bar below the status bar", () => {
   const sheet = fileText("features/CaseEditorSheet.tsx").replace(/\s+/g, " ");
-  assert.match(sheet, /const \[firstPage\] = useState\(\(\) => nativeSheet && !router\.canGoBack\(\)\);/);
+  // C3.6d (S-255), table procedure: was `useState(() => nativeSheet && !router.canGoBack())`, asked while drawing, of which the router
+  // warns. The same answer by its hook.
+  assert.match(sheet, /const first = useFirstInApp\(\); const \[firstPage\] = useState\(nativeSheet && first\);/);
+  assert.match(fileText("components/ui/StackPlace.ts"), /export const useFirstInApp = \(\): boolean => !useCanGoBack\(\);/);
   assert.match(sheet, /edges=\{firstPage \? \["top", "bottom", "left", "right"\] : \["bottom", "left", "right"\]\}/);
 });

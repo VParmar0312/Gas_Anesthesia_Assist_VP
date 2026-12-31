@@ -51,11 +51,12 @@ function page(t: TestContext, { path, props = {}, clear = true, routes = 1, name
     "expo-router/react-navigation": { HeaderHeightContext: { value: 74 } },
     "expo-constants": { __esModule: true, default: { expoConfig: { extra: { buildProfile: profile } } } },
     "features/V1Frame": { useTitleOnScroll: () => ({}) },
+    "components/ui/StackPlace": { useAnotherUnder: () => routes > 1 },
     "components/ui/BarSystem": { useSystemBar: () => phone.clear, barGround: (_: unknown, on: boolean) => ({ ground: on ? "clear" : "solid" }), SystemItems: "SystemItems" },
   }, () => void (drawing = false));
   const navigation = {
     getParent: () => undefined,
-    getState: () => ({ routes: [...Array(routes - 1).fill({ key: "under" }), { key: "here" }] }),
+    getState: () => undefined,
     isFocused: () => (drawing ? true : phone.front),
     setOptions: (o: Record<string, unknown>) => void told.push(o),
   };

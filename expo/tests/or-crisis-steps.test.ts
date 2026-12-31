@@ -688,7 +688,7 @@ test("S-352: the page scrolls to a step once, under the bar, and knows if a node
     const createContext = () => ({});
     const tree = screen("components/ui/index.tsx", {} as never, {
       react: {
-        __esModule: true, default: { createContext }, createContext,
+        __esModule: true, default: { createContext, memo: (part: unknown) => part }, createContext,
         useState: (v: unknown) => [typeof v === "function" ? v() : v, () => {}],
         useReducer: (_: unknown, v: unknown) => [v, () => {}],
         useRef: (current: unknown) => ({ current }),

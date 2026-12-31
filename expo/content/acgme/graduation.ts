@@ -6,6 +6,7 @@
 import { validCaseDate } from "./caseDate";
 import { AcgmeCase } from "./caseModel";
 import { Residency, residencyEnd } from "./pace";
+import { counted } from "../../utils/counted";
 
 const DAY = 86_400_000;
 const t = (d: string) => Date.parse(`${d}T00:00:00Z`);
@@ -22,7 +23,7 @@ export function graduationPrompt(
   if (lastExport && t(lastExport.slice(0, 10)) >= t(end) - 90 * DAY)
     return null;
   return daysLeft > 0
-    ? `Your residency ends in ${daysLeft} days (${end}). ACGME case logs become view-only once your program archives them: export a backup and a summary now.`
+    ? `Your residency ends in ${counted(daysLeft, "day")} (${end}). ACGME case logs become view-only once your program archives them: export a backup and a summary now.`
     : `Your residency ended on ${end}. If you have not kept a copy of your cases, export a backup and a summary now.`;
 }
 

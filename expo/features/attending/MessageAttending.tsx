@@ -1,7 +1,8 @@
 import * as Clipboard from "expo-clipboard";
 import React, { useState } from "react";
 import { Platform, Share } from "react-native";
-import { AsyncButton, Button, Field, Heading, Notice, Txt } from "../../components/ui";
+import { AsyncButton, Button, Field, Notice, Section, Txt } from "../../components/ui";
+import { space } from "../../constants/theme";
 import { DIGEST, itemsOf } from "../../content/attendingCard";
 import { attendingMessage, cleanMessage, greeting, messageTo, unsaid } from "../../content/attendingMessage";
 import { knownFacts, type GasCase } from "../../content/caseWorkspace";
@@ -91,14 +92,13 @@ export function MessageAttending({ c, staff }: { c: GasCase; staff: string[] }) 
           />
           <Txt muted role="secondary">Leave the patient’s name and numbers out of a text message.</Txt>
           {others.length ? (
-            <>
-              <Heading>{`What ${attending} prefers`}</Heading>
+            <Section label={`What ${attending} prefers`} within={space.md}>
               <Txt muted role="secondary">Only you see this. It is not in the message.</Txt>
               {others.slice(0, DIGEST).map((t) => (
                 <Txt key={t}>{t}</Txt>
               ))}
               {others.length > DIGEST ? <Txt muted role="secondary">{`and ${others.length - DIGEST} more on their page`}</Txt> : null}
-            </>
+            </Section>
           ) : null}
         </CaseEditorSheet>
       ) : null}
