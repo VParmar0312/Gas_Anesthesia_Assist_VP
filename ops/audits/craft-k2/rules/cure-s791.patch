@@ -1,0 +1,139 @@
+--- a/expo/content/storedCase.ts
++++ b/expo/content/storedCase.ts
+@@ -145,6 +145,27 @@
+       if (isFilingStates({ [label]: s })) receipts[label] = moreAdvanced(receipts[label], s as FilingState);
+   return { n, text, previous, restorable, labels: known.length ? [...new Set(known.flat())] : null, receipts };
+ }
++/** S-791: the readable copies of a case that could not be read, or was read and named (§6.3, one label twice). */
++const copiesOf = (u: Unread): StoredCase[] => [parseText(u.text), parseText(u.previous)].filter((v): v is StoredCase => isStoredCase(v) && !isEmptyCase(v));
++/** S-791: the cases missing from the counts: not one whose every entry is in the case log or Trash already, with its label and date. */
++export function missingFrom(unread: readonly Unread[], log: readonly AcgmeCase[], trash: readonly Trashed[]): Unread[] {
++  const here = new Set([...log, ...trash.map((t) => t.case)].map((c) => `${c.caseId} ${c.date}`));
++  return unread.filter((u) => {
++    const rows = copiesOf(u).flatMap((v) => [v.log?.value, ...(v.deleted ?? []).map((t) => t.value.case)].filter((c) => !!c));
++    return !rows.length || rows.some((c) => !here.has(`${c.caseId} ${c.date}`));
++  });
++}
++/** S-791: whether it may be dated in these days: not when every copy that reads has its dates outside them. */
++export function mayBeDated(u: Unread, from: string, to: string): boolean {
++  const copies = copiesOf(u);
++  const cases = copies.flatMap((v) => [v.log?.value, v.page?.value.draft, ...(v.deleted ?? []).map((t) => t.value.case)].filter((c) => !!c));
++  return !cases.length || cases.some((c) => !c.date || (c.date >= from && c.date <= to));
++}
++/** S-791: whether it may have been filed from `day` on: not when each copy that reads was on the ACGME list before it. */
++export const mayBeFiledSince = (u: Unread, day: string): boolean => {
++  const read = Object.values(u.receipts);
++  return !read.length || read.some((s) => !(s.status === "filed" && localDate(new Date(s.filedAt)) < day));
++};
+ /** The numbers the marker keeps: those with no text first, because the others stay listed. */
+ export function unreadNumbers(unread: readonly Unread[]): number[] {
+   const first = [...unread.filter((u) => u.text === null), ...unread.filter((u) => u.text !== null)];
+--- a/expo/features/log/useProgressLog.ts
++++ b/expo/features/log/useProgressLog.ts
+@@ -1,7 +1,10 @@
+ import { useMemo } from "react";
+ import { progressLog } from "../../content/cases";
+ import type { Start } from "../../content/acgme/startingTotals";
++import { addDays, localDate } from "../../content/serviceDay";
++import { mayBeDated, mayBeFiledSince, missingFrom } from "../../content/storedCase";
+ import { notCounted } from "../../content/storeHealth";
++import { weekOf } from "../../content/week";
+ import {
+   acgmeCaseStore,
+   caseStore,
+@@ -9,6 +12,7 @@
+   preferencesStore,
+   startingTotalsStore,
+   targetStore,
++  trashStore,
+   useCaseProblems,
+   useStore,
+   useStoreSelect,
+@@ -35,7 +39,8 @@
+  * S-734, S-735, S-738: what cannot be counted. A list that could not be read is empty here, and its 0 is no count: `log`
+  * the case log, `older` the one of v1.0.0, `logs` either, `minimums` with ACGME's totals, `pace` with the residency start. ACGME's totals and the cases filed since
+  * add up only with the filing status (S-787). \`targets\` the resident's own, without which ACGME's stand. \`short\` (S-739) is said beside
+- * a count when only some cases could not be read.
++ * a count when only some cases could not be read: not for one that is in the log all the same (S-791). `week`, `filed` and `next` are
++ * the same beside a count of these two weeks, of the cases filed this week and of the days to come.
+  */
+ export function useUnread() {
+   const log = useStoreSelect(acgmeCaseStore, failed);
+@@ -48,5 +53,18 @@
+   const { unread } = useCaseProblems();
+   const logs = log || older;
+   const minimums = logs || totals || (typed && filings);
+-  return { log, older, logs, minimums, targets, pace: minimums || prefs, short: log ? "" : notCounted(unread.length) };
++  const rows = useStoreSelect(acgmeCaseStore, (s) => s.data);
++  const gone = useStoreSelect(trashStore, (s) => s.data);
++  const missing = missingFrom(unread, rows, gone);
++  const today = localDate(new Date());
++  const { start, end } = weekOf(today);
++  const say = (which: (u: (typeof missing)[number]) => boolean) => (log ? "" : notCounted(missing.filter(which).length));
++  const inWeek = (u: (typeof missing)[number]) => mayBeDated(u, addDays(start, -7), end);
++  return {
++    log, older, logs, minimums, targets, pace: minimums || prefs,
++    short: say(() => true),
++    week: say(inWeek),
++    filed: say((u) => inWeek(u) || mayBeFiledSince(u, start)),
++    next: say((u) => mayBeDated(u, today, "9999-12-31")),
++  };
+ }
+--- a/expo/app/(tabs)/today/index.tsx
++++ b/expo/app/(tabs)/today/index.tsx
+@@ -310,6 +310,7 @@
+   const filingError = useStoreSelect(filingStore, (s) => s.error);
+   const unread = useUnread();
+   const weekUnread = unread.log || (acgme && !!filingError);
++  const week = acgme ? unread.filed : unread.week;
+   // U3.8 (S-084): the stat lines wait for the stores they read, so they never show a false zero or ask for a
+   // residency start that is saved but not read yet.
+   const prefsLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
+@@ -416,7 +417,7 @@
+               label="Loading this week"
+             />
+           )}
+-          {!weekUnread && unread.short ? <Txt muted role="secondary">{unread.short}</Txt> : null}
++          {!weekUnread && week ? <Txt muted role="secondary">{week}</Txt> : null}
+         </StatCard>
+       </View>
+     </View>
+--- a/expo/app/weekly-review.tsx
++++ b/expo/app/weekly-review.tsx
+@@ -358,7 +358,7 @@
+               ))}
+             </View>
+           </InstrumentPanel>
+-          {short}
++          {unread.week ? <Txt muted role="secondary">{unread.week}</Txt> : null}
+         </>
+       ) : (
+         <Section>
+@@ -547,7 +547,7 @@
+             ))}
+           </InCard>
+         ) : workspaceLoaded && !workspaceError ? (
+-          short ?? <EmptyState section>No cases planned yet.</EmptyState>
++          unread.next ? <Txt muted role="secondary">{unread.next}</Txt> : <EmptyState section>No cases planned yet.</EmptyState>
+         ) : null}
+         <Button
+           subtle
+--- a/expo/services/milestones.ts
++++ b/expo/services/milestones.ts
+@@ -1,13 +1,14 @@
+ import type { AcgmeCase } from "../content/acgme/caseModel";
+ import { milestone } from "../content/acgme/milestones";
+ import { progressLog } from "../content/cases";
+-import { acgmeCaseStore, caseRecords, caseStore, filingStore, preferencesStore, startingTotalsStore, targetStore, workspaceStore } from "./data";
++import { missingFrom } from "../content/storedCase";
++import { acgmeCaseStore, caseRecords, caseStore, filingStore, preferencesStore, startingTotalsStore, targetStore, trashStore, workspaceStore } from "./data";
+ 
+ /** S-735: whether every list a minimum is counted from was read, down to the last case, and the
+  * resident's own targets (S-789): only then is a count said after a save. */
+ export const countsRead = (): boolean =>
+   [acgmeCaseStore, caseStore, workspaceStore, filingStore, startingTotalsStore, targetStore].map((s) => s.snapshot()).every((s) => s.loaded && !s.error) &&
+-  !caseRecords.problems().unread.length;
++  !missingFrom(caseRecords.problems().unread, acgmeCaseStore.snapshot().data, trashStore.snapshot().data).length;
+ 
+ /**
+  * K-29a: the line for the case or cases just logged, or null. Called once, after the save. What it says is kept, so an

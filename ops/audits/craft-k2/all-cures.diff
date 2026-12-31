@@ -1,0 +1,1153 @@
+diff -ruN -x node_modules -x .expo base.noindex/expo/app/(tabs)/today/about.tsx all.noindex/expo/app/(tabs)/today/about.tsx
+--- base.noindex/expo/app/(tabs)/today/about.tsx	2026-12-31 03:46:49
++++ all.noindex/expo/app/(tabs)/today/about.tsx	2026-12-31 04:26:13
+@@ -1,3 +1,4 @@
++import { cannotRead } from "../../../services/store";
+ import Recovery from "../../../features/Recovery";
+ import { Revealed } from "../../../features/Refused";
+ import AiConsent from "../../../features/AiConsent";
+@@ -524,7 +525,7 @@
+           action={async () => {
+             await Promise.all([caseStore.load(), caseRecords.load()]);
+             mustReadCases();
+-            if (caseStore.snapshot().error)
++            if (cannotRead(caseStore))
+               throw Error(
+                 "Use raw recovery export while case storage has an error.",
+               );
+@@ -569,7 +570,7 @@
+               phraseStore,
+               entryNoteStore,
+             ])
+-              if (st.snapshot().error)
++              if (cannotRead(st))
+                 throw Error(
+                   "Use raw recovery export while storage has an error.",
+                 );
+@@ -631,7 +632,7 @@
+           action={async () => {
+             await Promise.all([caseStore.load(), caseRecords.load()]);
+             mustReadCases();
+-            if (caseStore.snapshot().error)
++            if (cannotRead(caseStore))
+               throw Error("Use raw export while case storage needs recovery.");
+             const older = olderToShare(caseStore.snapshot().data);
+             const shared = await exportText(
+diff -ruN -x node_modules -x .expo base.noindex/expo/app/(tabs)/today/index.tsx all.noindex/expo/app/(tabs)/today/index.tsx
+--- base.noindex/expo/app/(tabs)/today/index.tsx	2026-12-31 03:46:49
++++ all.noindex/expo/app/(tabs)/today/index.tsx	2026-12-31 04:26:13
+@@ -310,6 +310,7 @@
+   const filingError = useStoreSelect(filingStore, (s) => s.error);
+   const unread = useUnread();
+   const weekUnread = unread.log || (acgme && !!filingError);
++  const week = acgme ? unread.filed : unread.week;
+   // U3.8 (S-084): the stat lines wait for the stores they read, so they never show a false zero or ask for a
+   // residency start that is saved but not read yet.
+   const prefsLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
+@@ -416,7 +417,7 @@
+               label="Loading this week"
+             />
+           )}
+-          {!weekUnread && unread.short ? <Txt muted role="secondary">{unread.short}</Txt> : null}
++          {!weekUnread && week ? <Txt muted role="secondary">{week}</Txt> : null}
+         </StatCard>
+       </View>
+     </View>
+diff -ruN -x node_modules -x .expo base.noindex/expo/app/weekly-review.tsx all.noindex/expo/app/weekly-review.tsx
+--- base.noindex/expo/app/weekly-review.tsx	2026-12-31 03:46:49
++++ all.noindex/expo/app/weekly-review.tsx	2026-12-31 04:26:13
+@@ -358,7 +358,7 @@
+               ))}
+             </View>
+           </InstrumentPanel>
+-          {short}
++          {unread.week ? <Txt muted role="secondary">{unread.week}</Txt> : null}
+         </>
+       ) : (
+         <Section>
+@@ -547,7 +547,7 @@
+             ))}
+           </InCard>
+         ) : workspaceLoaded && !workspaceError ? (
+-          short ?? <EmptyState section>No cases planned yet.</EmptyState>
++          unread.next ? <Txt muted role="secondary">{unread.next}</Txt> : <EmptyState section>No cases planned yet.</EmptyState>
+         ) : null}
+         <Button
+           subtle
+diff -ruN -x node_modules -x .expo base.noindex/expo/components/ui/Choice.tsx all.noindex/expo/components/ui/Choice.tsx
+--- base.noindex/expo/components/ui/Choice.tsx	2026-12-31 03:46:49
++++ all.noindex/expo/components/ui/Choice.tsx	2026-12-31 04:26:03
+@@ -1,4 +1,4 @@
+-import React, { useState, type ReactNode } from "react";
++import React, { useState, type ComponentRef, type ReactNode } from "react";
+ import { Platform, Text, View, useWindowDimensions } from "react-native";
+ import { AX1, lineFor, typeScale } from "../../constants/theme";
+ import { CHIP_INSET, titleFitCap } from "../../content/toolLive";
+@@ -25,6 +25,7 @@
+   list = false,
+   onOpen,
+   answers = false,
++  optionRef,
+ }: {
+   label: string;
+   options: readonly string[];
+@@ -59,6 +60,8 @@
+   onOpen?: () => void;
+   /** C2.2: two short answers as one two-segment control beside the label, with an unanswered state. */
+   answers?: boolean;
++  /** S-742: each chip's box, for a page that brings the one tapped into view. Not for a list, which folds. */
++  optionRef?: (option: string, node: ComponentRef<typeof View> | null) => void;
+ }) {
+   const glove = useGlove();
+   const { width, fontScale } = useWindowDimensions();
+@@ -128,19 +131,26 @@
+         style={s.wrap}
+         onLayout={labelCap || titleCap || large ? (e) => setRow(e.nativeEvent.layout.width) : undefined}
+       >
+-        {options.map((option) => (
+-          <Button
+-            key={option}
+-            title={display(option)}
+-            label={`${label}: ${display(option)}`}
+-            subtle
+-            selected={value === option}
+-            expanded={expanded?.(option)}
+-            wrap
+-            textMaxScale={cap}
+-            onPress={() => onChange(option)}
+-          />
+-        ))}
++        {options.map((option) => {
++          const chip = (
++            <Button
++              key={option}
++              title={display(option)}
++              label={`${label}: ${display(option)}`}
++              subtle
++              selected={value === option}
++              expanded={expanded?.(option)}
++              wrap
++              textMaxScale={cap}
++              onPress={() => onChange(option)}
++            />
++          );
++          return optionRef ? (
++            <View key={option} ref={(node) => optionRef(option, node)} style={{ maxWidth: "100%" }}>
++              {chip}
++            </View>
++          ) : chip;
++        })}
+         {trailing}
+       </View>
+       )}
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/acgme/caseModel.ts all.noindex/expo/content/acgme/caseModel.ts
+--- base.noindex/expo/content/acgme/caseModel.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/acgme/caseModel.ts	2026-12-31 04:26:13
+@@ -186,6 +186,10 @@
+ export const withListAnswers = (notes: readonly string[], fields: readonly string[]): string[] =>
+   notes.map((n) => (LIST_NOTE.test(n) ? fields.reduce((said, f) => (said.includes(answered(f)) ? said : said + answered(f)), n) : n));
+ 
++/** S-577: its list's note says that this field was answered since. */
++export const listAnswered = (c: AcgmeCase, field: string): boolean =>
++  !!c.reconcile?.some((n) => LIST_NOTE.test(n) && n.includes(answered(field)));
++
+ /**
+  * S-376: the case with only the answers it was given, by its own notes: a "Finish: …" note names what it owes, and one
+  * added from a list says when the list gave no ASA class or age band (an ACGME list never gives the class).
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/acgme/filingStatus.ts all.noindex/expo/content/acgme/filingStatus.ts
+--- base.noindex/expo/content/acgme/filingStatus.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/acgme/filingStatus.ts	2026-12-31 04:26:03
+@@ -45,6 +45,8 @@
+        * what the list itself showed in their place. A later edit, or a value that already differed, reads as changed.
+        */
+       asFound?: string;
++      /** S-520: when its filled form was left on ACGME's page, for a case then found on the list: it may be there since. */
++      leftAt?: string;
+     };
+ 
+ export type FilingEvent =
+@@ -102,6 +104,10 @@
+ export const sentAt = (s: FilingState): string | undefined =>
+   "submittedAt" in s ? s.submittedAt : "saidAt" in s ? s.saidAt : undefined;
+ 
++/** S-520: when the case's filled form was left on ACGME's page, unless the resident said since that it is not there. */
++export const leftAt = (s: FilingState | undefined): string | undefined =>
++  !s ? undefined : isLeft(s) && s.status === "held" ? s.heldAt : "leftAt" in s ? s.leftAt : undefined;
++
+ /** S-494: ready again after a press that never arrived, as far as the resident can see: only their own tap sends it. */
+ export const wasPressed = (s: FilingState | undefined): boolean => !!s && "pressed" in s && s.pressed === true;
+ 
+@@ -124,7 +130,7 @@
+         return { ...s, status: e.complete ? "ready" : "draft" };
+       // A case imported from the ACGME list (D-28) records its values at the first complete save.
+       if (s.status === "filed" && s.fingerprint === "imported" && !s.asFound)
+-        return e.complete ? { ...s, fingerprint: e.fingerprint } : s;
++        return e.complete ? { ...s, asFound: e.fingerprint } : s;
+       if (s.status === "filed" || s.status === "changed")
+         return {
+           ...s,
+@@ -161,6 +167,7 @@
+           mapVersion: e.mapVersion,
+           fingerprint: "imported",
+           ...(e.asFound ? { asFound: e.asFound } : {}),
++          ...(leftAt(s) ? { leftAt: leftAt(s) } : {}),
+         };
+       return s;
+     case "saidNotOnAcgme":
+@@ -287,6 +294,7 @@
+         typeof s.acgmeCaseNumber === "string" &&
+         typeof s.filedAt === "string" &&
+         (s.asFound === undefined || typeof s.asFound === "string") &&
++        (s.leftAt === undefined || typeof s.leftAt === "string") &&
+         (s.submittedAt === undefined || typeof s.submittedAt === "string")
+       );
+     return false;
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/acgme/fillScript.ts all.noindex/expo/content/acgme/fillScript.ts
+--- base.noindex/expo/content/acgme/fillScript.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/acgme/fillScript.ts	2026-12-31 04:26:03
+@@ -98,6 +98,8 @@
+       off?: string[];
+       /** S-698: the fields whose value the form would leave out, or that cannot take Gas's, because they are switched off. */
+       shut?: string[];
++      /** S-762: the fields with a value that the form would be sent without, because the page gives them no name in it. */
++      unsent?: string[];
+     };
+ 
+ const isLabels = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
+@@ -126,7 +128,7 @@
+         (!!m.answered && typeof m.answered === "object" && Object.values(m.answered).every(isLabels))) &&
+       (m.unseen === undefined ||
+         (!!m.unseen && typeof m.unseen === "object" && Object.values(m.unseen).every((v) => typeof v === "string" || isLabels(v)))) &&
+-      [m.theirs, m.refused, m.off, m.shut].every((v) => v === undefined || isLabels(v))
++      [m.theirs, m.refused, m.off, m.shut, m.unsent].every((v) => v === undefined || isLabels(v))
+     )
+       return m;
+   } catch {
+@@ -276,6 +278,14 @@
+     var pick = option && ((window.__gasPicks || {})[f.label] || (window.__gasHandPicks || {})[f.label]);
+     return put === now || (!!pick && pick.value === option.value);
+   };
++  // S-762: a form is sent by the names of its fields: one with no name, or outside the form, does not go with it. A form where
++  // no field on screen has a name is one that the page's own script sends, and says nothing.
++  var goesByName = function (form) {
++    return !!form && Array.prototype.some.call(form.elements, function (x) { return !!x.name && !/^(hidden|submit|button|reset|image|fieldset)$/.test(x.type); });
++  };
++  var unsent = function (el, form) {
++    return goesByName(form) && [].concat(el || []).some(function (x) { return !isOff(x) && (!isBox(x) || x.checked) && (!x.name || x.form !== form); });
++  };
+   // S-492: the list does not hold what the resident last picked in it. The page may have drawn it anew: a name listed
+   // once is then known by its text and value; one listed twice counts only on the very option that was picked.
+   // S-483: of boxes or buttons with one label, the one that is on counts only when the resident clicked it.
+@@ -505,7 +515,8 @@
+     return lost(f, el) || (isOff(el) && moved(f, el)) || (read(f, el) !== String(want[0]) && (isOff(el) || (its.length > 0 && its.every(isOff))));
+   }).map(function (f) { return f.id; });
+   var part = payload.fields.map(function (f) { return [].concat(found[f.id] || [])[0]; }).filter(function (x) { return x && x.form; })[0];
+-  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, off: off, shut: shut, refused: refusals(part && part.form) });
++  var left = payload.fields.filter(function (f) { return read(f, found[f.id]) !== null && unsent(found[f.id], part && part.form); }).map(function (f) { return f.id; });
++  post({ type: "filled", unsent: left, mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, off: off, shut: shut, refused: refusals(part && part.form) });
+ })`;
+ 
+ /**
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/acgme/matchCard.ts all.noindex/expo/content/acgme/matchCard.ts
+--- base.noindex/expo/content/acgme/matchCard.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/acgme/matchCard.ts	2026-12-31 04:26:03
+@@ -156,6 +156,15 @@
+       rows.push({ ...base, status: "check", ...shutOff(f, onPage) });
+       continue;
+     }
++    if (filled.unsent?.includes(f.id)) {
++      rows.push({
++        ...base,
++        status: "check",
++        why: `ACGME's page gives this field no name, so ACGME would not get ${show(onPage)}.`,
++        next: "Gas does not send the case without it. Submit on ACGME's page yourself, then look at the entry there.",
++      });
++      continue;
++    }
+     if (f.action === "fill") {
+       const missing = filled.notOffered[f.id];
+       const listed = filled.answered?.[f.id];
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/acgme/startingTotals.ts all.noindex/expo/content/acgme/startingTotals.ts
+--- base.noindex/expo/content/acgme/startingTotals.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/acgme/startingTotals.ts	2026-12-31 04:26:03
+@@ -5,7 +5,7 @@
+  */
+ import { dateTitleIn } from "../../utils/dayTitle";
+ import { validCaseDate } from "./caseDate";
+-import { type FilingState, isRead, isSent, mayBeOffered, sentAt } from "./filingStatus";
++import { type FilingState, isRead, isSent, leftAt, mayBeOffered, sentAt } from "./filingStatus";
+ import { rules } from "./rules";
+ 
+ export type StartingTotals = {
+@@ -50,6 +50,9 @@
+  */
+ export function addsToTotals(totals: StartingTotals, date: string, filing?: FilingState): boolean {
+   const at = filing && sentAt(filing);
++  // S-520: a form left there by the cutoff may have been sent then.
++  const left = leftAt(filing);
++  if (left && !afterCutoff(left, totals)) return false;
+   const there = at ?? (isRead(filing) ? (filing.fingerprint === "imported" ? filing.filedAt : totals.cutoff) : undefined);
+   if (there !== undefined && !afterCutoff(there, totals)) return false;
+   return date > totals.asOf || (isRead(filing) && at !== undefined);
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/acgme/submitGate.ts all.noindex/expo/content/acgme/submitGate.ts
+--- base.noindex/expo/content/acgme/submitGate.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/acgme/submitGate.ts	2026-12-31 04:26:03
+@@ -57,6 +57,8 @@
+     var node = Array.isArray(el) ? el[0] : el;
+     if (!form && node && node.form) form = node.form;
+   });
++  // S-762: once the form is known.
++  expected.forEach(function (f) { if (f.value !== null && differs.indexOf(f.id) < 0 && unsent(locate(f), form)) differs.push(f.id); });
+   if (differs.length) return post({ type: "submitStopped", differs: differs, reason: "changed" });
+   var buttons = form ? form.querySelectorAll('button[type="submit"], input[type="submit"]') : [];
+   // S-494: a press the form refuses sends nothing, and would read as submitted. A button that is off can also mean that the
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/caseWorkspace.ts all.noindex/expo/content/caseWorkspace.ts
+--- base.noindex/expo/content/caseWorkspace.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/caseWorkspace.ts	2026-12-31 04:26:13
+@@ -16,6 +16,7 @@
+   type ProcedureCase,
+   procedureCategories,
+   UNSURE,
++  listAnswered,
+   withoutAnswers,
+ } from "./acgme/caseModel";
+ import { asUnfinished, copyable, isAcgmeCases, placeholders } from "./acgme/quickLog";
+@@ -137,6 +138,9 @@
+   return fields.map((f) => ({ field: f, ...ASKS[f], options: [...ASKS[f].options], board: true }));
+ }
+ 
++/** Asked when two copies of a case differ on Emergency (pageMeetsRow). */
++export const CHECK_EMERGENCY = "ASA class? Then check Emergency.";
++
+ /** S-601: the case without Gas's own category question: a logged case, or one given a category, is not asked. */
+ export function withoutCategoryAsk(c: GasCase): GasCase {
+   const asks = c.asks?.filter((a) => !(a.board && a.field === "category"));
+@@ -354,7 +358,7 @@
+     ...(ask("asa") || differ("emergency") ? (["asa"] as const) : []),
+     ...(ask("ageBand") ? (["ageBand"] as const) : []),
+   ]).map((a) =>
+-    a.field === "asa" && differ("emergency") ? { ...a, question: "ASA class? Then check Emergency." } : a,
++    a.field === "asa" && differ("emergency") ? { ...a, question: CHECK_EMERGENCY } : a,
+   );
+   const answers = Object.entries(mine).filter(([f]) => !rowCounts && ["asa", "emergency", "ageBand"].includes(f));
+   const met = pageAsRow(page, { ...its, ...Object.fromEntries(answers) } as unknown as AcgmeCase);
+@@ -374,8 +378,8 @@
+   return log.map((stored) => {
+     const c = asGiven(stored);
+     const unsure = [
+-      ...(c.kind === "procedure" && c.asa === 2 ? ["ASA class"] : []),
+-      ...(c.ageBand === "12 to <65 years" ? ["Patient age band"] : []),
++      ...(c.kind === "procedure" && c.asa === 2 && !listAnswered(stored, ASKED.asa) ? ["ASA class"] : []),
++      ...(c.ageBand === "12 to <65 years" && !listAnswered(stored, ASKED.ageBand) ? ["Patient age band"] : []),
+     ];
+     if (!unsure.length) return c;
+     const others = (c.reconcile ?? []).filter((n) => !n.startsWith(UNSURE));
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/cases.ts all.noindex/expo/content/cases.ts
+--- base.noindex/expo/content/cases.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/cases.ts	2026-12-31 04:26:03
+@@ -2,7 +2,7 @@
+ import type { RequirementRow } from "./acgme/pace";
+ import { rules } from "./acgme/rules";
+ import { AcgmeCase, asGiven, caseProblems, FINISH, hasDoubt, isDoubt, LIST_NOTE, minimumsCountedBy } from "./acgme/caseModel";
+-import { type FilingState, isSent } from "./acgme/filingStatus";
++import { type FilingState, isByWord, isSent } from "./acgme/filingStatus";
+ import { addsToTotals, joinsWhenFiled, type Start } from "./acgme/startingTotals";
+ import { type GasCase, givenCases } from "./caseWorkspace";
+ import { isSample } from "./sample";
+@@ -168,7 +168,7 @@
+  */
+ export const countsTowardProgress = (c: AcgmeCase): boolean =>
+   // U3.7 (S-083): the welcome sample never counts, however complete it is.
+-  !isSample(c) && (Boolean(c.legacyId) || isFinished(c));
++  !isSample(c) && ((Boolean(c.legacyId) && !(c as ProgressCase).said) || isFinished(c));
+ const isFinished = (c: AcgmeCase): boolean => caseProblems(asGiven(c)).length === 0 && !hasDoubt(c);
+ 
+ type Read<T> = { data: T; loaded: boolean; error: string | null };
+@@ -176,7 +176,7 @@
+  * S-470: `sent` marks a case sent to ACGME, which To finish leaves out: "page" when its logged case page can still add
+  * what is missing, "row" when nothing in Gas can. Never stored.
+  */
+-type ProgressCase = AcgmeCase & { sent?: "page" | "row" };
++type ProgressCase = AcgmeCase & { sent?: "page" | "row"; /** S-519: an older copy on ACGME by the resident's word (D-119). */ said?: true };
+ /**
+  * S-343: the log as Progress counts it: each case with only the answers it was given. A case sent to ACGME asks for
+  * nothing more, whatever its page or its notes say: Progress matches ACGME, and To finish leaves it out. A copy of an
+@@ -195,7 +195,7 @@
+     isSent(filings.data[c.caseId])
+       ? { ...c, sent: paged.has(c.caseId) ? "page" : "row", reconcile: c.reconcile?.filter((n) => !n.startsWith(FINISH) && !LIST_NOTE.test(n) && !isDoubt(n)) }
+       : c.legacyId
+-        ? c
++        ? isByWord(filings.data[c.caseId]) ? { ...c, said: true } : c
+         : given[i],
+   );
+ }
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/oneSet.ts all.noindex/expo/content/oneSet.ts
+--- base.noindex/expo/content/oneSet.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/oneSet.ts	2026-12-31 04:26:13
+@@ -73,6 +73,9 @@
+   return parts.find((p) => p.startsWith(`${WORDS[k]} `))?.slice(WORDS[k].length + 1);
+ }
+ 
++export const sameDetails = (a: AcgmeCase, b: AcgmeCase) =>
++  Object.keys({ ...detailsOf(a), ...detailsOf(b) }).every((k) => alike(detailsOf(a)[k], detailsOf(b)[k]));
++
+ /** Nobody answered it on this page: what it holds there is Gas's own placeholder. */
+ const never = (c: GasCase, k: string) =>
+   neverGiven(c).includes(k === "ageBand" ? "Patient age band" : k === "asa" || k === "emergency" ? "ASA class" : "");
+@@ -261,6 +264,8 @@
+   const [plan, had] = [stays.planForm, goes.planForm];
+   const planRead = ofBoth(stays, goes);
+   const sections = Object.keys({ ...plan?.notes, ...had?.notes }) as (keyof PlanForm["notes"])[];
++  const values = (c: GasCase) => c.history.filter((h) => [MATCHED, KEPT, DELETED_COPY, TWICE].some((x) => h.added.startsWith(x)));
++  const history = [...stays.history, ...values(goes).filter((h) => !stays.history.some((x) => x.added === h.added))];
+   const next: GasCase = {
+     ...stays,
+     notes: bothTexts(stays.notes, goes.notes),
+@@ -273,7 +278,7 @@
+       : (plan ?? had),
+     setupIds: [...new Set([...stays.setupIds, ...goes.setupIds])],
+     checklist: [...stays.checklist, ...goes.checklist.filter((i) => !stays.checklist.some((x) => x.text === i.text))],
+-    history: gone.length ? [...stays.history, { at: now.toISOString(), input: "manual", added: TWICE + gone.map((k) => said(k, other)).join("; ") }] : stays.history,
++    history: gone.length ? [...history, { at: now.toISOString(), input: "manual", added: TWICE + gone.map((k) => said(k, other)).join("; ") }] : history,
+   };
+   return { ...next, status: deriveStatus(next) };
+ }
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/storedCase.ts all.noindex/expo/content/storedCase.ts
+--- base.noindex/expo/content/storedCase.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/storedCase.ts	2026-12-31 04:26:13
+@@ -145,6 +145,27 @@
+       if (isFilingStates({ [label]: s })) receipts[label] = moreAdvanced(receipts[label], s as FilingState);
+   return { n, text, previous, restorable, labels: known.length ? [...new Set(known.flat())] : null, receipts };
+ }
++/** S-791: the readable copies of a case that could not be read, or was read and named (§6.3, one label twice). */
++const copiesOf = (u: Unread): StoredCase[] => [parseText(u.text), parseText(u.previous)].filter((v): v is StoredCase => isStoredCase(v) && !isEmptyCase(v));
++/** S-791: the cases missing from the counts: not one whose every entry is in the case log or Trash already, with its label and date. */
++export function missingFrom(unread: readonly Unread[], log: readonly AcgmeCase[], trash: readonly Trashed[]): Unread[] {
++  const here = new Set([...log, ...trash.map((t) => t.case)].map((c) => `${c.caseId} ${c.date}`));
++  return unread.filter((u) => {
++    const rows = copiesOf(u).flatMap((v) => [v.log?.value, ...(v.deleted ?? []).map((t) => t.value.case)].filter((c) => !!c));
++    return !rows.length || rows.some((c) => !here.has(`${c.caseId} ${c.date}`));
++  });
++}
++/** S-791: whether it may be dated in these days: not when every copy that reads has its dates outside them. */
++export function mayBeDated(u: Unread, from: string, to: string): boolean {
++  const copies = copiesOf(u);
++  const cases = copies.flatMap((v) => [v.log?.value, v.page?.value.draft, ...(v.deleted ?? []).map((t) => t.value.case)].filter((c) => !!c));
++  return !cases.length || cases.some((c) => !c.date || (c.date >= from && c.date <= to));
++}
++/** S-791: whether it may have been filed from `day` on: not when each copy that reads was on the ACGME list before it. */
++export const mayBeFiledSince = (u: Unread, day: string): boolean => {
++  const read = Object.values(u.receipts);
++  return !read.length || read.some((s) => !(s.status === "filed" && localDate(new Date(s.filedAt)) < day));
++};
+ /** The numbers the marker keeps: those with no text first, because the others stay listed. */
+ export function unreadNumbers(unread: readonly Unread[]): number[] {
+   const first = [...unread.filter((u) => u.text === null), ...unread.filter((u) => u.text !== null)];
+diff -ruN -x node_modules -x .expo base.noindex/expo/content/toolLive.ts all.noindex/expo/content/toolLive.ts
+--- base.noindex/expo/content/toolLive.ts	2026-12-31 03:46:49
++++ all.noindex/expo/content/toolLive.ts	2026-12-31 04:26:03
+@@ -14,7 +14,7 @@
+   type ToolDefinition,
+   type ToolField,
+ } from "./tools";
+-import { citeList } from "./citeLabel";
++import { citeList, citeNames } from "./citeLabel";
+ import { typedNumber } from "../utils/calculations";
+ import { AX1, typeScale } from "../constants/theme";
+ 
+@@ -79,7 +79,7 @@
+ /** D-86: the one source line under a result. An arithmetic tool with no source says so. */
+ export function toolSourceLine(tool: Pick<ToolDefinition, "sources">): string {
+   return tool.sources.length
+-    ? `Source: ${citeList(tool.sources)}`
++    ? `Source: ${citeNames(tool.sources)}`
+     : "Source: arithmetic (formula on this page)";
+ }
+ 
+@@ -91,6 +91,8 @@
+   tool: ToolDefinition,
+   values: Record<string, string>,
+   results: ToolRow[],
++  /** S-676: how the sources are named; citeList is how Gas wrote them before, in notes that are saved. */
++  named = citeNames,
+ ): string {
+   const v = withInitialChoices(tool, values);
+   const inputs = [
+@@ -108,7 +110,7 @@
+     inputs.join(", "),
+     results.map((r) => `${r.label} ${r.value}`).join("; "),
+     tool.sources.length
+-      ? `Source: ${citeList(tool.sources)}`
++      ? `Source: ${named(tool.sources)}`
+       : "Source: arithmetic",
+   ].filter(Boolean);
+   return `${tool.title} (Gas tool): ${parts.join("; ")}`;
+@@ -131,12 +133,10 @@
+     for (const tool of tools) {
+       const prefix = `${tool.title} (Gas tool): `;
+       if (!text.startsWith(prefix, start)) continue;
+-      const line = rebuiltToolLine(tool, text, start + prefix.length);
+-      if (
+-        line &&
+-        text.startsWith(line, start) &&
+-        (start + line.length === text.length || text[start + line.length] === "\n")
+-      ) {
++      const line = rebuiltToolLines(tool, text, start + prefix.length).find(
++        (l) => text.startsWith(l, start) && (start + l.length === text.length || text[start + l.length] === "\n"),
++      );
++      if (line) {
+         spans.push([start, start + line.length]);
+         break;
+       }
+@@ -148,8 +148,8 @@
+   return spans;
+ }
+ 
+-/** The note line Gas would write for the inputs read from `text` at `at`, or null when they give no result. */
+-function rebuiltToolLine(tool: ToolDefinition, text: string, at: number): string | null {
++/** The note lines Gas writes, and wrote before S-676, for the inputs read from `text` at `at`; none when they give no result. */
++function rebuiltToolLines(tool: ToolDefinition, text: string, at: number): string[] {
+   const values: Record<string, string> = {};
+   const sep = (i: number) => text.startsWith(", ", i) || text.startsWith("; ", i);
+   let p = at;
+@@ -175,9 +175,10 @@
+     p += item.length + 2;
+   }
+   try {
+-    return toolNoteLine(tool, values, calculateTool(tool, values, true));
++    const results = calculateTool(tool, values, true);
++    return [citeNames, citeList].map((named) => toolNoteLine(tool, values, results, named));
+   } catch {
+-    return null;
++    return [];
+   }
+ }
+ 
+diff -ruN -x node_modules -x .expo base.noindex/expo/features/CaseList.tsx all.noindex/expo/features/CaseList.tsx
+--- base.noindex/expo/features/CaseList.tsx	2026-12-31 03:46:49
++++ all.noindex/expo/features/CaseList.tsx	2026-12-31 04:26:13
+@@ -57,7 +57,7 @@
+   const held = acgme && available ? heldCases(cases.data, filing.data, reviews) : [];
+   // The confirm sheet for a case carried over from the older log (the Log tab's QuickLogProvider), when there is one.
+   const quick = useQuickLog();
+-  const { data: work } = useStore(workspaceStore);
++  const { data: work, loaded: workLoaded, error: workError } = useStore(workspaceStore);
+   // S-377: a card shows only what was given (features/log/useGivenLog.ts).
+   const asLogged = quick?.asLogged ?? ((c: AcgmeCase) => c);
+   // S-393: a refused change is said in the pinned footer with the delete's Undo (LogFooter), not at the top of the list.
+@@ -272,7 +272,7 @@
+                 <Card key={t.case.caseId}>
+                   {/* S-388: named as its card was, so two deleted cases of one day are told apart. */}
+                   <Txt bold>{cardTitle(t.case)}</Txt>
+-                  <Txt>{`${dayTitleIn(t.case.date, today)} · ${t.case.caseId} · ${summary(givenCases([t.case], work)[0])}`}</Txt>
++                  <Txt>{`${dayTitleIn(t.case.date, today)} · ${t.case.caseId} · ${summary(givenCases([t.case], workLoaded && !workError ? work : undefined)[0])}`}</Txt>
+                   <Txt muted>{`${counted(daysLeft(t, now), "day")} left`}</Txt>
+                   <Button
+                     title={`Restore ${cardTitle(t.case)}`}
+diff -ruN -x node_modules -x .expo base.noindex/expo/features/ToolPanel.tsx all.noindex/expo/features/ToolPanel.tsx
+--- base.noindex/expo/features/ToolPanel.tsx	2026-12-31 03:46:49
++++ all.noindex/expo/features/ToolPanel.tsx	2026-12-31 04:26:03
+@@ -166,16 +166,20 @@
+     reveal(inputs.current[focusedId] ?? null);
+     return () => reveal(null);
+   }, [focusedId, pin, reveal]);
+-  // S-251: the choice just answered too, as the answer can make the tray grow over it. A set of options taller than 40% of
+-  // the window stays put: moving it could take the tapped one out of view.
++  // S-251: the choice just answered too, as the answer can make the tray grow over it. Of a set of options taller
++  // than 40% of the window, the tapped one is (S-742): moving the set could take it out of view.
+   const choices = useRef<Record<string, ComponentRef<typeof View> | null>>({});
++  const chips = useRef<Record<string, ComponentRef<typeof View> | null>>({});
+   const { height } = useWindowDimensions();
+-  const keepInView = (key: string) => {
++  const keepInView = (key: string, value: string) => {
+     if (!pin || !choices.current[key]) return;
+     clearTimeout(letGo.current);
+     letGo.current = setTimeout(() => reveal(null), 500);
+     reveal({
+-      measureInWindow: (at) => choices.current[key]?.measureInWindow((x, y, w, h) => h <= height * 0.4 && at(x, y, w, h)),
++      measureInWindow: (at) =>
++        choices.current[key]?.measureInWindow((x, y, w, h) =>
++          h <= height * 0.4 ? at(x, y, w, h) : chips.current[`${key} ${value}`]?.measureInWindow(at),
++        ),
+     });
+   };
+   const live = useMemo(
+@@ -203,7 +207,7 @@
+   const change = (key: string, value: string) => {
+     setEditing(null);
+     setValues((v) => ({ ...(v ?? start), [key]: value }));
+-    keepInView(key);
++    keepInView(key, value);
+     setResults([]);
+     setError("");
+     setConfirmed(false);
+@@ -282,6 +286,9 @@
+                 if (shareOn) share(tool, c.id, v);
+               }}
+               options={c.values}
++              optionRef={(o, node) => {
++                chips.current[`${c.id} ${o}`] = node;
++              }}
+               list={c.values.length > 6}
+               // U4.6 fix 7 (typography): the label grows only while its longest word still fits the chip, so it wraps
+               // between words, never inside one.
+diff -ruN -x node_modules -x .expo base.noindex/expo/features/log/ProgressView.tsx all.noindex/expo/features/log/ProgressView.tsx
+--- base.noindex/expo/features/log/ProgressView.tsx	2026-12-31 03:46:49
++++ all.noindex/expo/features/log/ProgressView.tsx	2026-12-31 04:26:13
+@@ -252,7 +252,7 @@
+             <Card>
+               <Txt bold>Pace and forecast</Txt>
+               {/* S-738: a start that is saved and could not be read is not asked for again. */}
+-              {prefsError ? (
++              {prefsError && !preferencesStore.sound ? (
+                 <Txt muted>{NOT_COUNTED}</Txt>
+               ) : (
+                 <>
+diff -ruN -x node_modules -x .expo base.noindex/expo/features/log/toFinish.ts all.noindex/expo/features/log/toFinish.ts
+--- base.noindex/expo/features/log/toFinish.ts	2026-12-31 03:46:49
++++ all.noindex/expo/features/log/toFinish.ts	2026-12-31 04:26:03
+@@ -1,7 +1,7 @@
+ import type { AcgmeCase } from "../../content/acgme/caseModel";
+ import { asGiven, caseProblems, FINISH } from "../../content/acgme/caseModel";
+ import { isSample } from "../../content/sample";
+-import { confirmAsks, type GasCase } from "../../content/caseWorkspace";
++import { CHECK_EMERGENCY, confirmAsks, type GasCase } from "../../content/caseWorkspace";
+ import {
+   answerLogQuestion,
+   logQuestions,
+@@ -50,12 +50,13 @@
+   c.reconcile.every((r) => r.startsWith(FINISH)) &&
+   caseProblems(asGiven(c)).length > 0;
+ 
+-export function finishRow(stored: AcgmeCase, context: LogContext = {}): FinishRow {
++export function finishRow(stored: AcgmeCase, context: LogContext = {}, page?: GasCase): FinishRow {
+   const c = asGiven(stored);
+   const missing = caseProblems(c);
+   const qs = logQuestions(shell(c), context);
+   const q = missing.length === 1 && qs.length === 1 ? qs[0] : undefined;
+-  if (!q || !q.options.length)
++  // S-459: one tap cannot answer the class and Emergency, so the case opens on its page.
++  if (!q || !q.options.length || page?.asks?.some((a) => a.question === CHECK_EMERGENCY))
+     return { caseId: c.caseId, missing, options: [] };
+   const options = q.suggested
+     ? [q.suggested, ...q.options.filter((o) => o !== q.suggested)]
+diff -ruN -x node_modules -x .expo base.noindex/expo/features/log/useProgressLog.ts all.noindex/expo/features/log/useProgressLog.ts
+--- base.noindex/expo/features/log/useProgressLog.ts	2026-12-31 03:46:49
++++ all.noindex/expo/features/log/useProgressLog.ts	2026-12-31 04:26:13
+@@ -1,7 +1,10 @@
+ import { useMemo } from "react";
+ import { progressLog } from "../../content/cases";
+ import type { Start } from "../../content/acgme/startingTotals";
++import { addDays, localDate } from "../../content/serviceDay";
++import { mayBeDated, mayBeFiledSince, missingFrom } from "../../content/storedCase";
+ import { notCounted } from "../../content/storeHealth";
++import { weekOf } from "../../content/week";
+ import {
+   acgmeCaseStore,
+   caseStore,
+@@ -9,6 +12,7 @@
+   preferencesStore,
+   startingTotalsStore,
+   targetStore,
++  trashStore,
+   useCaseProblems,
+   useStore,
+   useStoreSelect,
+@@ -20,7 +24,10 @@
+   const { data: log } = useStore(acgmeCaseStore);
+   const pages = useStore(workspaceStore);
+   const filings = useStore(filingStore);
+-  return useMemo(() => progressLog(log, pages, filings), [log, pages, filings]);
++  return useMemo(() => {
++    const read = <T extends { error: string | null }>(st: T, store: { sound?: boolean }) => (store.sound ? { ...st, error: null } : st);
++    return progressLog(log, read(pages, workspaceStore), read(filings, filingStore));
++  }, [log, pages, filings]);
+ }
+ 
+ /** S-354: ACGME's totals the resident typed, for deriveRequirements on every screen that shows a count. */
+@@ -30,23 +37,37 @@
+   return useMemo(() => ({ totals, filings }), [totals, filings]);
+ }
+ 
+-const failed = (s: { error: string | null }) => !!s.error;
++const failed = (store: { sound?: boolean }) => (s: { error: string | null }) => !!s.error && !store.sound;
+ /**
+  * S-734, S-735, S-738: what cannot be counted. A list that could not be read is empty here, and its 0 is no count: `log`
+  * the case log, `older` the one of v1.0.0, `logs` either, `minimums` with ACGME's totals, `pace` with the residency start. ACGME's totals and the cases filed since
+  * add up only with the filing status (S-787). \`targets\` the resident's own, without which ACGME's stand. \`short\` (S-739) is said beside
+- * a count when only some cases could not be read.
++ * a count when only some cases could not be read: not for one that is in the log all the same (S-791). `week`, `filed` and `next` are
++ * the same beside a count of these two weeks, of the cases filed this week and of the days to come.
+  */
+ export function useUnread() {
+-  const log = useStoreSelect(acgmeCaseStore, failed);
+-  const older = useStoreSelect(caseStore, failed);
+-  const totals = useStoreSelect(startingTotalsStore, failed);
++  const log = useStoreSelect(acgmeCaseStore, failed(acgmeCaseStore));
++  const older = useStoreSelect(caseStore, failed(caseStore));
++  const totals = useStoreSelect(startingTotalsStore, failed(startingTotalsStore));
+   const typed = useStoreSelect(startingTotalsStore, (s) => !!s.data);
+-  const filings = useStoreSelect(filingStore, failed);
+-  const targets = useStoreSelect(targetStore, failed);
+-  const prefs = useStoreSelect(preferencesStore, failed);
++  const filings = useStoreSelect(filingStore, failed(filingStore));
++  const targets = useStoreSelect(targetStore, failed(targetStore));
++  const prefs = useStoreSelect(preferencesStore, failed(preferencesStore));
+   const { unread } = useCaseProblems();
+   const logs = log || older;
+   const minimums = logs || totals || (typed && filings);
+-  return { log, older, logs, minimums, targets, pace: minimums || prefs, short: log ? "" : notCounted(unread.length) };
++  const rows = useStoreSelect(acgmeCaseStore, (s) => s.data);
++  const gone = useStoreSelect(trashStore, (s) => s.data);
++  const missing = missingFrom(unread, rows, gone);
++  const today = localDate(new Date());
++  const { start, end } = weekOf(today);
++  const say = (which: (u: (typeof missing)[number]) => boolean) => (log ? "" : notCounted(missing.filter(which).length));
++  const inWeek = (u: (typeof missing)[number]) => mayBeDated(u, addDays(start, -7), end);
++  return {
++    log, older, logs, minimums, targets, pace: minimums || prefs,
++    short: say(() => true),
++    week: say(inWeek),
++    filed: say((u) => inWeek(u) || mayBeFiledSince(u, start)),
++    next: say((u) => mayBeDated(u, today, "9999-12-31")),
++  };
+ }
+diff -ruN -x node_modules -x .expo base.noindex/expo/services/backup.ts all.noindex/expo/services/backup.ts
+--- base.noindex/expo/services/backup.ts	2026-12-31 03:46:49
++++ all.noindex/expo/services/backup.ts	2026-12-31 04:26:13
+@@ -1,9 +1,10 @@
++import { cannotRead } from "./store";
+ /**
+  * U6.6 (S-097): one file with everything a resident would lose with the phone, and what restores the part of it that
+  * the two older backups do not hold. Nothing is sent anywhere: services/export.ts hands the file to the share sheet.
+  */
+ import type { PlannedCase } from "../content/acgme/board";
+-import { isHeldWaiting, mayBeOffered } from "../content/acgme/filingStatus";
++import { isHeldWaiting, mayBeOffered, wasPressed } from "../content/acgme/filingStatus";
+ import { uniqueCaseId } from "../content/acgme/caseModel";
+ import { acgmeCasesJson } from "../content/acgme/exportCases";
+ import { type InboxItem, NOTE_LIMIT } from "../content/acgme/siriInbox";
+@@ -72,7 +73,7 @@
+   preferencesStore,
+ ] as StoreView<unknown>[];
+ const unreadable = (stores: StoreView<unknown>[]) =>
+-  allStores.filter(({ store }) => stores.includes(store) && store.snapshot().error).map(({ name }) => name);
++  allStores.filter(({ store }) => stores.includes(store) && cannotRead(store)).map(({ name }) => name);
+ /** Throws the reason when one of these stores cannot be read. */
+ function mustRead(...stores: unknown[]) {
+   const names = unreadable(stores as StoreView<unknown>[]);
+@@ -96,7 +97,7 @@
+ /** S-488: the receipts of the cases that `labels` does not name, but for a hold on one that waited. */
+ function receiptsAlone(labels: string[]): BackupRest["gone"] {
+   const inFile = new Set(labels);
+-  return Object.fromEntries(Object.entries(filingStore.snapshot().data).filter(([id, s]) => !inFile.has(id) && !mayBeOffered(s) && !isHeldWaiting(s)));
++  return Object.fromEntries(Object.entries(filingStore.snapshot().data).filter(([id, s]) => !inFile.has(id) && (!mayBeOffered(s) || wasPressed(s)) && !isHeldWaiting(s)));
+ }
+ 
+ /** The backup, and what is not in it ("" when all is). */
+@@ -109,7 +110,7 @@
+   const pages = data(workspaceStore);
+   const cases = await backupWithFilings(
+     filingStore,
+-    acgmeCasesJson(log, now, workspaceStore.snapshot().error ? unsureCases(log) : givenCases(log, pages)),
++    acgmeCasesJson(log, now, cannotRead(workspaceStore) ? unsureCases(log) : givenCases(log, pages)),
+     caseRecords.problems().unread.length,
+   );
+   const plans = await backupWithFilings(
+@@ -127,7 +128,7 @@
+   );
+   await acgmeSpellingStore.load();
+   // One that cannot be read shows none, but has some.
+-  const spelled = !!acgmeSpellingStore.snapshot().error || data(acgmeSpellingStore).length > 0;
++  const spelled = cannotRead(acgmeSpellingStore) || data(acgmeSpellingStore).length > 0;
+   const older = olderToShare(data(caseStore));
+   const schedule = rotationsToShare(data(rotationStore));
+   const names = unreadable([workspaceStore as StoreView<unknown>, ...OTHERS]);
+@@ -158,7 +159,7 @@
+  * the share sheet, so this is where it is felt (C3.2): once, and never for a sheet that was closed.
+  */
+ export async function backedUp(at: Date): Promise<void> {
+-  if (!preferencesStore.snapshot().error)
++  if (!cannotRead(preferencesStore))
+     await preferencesStore.update((p) => ({ ...p, lastExportAt: at.toISOString(), lastBackupAt: at.toISOString() }));
+   feel("backupMade");
+ }
+@@ -256,7 +257,7 @@
+     await store.update((v) => more(v).merged);
+     said.push(`${name}: added ${added}.`);
+   };
+-  if (caseStore.notCopied && caseStore.snapshot().error) {
++  if (caseStore.notCopied && cannotRead(caseStore)) {
+     if (rest.olderCases.length) said.push(OLDER_NOT_ADDED(rest.olderCases.length));
+   } else await add("Older log", caseStore, (v) => mergeById(v, rest.olderCases, (c) => c.id));
+   await add("Case templates", templateStore, (v) => mergeById(v, rest.templates, (t) => t.id));
+diff -ruN -x node_modules -x .expo base.noindex/expo/services/caseChange.ts all.noindex/expo/services/caseChange.ts
+--- base.noindex/expo/services/caseChange.ts	2026-12-31 03:46:49
++++ all.noindex/expo/services/caseChange.ts	2026-12-31 04:26:13
+@@ -6,7 +6,7 @@
+ import { isFilingStates } from "../content/acgme/filingStatus";
+ import { isAcgmeCases } from "../content/acgme/quickLog";
+ import { isTrash } from "../content/acgme/trash";
+-import { isGasCases } from "../content/caseWorkspace";
++import { isGasCases, type GasCase } from "../content/caseWorkspace";
+ import { keepOneSet } from "../content/oneSet";
+ import { emptyLists, type CaseLists, type Part } from "../content/storedCase";
+ import { IN_MANIFEST, NOT_SAVED, type Store } from "./store";
+@@ -15,7 +15,7 @@
+  * Old stores only: `unreadable` names the lists that could not be read. A change to one of them is refused. `whole`: every
+  * case was read, so a case that is in no list is not on this phone. `both`: the case records only (listsOf).
+  */
+-export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part>; whole: boolean; both?: readonly string[] };
++export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part>; whole: boolean; both?: readonly string[]; aside?: readonly GasCase[]; hides?: (label: string) => boolean };
+ /** `trashLast`: only Restore sets it, for the order of the old stores. `quiet`: no screen says that it was refused. */
+ export type Change<R> = { next: CaseLists; result: R; trashLast?: true; quiet?: true };
+ export interface Cases {
+diff -ruN -x node_modules -x .expo base.noindex/expo/services/caseRecords.ts all.noindex/expo/services/caseRecords.ts
+--- base.noindex/expo/services/caseRecords.ts	2026-12-31 03:46:49
++++ all.noindex/expo/services/caseRecords.ts	2026-12-31 04:26:13
+@@ -37,7 +37,7 @@
+ import { casesOver, changedParts, inStep, NotSaved, VALID, type Cases, type CasesNow, type Change } from "./caseChange";
+ import { backToOld, moveCases, removeOldStores, saveOldMarker, type OldStores } from "./caseRecordsMigrate";
+ import { readMany, type GasStorage } from "./gasStorage";
+-import { markLogged, owedOnRows } from "./logTrash";
++import { doubtRows, markLogged, owedOnRows } from "./logTrash";
+ import { RecoveryCopies, readsAs } from "./recoveryCopies";
+ import { NOT_SAVED, Store, type KeyValue, type Read, type Snapshot, type StoreView } from "./store";
+ import { finishLogged } from "./workspaceLog";
+@@ -263,7 +263,7 @@
+     if (this.onOld) return this.oldCases.change(fn);
+     this.mustRead();
+     const base = this.lists;
+-    const now = { ...base, unreadable: NONE, whole: !this.unread.length && !this.twice.length && !this.notComplete, both: this.both };
++    const now = { ...base, unreadable: NONE, whole: !this.unread.length && !this.twice.length && !this.notComplete, both: this.both, aside: this.twice.flatMap((n) => this.cases.get(n)?.page?.value ?? []), hides: this.hides };
+     const { next: asked, result, quiet } = fn(now);
+     const next = inStep(now, asked, this.now(), this.hides);
+     const parts = changedParts(base, next);
+@@ -644,6 +644,8 @@
+             result: undefined,
+           }));
+       }
++      else if (this.part === "pages")
++        await this.records.apply((now) => ({ next: doubtRows(now, (id) => now.unreadable.has("filing") || isSent(now.filing[id])), result: undefined }));
+       if (this.records.onOld) {
+         await this.old.recoverWith(to);
+         return this.records.rejoin();
+@@ -663,7 +665,14 @@
+     this.run(async () => {
+       await this.load();
+       if (!this.records.onOld) throw new Error("No previous backup is available.");
+-      await this.old.recoverPrevious();
++      const raw = this.part === "pages" ? await this.old.previousRaw() : null;
++      if (raw && this.old.reads(raw)) {
++        const next = JSON.parse(raw).data as CaseLists["pages"];
++        const sent = (now: CasesNow) => (id: string) => now.unreadable.has("filing") || isSent(now.filing[id]);
++        const readable = !this.old.snapshot().error;
++        await this.records.apply((now) => ({ next: readable ? owedOnRows(now, next, sent(now)) : doubtRows(now, sent(now), next), result: undefined }));
++        await this.old.recoverWith(next as CaseLists[P]);
++      } else await this.old.recoverPrevious();
+       await this.records.rejoin();
+     });
+   forget = async () => {
+diff -ruN -x node_modules -x .expo base.noindex/expo/services/data.ts all.noindex/expo/services/data.ts
+--- base.noindex/expo/services/data.ts	2026-12-31 03:46:49
++++ all.noindex/expo/services/data.ts	2026-12-31 04:26:13
+@@ -1,3 +1,4 @@
++import { cannotRead } from "./store";
+ import type { OrDimSetting } from "../constants/theme";
+ import { DEPTHS, type Depth } from "../content/caseSections";
+ import { isSectionState, type SectionState } from "../content/sectionState";
+@@ -135,8 +136,8 @@
+  * the label of a case that could not be read.
+  */
+ export const maybeSent = (caseId: string): boolean => {
+-  const { data, loaded, error } = filingStore.snapshot();
+-  return !loaded || !!error || isSent(data[caseId]) || caseRecords.hides(caseId);
++  const { data, loaded } = filingStore.snapshot();
++  return !loaded || cannotRead(filingStore) || isSent(data[caseId]) || caseRecords.hides(caseId);
+ };
+ /** B-14, L-20: the app lock; on by default, five minutes. */
+ export const appLockStore = new Store<LockSetting>(
+diff -ruN -x node_modules -x .expo base.noindex/expo/services/filingRestore.ts all.noindex/expo/services/filingRestore.ts
+--- base.noindex/expo/services/filingRestore.ts	2026-12-31 03:46:49
++++ all.noindex/expo/services/filingRestore.ts	2026-12-31 04:26:13
+@@ -1,3 +1,4 @@
++import { cannotRead } from "./store";
+ /**
+  * S-238 (ADR-001, D-13): what a restore, a reset and "Restore previous" do to the filing record. A case Gas cannot tell
+  * was never sent to ACGME is held: it is in no filing queue until a list read finds it or the resident says it is not
+@@ -39,9 +40,9 @@
+  */
+ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): Promise<number> {
+   await Promise.all([s.filing.load(), s.log.load(), s.workspace.load(), s.trash.load()]);
+-  if (s.filing.snapshot().error || s.log.snapshot().error)
++  if (cannotRead(s.filing) || cannotRead(s.log))
+     throw Error("Gas could not read the case log or its filing status. Recover it below, then restore the backup.");
+-  if (b.kind === "workspace" && s.workspace.snapshot().error)
++  if (b.kind === "workspace" && cannotRead(s.workspace))
+     throw Error("Gas could not read your cases. Recover them below, then restore the backup.");
+   const rows = new Set([...s.log.snapshot().data, ...stillInTrash(s.trash.snapshot().data, now).map((t) => t.case)].map((c) => c.caseId));
+   const logTo =
+@@ -72,7 +73,7 @@
+       const kept = moreAdvanced(
+         mine,
+         // S-655: of a case that is here, a file that says it was not sent tells only of the press.
+-        mine && !sent ? { status: "ready", pressed: true } : sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from, ...pressedMark(receipt) },
++        (mine || here.has(a.id)) && !sent ? { status: "ready", pressed: true } : sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from, ...pressedMark(receipt) },
+       );
+       if (kept === mine) continue;
+       next[a.id] = kept;
+@@ -96,8 +97,8 @@
+   const plan = (states: States): States => {
+     // S-655: of a case that is here, one held there tells only of the press.
+     const more = Object.entries(gone)
+-      .filter(([id, s]) => !mayBeOffered(s) && (!isHeld(s) || !here.has(id) || wasPressed(s)))
+-      .map(([id, s]): [string, FilingState] => [id, isHeld(s) && here.has(id) ? { status: "ready", pressed: true } : s])
++      .filter(([id, s]) => (!mayBeOffered(s) || wasPressed(s)) && (!isHeld(s) || !here.has(id) || wasPressed(s)))
++      .map(([id, s]): [string, FilingState] => [id, (isHeld(s) || mayBeOffered(s)) && here.has(id) ? { status: "ready", pressed: true } : mayBeOffered(s) ? { status: "held", heldAt: now.toISOString(), from: "restore", pressed: true } : s])
+       .filter(([id, s]) => moreAdvanced(states[id], s) !== states[id]);
+     if (!more.length) return states;
+     const news = more.some(([id]) => !states[id] && !here.has(id));
+@@ -125,7 +126,7 @@
+  */
+ async function allHeld(s: FilingStores, now: Date): Promise<States> {
+   await Promise.all([s.filing.load(), s.log.load(), s.workspace.load(), s.trash.load()]);
+-  if ([s.log, s.workspace, s.trash].some((store) => store.snapshot().error))
++  if ([s.log, s.workspace, s.trash].some((store) => cannotRead(store)))
+     throw Error("Gas could not read all your cases, so it cannot tell which to check on ACGME. Recover the cases first.");
+   const today = localDate(now);
+   const log = [...s.log.snapshot().data, ...((await previousOf(s.log)) ?? [])];
+@@ -136,7 +137,7 @@
+     ...pages.filter((c) => !isSample(c.draft) && !notYet(c, today)).map((c) => c.draft.caseId),
+     ...Object.keys({ ...s.filing.snapshot().data, ...(await previousOf(s.filing)) }),
+   ];
+-  const was = { ...(s.filing.snapshot().error ? await previousOf(s.filing) : {}), ...s.filing.snapshot().data };
++  const was = { ...(cannotRead(s.filing) ? await previousOf(s.filing) : {}), ...s.filing.snapshot().data };
+   return Object.fromEntries(
+     labels.map((id) => [id, isBroughtAgain(was[id]) || isHeldWaiting(was[id]) ? was[id] : ({ status: "held", heldAt: now.toISOString(), from: "reset", ...pressedMark(was[id]) } as const)]),
+   );
+@@ -157,7 +158,7 @@
+   if (!(await s.filing.previousRaw())) throw Error("No previous backup is available.");
+   const old = await previousOf(s.filing);
+   if (!old) throw Error("Backup is invalid.");
+-  const held = s.filing.snapshot().error ? await allHeld(s, now) : {};
++  const held = cannotRead(s.filing) ? await allHeld(s, now) : {};
+   await s.filing.recoverWith((states) => {
+     const next = { ...held, ...states };
+     for (const [id, state] of Object.entries(old)) next[id] = moreAdvanced(next[id], state);
+diff -ruN -x node_modules -x .expo base.noindex/expo/services/logTrash.ts all.noindex/expo/services/logTrash.ts
+--- base.noindex/expo/services/logTrash.ts	2026-12-31 03:46:49
++++ all.noindex/expo/services/logTrash.ts	2026-12-31 04:26:13
+@@ -1,6 +1,6 @@
+ import { mustKnow, type Cases, type CasesNow } from "./caseChange";
+ import type { AcgmeCase } from "../content/acgme/caseModel";
+-import { asOwed, ASKED, deriveStatus, neverGiven, rowAsPage, rowComesBack, stillOwing, type GasCase } from "../content/caseWorkspace";
++import { asOwed, ASKED, deriveStatus, neverGiven, rowAsPage, rowComesBack, stillOwing, unsureCases, type GasCase } from "../content/caseWorkspace";
+ import { meet } from "../content/oneSet";
+ import {
+   DELETED_FROM_LOG,
+@@ -130,8 +130,8 @@
+ function keepOwed(lists: CasesNow, page: GasCase, sent: Sent): CasesNow {
+   const label = page.draft.caseId;
+   const never = neverGiven(page);
+-  const last = (c: AcgmeCase) => {
+-    if (sent(label)) return stillOwing(c, page);
++  const last = (c: AcgmeCase, isSent = sent(label)) => {
++    if (isSent) return stillOwing(c, page);
+     const own = {
+       ...(never.includes(ASKED.asa) && c.kind === "procedure" ? { asa: c.asa, ...(c.emergency ? { emergency: true } : {}) } : {}),
+       ...(never.includes(ASKED.ageBand) ? { ageBand: c.ageBand } : {}),
+@@ -145,8 +145,11 @@
+     // Another copy in the log (an older backup): Trash keeps its own, and the delete is refused (checkCollision).
+     if (inLog && JSON.stringify(inLog) !== JSON.stringify(t.case)) return t;
+     // A sent case whose page was never marked logged takes no value from it (D-13).
+-    const edited = sent(label) && isOpen(page) ? t.case : { ...withPageEdits(t, page.draft), caseId: t.case.caseId };
+-    const kept = last(edited);
++    // S-459: an entry whose delete took the page's mark was not sent then, also while the filing record cannot be read.
++    const known = lists.unreadable.has("filing") && t.pageId === page.id && !!t.loggedAt;
++    const isSent = sent(label) && !known;
++    const edited = isSent && isOpen(page) ? t.case : { ...withPageEdits(t, page.draft), caseId: t.case.caseId };
++    const kept = last(edited, isSent);
+     return JSON.stringify(kept) === JSON.stringify(t.case) ? t : { ...t, case: kept };
+   };
+   // A list that nothing changes stays the same one, so one that cannot be read does not hold up the page's delete.
+@@ -183,6 +186,19 @@
+   return lists.pages.filter((c) => !stay.has(c.id)).reduce((now, page) => keepOwed(now, page, sent), lists);
+ }
+ 
++/** S-439: the pages cannot be read and go: each row whose class or band can be a placeholder says so, as in a backup made then (unsureCases). */
++export function doubtRows(lists: CasesNow, sent: Sent, next: readonly GasCase[] = []): CasesNow {
++  const paged = new Set(next.map((c) => c.draft.caseId));
++  const doubted = (c: AcgmeCase) => {
++    if (sent(c.caseId) || c.sample || paged.has(c.caseId)) return c;
++    const { reconcile } = unsureCases([c])[0];
++    return JSON.stringify(reconcile) === JSON.stringify(c.reconcile) ? c : { ...c, reconcile };
++  };
++  const log = lists.log.some((c) => doubted(c) !== c) ? lists.log.map(doubted) : lists.log;
++  const trash = lists.trash.some((t) => doubted(t.case) !== t.case) ? lists.trash.map((t) => ({ ...t, case: doubted(t.case) })) : lists.trash;
++  return { ...lists, log, trash };
++}
++
+ /** S-456: takes the page itself away; its open questions stay with its row (keepOwed). */
+ export const removePage = (cases: Cases, id: string, sent: Sent): Promise<void> =>
+   cases.change((lists) => ({ next: withoutPage(lists, id, sent), result: undefined }));
+@@ -247,7 +263,8 @@
+     const at = selected.loggedAt ?? now.toISOString();
+     const back = (c: GasCase) => {
+       if (c !== page) return c;
+-      const met = older ? meet(c, selected.case, now, { sent: true, old: !selected.pageId && !sent(selected.case.caseId) }).page : c;
++      const alone = !selected.pageId && !sent(selected.case.caseId);
++      const met = older ? meet(c, selected.case, now, { sent: !alone, old: alone }).page : c;
+       return isOpen(met) ? markLogged(met, at, now) : met;
+     };
+     return {
+diff -ruN -x node_modules -x .expo base.noindex/expo/services/milestones.ts all.noindex/expo/services/milestones.ts
+--- base.noindex/expo/services/milestones.ts	2026-12-31 03:46:49
++++ all.noindex/expo/services/milestones.ts	2026-12-31 04:26:13
+@@ -1,13 +1,14 @@
+ import type { AcgmeCase } from "../content/acgme/caseModel";
+ import { milestone } from "../content/acgme/milestones";
+ import { progressLog } from "../content/cases";
+-import { acgmeCaseStore, caseRecords, caseStore, filingStore, preferencesStore, startingTotalsStore, targetStore, workspaceStore } from "./data";
++import { missingFrom } from "../content/storedCase";
++import { acgmeCaseStore, caseRecords, caseStore, filingStore, preferencesStore, startingTotalsStore, targetStore, trashStore, workspaceStore } from "./data";
+ 
+ /** S-735: whether every list a minimum is counted from was read, down to the last case, and the
+  * resident's own targets (S-789): only then is a count said after a save. */
+ export const countsRead = (): boolean =>
+   [acgmeCaseStore, caseStore, workspaceStore, filingStore, startingTotalsStore, targetStore].map((s) => s.snapshot()).every((s) => s.loaded && !s.error) &&
+-  !caseRecords.problems().unread.length;
++  !missingFrom(caseRecords.problems().unread, acgmeCaseStore.snapshot().data, trashStore.snapshot().data).length;
+ 
+ /**
+  * K-29a: the line for the case or cases just logged, or null. Called once, after the save. What it says is kept, so an
+diff -ruN -x node_modules -x .expo base.noindex/expo/services/store.ts all.noindex/expo/services/store.ts
+--- base.noindex/expo/services/store.ts	2026-12-31 03:46:49
++++ all.noindex/expo/services/store.ts	2026-12-31 04:26:13
+@@ -44,6 +44,8 @@
+   /** Erase only: once a write or a load under way has ended, empties the list in memory and writes nothing. */
+   forget(): Promise<void>;
+ }
++/** S-797: its data could not be read. On sound data an `error` is only why a recovery was refused. */
++export const cannotRead = (s: Pick<StoreView<unknown>, "snapshot" | "sound">): boolean => !!s.snapshot().error && !s.sound;
+ /** ADR-007 §1: iOS keeps a text of this many characters or fewer in its manifest, a longer one in a file of its own. */
+ export const IN_MANIFEST = 1024;
+ /** What a read gave: a text, nothing, or an error. */
+diff -ruN -x node_modules -x .expo base.noindex/expo/services/workspaceLog.ts all.noindex/expo/services/workspaceLog.ts
+--- base.noindex/expo/services/workspaceLog.ts	2026-12-31 03:46:49
++++ all.noindex/expo/services/workspaceLog.ts	2026-12-31 04:26:13
+@@ -14,7 +14,7 @@
+ import type { Residency } from "../content/acgme/pace";
+ import { mergeById } from "../content/workspaceBackup";
+ import { changeLogAnswer, savedFields, type LogField } from "../content/logQuestions";
+-import { joinAll, meet, oneCopy, withoutCopy } from "../content/oneSet";
++import { joinAll, meet, oneCopy, sameDetails, withoutCopy } from "../content/oneSet";
+ import type { CaseLists } from "../content/storedCase";
+ import { isSample } from "../content/sample";
+ import { remember, respell, type Offer, type Pair } from "../content/acgme/spelling";
+@@ -70,6 +70,9 @@
+     return { next: { ...lists, pages, log }, result: undefined };
+   });
+ 
++/** S-743: a label known only from a record that cannot be read. It may be on ACGME, so its entry stays; its page is still asked. */
++const onlyHidden = (lists: CasesNow, id: string) => !!lists.hides?.(id) && !isSent(lists.filing[id]);
++
+ /** S-481: the lists without the Trash entries past their 30 days, which only the Log tab removed: they hold no case back. */
+ function withoutPast(lists: CasesNow, now: Date): CasesNow {
+   const trash = purgeTrash(lists.trash, now);
+@@ -130,6 +133,7 @@
+     const met = lists.pages.map((c) => {
+       const row = c.filedAt ? undefined : fresh.get(c.draft.caseId);
+       if (!row) return c;
++      if (onlyHidden(lists, row.caseId)) return meet(c, row, at, { old: true }).page; // the entry stays as it is (D-13)
+       const both = meet(c, row, at, sent(row.caseId) ? { sent: true } : { late: mayBeOffered(filing[row.caseId]), old: !told.has(row.caseId) });
+       fresh.set(row.caseId, both.row);
+       return both.page;
+@@ -163,8 +167,10 @@
+ }
+ 
+ /** The page of a case whose row is in Trash: it takes that row's values and reads Removed from log, unless sent or filed. */
+-function meetsTrash(c: GasCase, gone: Trashed, now: Date, sent: Sent): GasCase {
+-  const page = meet(c, gone.case, now, { sent: true, old: !gone.pageId && !sent(gone.case.caseId) }).page;
++function meetsTrash(c: GasCase, gone: Trashed, now: Date, sent: Sent, hidden: boolean): GasCase {
++  // S-459: deleted before this page was here, nothing says which is newer, so a class or band given to both is asked.
++  const alone = !gone.pageId && !sent(gone.case.caseId);
++  const page = hidden && !c.filedAt ? meet(c, gone.case, now, { old: true }).page : meet(c, gone.case, now, { sent: !alone, old: alone }).page;
+   return page.filedAt || sent(page.draft.caseId) || removedFromLog(page) ? page : markLogged(page, undefined, now);
+ }
+ 
+@@ -184,10 +190,10 @@
+     const met = merged.map((c) => {
+       if (lists.pages.includes(c)) return c;
+       const row = lists.log.find((r) => isPageOf(r)(c));
+-      if (row) return meet(c, row, now, sent(row.caseId) ? { sent: true } : { old: true }).page;
++      if (row) return meet(c, row, now, sent(row.caseId) && (c.filedAt || !onlyHidden(lists, row.caseId)) ? { sent: true } : { old: true }).page;
+       const gone = lists.trash.find((t) => t.pageId === c.id || isPageOf(t.case)(c));
+       if (!gone) return withoutEntry(c) ? notLogged(c, now) : c;
+-      return meetsTrash(c, gone, now, sent);
++      return meetsTrash(c, gone, now, sent, onlyHidden(lists, gone.case.caseId));
+     });
+     const fresh = (c: GasCase) => (lists.pages.includes(c) ? undefined : pages.find((p) => p.id === c.id));
+     // A page whose row is here is marked logged now, not at the next launch, so a sent case reads as sent.
+@@ -246,12 +252,38 @@
+  */
+ export const finishLogged = (cases: Cases, now: Date): Promise<void> =>
+   cases.change((lists) => {
+-    const known = withEntries(onePlace(onePage(lists, now), now), now);
++    const ids = lists.pages.map((c) => c.id);
++    const known = firstMet(withEntries(onePlace(onePage(withAside(lists, now), now), now), now), now, new Set(ids.filter((id, i) => ids.indexOf(id) !== i)));
+     const marked = withMarks(known, now);
+     const next = lists.unreadable.has("filing") ? marked : withoutSentWords(joinAll(marked, now));
+     return { next, result: undefined, ...(marked === known ? { quiet: true } : {}) };
+   });
+ 
++/** S-744: a page that was never marked logged and whose entry a file brought while it could not be read. */
++function firstMet(lists: CasesNow, now: Date, twice: ReadonlySet<string>): CasesNow {
++  if (lists.unreadable.has("filing")) return lists;
++  let next = lists;
++  for (const c of lists.pages) {
++    if ((c.loggedAt && !twice.has(c.id)) || c.filedAt || removedFromLog(c) || isSent(lists.filing[c.draft.caseId])) continue;
++    const row = next.log.find((r) => isPageOf(r)(c));
++    if (!row || row.kind !== c.draft.kind) continue;
++    const both = meet(c, stillOwing(row, c), now, {});
++    if ((both.page.asks?.length ?? 0) <= (c.asks?.length ?? 0)) continue;
++    next = { ...next, pages: next.pages.map((x) => (x === c ? both.page : x)), log: mapped(next.log, (r) => (r === row ? both.row : r)) };
++  }
++  return next;
++}
++/** What was written on a page that a lower record leaves out of the lists goes on the page that is shown. */
++function withAside(lists: CasesNow, now: Date): CasesNow {
++  const said = ({ history: _h, updatedAt: _u, planForm: f, ...c }: GasCase) => JSON.stringify([c, f?.chips, f?.notes]);
++  const pages = mapped(lists.pages, (c) => {
++    const other = lists.aside?.find((x) => x.id === c.id);
++    const both = other && oneCopy(c, other, now);
++    return both && said(both) !== said(c) ? both : c;
++  });
++  return pages === lists.pages ? lists : { ...lists, pages };
++}
++
+ /**
+  * S-508: a case that could not be read at one launch and can at the next has its page twice when a backup brought it back
+  * meanwhile. Only the first could be opened. The filed one stays, else the one with the later `updatedAt`, which Log case and a
+@@ -283,7 +315,11 @@
+     if (!row || !copy) continue;
+     const page = next.pages.find(isPageOf(row));
+     if (!page && JSON.stringify(copy.case) !== JSON.stringify(row)) continue;
+-    const pages = mapped(next.pages, (c) => (c === page ? withoutCopy(c, row, copy.case, now) : c));
++    // S-747 (D-13): of a sent case the copy with its page's own values is the one that was sent.
++    const stays = page && (page.filedAt || isSent(lists.filing[label])) && !sameDetails(page.draft, row) && sameDetails(page.draft, copy.case) ? copy.case : row;
++    const goes = stays === row ? copy.case : row;
++    if (stays !== row) next = { ...next, log: next.log.map((r) => (r === row ? stays : r)) };
++    const pages = mapped(next.pages, (c) => (c === page ? withoutCopy(c, stays, goes, now) : c));
+     next = { ...next, trash: next.trash.filter((t) => t !== copy), pages };
+   }
+   // The page can be as it was after the delete, and the entry come from the file. What the page still asks stays asked.
+@@ -321,7 +357,8 @@
+     const id = c.draft.caseId;
+     if (c.loggedAt || c.filedAt || removedFromLog(c) || sent(id) || labels.has(id)) return c;
+     const gone = done.trash.find((t) => t.case.caseId === id);
+-    return gone ? meetsTrash(c, gone, now, sent) : c;
++    // S-744: this page never met the entry, so neither says which class or band is right.
++    return gone ? markLogged(meet(c, stillOwing(gone.case, c), now, {}).page, undefined, now) : c;
+   };
+   const next = { ...done, pages: mapped(done.pages, deleted) };
+   const alone = next.pages.filter((c) => c.loggedAt && !c.filedAt && !sent(c.draft.caseId) && !labels.has(c.draft.caseId));

@@ -1,0 +1,98 @@
+--- a/expo/services/logTrash.ts
++++ b/expo/services/logTrash.ts
+@@ -130,8 +130,8 @@
+ function keepOwed(lists: CasesNow, page: GasCase, sent: Sent): CasesNow {
+   const label = page.draft.caseId;
+   const never = neverGiven(page);
+-  const last = (c: AcgmeCase) => {
+-    if (sent(label)) return stillOwing(c, page);
++  const last = (c: AcgmeCase, isSent = sent(label)) => {
++    if (isSent) return stillOwing(c, page);
+     const own = {
+       ...(never.includes(ASKED.asa) && c.kind === "procedure" ? { asa: c.asa, ...(c.emergency ? { emergency: true } : {}) } : {}),
+       ...(never.includes(ASKED.ageBand) ? { ageBand: c.ageBand } : {}),
+@@ -145,8 +145,11 @@
+     // Another copy in the log (an older backup): Trash keeps its own, and the delete is refused (checkCollision).
+     if (inLog && JSON.stringify(inLog) !== JSON.stringify(t.case)) return t;
+     // A sent case whose page was never marked logged takes no value from it (D-13).
+-    const edited = sent(label) && isOpen(page) ? t.case : { ...withPageEdits(t, page.draft), caseId: t.case.caseId };
+-    const kept = last(edited);
++    // S-459: an entry whose delete took the page's mark was not sent then, also while the filing record cannot be read.
++    const known = lists.unreadable.has("filing") && t.pageId === page.id && !!t.loggedAt;
++    const isSent = sent(label) && !known;
++    const edited = isSent && isOpen(page) ? t.case : { ...withPageEdits(t, page.draft), caseId: t.case.caseId };
++    const kept = last(edited, isSent);
+     return JSON.stringify(kept) === JSON.stringify(t.case) ? t : { ...t, case: kept };
+   };
+   // A list that nothing changes stays the same one, so one that cannot be read does not hold up the page's delete.
+@@ -247,7 +250,8 @@
+     const at = selected.loggedAt ?? now.toISOString();
+     const back = (c: GasCase) => {
+       if (c !== page) return c;
+-      const met = older ? meet(c, selected.case, now, { sent: true, old: !selected.pageId && !sent(selected.case.caseId) }).page : c;
++      const alone = !selected.pageId && !sent(selected.case.caseId);
++      const met = older ? meet(c, selected.case, now, { sent: !alone, old: alone }).page : c;
+       return isOpen(met) ? markLogged(met, at, now) : met;
+     };
+     return {
+--- a/expo/services/workspaceLog.ts
++++ b/expo/services/workspaceLog.ts
+@@ -164,7 +164,9 @@
+ 
+ /** The page of a case whose row is in Trash: it takes that row's values and reads Removed from log, unless sent or filed. */
+ function meetsTrash(c: GasCase, gone: Trashed, now: Date, sent: Sent): GasCase {
+-  const page = meet(c, gone.case, now, { sent: true, old: !gone.pageId && !sent(gone.case.caseId) }).page;
++  // S-459: deleted before this page was here, nothing says which is newer, so a class or band given to both is asked.
++  const alone = !gone.pageId && !sent(gone.case.caseId);
++  const page = meet(c, gone.case, now, { sent: !alone, old: alone }).page;
+   return page.filedAt || sent(page.draft.caseId) || removedFromLog(page) ? page : markLogged(page, undefined, now);
+ }
+ 
+--- a/expo/features/log/toFinish.ts
++++ b/expo/features/log/toFinish.ts
+@@ -1,7 +1,7 @@
+ import type { AcgmeCase } from "../../content/acgme/caseModel";
+ import { asGiven, caseProblems, FINISH } from "../../content/acgme/caseModel";
+ import { isSample } from "../../content/sample";
+-import { confirmAsks, type GasCase } from "../../content/caseWorkspace";
++import { CHECK_EMERGENCY, confirmAsks, type GasCase } from "../../content/caseWorkspace";
+ import {
+   answerLogQuestion,
+   logQuestions,
+@@ -50,12 +50,13 @@
+   c.reconcile.every((r) => r.startsWith(FINISH)) &&
+   caseProblems(asGiven(c)).length > 0;
+ 
+-export function finishRow(stored: AcgmeCase, context: LogContext = {}): FinishRow {
++export function finishRow(stored: AcgmeCase, context: LogContext = {}, page?: GasCase): FinishRow {
+   const c = asGiven(stored);
+   const missing = caseProblems(c);
+   const qs = logQuestions(shell(c), context);
+   const q = missing.length === 1 && qs.length === 1 ? qs[0] : undefined;
+-  if (!q || !q.options.length)
++  // S-459: one tap cannot answer the class and Emergency, so the case opens on its page.
++  if (!q || !q.options.length || page?.asks?.some((a) => a.question === CHECK_EMERGENCY))
+     return { caseId: c.caseId, missing, options: [] };
+   const options = q.suggested
+     ? [q.suggested, ...q.options.filter((o) => o !== q.suggested)]
+--- a/expo/content/caseWorkspace.ts
++++ b/expo/content/caseWorkspace.ts
+@@ -137,6 +137,9 @@
+   return fields.map((f) => ({ field: f, ...ASKS[f], options: [...ASKS[f].options], board: true }));
+ }
+ 
++/** Asked when two copies of a case differ on Emergency (pageMeetsRow). */
++export const CHECK_EMERGENCY = "ASA class? Then check Emergency.";
++
+ /** S-601: the case without Gas's own category question: a logged case, or one given a category, is not asked. */
+ export function withoutCategoryAsk(c: GasCase): GasCase {
+   const asks = c.asks?.filter((a) => !(a.board && a.field === "category"));
+@@ -354,7 +357,7 @@
+     ...(ask("asa") || differ("emergency") ? (["asa"] as const) : []),
+     ...(ask("ageBand") ? (["ageBand"] as const) : []),
+   ]).map((a) =>
+-    a.field === "asa" && differ("emergency") ? { ...a, question: "ASA class? Then check Emergency." } : a,
++    a.field === "asa" && differ("emergency") ? { ...a, question: CHECK_EMERGENCY } : a,
+   );
+   const answers = Object.entries(mine).filter(([f]) => !rowCounts && ["asa", "emergency", "ageBand"].includes(f));
+   const met = pageAsRow(page, { ...its, ...Object.fromEntries(answers) } as unknown as AcgmeCase);

@@ -1,0 +1,111 @@
+--- a/expo/components/ui/Choice.tsx
++++ b/expo/components/ui/Choice.tsx
+@@ -1,4 +1,4 @@
+-import React, { useState, type ReactNode } from "react";
++import React, { useState, type ComponentRef, type ReactNode } from "react";
+ import { Platform, Text, View, useWindowDimensions } from "react-native";
+ import { AX1, lineFor, typeScale } from "../../constants/theme";
+ import { CHIP_INSET, titleFitCap } from "../../content/toolLive";
+@@ -25,6 +25,7 @@
+   list = false,
+   onOpen,
+   answers = false,
++  optionRef,
+ }: {
+   label: string;
+   options: readonly string[];
+@@ -59,6 +60,8 @@
+   onOpen?: () => void;
+   /** C2.2: two short answers as one two-segment control beside the label, with an unanswered state. */
+   answers?: boolean;
++  /** S-742: each chip's box, for a page that brings the one tapped into view. Not for a list, which folds. */
++  optionRef?: (option: string, node: ComponentRef<typeof View> | null) => void;
+ }) {
+   const glove = useGlove();
+   const { width, fontScale } = useWindowDimensions();
+@@ -128,19 +131,26 @@
+         style={s.wrap}
+         onLayout={labelCap || titleCap || large ? (e) => setRow(e.nativeEvent.layout.width) : undefined}
+       >
+-        {options.map((option) => (
+-          <Button
+-            key={option}
+-            title={display(option)}
+-            label={`${label}: ${display(option)}`}
+-            subtle
+-            selected={value === option}
+-            expanded={expanded?.(option)}
+-            wrap
+-            textMaxScale={cap}
+-            onPress={() => onChange(option)}
+-          />
+-        ))}
++        {options.map((option) => {
++          const chip = (
++            <Button
++              key={option}
++              title={display(option)}
++              label={`${label}: ${display(option)}`}
++              subtle
++              selected={value === option}
++              expanded={expanded?.(option)}
++              wrap
++              textMaxScale={cap}
++              onPress={() => onChange(option)}
++            />
++          );
++          return optionRef ? (
++            <View key={option} ref={(node) => optionRef(option, node)} style={{ maxWidth: "100%" }}>
++              {chip}
++            </View>
++          ) : chip;
++        })}
+         {trailing}
+       </View>
+       )}
+--- a/expo/features/ToolPanel.tsx
++++ b/expo/features/ToolPanel.tsx
+@@ -166,16 +166,20 @@
+     reveal(inputs.current[focusedId] ?? null);
+     return () => reveal(null);
+   }, [focusedId, pin, reveal]);
+-  // S-251: the choice just answered too, as the answer can make the tray grow over it. A set of options taller than 40% of
+-  // the window stays put: moving it could take the tapped one out of view.
++  // S-251: the choice just answered too, as the answer can make the tray grow over it. Of a set of options taller
++  // than 40% of the window, the tapped one is (S-742): moving the set could take it out of view.
+   const choices = useRef<Record<string, ComponentRef<typeof View> | null>>({});
++  const chips = useRef<Record<string, ComponentRef<typeof View> | null>>({});
+   const { height } = useWindowDimensions();
+-  const keepInView = (key: string) => {
++  const keepInView = (key: string, value: string) => {
+     if (!pin || !choices.current[key]) return;
+     clearTimeout(letGo.current);
+     letGo.current = setTimeout(() => reveal(null), 500);
+     reveal({
+-      measureInWindow: (at) => choices.current[key]?.measureInWindow((x, y, w, h) => h <= height * 0.4 && at(x, y, w, h)),
++      measureInWindow: (at) =>
++        choices.current[key]?.measureInWindow((x, y, w, h) =>
++          h <= height * 0.4 ? at(x, y, w, h) : chips.current[`${key} ${value}`]?.measureInWindow(at),
++        ),
+     });
+   };
+   const live = useMemo(
+@@ -203,7 +207,7 @@
+   const change = (key: string, value: string) => {
+     setEditing(null);
+     setValues((v) => ({ ...(v ?? start), [key]: value }));
+-    keepInView(key);
++    keepInView(key, value);
+     setResults([]);
+     setError("");
+     setConfirmed(false);
+@@ -282,6 +286,9 @@
+                 if (shareOn) share(tool, c.id, v);
+               }}
+               options={c.values}
++              optionRef={(o, node) => {
++                chips.current[`${c.id} ${o}`] = node;
++              }}
+               list={c.values.length > 6}
+               // U4.6 fix 7 (typography): the label grows only while its longest word still fits the chip, so it wraps
+               // between words, never inside one.

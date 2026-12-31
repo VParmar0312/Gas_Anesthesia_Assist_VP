@@ -1,0 +1,74 @@
+--- a/expo/content/acgme/fillScript.ts
++++ b/expo/content/acgme/fillScript.ts
+@@ -98,6 +98,8 @@
+       off?: string[];
+       /** S-698: the fields whose value the form would leave out, or that cannot take Gas's, because they are switched off. */
+       shut?: string[];
++      /** S-762: the fields with a value that the form would be sent without, because the page gives them no name in it. */
++      unsent?: string[];
+     };
+ 
+ const isLabels = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
+@@ -126,7 +128,7 @@
+         (!!m.answered && typeof m.answered === "object" && Object.values(m.answered).every(isLabels))) &&
+       (m.unseen === undefined ||
+         (!!m.unseen && typeof m.unseen === "object" && Object.values(m.unseen).every((v) => typeof v === "string" || isLabels(v)))) &&
+-      [m.theirs, m.refused, m.off, m.shut].every((v) => v === undefined || isLabels(v))
++      [m.theirs, m.refused, m.off, m.shut, m.unsent].every((v) => v === undefined || isLabels(v))
+     )
+       return m;
+   } catch {
+@@ -276,6 +278,14 @@
+     var pick = option && ((window.__gasPicks || {})[f.label] || (window.__gasHandPicks || {})[f.label]);
+     return put === now || (!!pick && pick.value === option.value);
+   };
++  // S-762: a form is sent by the names of its fields: one with no name, or outside the form, does not go with it. A form where
++  // no field on screen has a name is one that the page's own script sends, and says nothing.
++  var goesByName = function (form) {
++    return !!form && Array.prototype.some.call(form.elements, function (x) { return !!x.name && !/^(hidden|submit|button|reset|image|fieldset)$/.test(x.type); });
++  };
++  var unsent = function (el, form) {
++    return goesByName(form) && [].concat(el || []).some(function (x) { return !isOff(x) && (!isBox(x) || x.checked) && (!x.name || x.form !== form); });
++  };
+   // S-492: the list does not hold what the resident last picked in it. The page may have drawn it anew: a name listed
+   // once is then known by its text and value; one listed twice counts only on the very option that was picked.
+   // S-483: of boxes or buttons with one label, the one that is on counts only when the resident clicked it.
+@@ -505,7 +515,8 @@
+     return lost(f, el) || (isOff(el) && moved(f, el)) || (read(f, el) !== String(want[0]) && (isOff(el) || (its.length > 0 && its.every(isOff))));
+   }).map(function (f) { return f.id; });
+   var part = payload.fields.map(function (f) { return [].concat(found[f.id] || [])[0]; }).filter(function (x) { return x && x.form; })[0];
+-  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, off: off, shut: shut, refused: refusals(part && part.form) });
++  var left = payload.fields.filter(function (f) { return read(f, found[f.id]) !== null && unsent(found[f.id], part && part.form); }).map(function (f) { return f.id; });
++  post({ type: "filled", unsent: left, mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, off: off, shut: shut, refused: refusals(part && part.form) });
+ })`;
+ 
+ /**
+--- a/expo/content/acgme/matchCard.ts
++++ b/expo/content/acgme/matchCard.ts
+@@ -156,6 +156,15 @@
+       rows.push({ ...base, status: "check", ...shutOff(f, onPage) });
+       continue;
+     }
++    if (filled.unsent?.includes(f.id)) {
++      rows.push({
++        ...base,
++        status: "check",
++        why: `ACGME's page gives this field no name, so ACGME would not get ${show(onPage)}.`,
++        next: "Gas does not send the case without it. Submit on ACGME's page yourself, then look at the entry there.",
++      });
++      continue;
++    }
+     if (f.action === "fill") {
+       const missing = filled.notOffered[f.id];
+       const listed = filled.answered?.[f.id];
+--- a/expo/content/acgme/submitGate.ts
++++ b/expo/content/acgme/submitGate.ts
+@@ -57,6 +57,8 @@
+     var node = Array.isArray(el) ? el[0] : el;
+     if (!form && node && node.form) form = node.form;
+   });
++  // S-762: once the form is known.
++  expected.forEach(function (f) { if (f.value !== null && differs.indexOf(f.id) < 0 && unsent(locate(f), form)) differs.push(f.id); });
+   if (differs.length) return post({ type: "submitStopped", differs: differs, reason: "changed" });
+   var buttons = form ? form.querySelectorAll('button[type="submit"], input[type="submit"]') : [];
+   // S-494: a press the form refuses sends nothing, and would read as submitted. A button that is off can also mean that the

@@ -1,0 +1,38 @@
+--- a/expo/content/cases.ts
++++ b/expo/content/cases.ts
+@@ -2,7 +2,7 @@
+ import type { RequirementRow } from "./acgme/pace";
+ import { rules } from "./acgme/rules";
+ import { AcgmeCase, asGiven, caseProblems, FINISH, hasDoubt, isDoubt, LIST_NOTE, minimumsCountedBy } from "./acgme/caseModel";
+-import { type FilingState, isSent } from "./acgme/filingStatus";
++import { type FilingState, isByWord, isSent } from "./acgme/filingStatus";
+ import { addsToTotals, joinsWhenFiled, type Start } from "./acgme/startingTotals";
+ import { type GasCase, givenCases } from "./caseWorkspace";
+ import { isSample } from "./sample";
+@@ -168,7 +168,7 @@
+  */
+ export const countsTowardProgress = (c: AcgmeCase): boolean =>
+   // U3.7 (S-083): the welcome sample never counts, however complete it is.
+-  !isSample(c) && (Boolean(c.legacyId) || isFinished(c));
++  !isSample(c) && ((Boolean(c.legacyId) && !(c as ProgressCase).said) || isFinished(c));
+ const isFinished = (c: AcgmeCase): boolean => caseProblems(asGiven(c)).length === 0 && !hasDoubt(c);
+ 
+ type Read<T> = { data: T; loaded: boolean; error: string | null };
+@@ -176,7 +176,7 @@
+  * S-470: `sent` marks a case sent to ACGME, which To finish leaves out: "page" when its logged case page can still add
+  * what is missing, "row" when nothing in Gas can. Never stored.
+  */
+-type ProgressCase = AcgmeCase & { sent?: "page" | "row" };
++type ProgressCase = AcgmeCase & { sent?: "page" | "row"; /** S-519: an older copy on ACGME by the resident's word (D-119). */ said?: true };
+ /**
+  * S-343: the log as Progress counts it: each case with only the answers it was given. A case sent to ACGME asks for
+  * nothing more, whatever its page or its notes say: Progress matches ACGME, and To finish leaves it out. A copy of an
+@@ -195,7 +195,7 @@
+     isSent(filings.data[c.caseId])
+       ? { ...c, sent: paged.has(c.caseId) ? "page" : "row", reconcile: c.reconcile?.filter((n) => !n.startsWith(FINISH) && !LIST_NOTE.test(n) && !isDoubt(n)) }
+       : c.legacyId
+-        ? c
++        ? isByWord(filings.data[c.caseId]) ? { ...c, said: true } : c
+         : given[i],
+   );
+ }

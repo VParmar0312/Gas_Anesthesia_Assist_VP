@@ -1,0 +1,546 @@
+--- a/expo/services/workspaceLog.ts
++++ b/expo/services/workspaceLog.ts
+@@ -14,7 +14,7 @@
+ import type { Residency } from "../content/acgme/pace";
+ import { mergeById } from "../content/workspaceBackup";
+ import { changeLogAnswer, savedFields, type LogField } from "../content/logQuestions";
+-import { joinAll, meet, oneCopy, withoutCopy } from "../content/oneSet";
++import { joinAll, meet, oneCopy, sameDetails, withoutCopy } from "../content/oneSet";
+ import type { CaseLists } from "../content/storedCase";
+ import { isSample } from "../content/sample";
+ import { remember, respell, type Offer, type Pair } from "../content/acgme/spelling";
+@@ -70,6 +70,9 @@
+     return { next: { ...lists, pages, log }, result: undefined };
+   });
+ 
++/** S-743: a label known only from a record that cannot be read. It may be on ACGME, so its entry stays; its page is still asked. */
++const onlyHidden = (lists: CasesNow, id: string) => !!lists.hides?.(id) && !isSent(lists.filing[id]);
++
+ /** S-481: the lists without the Trash entries past their 30 days, which only the Log tab removed: they hold no case back. */
+ function withoutPast(lists: CasesNow, now: Date): CasesNow {
+   const trash = purgeTrash(lists.trash, now);
+@@ -130,6 +133,7 @@
+     const met = lists.pages.map((c) => {
+       const row = c.filedAt ? undefined : fresh.get(c.draft.caseId);
+       if (!row) return c;
++      if (onlyHidden(lists, row.caseId)) return meet(c, row, at, { old: true }).page; // the entry stays as it is (D-13)
+       const both = meet(c, row, at, sent(row.caseId) ? { sent: true } : { late: mayBeOffered(filing[row.caseId]), old: !told.has(row.caseId) });
+       fresh.set(row.caseId, both.row);
+       return both.page;
+@@ -163,8 +167,8 @@
+ }
+ 
+ /** The page of a case whose row is in Trash: it takes that row's values and reads Removed from log, unless sent or filed. */
+-function meetsTrash(c: GasCase, gone: Trashed, now: Date, sent: Sent): GasCase {
+-  const page = meet(c, gone.case, now, { sent: true, old: !gone.pageId && !sent(gone.case.caseId) }).page;
++function meetsTrash(c: GasCase, gone: Trashed, now: Date, sent: Sent, hidden: boolean): GasCase {
++  const page = hidden && !c.filedAt ? meet(c, gone.case, now, { old: true }).page : meet(c, gone.case, now, { sent: true, old: !gone.pageId && !sent(gone.case.caseId) }).page;
+   return page.filedAt || sent(page.draft.caseId) || removedFromLog(page) ? page : markLogged(page, undefined, now);
+ }
+ 
+@@ -184,10 +188,10 @@
+     const met = merged.map((c) => {
+       if (lists.pages.includes(c)) return c;
+       const row = lists.log.find((r) => isPageOf(r)(c));
+-      if (row) return meet(c, row, now, sent(row.caseId) ? { sent: true } : { old: true }).page;
++      if (row) return meet(c, row, now, sent(row.caseId) && (c.filedAt || !onlyHidden(lists, row.caseId)) ? { sent: true } : { old: true }).page;
+       const gone = lists.trash.find((t) => t.pageId === c.id || isPageOf(t.case)(c));
+       if (!gone) return withoutEntry(c) ? notLogged(c, now) : c;
+-      return meetsTrash(c, gone, now, sent);
++      return meetsTrash(c, gone, now, sent, onlyHidden(lists, gone.case.caseId));
+     });
+     const fresh = (c: GasCase) => (lists.pages.includes(c) ? undefined : pages.find((p) => p.id === c.id));
+     // A page whose row is here is marked logged now, not at the next launch, so a sent case reads as sent.
+@@ -246,12 +250,38 @@
+  */
+ export const finishLogged = (cases: Cases, now: Date): Promise<void> =>
+   cases.change((lists) => {
+-    const known = withEntries(onePlace(onePage(lists, now), now), now);
++    const ids = lists.pages.map((c) => c.id);
++    const known = firstMet(withEntries(onePlace(onePage(withAside(lists, now), now), now), now), now, new Set(ids.filter((id, i) => ids.indexOf(id) !== i)));
+     const marked = withMarks(known, now);
+     const next = lists.unreadable.has("filing") ? marked : withoutSentWords(joinAll(marked, now));
+     return { next, result: undefined, ...(marked === known ? { quiet: true } : {}) };
+   });
+ 
++/** S-744: a page that was never marked logged and whose entry a file brought while it could not be read. */
++function firstMet(lists: CasesNow, now: Date, twice: ReadonlySet<string>): CasesNow {
++  if (lists.unreadable.has("filing")) return lists;
++  let next = lists;
++  for (const c of lists.pages) {
++    if ((c.loggedAt && !twice.has(c.id)) || c.filedAt || removedFromLog(c) || isSent(lists.filing[c.draft.caseId])) continue;
++    const row = next.log.find((r) => isPageOf(r)(c));
++    if (!row || row.kind !== c.draft.kind) continue;
++    const both = meet(c, stillOwing(row, c), now, {});
++    if ((both.page.asks?.length ?? 0) <= (c.asks?.length ?? 0)) continue;
++    next = { ...next, pages: next.pages.map((x) => (x === c ? both.page : x)), log: mapped(next.log, (r) => (r === row ? both.row : r)) };
++  }
++  return next;
++}
++/** What was written on a page that a lower record leaves out of the lists goes on the page that is shown. */
++function withAside(lists: CasesNow, now: Date): CasesNow {
++  const said = ({ history: _h, updatedAt: _u, planForm: f, ...c }: GasCase) => JSON.stringify([c, f?.chips, f?.notes]);
++  const pages = mapped(lists.pages, (c) => {
++    const other = lists.aside?.find((x) => x.id === c.id);
++    const both = other && oneCopy(c, other, now);
++    return both && said(both) !== said(c) ? both : c;
++  });
++  return pages === lists.pages ? lists : { ...lists, pages };
++}
++
+ /**
+  * S-508: a case that could not be read at one launch and can at the next has its page twice when a backup brought it back
+  * meanwhile. Only the first could be opened. The filed one stays, else the one with the later `updatedAt`, which Log case and a
+@@ -283,7 +313,11 @@
+     if (!row || !copy) continue;
+     const page = next.pages.find(isPageOf(row));
+     if (!page && JSON.stringify(copy.case) !== JSON.stringify(row)) continue;
+-    const pages = mapped(next.pages, (c) => (c === page ? withoutCopy(c, row, copy.case, now) : c));
++    // S-747 (D-13): of a sent case the copy with its page's own values is the one that was sent.
++    const stays = page && (page.filedAt || isSent(lists.filing[label])) && !sameDetails(page.draft, row) && sameDetails(page.draft, copy.case) ? copy.case : row;
++    const goes = stays === row ? copy.case : row;
++    if (stays !== row) next = { ...next, log: next.log.map((r) => (r === row ? stays : r)) };
++    const pages = mapped(next.pages, (c) => (c === page ? withoutCopy(c, stays, goes, now) : c));
+     next = { ...next, trash: next.trash.filter((t) => t !== copy), pages };
+   }
+   // The page can be as it was after the delete, and the entry come from the file. What the page still asks stays asked.
+@@ -321,7 +355,8 @@
+     const id = c.draft.caseId;
+     if (c.loggedAt || c.filedAt || removedFromLog(c) || sent(id) || labels.has(id)) return c;
+     const gone = done.trash.find((t) => t.case.caseId === id);
+-    return gone ? meetsTrash(c, gone, now, sent) : c;
++    // S-744: this page never met the entry, so neither says which class or band is right.
++    return gone ? markLogged(meet(c, stillOwing(gone.case, c), now, {}).page, undefined, now) : c;
+   };
+   const next = { ...done, pages: mapped(done.pages, deleted) };
+   const alone = next.pages.filter((c) => c.loggedAt && !c.filedAt && !sent(c.draft.caseId) && !labels.has(c.draft.caseId));
+--- a/expo/services/logTrash.ts
++++ b/expo/services/logTrash.ts
+@@ -1,6 +1,6 @@
+ import { mustKnow, type Cases, type CasesNow } from "./caseChange";
+ import type { AcgmeCase } from "../content/acgme/caseModel";
+-import { asOwed, ASKED, deriveStatus, neverGiven, rowAsPage, rowComesBack, stillOwing, type GasCase } from "../content/caseWorkspace";
++import { asOwed, ASKED, deriveStatus, neverGiven, rowAsPage, rowComesBack, stillOwing, unsureCases, type GasCase } from "../content/caseWorkspace";
+ import { meet } from "../content/oneSet";
+ import {
+   DELETED_FROM_LOG,
+@@ -183,6 +183,19 @@
+   return lists.pages.filter((c) => !stay.has(c.id)).reduce((now, page) => keepOwed(now, page, sent), lists);
+ }
+ 
++/** S-439: the pages cannot be read and go: each row whose class or band can be a placeholder says so, as in a backup made then (unsureCases). */
++export function doubtRows(lists: CasesNow, sent: Sent, next: readonly GasCase[] = []): CasesNow {
++  const paged = new Set(next.map((c) => c.draft.caseId));
++  const doubted = (c: AcgmeCase) => {
++    if (sent(c.caseId) || c.sample || paged.has(c.caseId)) return c;
++    const { reconcile } = unsureCases([c])[0];
++    return JSON.stringify(reconcile) === JSON.stringify(c.reconcile) ? c : { ...c, reconcile };
++  };
++  const log = lists.log.some((c) => doubted(c) !== c) ? lists.log.map(doubted) : lists.log;
++  const trash = lists.trash.some((t) => doubted(t.case) !== t.case) ? lists.trash.map((t) => ({ ...t, case: doubted(t.case) })) : lists.trash;
++  return { ...lists, log, trash };
++}
++
+ /** S-456: takes the page itself away; its open questions stay with its row (keepOwed). */
+ export const removePage = (cases: Cases, id: string, sent: Sent): Promise<void> =>
+   cases.change((lists) => ({ next: withoutPage(lists, id, sent), result: undefined }));
+--- a/expo/services/caseRecords.ts
++++ b/expo/services/caseRecords.ts
+@@ -37,7 +37,7 @@
+ import { casesOver, changedParts, inStep, NotSaved, VALID, type Cases, type CasesNow, type Change } from "./caseChange";
+ import { backToOld, moveCases, removeOldStores, saveOldMarker, type OldStores } from "./caseRecordsMigrate";
+ import { readMany, type GasStorage } from "./gasStorage";
+-import { markLogged, owedOnRows } from "./logTrash";
++import { doubtRows, markLogged, owedOnRows } from "./logTrash";
+ import { RecoveryCopies, readsAs } from "./recoveryCopies";
+ import { NOT_SAVED, Store, type KeyValue, type Read, type Snapshot, type StoreView } from "./store";
+ import { finishLogged } from "./workspaceLog";
+@@ -263,7 +263,7 @@
+     if (this.onOld) return this.oldCases.change(fn);
+     this.mustRead();
+     const base = this.lists;
+-    const now = { ...base, unreadable: NONE, whole: !this.unread.length && !this.twice.length && !this.notComplete, both: this.both };
++    const now = { ...base, unreadable: NONE, whole: !this.unread.length && !this.twice.length && !this.notComplete, both: this.both, aside: this.twice.flatMap((n) => this.cases.get(n)?.page?.value ?? []), hides: this.hides };
+     const { next: asked, result, quiet } = fn(now);
+     const next = inStep(now, asked, this.now(), this.hides);
+     const parts = changedParts(base, next);
+@@ -644,6 +644,8 @@
+             result: undefined,
+           }));
+       }
++      else if (this.part === "pages")
++        await this.records.apply((now) => ({ next: doubtRows(now, (id) => now.unreadable.has("filing") || isSent(now.filing[id])), result: undefined }));
+       if (this.records.onOld) {
+         await this.old.recoverWith(to);
+         return this.records.rejoin();
+@@ -663,7 +665,14 @@
+     this.run(async () => {
+       await this.load();
+       if (!this.records.onOld) throw new Error("No previous backup is available.");
+-      await this.old.recoverPrevious();
++      const raw = this.part === "pages" ? await this.old.previousRaw() : null;
++      if (raw && this.old.reads(raw)) {
++        const next = JSON.parse(raw).data as CaseLists["pages"];
++        const sent = (now: CasesNow) => (id: string) => now.unreadable.has("filing") || isSent(now.filing[id]);
++        const readable = !this.old.snapshot().error;
++        await this.records.apply((now) => ({ next: readable ? owedOnRows(now, next, sent(now)) : doubtRows(now, sent(now), next), result: undefined }));
++        await this.old.recoverWith(next as CaseLists[P]);
++      } else await this.old.recoverPrevious();
+       await this.records.rejoin();
+     });
+   forget = async () => {
+--- a/expo/services/caseChange.ts
++++ b/expo/services/caseChange.ts
+@@ -6,7 +6,7 @@
+ import { isFilingStates } from "../content/acgme/filingStatus";
+ import { isAcgmeCases } from "../content/acgme/quickLog";
+ import { isTrash } from "../content/acgme/trash";
+-import { isGasCases } from "../content/caseWorkspace";
++import { isGasCases, type GasCase } from "../content/caseWorkspace";
+ import { keepOneSet } from "../content/oneSet";
+ import { emptyLists, type CaseLists, type Part } from "../content/storedCase";
+ import { IN_MANIFEST, NOT_SAVED, type Store } from "./store";
+@@ -15,7 +15,7 @@
+  * Old stores only: `unreadable` names the lists that could not be read. A change to one of them is refused. `whole`: every
+  * case was read, so a case that is in no list is not on this phone. `both`: the case records only (listsOf).
+  */
+-export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part>; whole: boolean; both?: readonly string[] };
++export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part>; whole: boolean; both?: readonly string[]; aside?: readonly GasCase[]; hides?: (label: string) => boolean };
+ /** `trashLast`: only Restore sets it, for the order of the old stores. `quiet`: no screen says that it was refused. */
+ export type Change<R> = { next: CaseLists; result: R; trashLast?: true; quiet?: true };
+ export interface Cases {
+--- a/expo/services/filingRestore.ts
++++ b/expo/services/filingRestore.ts
+@@ -1,3 +1,4 @@
++import { cannotRead } from "./store";
+ /**
+  * S-238 (ADR-001, D-13): what a restore, a reset and "Restore previous" do to the filing record. A case Gas cannot tell
+  * was never sent to ACGME is held: it is in no filing queue until a list read finds it or the resident says it is not
+@@ -39,9 +40,9 @@
+  */
+ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): Promise<number> {
+   await Promise.all([s.filing.load(), s.log.load(), s.workspace.load(), s.trash.load()]);
+-  if (s.filing.snapshot().error || s.log.snapshot().error)
++  if (cannotRead(s.filing) || cannotRead(s.log))
+     throw Error("Gas could not read the case log or its filing status. Recover it below, then restore the backup.");
+-  if (b.kind === "workspace" && s.workspace.snapshot().error)
++  if (b.kind === "workspace" && cannotRead(s.workspace))
+     throw Error("Gas could not read your cases. Recover them below, then restore the backup.");
+   const rows = new Set([...s.log.snapshot().data, ...stillInTrash(s.trash.snapshot().data, now).map((t) => t.case)].map((c) => c.caseId));
+   const logTo =
+@@ -72,7 +73,7 @@
+       const kept = moreAdvanced(
+         mine,
+         // S-655: of a case that is here, a file that says it was not sent tells only of the press.
+-        mine && !sent ? { status: "ready", pressed: true } : sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from, ...pressedMark(receipt) },
++        (mine || here.has(a.id)) && !sent ? { status: "ready", pressed: true } : sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from, ...pressedMark(receipt) },
+       );
+       if (kept === mine) continue;
+       next[a.id] = kept;
+@@ -96,8 +97,8 @@
+   const plan = (states: States): States => {
+     // S-655: of a case that is here, one held there tells only of the press.
+     const more = Object.entries(gone)
+-      .filter(([id, s]) => !mayBeOffered(s) && (!isHeld(s) || !here.has(id) || wasPressed(s)))
+-      .map(([id, s]): [string, FilingState] => [id, isHeld(s) && here.has(id) ? { status: "ready", pressed: true } : s])
++      .filter(([id, s]) => (!mayBeOffered(s) || wasPressed(s)) && (!isHeld(s) || !here.has(id) || wasPressed(s)))
++      .map(([id, s]): [string, FilingState] => [id, (isHeld(s) || mayBeOffered(s)) && here.has(id) ? { status: "ready", pressed: true } : mayBeOffered(s) ? { status: "held", heldAt: now.toISOString(), from: "restore", pressed: true } : s])
+       .filter(([id, s]) => moreAdvanced(states[id], s) !== states[id]);
+     if (!more.length) return states;
+     const news = more.some(([id]) => !states[id] && !here.has(id));
+@@ -125,7 +126,7 @@
+  */
+ async function allHeld(s: FilingStores, now: Date): Promise<States> {
+   await Promise.all([s.filing.load(), s.log.load(), s.workspace.load(), s.trash.load()]);
+-  if ([s.log, s.workspace, s.trash].some((store) => store.snapshot().error))
++  if ([s.log, s.workspace, s.trash].some((store) => cannotRead(store)))
+     throw Error("Gas could not read all your cases, so it cannot tell which to check on ACGME. Recover the cases first.");
+   const today = localDate(now);
+   const log = [...s.log.snapshot().data, ...((await previousOf(s.log)) ?? [])];
+@@ -136,7 +137,7 @@
+     ...pages.filter((c) => !isSample(c.draft) && !notYet(c, today)).map((c) => c.draft.caseId),
+     ...Object.keys({ ...s.filing.snapshot().data, ...(await previousOf(s.filing)) }),
+   ];
+-  const was = { ...(s.filing.snapshot().error ? await previousOf(s.filing) : {}), ...s.filing.snapshot().data };
++  const was = { ...(cannotRead(s.filing) ? await previousOf(s.filing) : {}), ...s.filing.snapshot().data };
+   return Object.fromEntries(
+     labels.map((id) => [id, isBroughtAgain(was[id]) || isHeldWaiting(was[id]) ? was[id] : ({ status: "held", heldAt: now.toISOString(), from: "reset", ...pressedMark(was[id]) } as const)]),
+   );
+@@ -157,7 +158,7 @@
+   if (!(await s.filing.previousRaw())) throw Error("No previous backup is available.");
+   const old = await previousOf(s.filing);
+   if (!old) throw Error("Backup is invalid.");
+-  const held = s.filing.snapshot().error ? await allHeld(s, now) : {};
++  const held = cannotRead(s.filing) ? await allHeld(s, now) : {};
+   await s.filing.recoverWith((states) => {
+     const next = { ...held, ...states };
+     for (const [id, state] of Object.entries(old)) next[id] = moreAdvanced(next[id], state);
+--- a/expo/services/backup.ts
++++ b/expo/services/backup.ts
+@@ -1,9 +1,10 @@
++import { cannotRead } from "./store";
+ /**
+  * U6.6 (S-097): one file with everything a resident would lose with the phone, and what restores the part of it that
+  * the two older backups do not hold. Nothing is sent anywhere: services/export.ts hands the file to the share sheet.
+  */
+ import type { PlannedCase } from "../content/acgme/board";
+-import { isHeldWaiting, mayBeOffered } from "../content/acgme/filingStatus";
++import { isHeldWaiting, mayBeOffered, wasPressed } from "../content/acgme/filingStatus";
+ import { uniqueCaseId } from "../content/acgme/caseModel";
+ import { acgmeCasesJson } from "../content/acgme/exportCases";
+ import { type InboxItem, NOTE_LIMIT } from "../content/acgme/siriInbox";
+@@ -72,7 +73,7 @@
+   preferencesStore,
+ ] as StoreView<unknown>[];
+ const unreadable = (stores: StoreView<unknown>[]) =>
+-  allStores.filter(({ store }) => stores.includes(store) && store.snapshot().error).map(({ name }) => name);
++  allStores.filter(({ store }) => stores.includes(store) && cannotRead(store)).map(({ name }) => name);
+ /** Throws the reason when one of these stores cannot be read. */
+ function mustRead(...stores: unknown[]) {
+   const names = unreadable(stores as StoreView<unknown>[]);
+@@ -96,7 +97,7 @@
+ /** S-488: the receipts of the cases that `labels` does not name, but for a hold on one that waited. */
+ function receiptsAlone(labels: string[]): BackupRest["gone"] {
+   const inFile = new Set(labels);
+-  return Object.fromEntries(Object.entries(filingStore.snapshot().data).filter(([id, s]) => !inFile.has(id) && !mayBeOffered(s) && !isHeldWaiting(s)));
++  return Object.fromEntries(Object.entries(filingStore.snapshot().data).filter(([id, s]) => !inFile.has(id) && (!mayBeOffered(s) || wasPressed(s)) && !isHeldWaiting(s)));
+ }
+ 
+ /** The backup, and what is not in it ("" when all is). */
+@@ -109,7 +110,7 @@
+   const pages = data(workspaceStore);
+   const cases = await backupWithFilings(
+     filingStore,
+-    acgmeCasesJson(log, now, workspaceStore.snapshot().error ? unsureCases(log) : givenCases(log, pages)),
++    acgmeCasesJson(log, now, cannotRead(workspaceStore) ? unsureCases(log) : givenCases(log, pages)),
+     caseRecords.problems().unread.length,
+   );
+   const plans = await backupWithFilings(
+@@ -127,7 +128,7 @@
+   );
+   await acgmeSpellingStore.load();
+   // One that cannot be read shows none, but has some.
+-  const spelled = !!acgmeSpellingStore.snapshot().error || data(acgmeSpellingStore).length > 0;
++  const spelled = cannotRead(acgmeSpellingStore) || data(acgmeSpellingStore).length > 0;
+   const older = olderToShare(data(caseStore));
+   const schedule = rotationsToShare(data(rotationStore));
+   const names = unreadable([workspaceStore as StoreView<unknown>, ...OTHERS]);
+@@ -158,7 +159,7 @@
+  * the share sheet, so this is where it is felt (C3.2): once, and never for a sheet that was closed.
+  */
+ export async function backedUp(at: Date): Promise<void> {
+-  if (!preferencesStore.snapshot().error)
++  if (!cannotRead(preferencesStore))
+     await preferencesStore.update((p) => ({ ...p, lastExportAt: at.toISOString(), lastBackupAt: at.toISOString() }));
+   feel("backupMade");
+ }
+@@ -256,7 +257,7 @@
+     await store.update((v) => more(v).merged);
+     said.push(`${name}: added ${added}.`);
+   };
+-  if (caseStore.notCopied && caseStore.snapshot().error) {
++  if (caseStore.notCopied && cannotRead(caseStore)) {
+     if (rest.olderCases.length) said.push(OLDER_NOT_ADDED(rest.olderCases.length));
+   } else await add("Older log", caseStore, (v) => mergeById(v, rest.olderCases, (c) => c.id));
+   await add("Case templates", templateStore, (v) => mergeById(v, rest.templates, (t) => t.id));
+--- a/expo/services/store.ts
++++ b/expo/services/store.ts
+@@ -44,6 +44,8 @@
+   /** Erase only: once a write or a load under way has ended, empties the list in memory and writes nothing. */
+   forget(): Promise<void>;
+ }
++/** S-797: its data could not be read. On sound data an `error` is only why a recovery was refused. */
++export const cannotRead = (s: Pick<StoreView<unknown>, "snapshot" | "sound">): boolean => !!s.snapshot().error && !s.sound;
+ /** ADR-007 §1: iOS keeps a text of this many characters or fewer in its manifest, a longer one in a file of its own. */
+ export const IN_MANIFEST = 1024;
+ /** What a read gave: a text, nothing, or an error. */
+--- a/expo/services/data.ts
++++ b/expo/services/data.ts
+@@ -1,3 +1,4 @@
++import { cannotRead } from "./store";
+ import type { OrDimSetting } from "../constants/theme";
+ import { DEPTHS, type Depth } from "../content/caseSections";
+ import { isSectionState, type SectionState } from "../content/sectionState";
+@@ -135,8 +136,8 @@
+  * the label of a case that could not be read.
+  */
+ export const maybeSent = (caseId: string): boolean => {
+-  const { data, loaded, error } = filingStore.snapshot();
+-  return !loaded || !!error || isSent(data[caseId]) || caseRecords.hides(caseId);
++  const { data, loaded } = filingStore.snapshot();
++  return !loaded || cannotRead(filingStore) || isSent(data[caseId]) || caseRecords.hides(caseId);
+ };
+ /** B-14, L-20: the app lock; on by default, five minutes. */
+ export const appLockStore = new Store<LockSetting>(
+--- a/expo/content/oneSet.ts
++++ b/expo/content/oneSet.ts
+@@ -73,6 +73,9 @@
+   return parts.find((p) => p.startsWith(`${WORDS[k]} `))?.slice(WORDS[k].length + 1);
+ }
+ 
++export const sameDetails = (a: AcgmeCase, b: AcgmeCase) =>
++  Object.keys({ ...detailsOf(a), ...detailsOf(b) }).every((k) => alike(detailsOf(a)[k], detailsOf(b)[k]));
++
+ /** Nobody answered it on this page: what it holds there is Gas's own placeholder. */
+ const never = (c: GasCase, k: string) =>
+   neverGiven(c).includes(k === "ageBand" ? "Patient age band" : k === "asa" || k === "emergency" ? "ASA class" : "");
+@@ -261,6 +264,8 @@
+   const [plan, had] = [stays.planForm, goes.planForm];
+   const planRead = ofBoth(stays, goes);
+   const sections = Object.keys({ ...plan?.notes, ...had?.notes }) as (keyof PlanForm["notes"])[];
++  const values = (c: GasCase) => c.history.filter((h) => [MATCHED, KEPT, DELETED_COPY, TWICE].some((x) => h.added.startsWith(x)));
++  const history = [...stays.history, ...values(goes).filter((h) => !stays.history.some((x) => x.added === h.added))];
+   const next: GasCase = {
+     ...stays,
+     notes: bothTexts(stays.notes, goes.notes),
+@@ -273,7 +278,7 @@
+       : (plan ?? had),
+     setupIds: [...new Set([...stays.setupIds, ...goes.setupIds])],
+     checklist: [...stays.checklist, ...goes.checklist.filter((i) => !stays.checklist.some((x) => x.text === i.text))],
+-    history: gone.length ? [...stays.history, { at: now.toISOString(), input: "manual", added: TWICE + gone.map((k) => said(k, other)).join("; ") }] : stays.history,
++    history: gone.length ? [...history, { at: now.toISOString(), input: "manual", added: TWICE + gone.map((k) => said(k, other)).join("; ") }] : history,
+   };
+   return { ...next, status: deriveStatus(next) };
+ }
+--- a/expo/content/caseWorkspace.ts
++++ b/expo/content/caseWorkspace.ts
+@@ -16,6 +16,7 @@
+   type ProcedureCase,
+   procedureCategories,
+   UNSURE,
++  listAnswered,
+   withoutAnswers,
+ } from "./acgme/caseModel";
+ import { asUnfinished, copyable, isAcgmeCases, placeholders } from "./acgme/quickLog";
+@@ -374,8 +375,8 @@
+   return log.map((stored) => {
+     const c = asGiven(stored);
+     const unsure = [
+-      ...(c.kind === "procedure" && c.asa === 2 ? ["ASA class"] : []),
+-      ...(c.ageBand === "12 to <65 years" ? ["Patient age band"] : []),
++      ...(c.kind === "procedure" && c.asa === 2 && !listAnswered(stored, ASKED.asa) ? ["ASA class"] : []),
++      ...(c.ageBand === "12 to <65 years" && !listAnswered(stored, ASKED.ageBand) ? ["Patient age band"] : []),
+     ];
+     if (!unsure.length) return c;
+     const others = (c.reconcile ?? []).filter((n) => !n.startsWith(UNSURE));
+--- a/expo/content/acgme/caseModel.ts
++++ b/expo/content/acgme/caseModel.ts
+@@ -185,6 +185,10 @@
+ const answered = (field: string) => `; ${inSentence([field])[0]} answered`;
+ export const withListAnswers = (notes: readonly string[], fields: readonly string[]): string[] =>
+   notes.map((n) => (LIST_NOTE.test(n) ? fields.reduce((said, f) => (said.includes(answered(f)) ? said : said + answered(f)), n) : n));
++
++/** S-577: its list's note says that this field was answered since. */
++export const listAnswered = (c: AcgmeCase, field: string): boolean =>
++  !!c.reconcile?.some((n) => LIST_NOTE.test(n) && n.includes(answered(field)));
+ 
+ /**
+  * S-376: the case with only the answers it was given, by its own notes: a "Finish: …" note names what it owes, and one
+--- a/expo/features/CaseList.tsx
++++ b/expo/features/CaseList.tsx
+@@ -57,7 +57,7 @@
+   const held = acgme && available ? heldCases(cases.data, filing.data, reviews) : [];
+   // The confirm sheet for a case carried over from the older log (the Log tab's QuickLogProvider), when there is one.
+   const quick = useQuickLog();
+-  const { data: work } = useStore(workspaceStore);
++  const { data: work, loaded: workLoaded, error: workError } = useStore(workspaceStore);
+   // S-377: a card shows only what was given (features/log/useGivenLog.ts).
+   const asLogged = quick?.asLogged ?? ((c: AcgmeCase) => c);
+   // S-393: a refused change is said in the pinned footer with the delete's Undo (LogFooter), not at the top of the list.
+@@ -272,7 +272,7 @@
+                 <Card key={t.case.caseId}>
+                   {/* S-388: named as its card was, so two deleted cases of one day are told apart. */}
+                   <Txt bold>{cardTitle(t.case)}</Txt>
+-                  <Txt>{`${dayTitleIn(t.case.date, today)} · ${t.case.caseId} · ${summary(givenCases([t.case], work)[0])}`}</Txt>
++                  <Txt>{`${dayTitleIn(t.case.date, today)} · ${t.case.caseId} · ${summary(givenCases([t.case], workLoaded && !workError ? work : undefined)[0])}`}</Txt>
+                   <Txt muted>{`${counted(daysLeft(t, now), "day")} left`}</Txt>
+                   <Button
+                     title={`Restore ${cardTitle(t.case)}`}
+--- a/expo/features/log/useProgressLog.ts
++++ b/expo/features/log/useProgressLog.ts
+@@ -20,7 +20,10 @@
+   const { data: log } = useStore(acgmeCaseStore);
+   const pages = useStore(workspaceStore);
+   const filings = useStore(filingStore);
+-  return useMemo(() => progressLog(log, pages, filings), [log, pages, filings]);
++  return useMemo(() => {
++    const read = <T extends { error: string | null }>(st: T, store: { sound?: boolean }) => (store.sound ? { ...st, error: null } : st);
++    return progressLog(log, read(pages, workspaceStore), read(filings, filingStore));
++  }, [log, pages, filings]);
+ }
+ 
+ /** S-354: ACGME's totals the resident typed, for deriveRequirements on every screen that shows a count. */
+@@ -30,7 +33,7 @@
+   return useMemo(() => ({ totals, filings }), [totals, filings]);
+ }
+ 
+-const failed = (s: { error: string | null }) => !!s.error;
++const failed = (store: { sound?: boolean }) => (s: { error: string | null }) => !!s.error && !store.sound;
+ /**
+  * S-734, S-735, S-738: what cannot be counted. A list that could not be read is empty here, and its 0 is no count: `log`
+  * the case log, `older` the one of v1.0.0, `logs` either, `minimums` with ACGME's totals, `pace` with the residency start. ACGME's totals and the cases filed since
+@@ -38,13 +41,13 @@
+  * a count when only some cases could not be read.
+  */
+ export function useUnread() {
+-  const log = useStoreSelect(acgmeCaseStore, failed);
+-  const older = useStoreSelect(caseStore, failed);
+-  const totals = useStoreSelect(startingTotalsStore, failed);
++  const log = useStoreSelect(acgmeCaseStore, failed(acgmeCaseStore));
++  const older = useStoreSelect(caseStore, failed(caseStore));
++  const totals = useStoreSelect(startingTotalsStore, failed(startingTotalsStore));
+   const typed = useStoreSelect(startingTotalsStore, (s) => !!s.data);
+-  const filings = useStoreSelect(filingStore, failed);
+-  const targets = useStoreSelect(targetStore, failed);
+-  const prefs = useStoreSelect(preferencesStore, failed);
++  const filings = useStoreSelect(filingStore, failed(filingStore));
++  const targets = useStoreSelect(targetStore, failed(targetStore));
++  const prefs = useStoreSelect(preferencesStore, failed(preferencesStore));
+   const { unread } = useCaseProblems();
+   const logs = log || older;
+   const minimums = logs || totals || (typed && filings);
+--- a/expo/features/log/ProgressView.tsx
++++ b/expo/features/log/ProgressView.tsx
+@@ -252,7 +252,7 @@
+             <Card>
+               <Txt bold>Pace and forecast</Txt>
+               {/* S-738: a start that is saved and could not be read is not asked for again. */}
+-              {prefsError ? (
++              {prefsError && !preferencesStore.sound ? (
+                 <Txt muted>{NOT_COUNTED}</Txt>
+               ) : (
+                 <>
+--- a/expo/app/(tabs)/today/about.tsx
++++ b/expo/app/(tabs)/today/about.tsx
+@@ -1,3 +1,4 @@
++import { cannotRead } from "../../../services/store";
+ import Recovery from "../../../features/Recovery";
+ import { Revealed } from "../../../features/Refused";
+ import AiConsent from "../../../features/AiConsent";
+@@ -524,7 +525,7 @@
+           action={async () => {
+             await Promise.all([caseStore.load(), caseRecords.load()]);
+             mustReadCases();
+-            if (caseStore.snapshot().error)
++            if (cannotRead(caseStore))
+               throw Error(
+                 "Use raw recovery export while case storage has an error.",
+               );
+@@ -569,7 +570,7 @@
+               phraseStore,
+               entryNoteStore,
+             ])
+-              if (st.snapshot().error)
++              if (cannotRead(st))
+                 throw Error(
+                   "Use raw recovery export while storage has an error.",
+                 );
+@@ -631,7 +632,7 @@
+           action={async () => {
+             await Promise.all([caseStore.load(), caseRecords.load()]);
+             mustReadCases();
+-            if (caseStore.snapshot().error)
++            if (cannotRead(caseStore))
+               throw Error("Use raw export while case storage needs recovery.");
+             const older = olderToShare(caseStore.snapshot().data);
+             const shared = await exportText(

@@ -1,0 +1,68 @@
+--- a/expo/content/acgme/filingStatus.ts
++++ b/expo/content/acgme/filingStatus.ts
+@@ -45,6 +45,8 @@
+        * what the list itself showed in their place. A later edit, or a value that already differed, reads as changed.
+        */
+       asFound?: string;
++      /** S-520: when its filled form was left on ACGME's page, for a case then found on the list: it may be there since. */
++      leftAt?: string;
+     };
+ 
+ export type FilingEvent =
+@@ -101,6 +103,10 @@
+ /** S-354: when the case went to ACGME, as far as Gas knows: the tap on Submit, or when the resident said it is there. */
+ export const sentAt = (s: FilingState): string | undefined =>
+   "submittedAt" in s ? s.submittedAt : "saidAt" in s ? s.saidAt : undefined;
++
++/** S-520: when the case's filled form was left on ACGME's page, unless the resident said since that it is not there. */
++export const leftAt = (s: FilingState | undefined): string | undefined =>
++  !s ? undefined : isLeft(s) && s.status === "held" ? s.heldAt : "leftAt" in s ? s.leftAt : undefined;
+ 
+ /** S-494: ready again after a press that never arrived, as far as the resident can see: only their own tap sends it. */
+ export const wasPressed = (s: FilingState | undefined): boolean => !!s && "pressed" in s && s.pressed === true;
+@@ -124,7 +130,7 @@
+         return { ...s, status: e.complete ? "ready" : "draft" };
+       // A case imported from the ACGME list (D-28) records its values at the first complete save.
+       if (s.status === "filed" && s.fingerprint === "imported" && !s.asFound)
+-        return e.complete ? { ...s, fingerprint: e.fingerprint } : s;
++        return e.complete ? { ...s, asFound: e.fingerprint } : s;
+       if (s.status === "filed" || s.status === "changed")
+         return {
+           ...s,
+@@ -161,6 +167,7 @@
+           mapVersion: e.mapVersion,
+           fingerprint: "imported",
+           ...(e.asFound ? { asFound: e.asFound } : {}),
++          ...(leftAt(s) ? { leftAt: leftAt(s) } : {}),
+         };
+       return s;
+     case "saidNotOnAcgme":
+@@ -287,6 +294,7 @@
+         typeof s.acgmeCaseNumber === "string" &&
+         typeof s.filedAt === "string" &&
+         (s.asFound === undefined || typeof s.asFound === "string") &&
++        (s.leftAt === undefined || typeof s.leftAt === "string") &&
+         (s.submittedAt === undefined || typeof s.submittedAt === "string")
+       );
+     return false;
+--- a/expo/content/acgme/startingTotals.ts
++++ b/expo/content/acgme/startingTotals.ts
+@@ -5,7 +5,7 @@
+  */
+ import { dateTitleIn } from "../../utils/dayTitle";
+ import { validCaseDate } from "./caseDate";
+-import { type FilingState, isRead, isSent, mayBeOffered, sentAt } from "./filingStatus";
++import { type FilingState, isRead, isSent, leftAt, mayBeOffered, sentAt } from "./filingStatus";
+ import { rules } from "./rules";
+ 
+ export type StartingTotals = {
+@@ -50,6 +50,9 @@
+  */
+ export function addsToTotals(totals: StartingTotals, date: string, filing?: FilingState): boolean {
+   const at = filing && sentAt(filing);
++  // S-520: a form left there by the cutoff may have been sent then.
++  const left = leftAt(filing);
++  if (left && !afterCutoff(left, totals)) return false;
+   const there = at ?? (isRead(filing) ? (filing.fingerprint === "imported" ? filing.filedAt : totals.cutoff) : undefined);
+   if (there !== undefined && !afterCutoff(there, totals)) return false;
+   return date > totals.asOf || (isRead(filing) && at !== undefined);

@@ -1,0 +1,79 @@
+--- a/expo/content/toolLive.ts
++++ b/expo/content/toolLive.ts
+@@ -14,7 +14,7 @@
+   type ToolDefinition,
+   type ToolField,
+ } from "./tools";
+-import { citeList } from "./citeLabel";
++import { citeList, citeNames } from "./citeLabel";
+ import { typedNumber } from "../utils/calculations";
+ import { AX1, typeScale } from "../constants/theme";
+ 
+@@ -79,7 +79,7 @@
+ /** D-86: the one source line under a result. An arithmetic tool with no source says so. */
+ export function toolSourceLine(tool: Pick<ToolDefinition, "sources">): string {
+   return tool.sources.length
+-    ? `Source: ${citeList(tool.sources)}`
++    ? `Source: ${citeNames(tool.sources)}`
+     : "Source: arithmetic (formula on this page)";
+ }
+ 
+@@ -91,6 +91,8 @@
+   tool: ToolDefinition,
+   values: Record<string, string>,
+   results: ToolRow[],
++  /** S-676: how the sources are named; citeList is how Gas wrote them before, in notes that are saved. */
++  named = citeNames,
+ ): string {
+   const v = withInitialChoices(tool, values);
+   const inputs = [
+@@ -108,7 +110,7 @@
+     inputs.join(", "),
+     results.map((r) => `${r.label} ${r.value}`).join("; "),
+     tool.sources.length
+-      ? `Source: ${citeList(tool.sources)}`
++      ? `Source: ${named(tool.sources)}`
+       : "Source: arithmetic",
+   ].filter(Boolean);
+   return `${tool.title} (Gas tool): ${parts.join("; ")}`;
+@@ -131,12 +133,10 @@
+     for (const tool of tools) {
+       const prefix = `${tool.title} (Gas tool): `;
+       if (!text.startsWith(prefix, start)) continue;
+-      const line = rebuiltToolLine(tool, text, start + prefix.length);
+-      if (
+-        line &&
+-        text.startsWith(line, start) &&
+-        (start + line.length === text.length || text[start + line.length] === "\n")
+-      ) {
++      const line = rebuiltToolLines(tool, text, start + prefix.length).find(
++        (l) => text.startsWith(l, start) && (start + l.length === text.length || text[start + l.length] === "\n"),
++      );
++      if (line) {
+         spans.push([start, start + line.length]);
+         break;
+       }
+@@ -148,8 +148,8 @@
+   return spans;
+ }
+ 
+-/** The note line Gas would write for the inputs read from `text` at `at`, or null when they give no result. */
+-function rebuiltToolLine(tool: ToolDefinition, text: string, at: number): string | null {
++/** The note lines Gas writes, and wrote before S-676, for the inputs read from `text` at `at`; none when they give no result. */
++function rebuiltToolLines(tool: ToolDefinition, text: string, at: number): string[] {
+   const values: Record<string, string> = {};
+   const sep = (i: number) => text.startsWith(", ", i) || text.startsWith("; ", i);
+   let p = at;
+@@ -175,9 +175,10 @@
+     p += item.length + 2;
+   }
+   try {
+-    return toolNoteLine(tool, values, calculateTool(tool, values, true));
++    const results = calculateTool(tool, values, true);
++    return [citeNames, citeList].map((named) => toolNoteLine(tool, values, results, named));
+   } catch {
+-    return null;
++    return [];
+   }
+ }
+ 
