@@ -62,7 +62,8 @@ for (const [name, how] of [
     await f.ready();
     void f.card().onSubmit();
     await until("the form arrives", () => mock.submits === 1);
-    await f.page().waitForLoadState();
+    // The answer is there before the page closes: the browser does not tell of a page that ends on its way to another.
+    await ("direct" in how ? f.page().getByText("Saved.", { exact: true }).waitFor() : f.page().waitForURL(`**${PATHS.list}`));
     const ran = f.ran.length;
     await f.die();
     assert.ok(f.said().includes(PAGE_CLOSED));
@@ -100,7 +101,7 @@ test("S-246: Submit all stops when the page closes after Submit, and the case wa
   f.card().onSubmitAll();
   f.said();
   await until("the form arrives", () => mock.submits === 1);
-  await f.page().waitForLoadState();
+  await f.page().waitForURL(`**${PATHS.list}`);
   await f.die();
   f.said(); // the signal goes out after this draw
   assert.ok(f.said().includes(`Submit all stopped at ${ID}: ${PAGE_CLOSED} 0 of 3 filed.`), f.said());

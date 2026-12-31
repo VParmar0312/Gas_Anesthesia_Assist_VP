@@ -167,7 +167,8 @@ test("S-324: the open list does not show the case yet: Check again on the same p
   const f = await open(p);
   void f.card().onSubmit();
   await until("sent", () => p.mock.submits === 1);
-  await f.page().waitForLoadState();
+  // The answer to Submit leads to the list by itself: going there before it has come, the two meet and one is broken off (gates r13, r16).
+  await f.page().waitForURL(`**${PATHS.list}`);
   await f.go(PATHS.list);
   const note = `${ID} is not on this list yet. Wait a moment, then tap Check again.`;
   await until("not yet", () => f.said().includes(note));
