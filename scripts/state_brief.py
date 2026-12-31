@@ -1,40 +1,23 @@
 #!/usr/bin/env python3
-"""Write ops/v3/STATE-OF-2.0.md: the facts a 3.0 planner needs, generated from the repository (X-07).
+"""Print the facts a 3.0 planner needs, read from the repository (X-07). It writes no file.
 
-    python3 scripts/state_brief.py            # writes the file and prints a one-line summary
-    python3 scripts/state_brief.py --stdout   # prints the brief instead
+    python3 scripts/state_brief.py
 
-A planning model (any tool) should start from this brief rather than the 400-line handoff: it lists what Gas 2.0
-already has, what is left, what is blocked and why, and every owner decision by id and first words, so a plan
-neither rebuilds what exists nor re-asks what is decided. Regenerate it before each planning session; never edit
-it by hand.
+A planning model (any tool) runs this first: it lists what Gas 2.0 already has, what is left, what is blocked and why,
+and every owner decision by id and first words, so a plan neither rebuilds what exists nor re-asks what is decided.
 """
-import importlib.util
 import os
 import re
 import subprocess
-import sys
-from datetime import date
+
+import ledger
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "ops", "v3", "STATE-OF-2.0.md")
-
-
-def load_ledger():
-    spec = importlib.util.spec_from_file_location("ledger", os.path.join(ROOT, "scripts", "ledger.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.Ledger(os.path.join(ROOT, "ops", "LEDGER.md"))
 
 
 def git(*args):
     r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
     return r.stdout.strip()
-
-
-def cell(row, name):
-    i = row["cols"].get(name)
-    return row["cells"][i].strip() if i is not None and i < len(row["cells"]) else ""
 
 
 def short(text, n):
@@ -86,21 +69,19 @@ def decisions():
     return out
 
 
-def build():
-    led = load_ledger()
-    phases = {p["id"]: p["title"] for p in led.phases}
-    by_phase = {pid: [] for pid in phases}
-    for r in led.rows:
-        by_phase[r["phase"]].append(r)
+def why(row):
+    return row.get("what is left and why") or row.get("notes")
 
+
+def build():
+    led = ledger.Ledger(ROOT)
     lines = [
-        "# State of Gas 2.0 (generated for 3.0 planning)",
+        "# State of Gas 2.0 (for 3.0 planning)",
         "",
-        f"**Generated:** {date.today().isoformat()} from commit `{git('rev-parse', '--short', 'HEAD')}` by "
-        "`python3 scripts/state_brief.py`. Do not edit by hand; regenerate before each planning session.",
+        f"Read from commit `{git('rev-parse', '--short', 'HEAD')}` by `python3 scripts/state_brief.py`.",
         "",
-        "**Read with:** `AGENTS.md` (rules), `ops/PLAN.md` (2.0 goals and build order), `ops/DECISIONS.md` (full text of",
-        "the decisions listed below), `ops/OWNER-REVIEW.md` (open owner questions), `ops/PARITY.md` (competitors).",
+        "**Read with:** `AGENTS.md` (rules), `ops/ROADMAP.md` (sessions and stages), `ops/DECISIONS.md` (full text of the",
+        "decisions listed below), `ops/FOR-REVIEW.md` (open owner questions).",
         "",
         "## 1. Size of the app today",
         "",
@@ -109,54 +90,36 @@ def build():
     ]
     for label, value, how in sizes():
         lines.append(f"| {label} | {value} | {how} |")
-    lines += [
-        "",
-        "## 2. Ledger by phase",
-        "",
-        "| Phase | Done | Total | In progress | Blocked | To do |",
-        "|---|---|---|---|---|---|",
-    ]
-    for pid, title in phases.items():
-        rows = by_phase[pid]
-        st = [cell(r, "status").lower() for r in rows]
-        lines.append(f"| {pid}. {title} | {st.count('done')} | {len(rows)} | {st.count('in progress')} | "
-                     f"{st.count('blocked')} | {st.count('todo')} |")
-    total = len(led.rows)
-    done = sum(1 for r in led.rows if cell(r, "status").lower() == "done")
-    lines += ["", f"All: {done} of {total} rows done.", ""]
+    lines += ["", "## 2. Rows by phase letter", "",
+              "| Phase | Done | Total | In progress | Blocked | To do | Cut |", "|---|---|---|---|---|---|---|"]
+    letters = {}
+    for r in led.rows:
+        letters.setdefault(r.phase or re.match(r"[A-Z]*", r.id).group(0), []).append(r.status)
+    for pid, title in led.docs[ledger.ARCHIVE].phases:
+        st = letters.get(pid, [])
+        lines.append(f"| {pid}. {title} | {st.count('done')} | {len(st)} | {st.count('in progress')} | "
+                     f"{st.count('blocked')} | {st.count('todo')} | {st.count('cut')} |")
+    c = led.totals()
+    lines += ["", f"All: {c['done']} of {c['all']} rows done, {c['two']} open for 2.0, {c['later']} for later, {c['cut']} cut."]
 
-    lines += ["## 3. Blocked rows and why", ""]
-    for r in led.rows:
-        if cell(r, "status").lower() == "blocked":
-            lines.append(f"- **{short(cell(r, 'item'), 80)}** ({r['phase']}): {short(cell(r, 'notes'), 220)}")
+    lines += ["", "## 3. Blocked rows and why", ""]
+    lines += [f"- **{short(r.item, 80)}** ({r.where}): {short(why(r), 220)}" for r in led.open_rows if r.status == "blocked"]
     lines += ["", "## 4. In-progress rows", ""]
-    for r in led.rows:
-        if cell(r, "status").lower() == "in progress":
-            lines.append(f"- **{short(cell(r, 'item'), 80)}** ({r['phase']}): {short(cell(r, 'notes'), 160)}")
-    lines += ["", "## 5. Not started, by phase (titles only)", ""]
-    for pid, title in phases.items():
-        todo = [short(cell(r, "item"), 70) for r in by_phase[pid] if cell(r, "status").lower() == "todo"]
-        if todo:
-            lines.append(f"- **{pid}. {title}** ({len(todo)}): " + "; ".join(todo))
+    lines += [f"- **{short(r.item, 80)}** ({r.where}): {short(why(r), 160)}" for r in led.open_rows
+              if r.status == "in progress"]
+    lines += ["", "## 5. Not started, by session or stage (titles only)", ""]
+    groups = {}
+    for r in led.open_rows:
+        if r.status == "todo":
+            groups.setdefault(led.block_title(r.group) or r.where, []).append(short(r.item, 70))
+    lines += [f"- **{g}** ({len(items)}): " + "; ".join(items) for g, items in groups.items()]
     lines += ["", "## 6. Owner decisions (never re-ask; full text in `ops/DECISIONS.md`)", "",
               "| ID | Date | Decision (first words) |", "|---|---|---|"]
     for did, when, text in decisions():
         lines.append(f"| {did} | {when} | {text.replace('|', '/')} |")
     lines.append("")
-    return "\n".join(lines), done, total
-
-
-def main():
-    text, done, total = build()
-    if "--stdout" in sys.argv:
-        print(text)
-        return 0
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    print(f"wrote {os.path.relpath(OUT, ROOT)}: {done} of {total} rows done, {len(text.splitlines())} lines")
-    return 0
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    print(build())

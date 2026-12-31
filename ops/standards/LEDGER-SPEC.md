@@ -1,110 +1,52 @@
-# Ledger specification
+# Ledger rules
 
-**Version:** v1, 27 November 2026. **Origin:** the progress ledger of `lag-anesthesia-subi`
-(`design/review/PROGRESS-LEDGER.md`), which carried 773 rows across five phases (A–E) to completion between
-13 and 27 November 2026 over about twenty-five session stretches, two parallel sessions and roughly ten worker restarts.
-This file keeps the rules that made that work finish and drops what was specific to that site.
+The ledger is the list of all work on Gas, so that another model can go on with no chat history.
+`python3 scripts/ledger.py --help` prints every command.
 
-The tool that enforces the counting rules is `REPO-KIT/scripts/ledger.py` (copied to `scripts/ledger.py` in each repo).
+## The files
 
----
+| File | What it holds | Who writes it |
+|---|---|---|
+| `ops/LEDGER.md` | Open rows of 2.0 by session, and the Sessions table | the script; the Sessions table by hand |
+| `ops/LATER.md` | Open rows of later stages | the script; its Stage table by hand |
+| `ops/archive/LEDGER-DONE.md` | Done rows with their evidence, cut rows, old texts | the script only; read it with `show` |
+| `ops/CORRECTIONS.md` | Every change to existing clinical wording | by hand; never shortened |
+| `ops/ROADMAP.md` | The owner's one table | the script only |
 
-## 1. Why a ledger
+`git fetch` and read the remote ledger before you start a row: another session may have it.
 
-Large work never fits in one session. Without a countable list, each session re-plans from memory, re-does finished
-work or stops early and calls it done. A ledger makes remaining work a number, makes every claim checkable, and lets a
-different model resume with no chat history. Sending the same session prompt again continues the work instead of
-restarting it.
+## A row
 
-## 2. Shape of the file
+`Item | Status | Sev | Where | What is left and why | Close test`
 
-`ops/LEDGER.md`, in this order:
+- **Item:** an id and a title that says the fault or the wish. An id is used once and never again. Its letter is the old
+  phase; new rows take S, units of a session `T-<unit>`. "Row D-31" and "decision D-31" are two things: say which.
+- **Status:** `todo`, `in progress` (somebody has built part of it), `blocked` (the text names the question or the error).
+- **Sev:** 4 = a wrong clinical number, a lost or doubled case, or privacy (an identifier kept, shown or sent); 3 = blocks a
+  task or misleads; 2 = confusing or slow; 1 = polish; `-` = a unit, or not rated.
+- **Where:** the unit that closes it, then others that do part: `C5.2; also C6.1`. Or a person: `owner`, `phone list` (built,
+  a look on an iPhone is left), `attending`, `resident`. Or a stage: `2.1`, `2.x`, `3.0-1` to `3.0-4`, `later`.
+- **What is left and why:** at most 30 words, no history; the script keeps the old text.
+- **Close test:** at most 40 words, something a reader can check. `none written` until there is one. Never invent a
+  clinical criterion.
+- No bar character in a cell.
 
-1. **Title** and a **Rules** line pointing to this spec.
-2. **`**Last updated:**`** line: date, branch, one sentence of state.
-3. **`## Summary`** table, kept current by the script:
+## Rules
 
-   | Phase | Done | Total | State |
-   |---|---|---|---|
-   | A. Textbook index | 315 | 315 | Complete |
+1. Nothing is built without a row. A new wish or fault becomes a row in the same session (`add`).
+2. A row is one thing that can be checked alone.
+3. A row is done only when its evidence exists: a commit, a test name, `file:line`, a measurement, a URL. `done` moves it to the
+   archive. A closed row is not opened again; a new row names it.
+4. Blocked is not done. Go on with the other rows.
+5. A session or stage is complete only when it has no open row.
+6. A unit row (`T-`) names the rows it closes. Each of them closes on its own row by its own close test, in the last unit
+   that names it. A check for the phone, the owner or an attending
+   is never marked done by a session.
+7. A change to existing clinical wording gets a line in `ops/CORRECTIONS.md`: old, new, source, commit
+   (`ops/standards/CLINICAL-CONTENT.md`, section 2). An addition does not.
+8. Before a paper under `ops/` is deleted, change the open rows that name it; `check` fails on a path that is not there.
+9. Run `python3 scripts/ledger.py` after an edit by hand and `python3 scripts/ledger.py check` before a push; GitHub runs it too.
+   Push the ledger before you stop.
 
-   followed by a **`**Next row:**`** line (the first row in progress, else the first todo; blocked rows are skipped).
-4. **`## Corrections to existing clinical content`** (required in any repo with clinical content, even when empty):
-
-   | Page or unit | Old | New | Source | Commit |
-   |---|---|---|---|---|
-
-5. **`## Phase tables`**, then one heading per phase: `### Phase A. <name>`. Phase ids are a capital letter, two
-   letters, a letter plus digits, or a number (`A`, `AA`, `B2`, `3`). Sub-tables go under deeper headings
-   (`#### B1. Drug cards`) and still count toward their phase.
-6. Optional notes after the phases. Tables there are not counted.
-
-## 3. Rows
-
-- **One table per phase, one row per unit of work.** A unit is the smallest thing that can be checked on its own: one
-  textbook file, one page, one drug card, one scenario, one machine component, one test file.
-- **Columns:** `Item | Status | Evidence | Notes`. Other columns may be added (the textbook table had Book, File, Drive
-  file ID, PDF pages, Contents); the script finds Status, Evidence, Notes and Item by header name, wherever they sit.
-- **Status** is exactly one of `todo`, `in progress`, `done`, `blocked`.
-- **Evidence** is something a reader can check without asking: a commit hash or "this commit", a test name, `file:line`,
-  a measurement with its script ("site-audit: 127 → 3 page-views with a control under 24 px"), a URL, or for a read
-  file "opened: 94 pp, text extracted".
-- **Notes** say what was confirmed, corrected or expanded, with sources; for `blocked`, the exact question or error.
-- **Item names are unique within a phase** where possible, so `ledger.py done '<prefix>'` finds one row. Where they
-  repeat (one book split into many files), the script also matches an exact cell such as a file ID, and `--phase`
-  narrows the search.
-
-## 4. Rules
-
-1. **Populate a phase's whole table before starting that phase,** so the remaining work is always countable. If the
-   source of the rows is unknown (a folder not yet listed), the first row of the phase is "list it", and the rest of
-   the table is written immediately after that row is done.
-2. **A row is done only when its evidence exists.** Never from memory, never because the previous session said so.
-   The script refuses `done` with empty evidence; `ledger.py check` fails if a done row has none.
-3. **Never say a phase is complete** unless every row in its table is done. "Almost", "essentially" and "except for
-   polish" are not states.
-4. **Blocked is not done.** A blocked row carries its question or error. The session continues with every other row.
-5. **Counts follow the code, not the prompt.** If the prompt says 36 drug cards and the file holds 34, the table has 34
-   rows and the difference is written in the working notes.
-6. **Corrections table.** Every change to existing clinical wording gets a row: old | new | source | commit. Additions
-   do not; changes do, however small (see `CLINICAL-CONTENT.md` §2).
-7. **Commit and push the ledger** at the end of every phase and before stopping for any reason. The last thing a session
-   does is update and push the ledger and say which row is next.
-8. **Parallel sessions.** Before starting a row, `git fetch` and read the remote ledger. If two sessions are working,
-   agree in the ledger (a note on the row: "taken by session on branch X") which rows each takes. In lag-anesthesia-subi
-   two sessions fixed the same engine item on the same day because neither checked.
-9. **New work from the owner** becomes new rows (or a new phase) before it is built. Nothing is built off-ledger.
-
-## 5. The summary and the next row
-
-- Run `python3 scripts/ledger.py` after any edit: it recounts every phase, rewrites the Summary's Done, Total and State
-  cells, appends missing phases, and rewrites the Next row line. A State cell that already starts with the computed
-  word is kept, so "Complete: 314 Drive files listed, 313 PDFs opened" survives a recount.
-- Run `python3 scripts/ledger.py check` in CI or before pushing: it fails when the summary is stale or evidence is
-  missing.
-- At the start of each session print `python3 scripts/ledger.py summary` and say which row you start from.
-
-## 6. HANDOFF.md
-
-`ops/HANDOFF.md` must let a **different model** continue with **no chat history**. Required sections:
-
-1. **Prompt to paste** into the next session (a short version of `ops/NEXT-SESSION-PROMPT.md` with the current branch).
-2. **State:** phase table with done/total and one line per phase; the next row; what the last session left behind.
-3. **Starting checks with expected numbers:** the exact commands and what they print today (for example "189 pages,
-   274 of 274 tests, 0 link failures (9,273 refs), clean type-check"), plus known one-time fixes ("if tsc reports
-   `Property 'env' does not exist`, run `npx astro sync` first").
-4. **Ground rules and owner decisions** that bind this repository (or a pointer to `ops/DECISIONS.md`).
-5. **Method that worked,** per kind of row (read source → compare → change → check → record → commit).
-6. **Lessons learned:** environment traps and their fixes, dated. These saved the most time in lag-anesthesia-subi:
-   restarts lose nothing if every row is pushed; the Drive listing costs about 600 tokens per file, so use saved IDs;
-   a full-page screenshot needs reduced motion or it is blank below the fold; a new branch may start at `main` without
-   the previous run's work.
-7. **Open questions** (or a pointer to `ops/OWNER-REVIEW.md`).
-
-Keep HANDOFF current rather than long: when a section is superseded, replace it and keep one line saying what changed.
-
-## 7. What not to put in a ledger
-
-- Textbook text, patient data, secrets, or anything else barred by `CLINICAL-CONTENT.md` or `PRIVACY-SECURITY.md`.
-- Questions for the owner that do not block a row (they go in `ops/OWNER-REVIEW.md`).
-- Plans and rationale longer than a sentence (they go in `ops/PLAN.md`).
+No textbook text, patient data, Drive ID, address or secret in a row. A question that blocks no row goes to
+`ops/FOR-REVIEW.md`.
