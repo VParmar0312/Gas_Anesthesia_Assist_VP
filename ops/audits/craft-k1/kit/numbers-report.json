@@ -1,0 +1,163 @@
+{
+ "files": "All under /Users/viren/Developer/Gas-TestFlight/scratch/ultracode/k1/kit/numbers/ (nothing written anywhere else; k1-old and the app are unchanged)\n- score.ts: runs one or more sets through a checkout's readers and case-page builders, one JSON result a line. Shapes: typed, note, board, voice, siri, build, csv, own, planform, add, edit, remove, undo, olderadd, olderundo.\n- run.sh (one set, 4 processes), compare.sh (old against new), changed.ts (only changed lines, counts by kind, WORSE first), grade.ts (right / blank / wrong), report.ts (score by field and shape, or the failing lines of one field), rows-report.ts (row by row), hang.ts (ms on long text), types.ts.\n- make-rows.ts -> sets/rows.json: 459 lines, 22 rows; each has its close test's truth, plus lines marked \"stay\".\n- lists.ts + make-sets.ts -> sets/open.json (4,200 lines, seed 101) and sets/held.json (4,200 lines, seed 90210, other word lists, \"NEVER TUNE ON IT\"). open.json came out byte-identical when generated twice. Shapes: typed, board, note, voice, planform, own.\n- baseline.md: the old code's scores, how to run, what the grades mean.\n- out/: old results by set hash, out/rows-baseline.txt (every row line that is not right today), *.baseline.txt, hang.old.txt.",
+ "commands": "cd /Users/viren/Developer/Gas-TestFlight/scratch/ultracode/k1/kit/numbers\n./compare.sh <new checkout>          # rows + open; 23 s measured. Prints only changed lines, then counts by kind\n./compare.sh <new checkout> held     # once, at the end, by the reader\nTSX=/Users/viren/Developer/Gas-TestFlight/scratch/ultracode/wt/k1-old/expo/node_modules/.bin/tsx\n$TSX rows-report.ts out/rows.<checkout folder name>.jsonl\n$TSX report.ts sets/open.json out/open.<checkout folder name>.jsonl --shapes\n$TSX report.ts sets/open.json out/open.<checkout folder name>.jsonl --lines kg    # or months band asa tech access emergency names lost\n$TSX hang.ts <checkout>\n$TSX make-rows.ts ; $TSX make-sets.ts\nThe checkout argument is the worktree root (the folder that holds expo/). Old results are cached in out/ by the hash of the set and score.ts, so only the new code runs after the first time. compare.sh uses 4 processes (K1_PARTS=2 for fewer).\nChecked: identical checkouts give 0 changed lines; a result file with 3 planted changes gave exactly those 3, with the right kinds.",
+ "baseline": "Old code 95956b0e. Counts are right / blank / wrong.\n\nOPEN (4,200 lines)\n- kg 3897 / 218 / 85 (2.0% wrong)\n- months 3873 / 301 / 26\n- band 3975 / 208 / 17\n- asa 895 / 123 / 0\n- tech 3339 / 66 / 84\n- access 1221 / 2 / 28\n- emergency 2712 / 2 / 94\n- names kept: 16 of 1,231\n- clinical words lost: 29 of 8,775 = 3.30 per 1,000 (22 of the 29 by the voice door, which drops phrases such as \"labs sent stat\"; typed + note + board alone 7 of 7,831 = 0.89)\n\nHELD (4,200 lines; only totals looked at)\n- kg 3961 / 175 / 64\n- months 3853 / 312 / 35\n- band 3956 / 230 / 14\n- asa 891 / 114 / 0\n- tech 3453 / 38 / 48\n- access 1192 / 3 / 34\n- emergency 2808 / 2 / 51\n- names kept: 18 of 1,229\n- clinical words lost: 13 of 11,951 = 1.09 per 1,000\n\nROWS (459 lines)\n- kg 159 / 30 / 63\n- months 142 / 58 / 38\n- band 77 / 38 / 25\n- asa 14 / 4 / 0\n- tech 70 / 6 / 14\n- access 12 / 0 / 8\n- emergency 8 / 2 / 6\n- category 2 / 4 / 0\n- site 14 / 3 / 0\n- title 1 / 0 / 1\n\nThese sets hold more misleading words than real typing, so the rates compare old with new; they are not an error rate in use.\n\nLONG TEXT: the old code is already over the 100 ms rule. readCapture takes 411 ms on 2,000 spaces and 2,528 ms on 10,000 characters of \"no spinal \"; weightSaid 121 ms on 2,000 spaces. One run each, Mac under load 19. Judge new patterns against out/hang.old.txt.",
+ "rows": [
+  {
+   "id": "S-819",
+   "reproduced": "Yes. 16 of 23 lines wrong, 3 blank. All four typed examples and 'Menarche at 12 yo' as the row says. A board gives no wrong age in months, but still a wrong BAND for '11m M' and '3, F, 66' (3 to <12 years).",
+   "where": "content/acgme/board.ts clearAge, ageWords; content/acgme/parseCaseText.ts AGE_PATTERNS; content/planRead.ts HOW_LONG",
+   "cause": "ageWords tries the years form first, so '20 yrs' beats '64M'. clearAge compares the two only when their BANDS differ (64 and 20 are both 12 to <65), which was enough before months fed the calculators. HOW_LONG, which knows durations, is used only in withNote for a later note, not on the first line. '11m M' is read as 11 M. '3, F, 66' is read as 3 F.",
+   "rule": "Take durations and 'age at an event' (HOW_LONG, menarche at) out in ownAges, the one function every age reader uses. Then, if two different ages are left, compare the numbers, not the bands: the one with its sex wins, otherwise blank. 'NNm M/F' is months."
+  },
+  {
+   "id": "S-820",
+   "reproduced": "Yes, all 9 lines wrong, pasted whole and added later.",
+   "where": "content/acgme/parsePlan.ts weightsOn (KIN_BY, THEIRS, PARENT_LEAD), patientsOwn/firstLine",
+   "cause": "A relative owns a number only when it stands right beside them on the same line. 'here, she is' or a line break cuts the link, and the weight becomes 'plain', the patient's.",
+   "rule": "In a paragraph that opens with a relative and does not name the patient again, every number is the relative's, and so is a bare number on the next line. As a second net, a weight far too heavy for the written age is nobody's (tooHeavy exists: over 20 + 5 x years). That net alone misses 'twin 21 kg' and 65 kg at 12 years."
+  },
+  {
+   "id": "S-751",
+   "reproduced": "Yes. Typed and note: wrong band for 'N.5 yo', blank for 'N.5 year old'. Board: blank.",
+   "where": "parseCaseText.ts AGE_PATTERNS (band); board.ts ageWords (months)",
+   "cause": "The band pattern starts at a word boundary, so it reads the 5 after the point. ageWords refuses a digit after a point, so months stay blank.",
+   "rule": "One number pattern with an optional decimal in every age form, never starting after a point; months = years x 12 rounded down. This also mends a privacy fault, see notes."
+  },
+  {
+   "id": "S-752",
+   "reproduced": "Yes, 6 of 7 wrong; 'mother stroke at 70 yo' also gives the wrong band. Added as a later note to '45M 88 kg lap chole' it is already right.",
+   "where": "parsePlan.ts agesOf / KIN_AGES, used by agesOn",
+   "cause": "A relative's age is taken out only right beside the relative ('father 50 yo', 'father is 50'). 'MI at' stands between.",
+   "rule": "From a relative to the end of the clause, an age is the relative's, unless the clause names the patient or it is the only age on the text."
+  },
+  {
+   "id": "S-753",
+   "reproduced": "Yes. Board: 27 weeks read, 6 months, wrong band. Typed and note: blank.",
+   "where": "board.ts ageWords (first match), gestational",
+   "cause": "Within one form the first match wins, so '27 wk' is taken before '5 wk old'. Typed and note leave it to be asked.",
+   "rule": "Among ages of one form, the one with 'old' or after 'now' wins over one without."
+  },
+  {
+   "id": "S-816",
+   "reproduced": "Yes, 36 of 42 wrong. The plan-form line gives 80 kg and 28 years only when the case's own age was not read ('TEF repair', 'TEF repair 3 do'); with '2 day old' it is right. '3 do' is read as no age.",
+   "where": "parsePlan.ts STAFF / BYSTANDER, asideOf, HER_FAMILY, MOTHER_OP, unnamed; planRead.ts withNote",
+   "cause": "STAFF lacks attending, student and fellow, and a first name breaks the link ('nurse Sarah 60 kg'). On a woman's operation 'mother' is set aside only when the patient's age stands before her. MOTHER_OP takes a bare 'tear' as a birth's. With no age on the case, nothing rules a grown person out.",
+   "rule": "One list of bystanders with an optional first name. 'tear' counts as a birth's only with perineal, vaginal, labial, cervical or a degree. On an operation that is no birth, 'mom/mother' is never the patient unless hers is the only age and it is adult. A line that opens with staff gives nothing."
+  },
+  {
+   "id": "S-428",
+   "reproduced": "First example yes: 24 years on typed and note, the adult band on a board. Second example no: 'TKA 14 M Jones 72 y' gives 72 years on typed, note and board now.",
+   "where": "board.ts clearAge",
+   "cause": "An M age above 12 is always taken as years.",
+   "rule": "When N M and a later age in years are the same time (N months = years x 12), ask."
+  },
+  {
+   "id": "S-754",
+   "reproduced": "Yes, blank on all three doors; the age is right.",
+   "where": "parsePlan.ts whoseCase, called by caseOf in ownWeight",
+   "cause": "BABY_OP with a parent says 'young', and then every weight of 20 kg or more is called the relative's.",
+   "rule": "Where the patient's age is written, 'too big to be the child's' comes from that age (tooHeavy), not a fixed 20 kg."
+  },
+  {
+   "id": "S-755",
+   "reproduced": "Yes, age, band and weight blank on all three doors.",
+   "where": "parsePlan.ts agesOn (over KIN_AGES / RELATIVES_AGE) and weightsOn (relative kinds)",
+   "cause": "The relative's age and weight are taken out even when the relative is the only person on the line.",
+   "rule": "A relative who opens the line, right before an adult age, with no other person or age on it, is the patient."
+  },
+  {
+   "id": "S-756",
+   "reproduced": "Yes, no age or band on any of 9 lines. In '18 m/o F T&A 11 kg' the weight is lost too; in '9 m/o hernia 8 kg' it is kept.",
+   "where": "parseCaseText.ts AGE_PATTERNS; board.ts ageWords (mos?|months?)",
+   "cause": "Neither month form has 'm/o', though the weight reader's own patterns do.",
+   "rule": "Add m/o to the one list of month words both use."
+  },
+  {
+   "id": "S-757",
+   "reproduced": "Yes. Pasted: weight and age both blank. Typed: weight right, age blank.",
+   "where": "parsePlan.ts withoutKin, used by patientsIn / mixesPatients in features/capture/readCapture.ts; clearAge",
+   "cause": "Same as S-752: a word between the relative and the age hides whose it is, so the note counts as two patients and every fact is dropped.",
+   "rule": "The S-752 rule, put into withoutKin as well."
+  },
+  {
+   "id": "S-758",
+   "reproduced": "Yes. Typed and note: weight right, age and band blank. Board: weight blank as well.",
+   "where": "parsePlan.ts agesOn / whoseCase; board.ts parseBoardLine",
+   "cause": "Two weights and a baby's age give 'unsaid', and agesOn then blanks every age. The typed door first takes the mother's weight out (patientsOwn); the board calls findWeightKg on the whole line and does not.",
+   "rule": "Read ages from the line after patientsOwn has taken a relative's number out, and give the board the same step."
+  },
+  {
+   "id": "S-809",
+   "reproduced": "Yes, 66 kg on all four doors. 'mom 82 kg, G2P1' gives 82.",
+   "where": "parsePlan.ts ownWeight (kind 'parent' accepted on MOTHER_OP), asideOf",
+   "cause": "On a birth, 'mom' always means the patient.",
+   "rule": "On a birth, 'mom' with 'at bedside / here / present' in her words is a visitor."
+  },
+  {
+   "id": "S-654",
+   "reproduced": "Part (1) no longer wrong on any of 27 lines. Blank today: '60 kg / 82 kg ideal / actual', 'dosing weight 80 kg', and '900 g' alone. 'Follow up 88 kg 57M' gives 88.",
+   "where": "parsePlan.ts BASIS, PAIR_TAIL, weightsOn (grams)",
+   "cause": "Those three are blank on purpose: another basis, an unclear pair, grams with no word of a baby.",
+   "rule": "Leave them and record them as intended. Part (3) waits on GAS2-S9-7."
+  },
+  {
+   "id": "S-696",
+   "reproduced": "Yes. 'BG 95 lb' gives 43.1 kg pasted alone and beside 'TKA 60F'; alone on a typed line and on a board it gives nothing. 'manikin 70 kg, sim day' gives 70 on all doors.",
+   "where": "parsePlan.ts weightsOn; RULE_TAIL (manikin only after the number)",
+   "cause": "No rule for BG before a number with a weight unit, and manikin is looked for only after the number.",
+   "rule": "manikin, mannequin, dummy or 'sim' anywhere in the clause makes the number nobody's; 'BG' followed directly by 20 or more is a glucose. 'BG Smith 3.1 kg' must stay (in the set)."
+  },
+  {
+   "id": "S-760",
+   "reproduced": "Part (6) in part: a corrected number, another unit and a corrected age work. Still wrong: taking the number out ('weight pending') keeps 17 kg, and a weight typed into another plan line is ignored. Part (8): not reproduced on 4 lines (relative's note, today's weight; typed and pasted starts).",
+   "where": "planRead.ts withLine, called by editCaseItem in caseWorkspace.ts",
+   "cause": "withLine changes a value only when both the old and the new line have one.",
+   "rule": "If the old line gave the page's weight or age, take what the new line gives, blank included. If it gave none, read the new line as a note on the case (lineSays)."
+  },
+  {
+   "id": "S-812",
+   "reproduced": "Yes, 4 of 4: after an undo in an older Gas (simulated) the page still says 23 kg. An undo here is right. Removing a plan line keeps the weight, which is the default (a) of GAS2-S9-18.",
+   "where": "planRead.ts planWords / pageSays",
+   "cause": "An older Gas marks the event undone and drops its lines, but leaves planRead and the event's `plan`, which it does not know. planWords returns planRead as it stands.",
+   "rule": "An event that is undone and still has `plan` was undone by an older Gas: apply withoutPlan to it when the page is read. The Undo here always removes `plan`, so the sign is exact."
+  },
+  {
+   "id": "S-461",
+   "reproduced": "In part. Already right: failed / unable to get spinal, GA last time, MAC instead of GA, low threshold, decided against, eval / asked for, epidural not working, block patchy, a-line x3 failed, downgraded, POD5. Still wrong or blank: 'spinal attempted, GETA', 'patchy epidural, C/S GETA', 'converted to GETA from spinal', 'spinal wore off, GETA', 'pt ready consider ISB', 'possible a-line/CVL' (keeps the CVL), 'Not Arrived General', 'GA ? pop block', 'CABG pt anxious', 'CABG, last ate', 'likely septic emergent'.",
+   "where": "parseCaseText.ts GIVEN_UP / PAST, NEG_AFTER, COND_BEFORE, COND_QUESTION, PAST_AFTER, and live",
+   "cause": "Failure words are known mostly before the technique; after it only a few are, and 'attempted' only with failed or aborted. 'converted from X' is known, 'to Y from X' is not. '?' after GA is given to GA, not to the block. 'Not' reaches over 'Arrived' to General. For the category, PAST_AFTER takes 'CABG pt' and 'CABG, last' as a past operation.",
+   "rule": "One list of failed / refused / past words, looked for on both sides within the clause, where another technique follows. 'to Y from X' keeps Y. A '?' right before a word belongs to that word. 'pt' and 'last' make an operation past only at the end of a clause or before a date."
+  },
+  {
+   "id": "S-433",
+   "reproduced": "In part. Already right: aline cancelled, maybe aline, GA declined block, 'GA block?', TKA ACB failed. Still: 'CVL removed', 'CVL in place', 'a-line from OSH in place' save the line; 'C MAC' reads sedation; 'MAC 2 polyps' is blank.",
+   "where": "parseCaseText.ts ACCESS with NEG_AFTER; MAC_TECHNIQUE",
+   "cause": "NEG_AFTER has no 'removed / in place / from ICU'. MAC_TECHNIQUE excludes 'c-mac' but not 'c mac', and takes any digit after MAC for a blade.",
+   "rule": "A line that is removed, in place, or from another unit was not placed in this case. 'C MAC' is the laryngoscope. MAC + digit is a blade only when no plain word follows the digit."
+  },
+  {
+   "id": "S-468",
+   "reproduced": "In part. Every epidural and spinal diagnosis, 'asa: 2', 'PS 3', 'is 3' and 'labs stat' are right. Still: 'ASA status 2' and 'ASA physical status 3' blank; 'labs sent stat', 'CT head stat then crani', 'type and cross stat' read as an emergency.",
+   "where": "parseCaseText.ts, the asa pattern in parseCaseText and URGENT",
+   "cause": "The words allowed between ASA and the number are class, ps, is. URGENT excuses 'stat' only right after a short list of tests.",
+   "rule": "Add '(physical) status' to the joining words. 'stat' is no emergency when its clause names a test or a scan and no operation."
+  },
+  {
+   "id": "S-695",
+   "reproduced": "One line left: 'TKA 60F 80 kg asa 3' is named 'TKA asa 3' on a board and 'TKA' typed. The pacu block, '900 g', '1100 G tube' and '1500 g' are right. '110 kg dad with 6 yo 22 kg T&A' is '110 kg dad with T&A' on both doors ('T&A' pasted).",
+   "where": "board.ts parseBoardLine (label) and withoutWeight in planFromLines",
+   "cause": "The board keeps the class because its 'Confirm ASA' question reads it from the name.",
+   "rule": "No change without the owner: GAS2-S9-13, default (a) keeps it. A relative's number in a name could go with the patient's."
+  },
+  {
+   "id": "S-639",
+   "reproduced": "Yes for the three hospitals the row names: Cook County, WakeMed Cary, Kaiser Los Angeles are left empty. Five made-up ones of the same class (Kaiser Oakland, Banner Mesa, Atrium Charlotte, Sutter Davis, Legacy Emanuel) are kept. Five people's names are all refused, as they must be.",
+   "where": "content/acgme/listCells.ts notKept and personsName; utils/deidentify.ts findIdentifiers",
+   "cause": "Two causes. 'Cook County' is a PLACE to findIdentifiers, and notKept excuses a PLACE only when it is the resident's own. The other two are taken for a person by personsName (a word it does not know as a place, beside a given name).",
+   "rule": "In a Site cell, a county or city name alone is a hospital's name. For the others, a short list of hospital systems (WakeMed, Kaiser, ...) read as place words. Keep refusing the 43 cells of tests/fixtures/import-cells-s620.json."
+  }
+ ],
+ "map": "Paths are under expo/. Read from the code; the doors were also run through score.ts, except the screens themselves.\n\nTHE SHARED READERS\n- Age: board.ts ageWords -> boardAge -> clearAge -> ageSaid; band in parseCaseText.ts AGE_PATTERNS. Both read ownAges (parsePlan.ts), so a fix there reaches both; a new way to WRITE an age has to go into ageWords AND AGE_PATTERNS.\n- Weight: parsePlan.ts weightsOn -> ownWeight -> findWeightKg / weightSaid; whoseCase decides whose.\n- Technique, lines, class, emergency, category: parseCaseText.ts through live / withoutPast. The board has its own anesthesiaHints but shares live, statedWords and withoutPast.\n\nDOORS\n- Typed line (Start a case, features/capture/CaptureSheet.tsx): readCapture -> parsePlanText + measuresRead -> startFromText + withTyped. Kept in GasCase.draft (band, class, technique, lines) and GasCase.typed ('4yo, 17 kg').\n- Pasted or dictated note, same sheet: readCapture (note, or dictation through preChart.splitPreChart) -> plannedForLog / startFromPlan. Kept in draft, planText, planRead, checklist. Added to a case: readOnto -> planRead.withNote -> enrichFromPlan.\n- Board: app/board.tsx calls readBoard directly; the capture sheet goes through readCapture. Both -> parseBoardLine -> planFromLines -> fromPlanned. Kept in draft and typed. No class, emergency or lines from a board. The board's months go through sureAge, which is stricter than the typed door.\n- Paste a plan (app/paste-plan.tsx): parsePlanText + measuresRead, holdsSeveral, withNote. Its own copy of the steps, not readCapture, so check it by hand after a change.\n- Plan form section and own item: text kept in planForm.notes and checklist; age and weight are read only when shown, by caseSizing.caseMeasures -> planRead.lineSays.\n- Edit, remove, undo, redo of a plan: editCaseItem -> withLine; removeCaseItem (planRead stays); undoEvent -> withoutPlan; redoEvent -> withPlanAgain.\n- Siri (services/siriBridge.ts): siriInbox.toInboxItems -> cleanKept + parseCaseText only. No weight or months, and no compact ages: '70M' gives no band and is asked. AGE_PATTERNS and technique changes reach it; board.ts changes do not.\n- CSV import (features/CaseImport.tsx): caseImport.readCaseList. Age by rowAge / ageFrom (clearAge as a last step), technique by parseBoardLine, site and attending by listCells.notKept. No weight.\n- Case-build function: the app sends firstDetailBuildText(...) (typed line) or parsePlanText(...).clean. The server's own files are copies made by npm run gen:case-build: deidentify, clinicalWords, everydayWords, gasWords, givenNames, namedPlaces, procedureWords, setupWords. parsePlan.ts, parseCaseText.ts and board.ts are not copied, so changing only those needs no redeploy.\n\nWHERE THE NUMBERS SHOW\ncaseMeasures feeds the case page's calculator links and pediatric setup (caseToolLinks), content/caseRisk.ts, content/casePrep.ts, content/caseTools.ts and features/case/CaseSuggestions.tsx. The draft feeds the log sheet and ACGME filing.",
+ "notes": "1. k1/rows.json was not there. I took the 22 rows from ops/LEDGER.md with the one-row grep that rules.md allows; rules.txt rule 0 says not to read the ledger, so say if you want it done otherwise.\n\n2. Faults outside the rows, found on the open set:\n- PRIVACY: a surname stays when the age after it is written '5.5 yo' or '20 m/o' ('Moreau 4.5 year old lap appy', 'FARROW 5.5 y/o orchiopexy'), because the name rule needs an age it can read. Most of the 16 names kept on the open set are of this kind. Mending S-751 and S-756 should mend it; compare.sh shows it as 'names: fewer'. A surname after 'stat' or 'emergent', and a lower-case wife's name, also stay.\n- A child's own weight is lost beside a dose rule or an ideal weight: 'ORIF elbow 4yo 20.3 kg, cefazolin 2 g if >80 kg' and 'T&A 4yo 17 kg, IBW 60 kg' are blank. The 0.4 test at the end of ownWeight (parsePlan.ts) also counts numbers already set aside. 'TKA 70M 84 kg IBW 60 kg' is blank too.\n- 'sister with MH, 31 yo' beside the patient drops the technique, lines and age (counted as two patients). Same cause as S-757.\nThese need ledger rows; I added none.\n\n3. Suggested order: S-752 with S-757, S-819, S-751 and S-756 in ownAges and the age forms first, as they share a cause; then S-820, S-816, S-809 and S-755 (whose weight); then the technique word list. The rules above are read from the code and not tried.\n\n4. Truths that are my judgment: 'dosing weight 80 kg' = 80 and '900 g' alone = 0.9, because S-654 calls the empty box a fault (blank is safe); 'CVL in place' = no line, from S-433; 'spinal vs GETA' = blank. For S-816 to S-820 blank and right are both fine by the close tests; the grader shows them apart.\n\n5. Limits: the sets have one patient a line except a few row lines. Siri, build and CSV have scorer shapes; CSV has 17 row lines, Siri and build only a 10-line smoke run, and no truth in the open or held sets. The older Gas is simulated by what its undo and add leave on the page, not by running an old build. Open and held share the generator and the sentence frames, not the word lists (only 'GETA' is in both technique lists), so held-out is a test of words more than of sentence shapes. The hang times are single runs on a busy Mac.\n\n6. For held I printed only totals and never its lines. No test suite, tsc or eslint was run, as no app code changed."
+}

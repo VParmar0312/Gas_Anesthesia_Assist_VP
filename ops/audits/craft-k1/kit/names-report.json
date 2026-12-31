@@ -1,0 +1,156 @@
+{
+ "files": "All files are in /Users/viren/Developer/Gas-TestFlight/scratch/ultracode/k1/kit/names/\n\nSTART HERE\n- baseline.md: the old code's score on each set, how to run everything, and how to read the tables.\n- compare.sh: old against new. This is the main tool for a builder.\n\nSETS (all names and cases invented)\n- sets/rows.json: 535 lines. Each has its field, what must go, what must stay, and the attending, age, room or import answer. An id ending in ~ is a line like the row's, written for this kit. Without ~ it is the row's own line.\n- sets/open.json: 4,200 lines, seed 71. 700 each of typed line, board row, pasted note, plan form section, own note, voice. 2,488 carry a name; 24,994 clinical words are scored.\n- sets/heldout.json: same size, seed 9203, other word lists, 2,474 with a name. It uses the same sentence shapes as the open set.\n- sets/HELDOUT-never-tune-on-it.txt: the mark. compare.sh prints counts only for this set, and why.ts refuses it.\n\nSCRIPTS\n- score.ts, types.ts, run.sh: one JSON result per line from the readers of any checkout.\n- compare.ts: called by compare.sh.\n- metrics.ts, summary.ts, rowtable.ts, why.ts: judging and tables.\n- rows.ts, gen.ts: write the sets.\n- joins.ts: S-783. oldform.ts: the fifth part of S-775. hang.ts: time on long input. parts.ts: what each rule finds by itself.\n\nRESULTS\n- out/rows.old.jsonl, out/open.old.jsonl, out/heldout.old.jsonl.\n- out/rows.old.txt: every row line that fails on the old code, with the reason.",
+ "commands": "cd /Users/viren/Developer/Gas-TestFlight/scratch/ultracode/k1/kit/names\nO=/Users/viren/Developer/Gas-TestFlight/scratch/ultracode/wt/k1-old\nTSX=$O/expo/node_modules/.bin/tsx\n\n./compare.sh <new checkout>              # rows + open, only changed lines, counts by kind; 24 s and 38 s in two runs\n./compare.sh <new checkout> --all        # every changed line, not the first 25 of a kind\n./compare.sh <new checkout> --heldout    # adds the held-out set, counts only; 45 s; once, at the end\n\nAfter compare.sh, which leaves the tag \"new\" in out/:\n$TSX rowtable.ts new S-771               # the lines of one row that still fail\n$TSX summary.ts new rows open            # the baseline tables for the new code\n$TSX why.ts new open form lost           # which words go, and where (or: left)\n\nOn any checkout:\nprintf '62M, Smith, TKA\\n' | $TSX parts.ts <checkout> Lee,Kim    # what each rule finds alone\n$TSX joins.ts <checkout>                 # S-783\n$TSX oldform.ts <checkout>               # S-775, fifth part\n$TSX hang.ts <checkout>                  # ms on 2,000 spaces and 10,000 characters\n./run.sh <checkout> rows out/x.jsonl     # set by bare name, no path\n\nChecked: compare.sh on the old code against itself gives 0 of 535 and 0 of 4,200 changed. On a throwaway copy with two small edits it printed the expected better and WORSE kinds. The copy is deleted.",
+ "baseline": "Old code 95956b0e. Full tables, by shape and for the rows set, are in baseline.md.\n\nNAMES AND WORDS, open set | held-out set\nEach cell is lines that keep part of a name, then clinical words lost per 1,000.\n- sheet, own note, Siri: 546 of 2,488 (21.9%), 17.28 | 546 of 2,474 (22.1%), 21.64\n- plan form, case notes: 595 (23.9%), 5.88 | 582 (23.5%), 6.56\n- message: 614 (24.7%), 22.17 | 604 (24.4%), 20.97\n- detailed plan review, before the resident's own check: 1,465 (58.9%), 6.36 | 1,470 (59.4%), 12.62\n- case title: 285 (11.5%), 18.63 | 345 (13.9%), 0.00. The 18.63 is only \"lobectomy\" of \"VATS lobectomy\", where Gas's own title is VATS, so it is no fault.\n- board row: 546 (21.9%), 0.00 | 546 (22.1%), 0.00\n- background kept note: 15 (0.6%) | 22 (0.9%); words not scored\n\nFIELDS (right, blank, wrong), open | held-out\n- attending named as his, sheet: 1,655 / 48 / 0 of 1,703 | 1,609 / 52 / 0 of 1,661\n- the same, board row: 1,454 / 249 / 0 | 1,394 / 267 / 0\n- no attending may be given, sheet: 976 right, 121 wrong of 1,097 | 976 right, 163 wrong of 1,139\n- the same, board row: 984 right, 113 wrong | 976 right, 163 wrong\n- age band, sheet: 2,481 / 303 / 16 of 2,800 | 2,515 / 269 / 16\n- age band, board row: 2,057 / 743 / 0 | 2,111 / 689 / 0\n- room gone from form, notes and message: 97 of 232 | 102 of 247\n- a second pass changes nothing: 700 of 700 | 700 of 700\n- server copy refuses the cleaned sheet: 0 of 4,200 | 0 of 4,200\n\nS-783, 6,000 joined lines: 53 change on a second pass in the own note, 60 in notes, 60 in the form.\n\nTIME: the old code already breaks the 100 ms limit on 10,000 characters. readCapture took 68 s on 10,000 commas in the last run (20.7 s in an earlier one, on a busy Mac), 3.6 to 5.5 s on repeated \"is \", and about 0.9 s on 10,000 letters. 2,000 spaces take 15 ms or less.\n\nHOW TO READ IT: the sets reuse a small number of phrases, so compare old with new on one set. Do not quote a rate as what a resident would see. The limit of 1.0 more word lost per 1,000 is about 25 words on either big set.",
+ "rows": [
+  {
+   "id": "S-771",
+   "reproduced": "Yes. 4 of the row's 6 lines fail (the others are controls), and 40 of 62 like them.",
+   "where": "expo/content/acgme/laterNames.ts laterNames; expo/content/acgme/board.ts nameBeforeAge and the SEXED age pattern",
+   "cause": "No rule reads a name that stands in its own cell after an ASA class or a weight: the later pass needs an age, \"for\" or the start of a line. In \"62MAli\" the sex letter must end a word, so the age is blank as well.",
+   "rule": "A whole cell right after ASA, weight or age and sex, made only of one or two name-shaped words that are in none of Gas's lists (or are known surnames and not clinical), is a name. Split a capitalised word glued to digit + M or F before the age is read. Must stay: GERD, OSA, MP2, Obese, Latex allergy."
+  },
+  {
+   "id": "S-769",
+   "reproduced": "Yes. 3 of 6 fail (\"Nguyen Y\", \"Quintanilla - lap chole\", \"Smith TKA\"), and 24 of 38 like them, in every reader.",
+   "where": "expo/content/planCheck.ts cleanText, through board.ts removePatientNames and expo/utils/deidentify.ts findIdentifiers",
+   "cause": "The board rules need an age and the shape rules need a comma, a title or a cue. A surname that opens a line with only an initial, a dash or an operation after it meets none. All plan form sections use the same call.",
+   "rule": "A line that opens with a surname or an unlisted word, followed only by one capital initial, by \" - \" and an operation, or by an operation, is a name. Except eponyms and setup phrases. Must stay: Miller 2, Vitamin K, Factor V, Hepatitis B."
+  },
+  {
+   "id": "S-779",
+   "reproduced": "Yes. 2 of 3 fail, and 12 of 17 like them.",
+   "where": "expo/content/acgme/savedName.ts isPersonCell and readLine",
+   "cause": "isPersonCell accepts only a capitalised start, so a \"hollis j\" cell is not seen as a person. In the like-lines an unread name cell also makes the saved attending count as a second person, so he goes blank and is hidden.",
+   "rule": "A whole cell of a surname and one initial, in any letter case, is a person cell unless the word is a case word and the letter is a side. Must stay: \"shoulder l\"."
+  },
+  {
+   "id": "S-780",
+   "reproduced": "Yes. 3 of 4 fail, and 6 of 26 like them.",
+   "where": "expo/content/acgme/laterNames.ts laterNames, the last() test",
+   "cause": "A lone lower-case surname after an operation goes only in a narrow shape (age opens the line, one word, the operation is known). A lower-case full name in a cell is not read. With Okafor saved, \"xiuying\" stays.",
+   "rule": "A last word, or a whole cell, that is unlisted in every Gas list and stands after an operation is a name. An unlisted word directly before a removed surname goes with it. Must stay: goiter and other known clinical words."
+  },
+  {
+   "id": "S-613",
+   "reproduced": "In part. 2 of 7 fail: Han and Hangul names beside a number (\uae40\ubbfc\uc900, \u738b\u5c0f\u660e). Penaloza, \"M. Okafor\", \"Cook Pt 66M\" read twice, and Cyrillic do not reproduce.",
+   "where": "expo/utils/deidentify.ts, the name-beside-a-number rule and NAME_PART; laterNames.ts word patterns",
+   "cause": "The patterns ask for an upper-case letter followed by lower-case letters. Scripts with no letter case never match.",
+   "rule": "Beside a personal number or an age, any run of letters in a script without case (Han, Hangul, Arabic, Hebrew, Thai) is a name."
+  },
+  {
+   "id": "S-426",
+   "reproduced": "In part. 25 of 34 fail. Not reproduced: Jane Post, Pace, Block, Case and Field; \"marsh\"; Head CT; Pace Maker; Mri.",
+   "where": "expo/content/acgme/laterNames.ts, the lists ALSO_A_NAME, COMMON_SURNAME and RARE_SURNAME",
+   "cause": "One list decides for each word, whatever its place. So Jones, Hill or Ward is kept before GETA, and Colon, Block, Stone or Burns goes after a surname. The code records some of these as choices.",
+   "rule": "One name per slot: the first name-shaped word after the age is the patient, and a following word that is an operation is the case. The row pulls both ways: \"62M Jones GETA\" is a name and \"62M Quillen Jones GETA\" is an operation. With only the bare word, take the name out (safe direction) and accept a blank title."
+  },
+  {
+   "id": "S-427",
+   "reproduced": "Yes. 3 of 3 fail, and 6 of 18 like them.",
+   "where": "expo/utils/deidentify.ts, the name-before-an-age pattern; expo/content/acgme/board.ts COMMA_NAME and nameBeforeAge",
+   "cause": "The shape match takes up to three capitalised words, so Sigmoid, Bronch and Ex are taken as name parts. maskNames has a partTitle check that saves some of them; cleanText does not, so form and notes lose more.",
+   "rule": "Use the partTitle test inside the shape rules: drop from either end of a match the words that are the case. Read \"Ex Lap\" as one phrase first. This also serves S-709."
+  },
+  {
+   "id": "S-460",
+   "reproduced": "In part. 6 of 13 fail, and 8 of 11 like them. Not reproduced: de la Pe\u00f1a, van Dijk, O'Rourke, the \"GETA RIJ CVL 41 F\" row, \"L THA for marsh\", \"Priya kowalczyk 45F TKA\", \"owen J Tellez 45M\".",
+   "where": "board.ts and laterNames.ts for hyphen-joined and mixed-case names; deidentify.ts BARE_NUMBER; deidentify.ts extraNames for \"pt declined regional\"",
+   "cause": "Three faults. \"FENN-62M-TKA\" is read as one word, so the name stays and the age is blank. BARE_NUMBER joins room, time and age (\"10 0730 45\") into one ID, so the age is lost. \"pt\" followed by lower-case words is read as a name, so \"declined regional\" goes.",
+   "rule": "Split NAME-age-operation at the hyphens. Blank the room and the clock time before BARE_NUMBER runs. After \"pt\", take a lower-case word only if it is in none of Gas's lists and is not a verb. An unlisted word touching a removed name goes with it."
+  },
+  {
+   "id": "S-817",
+   "reproduced": "Yes. 2 of 2 fail, and 6 of 6 like them (aunt, nephew, son).",
+   "where": "expo/utils/deidentify.ts, the \"Last, First\" pattern; seen in readCapture and cleanKept",
+   "cause": "\"yo, stepson\" is matched as a surname and a given name, so the age unit goes and the band is wrong or blank. The kin word is taken as a name too.",
+   "rule": "A \"Last, First\" match may not start on an age unit that follows a number, and kin words, step- forms included, are never part of a name. Read the age band before names are removed."
+  },
+  {
+   "id": "S-777",
+   "reproduced": "Yes. 6 of 6 fail, and 10 of 10 like them.",
+   "where": "expo/content/acgme/savedName.ts readLine, the alone and standsAlone tests",
+   "cause": "A saved surname standing alone becomes the attending even when the sentence is about a patient or another doctor (\"Lee is a 45 yo\", \"Per PCP Lee\", \"Baby boy Lee\"). \"seen by cardiology\" also loses its word in cleanText.",
+   "rule": "A saved surname is gone, never the attending, when it is the subject of \"is/was a\", when \":\" and an age follow it, or when \"Baby boy/girl\", \"PCP\" or \"seen by\" stands before it."
+  },
+  {
+   "id": "S-778",
+   "reproduced": "Yes. 5 of 6 fail, and 16 of 27 like them.",
+   "where": "expo/content/acgme/laterNames.ts proseNames; expo/content/acgme/board.ts removePatientNames; expo/utils/deidentify.ts AGED_NAME",
+   "cause": "proseNames needs two words. removePatientNames leaves \"X is a 42 yo F\" to the de-identifier, and that misses \"pleasant\", one word, and capitals.",
+   "rule": "One opening word that is a surname, a given name or unlisted, and is no known thing, followed by is, was, has or takes and then an age or a person's predicate, is a name. Must stay: Foley, Surgery, Propofol."
+  },
+  {
+   "id": "S-783",
+   "reproduced": "Yes, on joined lines: of 6,000, 53 change on a second pass in the own note, 60 in notes, 60 in the form. The row's figure was 20, from its own generator, which is not on disk. The two single lines pass.",
+   "where": "expo/content/acgme/maskNames.ts maskNames and cleanKept; expo/content/planCheck.ts cleanText",
+   "cause": "Putting [NAME] or [DATE] in the text changes what stands beside the next word, so a second pass finds more.",
+   "rule": "Run each cleaner until its text stops changing, at most 3 or 4 passes. findIdentifiers already does this for itself. Test with joins.ts, wanted 0, and watch the time in hang.ts."
+  },
+  {
+   "id": "S-776",
+   "reproduced": "Yes. 12 of 13 fail (the one that passes is \"Lee (OB)\"), and 15 of 23 like them.",
+   "where": "expo/content/acgme/savedName.ts, the SERVICE and CREW lists used by roleBefore; deidentify.ts PLACE pattern",
+   "cause": "Only listed service words make a doctor another team's. Any other label gives him as the attending. In \"0730 Urology Dr. Walsh\" the street pattern also reads \"0730 Urology Dr.\" as an address and removes it.",
+   "rule": "Any label word and \":\" before \"Dr.\" that is not a word for the attending makes him another team's. A service with no colon counts only when the line has no board shape (time or age); otherwise ask. The street pattern may not start on a clock time."
+  },
+  {
+   "id": "S-781",
+   "reproduced": "Yes. 3 of 3 fail, and 6 of 8 like them.",
+   "where": "expo/content/acgme/savedName.ts roleBefore",
+   "cause": "The patient or kin word is not seen across \"is\" or \"of\" (\"patient is Dr. Lee\", \"son of Dr. Lee\"), so the doctor is given as the attending.",
+   "rule": "A kin word, or \"patient\", \"son\", \"wife\" or \"colleague\" with \"is\" or \"of\", right before the title puts him on the patient's side: his name goes and no attending is given."
+  },
+  {
+   "id": "S-784",
+   "reproduced": "In part. 2 of 7 fail: \"Dr. Lee drew ...\" loses \"drew\" (sheet, own note, Siri) and \"Drain is 19 F Blake.\" loses Blake everywhere. 1 of 8 like them. \"stone, l\" and the \"Cards:\" lines do not reproduce.",
+   "where": "expo/content/acgme/maskNames.ts isNoName and saidOf; laterNames.ts names after an age",
+   "cause": "\"drew\" is a given name and its past tense does not end in -s or -ed, so it is not seen as a verb. \"19 F\" beside a drain is read as an age and sex, so the word after it is read as a name.",
+   "rule": "After the attending, a small-letter word followed by the, a, an, his or her is a verb. A size beside a drain, tube, catheter or Foley is no age; use the size test planCheck already has."
+  },
+  {
+   "id": "S-770",
+   "reproduced": "Yes. 5 of 7 fail (the other two are controls), and 14 of 26 like them.",
+   "where": "expo/content/planCheck.ts, ROOM and JOINS",
+   "cause": "ROOM is case-sensitive, takes no colon, and lacks Endo and forms such as \"5 West 12\".",
+   "rule": "Room words in any letter case with an optional \":\", \"#\" or \"-\". Small \"or\" + number only at the start of a line or after in, to or going to, and never between two amounts. Add Endo, Cath, IR and number + West/East/North/South + number. The capture sheet keeps rooms by design."
+  },
+  {
+   "id": "S-782",
+   "reproduced": "Yes. 6 of 7 fail (the control, Henrik, passes), and 17 of 29 like them.",
+   "where": "expo/utils/deidentify.ts, the PERSON_CUES pattern, isDrug and withoutDrugs",
+   "cause": "\"with\" is a person cue, and the drug list has full names only. So \"with Sevo\", \"with Roc\", \"with Remi\" and \"with Ketofol\" are read as people, as are \"Nasal\" and \"Arterial\".",
+   "rule": "After small-letter \"with\", a capitalised word that Gas knows as a drug, its short form or a procedure word stays, unless it is a listed given name. In a trial edit, 4 added words took the form's loss on open from 5.88 to 0.12 per 1,000."
+  },
+  {
+   "id": "S-775",
+   "reproduced": "Yes. 4 of 4 fail, and 4 of 11 like them. The fifth part (an older ticked item) also reproduces, with oldform.ts.",
+   "where": "expo/utils/deidentify.ts and expo/content/acgme/board.ts COMMA_NAME and twoThings; planCheck.ts ROOM; expo/content/caseWorkspace.ts applyPlanForm",
+   "cause": "\"Compazine, Zofran\" and \"Foley, Fiberoptic\" match \"Last, First\" because the words are unknown to twoThings. \"Cushing, Rod\" is kept because both words are things. \"ketamine 25 OR 50\" loses \"OR 50\" as a room. applyPlanForm keeps a ticked item with its old text, so \"John Zebra\" stays on the case.",
+   "rule": "Two drugs or devices either side of a comma are things, but a listed given name in second place wins over that. Number OR number on a dose line is two doses. On save, clean the text of ticked plan form items as well."
+  },
+  {
+   "id": "S-709",
+   "reproduced": "Mostly not. 1 of 17 of the row's own lines fails: \"febrile 45f\" gives a blank row age. The other listed words now stay. But 23 of 40 like them fail, so the fault is alive for other words.",
+   "where": "expo/content/acgme/maskNames.ts, the temperature pattern (age); the shape rules in deidentify.ts and laterNames.ts (words)",
+   "cause": "\"febrile 45f\" is read as a temperature. Everyday words right before an age (Wheezy, Blind, Deaf) still go in form and notes. Ticklish, vegan, tearful, bearded and sleepy go in every reader, because they are in no list.",
+   "rule": "The case-word test from S-427 in cleanText, plus the shape of an adjective: an unlisted lower-case word after an operation or before an age that ends as an adjective stays. The row's 197-word list is not on disk, so the kit's 40 lines stand in for it."
+  },
+  {
+   "id": "S-711",
+   "reproduced": "In part. All 7 lines miss the kit's test, and 3 of 10 like them. The first six come in blank, but the import card already says the list's site was not kept, so part of the close test may already hold. \"OR 3 Pemberley\" is kept and not asked about.",
+   "where": "expo/content/acgme/listCells.ts personsName, nameInPlace and notKept; the message is in expo/features/CaseImport.tsx lines 332-334",
+   "cause": "A site cell that looks like a name is dropped whole. A room number splits the cell, so a single surname after it stands alone and passes unless it is on the short common list.",
+   "rule": "After a room number, one unlisted word is asked about, not kept in silence. \"Main OR\" and one word is a site. Read the row's close test again before building: decide whether the card's message is enough for the first six."
+  },
+  {
+   "id": "S-785",
+   "reproduced": "Yes. 2 of 2 fail, and 3 of 4 like them.",
+   "where": "expo/utils/deidentify.ts, the \"Patient\" cue pattern; expo/content/acgme/board.ts parseBoardLine, the STAFF_TITLE step",
+   "cause": "In a heading row the cue \"Patient\" reaches across the tab and takes \"Procedure\" as a name. After \"Dr. Walsh\" the title step takes the next word too, so \"ex lap\" loses \"ex\" and a stray \"Dr.\" is left in the title.",
+   "rule": "A cue may not reach across a tab or \"|\", and a heading row is skipped (savedName isColumns already knows one). After a titled name, take the next word only if it is no case word; read \"ex lap\" as one phrase."
+  }
+ ],
+ "map": "All paths are under expo/ unless another folder is given. Reader names in brackets are the kit's.\n\nTYPED LINE, Start a case [sheet, label]\nfeatures/capture/CaptureSheet.tsx -> features/capture/readCapture.ts readCapture (maskNames, then the board reader, readPeople for the attending, parsePlanText, deidentify). A few words go to startFromText; longer text goes to plannedForLog and startFromPlan. Store: workspaceStore. The text then goes to buildInBackground through content/firstDetail.ts.\n\nBOARD [board]\n- Capture sheet: the rows of readCapture -> applyRowStaff -> planFromLines -> workspaceStore.\n- app/board.tsx line 353 calls readBoard directly on the pasted text.\n\nPASTE A PLAN\n- Capture sheet, new case or \"add to this case\" [sheet]: readOnto or withNote -> enrichFromPlan and addPlanText -> workspaceStore (planText and the \"Your plan\" items).\n- Detailed plan review [paste]: app/paste-plan.tsx, opened from the capture sheet with fields=1. features/DeidReview.tsx -> utils/deidReview.ts applyReview (plain deidentify) -> the resident checks the text -> parsePlanText -> startFromPlan -> workspaceStore.\n- app/case-plan.tsx line 328: plain deidentify on the text that is sent.\n\nNOTE KEPT IN THE BACKGROUND [kept]\nservices/captureNote.ts noteToKeep -> key gas:capture-note:v1.\n\nPLAN FORM [form]\ncontent/planForm.ts setNote, addCustomChip, cleanForm -> content/planCheck.ts cleanText -> applyPlanForm -> workspaceStore. Clipboard: features/case/CasePlanNote.tsx through cleanPlan. Message to the attending [message]: content/attendingMessage.ts -> cleanMessage.\n\nNOTE [note, own]\n- Case notes: features/case/CaseNotes.tsx -> content/caseNow.ts setCaseNotes -> workspaceStore.\n- The log's own note and procedure: content/acgme/quickLog.ts cleanPrivateFields -> maskNames.ts cleanKept.\n- app/(tabs)/log/new-case.tsx uses plain deidentify, which is weaker.\n\nOWN ITEMS [form reader, same call]\naddPersonalItem and editCaseItem (content/caseWorkspace.ts), content/caseListEdits.ts, content/myChecklists.ts, content/attendingPrefs.ts, content/entryNotes.ts, content/checklistVersions.ts: all call planCheck.cleanText.\n\nSIRI [siri]\nservices/siriBridge.ts -> content/acgme/siriInbox.ts toInboxItems (cleanKept and parseCaseText) -> the inbox store -> the case's note.\n\nCSV IMPORT [import cell]\nfeatures/CaseImport.tsx -> content/acgme/caseImport.ts readCaseList. Procedure: maskNames. Site and attending: content/acgme/listCells.ts notKept. Gas's own export (readGasExport): label and note through plain deidentify. cleanPrivateFields runs again on add.\n\nCASE-BUILD FUNCTION [refused]\nsupabase/functions/_shared/request.ts line 151 refuses a text in which findIdentifiers finds anything. That is a generated copy of utils/deidentify.ts. On the phone, content/ai/caseBuild.ts validateCaseBuild drops strings with findings.\n\nALSO USING deidentify\ncontent/schedule.ts, content/rotations.ts, migrate.ts, typedFields.ts and the search in services/data.ts.\n\nWHERE ONE CHANGE REACHES\n- utils/deidentify.ts: every reader above and the server copy.\n- content/acgme/board.ts and laterNames.ts: sheet, board, form, notes, own items.\n- content/acgme/maskNames.ts: sheet, log note, Siri, import; not form or notes.\n- content/planCheck.ts: form, notes, message, own items; not sheet or Siri.",
+ "notes": "FOR THE BUILDERS\n- A change in utils/deidentify.ts needs the server copy generated again (npm run gen:case-build), and the owner has to deploy it. Until then the old server copy refuses text the new phone code keeps. In my trial edit, compare.sh reported this as \"the server copy refuses the sheet\": 89 open lines and 3 row lines.\n- Three changes serve several rows: the case-word test inside the shape rules (S-427, S-709, part of S-785), short drug names in Gas's drug words (S-782, S-775), and repeating each cleaner until nothing changes (S-783).\n- \"Own lines fail\" counts include controls that should pass, so \"3 of 6\" can mean every faulty line reproduces. out/rows.old.txt has each line.\n\nFOUND ON THE WAY, NOT IN THE 21 ROWS (each needs a ledger row or a check that one exists)\n1. Time: the old readCapture goes far over 100 ms on 10,000 characters; 10,000 commas took 68 s in the last run.\n2. \"87yoM\" and \"24yoF\", with no space, give a blank age: all 285 such lines on the open set.\n3. \"callum cook thirty two year old man\" loses \"thirty\" with the name, and the age is read as 2 years: 16 lines on open. This is a wrong value, not a blank.\n4. In \"OR 3 [tab] 0730 [tab] 32 M\", the room, time and age are taken as one ID number. The same fault is in S-460.\n5. The message cuts the size from \"Foley is 16 F\" and \"Drain is 19 F\".\n6. The detailed plan review shows 59% of named lines with part of the name still there. The resident checks the text before it is kept, but it uses the weaker cleaner.\n\nLIMITS OF THE KIT\n- I wrote both word lists and the sentence shapes. The held-out set tests other words, not other kinds of sentence.\n- Some generated note lines are ungrammatical (\"Ibarra has on eliquis\").\n- The rules I suggest were not built or measured, apart from the small trial edit, which added 4 drug words and 2 room words.\n- Board-row attending is often blank in notes of several lines. That is how the reader is designed.\n- The `paste` reader is in the tables but not in a row's pass or fail.\n\nSTATE: no app code changed. wt/k1-old is clean in git status, and the trial copy is deleted. No simulator, install, commit, network or model call was used. The work took longer than the 25 minutes asked for."
+}
