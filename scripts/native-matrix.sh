@@ -1,11 +1,10 @@
 #!/bin/zsh
-# Craft C0b native baseline at HEAD (craft program section 6, ledger T-C0b.base): the session 5 END routes plus a block
-# page, a setup page, Preferences and the catalogue, on three simulators, light and dark, default and largest text,
-# with the app unlocked. Routes that need taps (Progress, the log sheet, the filing screen, a calculator with a
-# result) are taken afterwards by hand into the same folder with the suffix names in INDEX.md.
-# Metro must be running from the checkout under test: (cd expo && npm run sim:metro). Synthetic demo data only.
-# Usage: zsh native-matrix-c0b.sh <outdir> [device names: pro se promax]
-OUT=${1:?usage: native-matrix-c0b.sh <outdir> [pro se promax]}; shift; mkdir -p "$OUT"
+# Pictures of the main pages on three simulators, light and dark, default and largest text, with the app unlocked.
+# States that need taps (Progress, the log sheet, the filing screen, a tool with a result) are taken by hand: ops/guides/DEVICE-SMOKE.md.
+# Metro must run from the checkout under test: (cd expo && npm run sim:metro). Synthetic demo data only.
+# Usage: zsh scripts/native-matrix.sh <outdir> [pro se promax]; SCHEMES, SIZES and METRO_PORT narrow it.
+# The three device ids are of the owner's Mac: `xcrun simctl list devices` gives others.
+OUT=${1:?usage: native-matrix.sh <outdir> [pro se promax]}; shift; mkdir -p "$OUT"
 APP=app.rork.anesthassist-medical-suite.dev
 typeset -A UD; UD=(pro 2599DBB5-369A-4868-B6E3-AF52C120ABA5 se 4C711ACD-0141-4787-8F87-EE298B4361A5 promax F4E203EA-E1C5-42AE-9F9A-46C4D268348D)
 DEVS=(${@:-pro se promax})

@@ -1,7 +1,11 @@
 /**
- * S13: p95 frame interval, mounted rows and blank samples while wheel-scrolling a list on the web export.
- *   node scroll-check.js <worktree>/expo <dist dir> [--throttle 4] [--json out.json]
- * Chromium, CPU throttled through CDP (the method of scripts/perf-check.js). One run at a time.
+ * Mounted rows, blank samples and frame intervals while a long list is wheel-scrolled on the web export.
+ *   node scripts/scroll-check.js <expo folder> <web export folder> [--throttle 4] [--lists flat,flash] [--win 3] [--json out.json]
+ * Chromium, processor slowed through CDP (the method of scripts/perf-check.js). One run at a time.
+ * NOT YET USABLE ON THE APP: it opens /spike/s13 and reads s13-* test ids, the page of a trial that is not in the app. The unit that needs
+ * it (C6.1, C8.1 or C13.4) points it at the real list first.
+ * Count mounted rows and time to the first row. The 95th-percentile frame interval says nothing: 16.7 to 16.8 ms in all 40 runs
+ * while a list stalled or mounted 1,000 rows (ops/spikes/NATIVE.md, "Long lists").
  */
 const http = require("http");
 const fs = require("fs");

@@ -223,7 +223,7 @@ test("s5-a: a dose too long for a line opens before its unit and at its slashes,
 // ---------- C1.3 (S-830): the line-break estimate takes measured digit and mark widths ----------
 
 test("S-830: the digit widths are spike S6's table, the largest size per face and weight, with Bold Text off and on", () => {
-  const spec = readFileSync(join(__dirname, "../../ops/spikes/c0b/S6.md"), "utf8");
+  const spec = readFileSync(join(__dirname, "fixtures/digit-widths-s6.md"), "utf8");
   const row = (face: string, weight: string) => {
     const m = new RegExp(`^\\| ${face} digit em, ${weight}[^|]*\\| ([\\d. /]+) \\| ([\\d. /]+) \\|$`, "m").exec(spec);
     assert.ok(m, `${face} ${weight}`);
