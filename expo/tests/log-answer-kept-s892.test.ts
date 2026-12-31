@@ -18,7 +18,7 @@ import { until } from "./helpers/underReact";
 const TODAY = "2026-12-22", NOW = new Date(2026, 11, 22, 12);
 
 /** The case page's log sheet: its own questions, its own sheet. `away`: another page is in front, or Gas is locked. */
-async function sheet(t: TestContext, draft: Partial<AcgmeCase>, owed: Parameters<typeof confirmAsks>[0] = [], id = "c1") {
+async function sheet(t: TestContext, draft: Partial<AcgmeCase>, owed: Parameters<typeof confirmAsks>[0] = [], id = "c1", page = true) {
   const { data, raw } = appStores(t, new Disk());
   await Promise.all(data.allStores.map(({ store }) => store.load()));
   await data.workspaceStore.update(() => [{ ...newCase(id, row("G-7K3Q1", TODAY, draft), "name", "synthetic", NOW), asks: confirmAsks(owed) }]);
@@ -32,6 +32,8 @@ async function sheet(t: TestContext, draft: Partial<AcgmeCase>, owed: Parameters
       "components/ui/Pressable": { Leaving },
       "features/AppLock": { GuardedModal: (props: object) => (away ? null : { type: "Modal", props }), GuardedSheet: "GuardedSheet" },
       "services/useServiceDay": { useLocalDay: () => TODAY },
+      // S-951: false on Android and the web, whose sheet no finger pulls.
+      "features/useSheetRoute": { sheetIsPage: () => page },
       "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) },
       "expo-router": { useRouter: () => ({ push: (to: string) => void went.push(to), canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {} }) },
     });
@@ -57,8 +59,8 @@ async function sheet(t: TestContext, draft: Partial<AcgmeCase>, owed: Parameters
     anew: () => ((flow = open()), draw()),
   };
 }
-const typing = async (t: TestContext, field: "attending" | "site", text: string) => {
-  const p = await sheet(t, { [field]: "" });
+const typing = async (t: TestContext, field: "attending" | "site", text: string, page = true) => {
+  const p = await sheet(t, { [field]: "" }, [], "c1", page);
   if (!p.field()) p.tap(p.draw().find((n) => / Other$/.test(n.props.accessibilityLabel ?? ""))!.props.accessibilityLabel);
   assert.ok(p.field(), "the question has its field");
   p.type(text);
@@ -85,7 +87,7 @@ for (const field of ["attending", "site"] as const)
   });
 
 test("S-892: the escape gesture and Android's back ask as Close does; an empty field, or spaces, ask nothing", async (t) => {
-  const p = await typing(t, "attending", "   ");
+  const p = await typing(t, "attending", "   ", false);
   p.tap("Close");
   assert.equal(p.closed(), 1, "spaces are no answer");
   p.type("Attending Q");

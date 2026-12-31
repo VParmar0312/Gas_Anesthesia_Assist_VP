@@ -40,8 +40,11 @@ import { appStores } from "./helpers/screen";
 const PREFS = "gas:preferences:v1";
 const COPIES = `${MARKER}:recovery:`;
 const REMOVED = `${MARKER}:removed:`;
-const G = (i: number) => `G-${String(i).padStart(5, "0")}`;
+/** Labels as Gas gives them, in the order of `i`: with a 0 or a 1 in it no case is ever ready (caseProblems). */
+const G = (i: number) => `G-${i.toString(8).padStart(5, "0").replace(/./g, (d) => "23456789"[+d])}`;
 const ready = (l: CaseLists, today = "2026-12-31") => readyToFile(l.log, l.filing, new Map(), today).map((c) => c.caseId);
+/** What Gas would file if nothing said that it was sent or is held. Said before each "never ready", which is empty words for a case that never could be. */
+const fileable = (l: CaseLists) => ready({ ...l, filing: {} });
 const labels = (a: Launch) => a.lists().log.map((c) => c.caseId);
 const texts = (d: Disk) => d.keys().map((k) => d.text(k) ?? "").join("\n");
 const records = (d: Disk) => d.keys().filter((k) => recordNumber(k)?.previous === false);
@@ -245,6 +248,7 @@ test("S-347 (D-13): a log entry always has its receipt beside it, with two pages
   await a.log.update((v) => [...v, row(G(1)), row(G(2))]);
   // S-177: a new label for the same row; its receipt was in a record of its own.
   await a.log.update((v) => v.map((c) => (c.caseId === G(2) ? ({ ...c, caseId: "G-NEWWW" } as AcgmeCase) : c)));
+  assert.deepEqual(fileable(a.lists()), [G(1), "G-NEWWW"]);
   for (const k of records(d)) {
     const r: StoredCase = JSON.parse(d.text(k)!);
     if (r.log) assert.ok(r.filing?.[r.log.value.caseId], k);
@@ -374,6 +378,7 @@ test("S-347: 41 unreadable: no store writes; Remove one opens the store without 
 test("S-347: Remove all 45, killed at each step: each text is in the record or the copy, each case is named or its receipt stays, and the sound case is unchanged", async () => {
   for (const how of ["field", "cut", "error"] as const) {
     const base = await phone(46);
+    assert.equal(fileable((await launch(base)).lists()).length, 46);
     const was = new Map(base.files);
     for (let i = 1; i <= 45; i++) harm(base, recordKey(i), how);
     const harmed = new Map(base.files);
@@ -416,6 +421,7 @@ test("S-347 (D-13): Restore after a lost Submit receipt, killed at each step: th
   for (const how of ["field", "cut", "error"] as const) {
     const d0 = await phone(2, { status: "ready" });
     const s = await launch(d0);
+    assert.deepEqual(ready(s.lists()), [G(1), G(2)], "ready, until it is submitted");
     await s.filing.update((v) => ({ ...v, [G(1)]: submitted }));
     harm(d0, recordKey(1), how);
     assert.equal(JSON.parse(d0.text(previousKey(1))!).filing[G(1)].status, "ready");
@@ -498,6 +504,7 @@ test("S-347 (D-13): two receipts of one label, as a close between two writes lea
     await s.setItem(recordKey(2), pack({ version: 1, log: { at: 0, value: row(G(1)) }, filing: { [G(1)]: two } }));
     const a = await launch(s.disk);
     assert.deepEqual([a.lists().filing[G(1)]?.status, ready(a.lists())], ["submitted", []]);
+    assert.deepEqual(fileable(a.lists()), [G(1)]);
   }
 });
 
@@ -512,6 +519,7 @@ test("S-347 (D-13, §10): the record that gains a receipt is written before the 
     const b = await launch(d);
     assert.equal(b.lists().filing[G(7)]?.status, "submitted", `killed at ${k}`);
     assert.ok(!ready(b.lists()).includes(G(7)), `killed at ${k}`);
+    if (done) assert.deepEqual(fileable(b.lists()), [G(1), G(7)]);
     if (done) assert.deepEqual([labels(b), JSON.parse(d.text(recordKey(1))!).filing], [[G(1), G(7)], undefined]);
   });
 });
@@ -611,6 +619,7 @@ test("S-347 (D-13): a sent case hidden with or without a known label, or removed
         await a.log.update((v) => v.map((c) => (c.caseId === added[0] ? finished(c) : c)));
         const status = a.lists().filing[added[0]]?.status;
         assert.ok(["held", "submitted"].includes(status!), `${say}: ${status}`);
+        assert.ok(fileable(a.lists()).includes(added[0]), `${say}: nothing else keeps it back`);
         assert.ok(!ready(a.lists()).includes(added[0]), say);
         const first = a.raw.sets.find(([k, text]) => recordNumber(k)?.previous === false && JSON.parse(text).log?.value.caseId === added[0])!;
         assert.ok(JSON.parse(first[1]).filing?.[added[0]] || a.lists().filing[added[0]]?.status === "submitted", `${say}: not in the same write`);
@@ -639,9 +648,9 @@ test("S-347 (D-13): the hold after a removal covers the day after it and ends by
   const b = await launch(d, later(-7));
   await b.records.remove([2]);
   assert.deepEqual(markerOf(d)?.removed, { day: "2026-12-23", all: true });
-  await b.log.update((v) => [...v, row("G-TODAY", today), row("G-NEXTD", "2026-12-23"), row("G-AFTER", "2026-12-24")]);
+  await b.log.update((v) => [...v, row("G-2DAY2", today), row("G-NEXTD", "2026-12-23"), row("G-AFTER", "2026-12-24")]);
   const f = b.lists().filing;
-  assert.deepEqual([f["G-TODAY"]?.status, f["G-NEXTD"]?.status, f["G-AFTER"]], ["held", "held", undefined]);
+  assert.deepEqual([f["G-2DAY2"]?.status, f["G-NEXTD"]?.status, f["G-AFTER"]], ["held", "held", undefined]);
   assert.deepEqual(ready(b.lists()), ["G-AFTER"]);
 });
 
@@ -693,6 +702,7 @@ test("S-347: the raw export while each key in turn cannot be read holds every ot
       d.bad.clear();
       const b = await launch(d);
       assert.deepEqual([b.named(), labels(b).slice(0, 2), ready(b.lists()).filter((x) => x !== G(3))], [[], [G(1), G(2)], []], key);
+      assert.deepEqual(fileable(b.lists()).slice(0, 2), [G(1), G(2)], key);
     }
 });
 

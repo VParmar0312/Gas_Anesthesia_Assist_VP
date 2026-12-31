@@ -25,6 +25,9 @@
 # C3.5 (T-C3.5): so does scripts/swipe-check.js, last in the flow step: the swiped rows of the export's own engine, with
 # motion on and with Reduce Motion side by side (about 50 s).
 #
+# By hand, on the same export, when Today or its Crisis chip was changed (S-934, S-948): scripts/today-sides-check.js expo/dist. No
+# step runs it. It exits 1 when a line on Today leaves the page's two sides, Crisis is off the middle, or a card's way to OR and back stops.
+#
 # S-858: the test step loads expo/tests/helpers/assertGuard.cjs (as npm test and npm run test:e2e do themselves) before every test process, so a failing assert.ok with
 # no message is printed at once in every file (without it Node can spend minutes at 99% CPU and print nothing).
 set -u

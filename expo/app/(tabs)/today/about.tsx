@@ -47,7 +47,7 @@ import { rawExport } from "../../../services/caseRecords";
 import { exportText } from "../../../services/export";
 import { backupWithFilings } from "../../../services/filingRestore";
 import { notInFile } from "../../../content/storeHealth";
-import { lastBackupLine, NOT_IN_PHONE_BACKUP, PHONE_BACKUP } from "../../../content/backupNudge";
+import { AFTER_PHONE_BACKUP, lastBackupLine, NOT_IN_PHONE_BACKUP, PHONE_BACKUP } from "../../../content/backupNudge";
 import { BACKUP_NOTE, backUpGas, mustReadCases } from "../../../services/backup";
 import { pickTextFile } from "../../../services/pickText";
 import { contentVersion } from "../../../content/sources";
@@ -504,7 +504,7 @@ function SettingsForm() {
           />
           {leftOutOf("Backup")}
           <Txt>{lastBackupLine(p.lastBackupAt, today)}</Txt>
-          <Txt>{`${PHONE_BACKUP} ${NOT_IN_PHONE_BACKUP} Before you change phones, make this file too and keep it off this phone.`}</Txt>
+          <Txt>{`${PHONE_BACKUP} ${NOT_IN_PHONE_BACKUP} Before you change phones, make this file too and keep it off this phone. ${AFTER_PHONE_BACKUP}`}</Txt>
           <Txt muted role="secondary">{BACKUP_NOTE}</Txt>
         </View>
         <Heading>Export & recovery</Heading>

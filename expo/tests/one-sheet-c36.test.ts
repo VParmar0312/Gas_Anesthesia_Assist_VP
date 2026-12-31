@@ -94,7 +94,7 @@ async function entry(t: TestContext, suggested: boolean, modules: Record<string,
     "features/AppLock": { GuardedModal: "Modal", GuardedSheet: "GuardedSheet" },
     "services/useServiceDay": { useLocalDay: () => TODAY },
     "react-native-safe-area-context": native,
-    "expo-router": { useRouter: () => ({ push() {}, canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {} }) },
+    "expo-router": { useRouter: () => ({ push() {}, canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {}, addListener: () => () => {} }) },
     ...modules,
   }, () => {});
   const draw = () => flow.draw("LogFlow", { c: data.workspaceStore.snapshot().data[0], acgme: true, onClose() {} });
@@ -205,7 +205,7 @@ for (const nativeSheet of [false, true])
     const s = screen("features/CaseEditorSheet.tsx", appStores(t, new Disk()).data, {
       ...common(), "react-native": p.native, "components/ui/Pressable": { Leaving: { value: false, Provider: "Provider" } }, ...KIT,
       "features/AppLock": { GuardedModal: "Modal", GuardedSheet: "GuardedSheet" },
-      "expo-router": { useRouter: () => ({ canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {} }) },
+      "expo-router": { useRouter: () => ({ canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {}, addListener: () => () => {} }) },
     }, (drawn) => {
       const at = drawn.find((n) => n.type === "ScrollView")!.props.ref;
       at.current = p.scroll;
@@ -252,7 +252,7 @@ for (const [kind, os, nativeSheet] of [["native", "ios", true], ["drawn", "ios",
     const s = screen("features/CaseEditorSheet.tsx", appStores(t, new Disk()).data, {
       ...common(), "react-native": p.native, "components/ui/Pressable": { Leaving: { value: false, Provider: "Provider" } }, ...KIT,
       "features/AppLock": { GuardedModal: "Modal", GuardedSheet: "GuardedSheet" },
-      "expo-router": { useRouter: () => ({ canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {} }) },
+      "expo-router": { useRouter: () => ({ canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {}, addListener: () => () => {} }) },
     }, (drawn) => {
       const at = drawn.find((n) => n.type === "ScrollView")!.props.ref;
       at.current = p.scroll;
@@ -401,7 +401,7 @@ function sheet(t: TestContext, props: object, extra: Record<string, object> = {}
     ...KIT,
     "features/AppLock": { GuardedModal: "Modal", GuardedSheet: "GuardedSheet" },
     "react-native-safe-area-context": native,
-    "expo-router": { useRouter: () => ({ push() {}, dismissTo() {}, canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {} }) },
+    "expo-router": { useRouter: () => ({ push() {}, dismissTo() {}, canGoBack: () => true }), useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {}, addListener: () => () => {} }) },
     ...extra,
   }, true);
   const draw = () => s.draw("CaseEditorSheet", { title: "Sample editor", dirty: true, onCancel() {}, children: "form", actions: "actions", ...props });

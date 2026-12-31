@@ -349,7 +349,7 @@ async function captureSheet(t: TestContext, day: Place, options: { os?: string; 
   const note = p.inPage({ top: 80, height: 110 });
   const s = screen("features/capture/CaptureSheet.tsx", data, {
     ...common(options.reduced), "react-native": p.native, "components/ui": DRAWN, "features/CaseEditorSheet": DRAWN, "features/Refused": DRAWN,
-    "expo-router": { useIsFocused: () => true, useLocalSearchParams: () => ({}), usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions: () => {} }), useRouter: () => ({ canGoBack: () => true }) },
+    "expo-router": { useIsFocused: () => true, useLocalSearchParams: () => ({}), usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions: () => {}, addListener: () => () => {} }), useRouter: () => ({ canGoBack: () => true }) },
     "services/useServiceDay": { useServiceDay: () => ({ today: "2026-12-23", date: "2026-12-24", retain: () => {}, pick: () => {} }) },
     "services/captureNote": { captureNote: { get: () => undefined, subscribe: () => () => {}, forget: async () => {} }, stillHolds: () => true },
     "features/capture/readCapture": options.read ? reader : { readCapture: () => undefined },

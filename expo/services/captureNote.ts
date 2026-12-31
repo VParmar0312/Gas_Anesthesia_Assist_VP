@@ -151,6 +151,8 @@ export class CaptureNotes {
         return;
       }
       this.stored = raw !== null;
+      // S-962: one that a build before this kept is not marked yet.
+      if (this.stored) this.leaveOut(CAPTURE_NOTE_KEY);
       try {
         // A note kept in memory while storage could not be read is newer.
         if (raw !== null) this.notes = new Map([...Object.entries(readNotes(raw)), ...this.notes]);

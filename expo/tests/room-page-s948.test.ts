@@ -3,6 +3,7 @@
  * tab the card is on. It opened a second page of the same case. Synthetic cases only.
  */
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import test from "node:test";
 import { currentCase, markInRoom, roomCase } from "../content/caseNow";
 import { newCase, type GasCase } from "../content/caseWorkspace";
@@ -14,6 +15,7 @@ import { Disk } from "./helpers/iosStorage";
 import { appStores, screen } from "./helpers/screen";
 import { fileText } from "./helpers/source";
 
+const real = createRequire(__filename);
 const now = new Date();
 const day = (n: number) => {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n, 12);
@@ -46,7 +48,7 @@ test("S-948: its card opens the OR tab and keeps the case the current one; Back 
   await Promise.all(data.allStores.map(({ store }) => store.load()));
   await data.workspaceStore.update(() => [mk("1"), mk("2")]);
   const went: unknown[] = [];
-  let params: { from?: string } = {};
+  let params: { from?: string; prep?: string } = {};
   let tapped = () => {};
   const made = () =>
     screen("features/case/useRoomPage.ts", data, {
@@ -60,13 +62,45 @@ test("S-948: its card opens the OR tab and keeps the case the current one; Back 
       },
       "features/case/saveCase": { markRoom: (id: string) => data.workspaceStore.update((v) => markInRoom(v, id, now)) },
     }, true);
+  await data.workspaceStore.update((v) => markInRoom(v, "1", new Date(now.getTime() - 3_600_000)));
+  const roomAt = (id: string) => data.workspaceStore.snapshot().data.find((c) => c.id === id)!.roomAt;
   for (const from of ["/today", "/plan"] as const) {
     went.length = 0;
     made().module.useRoomPage(from)("1");
     await new Promise(setImmediate);
     assert.deepEqual(went, [["dismissTo", roomHref(from)]], "never a second page over what was left open on OR");
-    assert.ok(data.workspaceStore.snapshot().data.find((c) => c.id === "1")!.roomAt, "S-241: it stays the current case past midnight");
-    params = { from };
+    assert.equal(roomAt("1"), now.toISOString(), "S-241: it stays the current case past midnight");
+    // One that nobody has worked on yet, only the first of today's: on Prep, as its own page opened, and the press is no work on it.
+    made().module.useRoomPage(from)("2");
+    await new Promise(setImmediate);
+    assert.deepEqual(went.pop(), ["dismissTo", { pathname: "/(tabs)/or", params: { from, prep: "2" } }]);
+    assert.equal(roomAt("2"), undefined);
+    /** The OR page as it is mounted; what it answers at each draw for the case it shows, none under the lock. */
+    const tab = () => {
+      const hook = made();
+      let is = "";
+      return (id?: string) => {
+        hook.module.Probe = function Probe() {
+          is = hook.module.useRoomStage(data.workspaceStore.snapshot().data.find((c) => c.id === id));
+          return null;
+        };
+        hook.draw("Probe");
+        return is;
+      };
+    };
+    const stage = (id: string) => tab()(id);
+    params = { from, prep: "2" };
+    assert.deepEqual([stage("2"), stage("1")], ["prep", "room"], "only that case");
+    const open = tab();
+    const passing = tab();
+    assert.deepEqual([open("2"), passing("2")], ["prep", "prep"]);
+    await data.workspaceStore.update((v) => markInRoom(v, "2", now));
+    assert.equal(open("2"), "prep", "work on Prep does not turn the page under the finger");
+    open();
+    assert.deepEqual([open("2"), open("2")], ["room", "room"], "after the lock its page comes up anew, and it was worked on");
+    assert.deepEqual([passing("1"), passing("2")], ["room", "room"], "and so after another case was the current one");
+    assert.equal(stage("2"), "room", "the address outlives the first work on it");
+    await data.workspaceStore.update((v) => v.map((c) => ({ ...c, roomAt: c.id === "1" ? now.toISOString() : undefined })));
     const hook = made();
     let back: undefined | (() => void);
     const use = () => {
@@ -81,13 +115,44 @@ test("S-948: its card opens the OR tab and keeps the case the current one; Back 
     assert.equal(went.at(-1), from);
     use();
     assert.equal(back, undefined, "said once");
-    params = { from };
+    assert.deepEqual([params.prep, stage("2")], [undefined, "room"], "OR opened by its own tab shows In room");
+    params = { from, prep: "2" };
     use();
     tapped();
     use();
     assert.equal(back, undefined, "a tap on the OR tab is a new way in");
+    assert.equal(stage("2"), "room");
   }
   for (const other of [undefined, "", "/log", "/or", "https://example.org", ["/plan"]]) assert.equal(roomBackTarget(other), undefined);
+});
+
+test("S-948: Prep, In room, the lock: the OR page brings a case that was worked on back in In room, and one that was not on Prep", async (t) => {
+  const { data } = appStores(t, new Disk());
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  await data.workspaceStore.update(() => [mk("1")]);
+  const lock = { locked: false, hidden: false };
+  const params: { from: string; prep?: string } = { from: "/plan", prep: "1" };
+  const tab = screen("app/(tabs)/or/index.tsx", data, {
+    "services/useServiceDay": { useLocalDay: () => TODAY },
+    "features/AppLock": { useLock: () => lock, UnlockCard: "UnlockCard" },
+    "expo-router": { useRouter: () => ({}), useLocalSearchParams: () => params, useNavigation: () => ({ setParams() {}, getParent: () => undefined }), useIsFocused: () => true },
+    "features/case/orCaseCards": real("../features/case/orCaseCards"),
+    "features/case/caseStatus": real("../features/case/caseStatus"),
+    "features/case/CaseHistory": { caseDeletes: { subscribe: () => () => {}, snapshot: () => null, isPending: () => false } },
+    "services/shell": { useNativeShellPossible: () => false },
+  });
+  /** On which stage the case's page is drawn; it is a new page each time it was gone before. */
+  const opens = () => tab.draw().find((n) => n.type === "CasePage")?.props.initialStage;
+  const relock = () => {
+    lock.locked = true;
+    assert.equal(opens(), undefined);
+    lock.locked = false;
+    return opens();
+  };
+  assert.deepEqual([opens(), relock()], ["prep", "prep"]);
+  await data.workspaceStore.update((v) => markInRoom(v, "1", now));
+  assert.equal(opens(), "prep", "the page that is there keeps its answer; the resident's own choice stands over it (CasePage)");
+  assert.deepEqual([relock(), relock()], ["room", "room"]);
 });
 
 test("S-948: Today, Plan, the In room bar and the OR tab use the one rule", () => {

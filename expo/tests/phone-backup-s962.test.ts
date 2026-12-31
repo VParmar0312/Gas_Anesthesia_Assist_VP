@@ -110,6 +110,34 @@ test("S-962: cut short at any step, the launch after the backup or the next one 
   assert.deepEqual((await open(full, { at: later(3) })).ready(), []);
 });
 
+test("S-962: this phone's own mark there and not readable: the cases are shown, held; only the mark in the backups leaves it open", async () => {
+  const a = await used();
+  const d = a.disk.clone();
+  d.bad.add(OWN);
+  const b = await open(d, { at: later(3) });
+  assert.equal(b.records.problems().closed, false);
+  assert.equal(b.lists().log.length, 5, "every case is shown");
+  assert.deepEqual(b.ready(), []);
+  assert.ok(isHeld(b.lists().filing["G-CASE2"]) && isHeld(b.lists().filing["G-CASE3"]));
+  await b.filing.update((s) => ({ ...s, "G-CASE2": { status: "ready" } }));
+  assert.deepEqual((await open(d, { at: later(4) })).ready(), ["G-CASE2"], "a new mark was made, so it asks once");
+  // While its file stays unreadable, and no new one can be made: the same at each launch.
+  const stuck = a.disk.clone();
+  for (let i = 0; i < 2; i++) {
+    stuck.bad.add(OWN);
+    const c = await open(stuck, { raw: new IosStorage(stuck, Infinity, (_step, _n, key) => key === OWN), at: later(3) });
+    assert.deepEqual([c.lists().log.length, c.ready()], [5, []]);
+  }
+  const doubt = a.disk.clone();
+  const mark = "gas:phone-mark:v1";
+  // As a file of its own, which alone can have a read error in this model.
+  doubt.files.set(mark, doubt.manifest[mark]!);
+  doubt.manifest[mark] = null;
+  doubt.bad.add(mark);
+  const e = await open(doubt, { at: later(3) });
+  assert.deepEqual([e.lists().log.length, e.ready()], [0, []], "whose phone it is cannot be known");
+});
+
 test("S-962: a first launch cut short at any step does not take the phone for a new one", async () => {
   const start = (await used()).disk;
   for (const key of [OWN, "gas:phone-mark:v1"]) {

@@ -551,6 +551,32 @@ test("S-897: on the iPhone's own sheet a save that failed says why at the top of
   }
 });
 
+test("S-940: a kept note that was taken out of the field goes with a pull as with Cancel, though it was kept only after that", async (t) => {
+  for (const emptied of [true, false]) {
+    const p = await phone(t, new Disk());
+    const notes = new CaptureNotes(new IosStorage(new Disk()));
+    const s = screen("features/capture/CaptureSheet.tsx", p.data, {
+      "expo-router": { useLocalSearchParams: () => ({}), useRouter: () => ({ push() {}, replace() {}, back() {}, canGoBack: () => true }), useIsFocused: () => true },
+      "content/shell": { NATIVE_SHEET: true, nativeSheetOn: () => true },
+      "services/useServiceDay": { useServiceDay: () => ({ today: TODAY, date: TODAY, retain() {}, pick() {} }) },
+      "services/caseBuild": { buildInBackground() {} },
+      "services/captureNote": { ...real("../services/captureNote"), captureNote: notes },
+    }, () => {});
+    const type = (text: string) => s.draw().find((n) => n.type === "Field")!.props.onChange(text);
+    type("Lap chole GA ASA 2");
+    // Gas goes to the background before the note was read from storage: it is kept when that has ended.
+    const slow = notes.save([draft("Lap chole GA ASA 2")], [], new Date());
+    if (emptied) type("");
+    s.draw();
+    await slow;
+    assert.ok(notes.get(""), "kept");
+    // iOS takes the sheet away; no button was pressed.
+    s.close();
+    await new Promise(setImmediate);
+    assert.equal(!!notes.get(""), !emptied, emptied ? "forgotten" : "words that still stand in the field are not");
+  }
+});
+
 test("S-898: a save that ends as Crisis is pressed never puts the case page in the place of Crisis", async (t) => {
   for (const crisis of [false, true]) {
     const went: string[] = [];

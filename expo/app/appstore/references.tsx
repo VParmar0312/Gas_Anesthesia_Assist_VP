@@ -358,6 +358,7 @@ export default function ReferencesScreen() {
           style={styles.searchInput}
           value={search}
           onChangeText={setSearch}
+          autoCorrect={false}
           placeholder="Search drugs, category, mechanism..."
           placeholderTextColor={Colors.textTertiary}
         />

@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { palettes } from "../constants/theme";
 import { DEFAULT_LOCK, type LockSetting } from "../content/appLock";
-import { NOT_IN_PHONE_BACKUP, PHONE_BACKUP } from "../content/backupNudge";
+import { AFTER_PHONE_BACKUP, NOT_IN_PHONE_BACKUP, PHONE_BACKUP } from "../content/backupNudge";
 import { CAPTURE_NOTE_KEY, CaptureNotes } from "../services/captureNote";
 import { LockSession } from "../services/lockSession";
 import { Disk } from "./helpers/iosStorage";
@@ -196,7 +196,7 @@ async function sheet(t: TestContext, { typedSheets, route }: Partial<Pick<Return
     "components/ui/useReducedMotion": { useReducedMotion: () => false },
     "features/AppLock": { GuardedModal: "Modal", GuardedSheet: "GuardedSheet" },
     "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) },
-    "expo-router": { useRouter: () => ({ push() {}, canGoBack: () => true }), useIsFocused: () => route?.inFront ?? true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {} }) },
+    "expo-router": { useRouter: () => ({ push() {}, canGoBack: () => true }), useIsFocused: () => route?.inFront ?? true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {}, addListener: () => () => {} }) },
   }, () => {});
   return (props: object) => {
     p.draw("CaseEditorSheet", { title: "Synthetic", onCancel() {}, dirty: false, ...props });
@@ -295,7 +295,12 @@ test("S-891: the native cover takes no touch, is never the key window, stands as
   assert.doesNotMatch(cover, /makeKey/);
   assert.match(cover, /rawValue: 10_000_000/);
   // The keyboard stays drawn over it, so it may hold no typed word: no suggestions in the field every case is typed in.
-  assert.match(fileText("components/ui/Field.tsx"), /autoCorrect=\{false\}/);
+  // And in no other field that takes words, the search fields too; one for figures has no suggestions.
+  const fields = ["app", "components", "features"].flatMap((d) =>
+    readdirSync(join(ROOT, d), { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx")).map((f) => `${d}/${f}`)
+      .flatMap((f) => [...fileText(f).matchAll(/<TextInput\s[\s\S]*?\n\s*\/?>\n/g)].map((m) => [f, m[0]])));
+  assert.ok(fields.length >= 5 && fields.some(([f]) => f === "app/appstore/references.tsx"), fields.map(([f]) => f).join());
+  for (const [f, tag] of fields) assert.match(tag, /autoCorrect=\{false\}|keyboardType="(decimal|number)-pad"/, f);
   assert.match(cover, /static let limit: TimeInterval = 1\n/);
   assert.match(cover, /\[UIScene\.willDeactivateNotification, UIApplication\.willResignActiveNotification, UIApplication\.didEnterBackgroundNotification\]/);
   assert.match(cover, /@objc private func left\(\) \{\s*rule\.left\(\)\s*draw\(\)\s*\}/, "nothing is put off to a later turn");
@@ -334,6 +339,18 @@ test("S-962: the kept Start a case note is left out of the phone's backups after
   assert.ok(kept.get(CAPTURE_NOTE_KEY)!.length > 1024, "it has a file of its own to leave out");
   await notes.forget("");
   assert.equal(did.at(-1), "removed");
+  // One that a build before this kept is marked as Gas reads it, at launch; none there, nothing to mark.
+  for (const there of [true, false]) {
+    const marks: string[] = [];
+    const next = new CaptureNotes({
+      getItem: async () => (there ? JSON.stringify({ version: 1, notes: { "": { text: "lap chole", day: "2026-12-22", at: 1 } } }) : null),
+      setItem: async () => assert.fail("it is not written again for that"),
+      removeItem: async () => {},
+    });
+    next.leaveOut = (key) => void marks.push(key);
+    await next.load();
+    assert.deepEqual(marks, there ? [CAPTURE_NOTE_KEY] : []);
+  }
   assert.match(fileText("features/useCaptureNote.ts"), /captureNote\.leaveOut = keepOutOfPhoneBackup;/);
 });
 
@@ -374,7 +391,8 @@ print(files.fileExists(atPath: library.appendingPathComponent("HTTPStorages").pa
 test("S-962: Preferences and the privacy page say that a phone's backup has the cases and not the sign-ins", () => {
   assert.match(PHONE_BACKUP, /your cases are in that backup, and a new phone set up from it has them\.$/);
   assert.match(NOT_IN_PHONE_BACKUP, /^Your sign-ins and calendar links are not in it/);
-  assert.match(fileText("app/(tabs)/today/about.tsx"), /\$\{PHONE_BACKUP\} \$\{NOT_IN_PHONE_BACKUP\} Before you change phones, make this file too/);
+  assert.match(fileText("app/(tabs)/today/about.tsx"), /\$\{PHONE_BACKUP\} \$\{NOT_IN_PHONE_BACKUP\} Before you change phones, make this file too[^`]*\$\{AFTER_PHONE_BACKUP\}`/);
+  assert.equal(AFTER_PHONE_BACKUP, "After you set up a new phone from a backup, Gas asks you to check your ACGME list before it files those cases.");
   const page = readFileSync(join(ROOT, "../docs/privacy-policy.html"), "utf8");
   assert.match(page, /From version 2\.0 of the App, if you back up your iPhone to iCloud or to a computer, your cases and the other data above are in that backup, and a new iPhone set up from it has them\./);
   assert.match(page, /Your sign-ins, such as the one to ACGME, are not brought to a new iPhone/);

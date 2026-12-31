@@ -452,7 +452,7 @@ test("S-161: a link that arrives while a case is being saved opens its page, and
     const given = page.draw().find((n) => n.type === "CaseEditorSheet")!.props;
     // The page's own sheet, which gives the app the way out for a link while it is up.
     const sheet = screen("features/CaseEditorSheet.tsx", stores, {
-      ...shell, ...common(), "expo-router": { useRouter: () => router, useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {} }) },
+      ...shell, ...common(), "expo-router": { useRouter: () => router, useIsFocused: () => true, usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions() {}, addListener: () => () => {} }) },
     }, true);
     sheet.draw("CaseEditorSheet", { ...given, children: null, actions: null });
     const parts = (x: any): any[] => [x].flat(9).filter((n) => n?.props).flatMap((n) => [n, ...parts(n.props.children)]);

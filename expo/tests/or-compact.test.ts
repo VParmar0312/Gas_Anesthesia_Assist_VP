@@ -40,7 +40,7 @@ const withCase = src.slice(src.indexOf("if (current)"), src.indexOf('title="In t
 test("S-041: the populated OR tab puts the Crisis chip first and opens the case in its OR place", () => {
   assert.ok(withCase.indexOf("<CrisisChip />") > 0);
   assert.ok(withCase.indexOf("<CrisisChip />") < withCase.indexOf("<CasePage"));
-  assert.match(withCase, /<CasePage\s+initialStage="room"\s+place="or"/);
+  assert.match(withCase, /<CasePage\s+initialStage=\{stage\}\s+place="or"/);
 });
 
 test("S-041: in the OR place the stage choice and before-logging questions follow the checklist; elsewhere they lead", () => {

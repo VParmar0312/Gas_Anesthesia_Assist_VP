@@ -65,7 +65,7 @@ test("S-409 to S-416: the root view asks the guard at every touch; a kit button 
   // C3.7 (S-888 item 61), table procedure: was without the number of fingers.
   // S-951, table procedure: was pageX and pageY; on an iPhone it is the place on the screen, the same under a page sheet as before it.
   assert.match(root, /onStartShouldSetResponderCapture: \(e\) => \{ [^{}]*\{[^{}]*\}; const ios = Platform\.OS === "ios"; spot\.down\(\(ios && at\.screenX\) \|\| at\.pageX, \(ios && at\.screenY\) \|\| at\.pageY, at\.touches\?\.length\);/);
-  assert.match(root, /useLayoutEffect\(\(\) => spot\.changed\(\), \[path\]\)/, "S-416: Crisis and All tools");
+  assert.match(root, /useLayoutEffect\(\(\) => spot\.turned\(\), \[path\]\)/, "S-416: Crisis and All tools");
   assert.match(root, /if \(!spot\.refused\(\) \|\| !e\.detail\) return;/, "a click from the keyboard or a screen reader is never stopped");
   assert.match(code("components/ui/useLeaveGuard.ts"), /useLayoutEffect\( \(\) => \(\) => \{ if \(pressed\.current\) spot\.changed\(pressed\.current\); \}, \[\], \)/);
   // C3.2 (T-C3.2), table procedure (program §4.4): Button had a guard of its own; it is the kit's press now, which

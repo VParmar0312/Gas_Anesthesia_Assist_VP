@@ -61,6 +61,7 @@ export function spotGuard(clock: () => number = () => performance.now()) {
   type Tap = { x: number; y: number; at: number };
   let tap: Tap | null = null;
   let since = -Infinity;
+  let going = false;
   let refused = false;
   let fingers = 1;
   const watchers = new Set<() => void>();
@@ -92,6 +93,26 @@ export function spotGuard(clock: () => number = () => performance.now()) {
      */
     lifted(x: number, y: number) {
       tap = { x, y, at: clock() };
+    },
+    /**
+     * S-951: the last touch was no tap: iOS pulled a sheet away with it, or gave the sheet back. What changes then is not what a
+     * second tap would land on, and Crisis on the page may stand where the pull began. So there is no last tap until the next one.
+     * `page`: the sheet is a page, whose path changes when the slide is over (`turned`). iOS says so as the drag begins, and a finger may
+     * hold the sheet for any time, so nothing here counts it: the pull ends with the path, or with `stays`.
+     */
+    pulled(page = false) {
+      tap = null;
+      if (page) going = true;
+    },
+    /** S-951: the page that was being pulled away stays: iOS slides it up again. */
+    stays() {
+      going = false;
+    },
+    /** The path is another. After a pull that is no tap's doing, not even that of one made while the sheet still slid. */
+    turned() {
+      const pull = going;
+      going = false;
+      if (!pull) this.changed();
     },
     /** `by`: the tap that made the change, when it may no longer be the last one. A change a while after it is not its. */
     changed(by: Tap | null = tap) {

@@ -44,7 +44,7 @@ The test versions for your phone stand in **bold** under the session they come a
 | Who, and for what | Rows | Where to read them |
 |---|---|---|
 | You: a decision, an account or a letter | 33 | `ops/FOR-REVIEW.md` |
-| Your iPhone: built, a try is left | 24 | `ops/guides/PHONE-PACK.md` |
+| Your iPhone: built, a try is left | 25 | `ops/guides/PHONE-PACK.md` |
 | An attending: the clinical read | 11 | `ops/CLINICAL-REVIEW.md` |
 | A resident: the live filing after C7 | 4 | `ops/FOR-REVIEW.md` |
 
@@ -64,4 +64,4 @@ Nothing here is approved to build yet. The rows are in `ops/LATER.md`.
 | 3.0-4 | The program director's side | 3.0-3 | 20 |
 | later | Ideas without a stage | A decision to place them | 8 |
 
-**Open for 2.0:** 468: 299 faults and wishes, 97 units, 72 waiting for a person (107 serious, 16 blocked). Since the start: 2,083 rows, 1,429 done, 14 cut, 172 for later.
+**Open for 2.0:** 469: 299 faults and wishes, 97 units, 73 waiting for a person (107 serious, 16 blocked). Since the start: 2,084 rows, 1,429 done, 14 cut, 172 for later.

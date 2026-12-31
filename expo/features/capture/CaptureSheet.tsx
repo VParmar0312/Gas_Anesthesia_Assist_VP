@@ -641,6 +641,17 @@ function CapturePage() {
       board: !into && kind === "board",
     };
   });
+  // S-940: a pull down takes the page away without Cancel. A note that was taken out of the field first is forgotten all the same.
+  const emptied = useRef(false);
+  useEffect(() => {
+    emptied.current = !awaitsNote && (sample ?? held?.sample) !== "1" && !text.trim();
+  });
+  useEffect(
+    () => () => {
+      if (emptied.current && !closed.current && !left.current && !starting.current) void captureNote.forget(open.current.into);
+    },
+    [],
+  );
   useEffect(
     () => registerCapture(() => ({ ...open.current, saving: starting.current || closed.current })),
     [],

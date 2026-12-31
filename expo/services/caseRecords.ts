@@ -193,8 +193,11 @@ export class CaseRecords implements Cases {
     const got = await readMany(this.storage.inner, [THIS_PHONE, PHONE_MARK]);
     const [mine, mark] = [THIS_PHONE, PHONE_MARK].map((k) => {
       const read = got.get(k)!;
-      if ("error" in read) throw new Error(UNREADABLE);
-      return read.text?.trim();
+      if (!("error" in read)) return read.text?.trim();
+      // Only the mark that is in the backups leaves it open whose phone this is. This phone's own, unreadable, matches nothing: the
+      // cases are shown, and held.
+      if (k === PHONE_MARK) throw new Error(UNREADABLE);
+      return undefined;
     });
     this.marked = !!mark && mark === mine;
     // Not all held, or not saved: the next launch does it again.

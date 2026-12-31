@@ -41,7 +41,7 @@ import { crisisFirst } from "../../../content/crisisOrder";
 import { crashProbe } from "../../../features/dev/crashProbe";
 import { useSeenAt } from "../../../features/useSeenAt";
 import { CasePage } from "../../../features/case/CasePage";
-import { useRoomBack } from "../../../features/case/useRoomPage";
+import { useRoomBack, useRoomStage } from "../../../features/case/useRoomPage";
 import { caseDeletes } from "../../../features/case/CaseHistory";
 import { caseSubtitle, statusWord } from "../../../features/case/caseStatus";
 import { refusedText } from "../../../features/case/undoDelete";
@@ -93,6 +93,7 @@ export default function OperatingRoom() {
   const { fontScale } = useWindowDimensions();
   const cc = currentCase(cases, today);
   const current = locked ? undefined : cc.current;
+  const stage = useRoomStage(current);
   const others = cc.others;
   const doneToday = locked ? [] : loggedToday(cases, today);
   // U4.2 (S-086): each logged case is one case card. What it still owes is its caution line (a personal log owes
@@ -262,7 +263,7 @@ export default function OperatingRoom() {
             inline edit's Save and every fold included (components/ui/theme.tsx FilledButtons). */}
         <FilledButtons.Provider value={false}>
           <CasePage
-            initialStage="room"
+            initialStage={stage}
             place="or"
             key={current.id}
             c={current}

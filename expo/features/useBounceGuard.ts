@@ -23,10 +23,12 @@ type Page = {
  * shows it to `spot`; features/Pressable.tsx then ignores a refused one. It never takes the touch, so a refused one
  * still scrolls. Opening or leaving a page counts as a change for every control that does it. On the web a press is the
  * browser's click, so the click is stopped; one made by the keyboard or a screen reader (detail 0) never is.
+ * S-951: a page that goes under a pull is no such change: its sheet has said so before the path is another (`pulled`,
+ * features/useSheetGesture.ts).
  */
 export function useBounceGuard(): Pick<ViewProps, "onStartShouldSetResponderCapture"> {
   const path = usePathname();
-  useLayoutEffect(() => spot.changed(), [path]);
+  useLayoutEffect(() => spot.turned(), [path]);
   useEffect(() => {
     if (Platform.OS !== "web") return;
     const page = (globalThis as unknown as { document: Page }).document;

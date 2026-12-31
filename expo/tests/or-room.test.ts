@@ -82,7 +82,7 @@ test("S-108: no filled action button on the OR tab without a case; Start a case 
 test("S-108 fix pass 1: no filled action button on the OR tab with a case; the case's log bar is subtle there", () => {
   // The OR tab's own buttons around the case.
   for (const m of withCase.matchAll(/<Button\b[\s\S]*?\/>/g)) assert.match(m[0], /\b(subtle|plain)\b/, m[0]);
-  assert.match(withCase, /<CasePage\s+initialStage="room"\s+place="or"/);
+  assert.match(withCase, /<CasePage\s+initialStage=\{stage\}\s+place="or"/);
   // CasePage's log bar (W-17, "Case done · log it") keeps its fill on the case page and is subtle in the OR place.
   const page = fileText("features/case/CasePage.tsx");
   const footer = page.slice(page.indexOf("<ScreenFooter>"), page.indexOf("</ScreenFooter>"));
@@ -240,7 +240,7 @@ test("S-108 fix pass 3: no button of the case on the OR tab is a filled primary,
   assert.match(fileText("components/ui/Appear.tsx"), /<Button\s+title=\{busy \? busyTitle : title\}[\s\S]*?subtle=\{subtle\}/);
   // The OR tab draws its one CasePage inside the provider.
   assert.equal(or.split("<CasePage").length - 1, 1);
-  assert.match(withCase, /<FilledButtons\.Provider value=\{false\}>\s*<CasePage\s+initialStage="room"\s+place="or"[^>]*\/>\s*<\/FilledButtons\.Provider>/);
+  assert.match(withCase, /<FilledButtons\.Provider value=\{false\}>\s*<CasePage\s+initialStage=\{stage\}\s+place="or"[^>]*\/>\s*<\/FilledButtons\.Provider>/);
   // Everything the case draws on the OR tab, followed through its imports: the board's class confirmation
   // (BoardAsks) and the inline edit's Save (CaseSections) are inside, and no part turns fills back on.
   const seen = new Set<string>();

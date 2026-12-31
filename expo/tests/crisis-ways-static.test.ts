@@ -62,7 +62,7 @@ function phone({ locked = false, path = "/plan", segments = ["(tabs)", "plan"], 
     "expo-constants": { __esModule: true, default: { expoConfig: { extra: {} } } },
     "expo-router": {
       Stack, usePreventRemove: () => () => {}, useRouter: () => router, usePathname: () => path, useSegments: () => segments, useIsFocused: () => true, useRoute: () => ({ key: "k", name: "plan" }),
-      useNavigation: () => ({ getParent: () => undefined, getState: () => undefined, isFocused: () => true, setOptions: (o: object) => void Object.assign(told, o) }),
+      useNavigation: () => ({ getParent: () => undefined, getState: () => undefined, isFocused: () => true, addListener: () => () => {}, setOptions: (o: object) => void Object.assign(told, o) }),
     },
   };
   // The largest text: the safety net's page draws no picture.

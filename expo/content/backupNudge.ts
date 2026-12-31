@@ -15,6 +15,8 @@ const MONTH = 30;
 export const PHONE_BACKUP = "If you back up this iPhone to iCloud or a computer, your cases are in that backup, and a new phone set up from it has them.";
 /** Kept out of it: the keychain's items are for this device only, the web view's folders by modules/gas-system/ios/PhoneBackup.swift. */
 export const NOT_IN_PHONE_BACKUP = "Your sign-ins and calendar links are not in it: sign in to ACGME and to Gas, and connect your calendar, again.";
+/** What a phone set up from it does with the cases in it that were not sent (services/caseRecords.ts, D-13). */
+export const AFTER_PHONE_BACKUP = "After you set up a new phone from a backup, Gas asks you to check your ACGME list before it files those cases.";
 const dayOf = (iso: string) => localDate(new Date(iso));
 const daysTo = (day: string, today: string) => Math.round((Date.parse(today) - Date.parse(day)) / 86_400_000);
 

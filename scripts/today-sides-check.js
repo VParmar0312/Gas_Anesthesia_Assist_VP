@@ -5,7 +5,8 @@
  * logged and a favorite. Each line of controls (those that share a height on the page) must start and end within 1 px of the
  * capture bar's sides; favorites are chips, whose lines only start there. Crisis and its word must be in the middle of the page.
  * S-948: and, once at each width, the journey: today's case, pressed on Today and on Plan, opens on the OR tab, whose Back leads
- * to the tab it came from; the case has no second page behind it, also when OR was left on its tools.
+ * to the tab it came from; the case has no second page behind it, also when OR was left on its tools. A case nobody has worked on
+ * yet opens there on Prep and stays unmarked; worked on, it opens on In room. Exits 1 when anything above is not so.
  * The largest text is emulated as scripts/screen-measures.js says; the phone itself is looked at on a simulator.
  */
 const path = require("path");
@@ -124,8 +125,8 @@ const lines = (page) =>
         say(want.test(url()), `${width}: ${what}: ${url()}`);
       };
       /** The one in front: a tab that was left stays drawn under the next one. */
-      const inFront = async (name) => {
-        const all = p.getByRole("button", { name, exact: true }).filter({ visible: true });
+      const inFront = async (name, role = "button") => {
+        const all = p.getByRole(role, { name, exact: true }).filter({ visible: true });
         for (let i = 0; i < (await all.count()); i++)
           if (await all.nth(i).evaluate((el) => { el.scrollIntoView({ block: "center" }); const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && el.contains(hit); })) return all.nth(i);
         return null;
@@ -135,23 +136,41 @@ const lines = (page) =>
         if (!at) throw new Error(`${name} is not in front`);
         await at.click();
       };
+      /** The stage OR is on, and whether the case was ever worked on. */
+      const stageIs = async (want, worked) => {
+        const on = (await inFront(want, "tab"))?.getAttribute("aria-selected");
+        const at = (await storage.read(p, "pages")).find((c) => c.id === cases[0].id).roomAt;
+        say((await on) === "true" && !!at === worked, `${width}: OR is on ${want}, the case ${at ? "worked on" : "not worked on"}`);
+      };
       const card = () => press(new RegExp(room, "i"));
       const back = () => press("Back");
       const tab = (name) => p.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
       try {
         await step("the card on Today", card, /^\/or\?from=/);
         say(!!(await inFront("Case done · log it")), `${width}: it is the case's page`);
+        await stageIs("Prep", false);
         await step("Back", back, /^\/today$/);
         await step("Plan", () => tab("Plan"), /^\/plan$/);
         await step("the card on Plan", card, /^\/or\?from=/);
         await step("Back", back, /^\/plan$/);
         await step("OR by its tab", () => tab("OR"), /^\/or$/);
+        await stageIs("In room", false);
         say((await inFront("Back")) === null, `${width}: no Back on OR opened by its own tab`);
         await step("OR's tools", () => press(/^All tools/), /^\/or\/tools/);
         await step("Plan", () => tab("Plan"), /^\/plan$/);
         await step("the card on Plan, OR left on its tools", card, /^\/or\?from=/);
         const pages = await p.evaluate(() => [...document.querySelectorAll("[role=button]")].filter((b) => /^Case done · log it/.test(b.textContent.trim())).length);
         say(pages === 1, `${width}: the case has ${pages} page${pages === 1 ? "" : "s"} in all`);
+        await stageIs("Prep", false);
+        await (await inFront("In room", "tab")).click();
+        await p.waitForTimeout(900);
+        await stageIs("In room", true);
+        // Left by a tab and not by Back, so what the card said last time is still there.
+        await step("Today", () => tab("Today"), /^\/today$/);
+        await step("the card of a case worked on", card, /^\/or\?from=[^&]*$/);
+        await stageIs("In room", true);
+        await step("Plan", () => tab("Plan"), /^\/plan$/);
+        await step("its card on Plan", card, /^\/or\?from=[^&]*$/);
         await step("Back", back, /^\/plan$/);
       } catch (e) {
         if (shots) await p.screenshot({ path: path.join(shots, `journey-${width}.png`) });

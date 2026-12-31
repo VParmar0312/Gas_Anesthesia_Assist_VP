@@ -53,6 +53,7 @@ import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
 import { useSheetGuard } from "./useSheetGuard";
+import { usePulledSheet } from "./usePulledSheet";
 import { sheetIsPage } from "./useSheetRoute";
 import { useStillThere } from "./useStillThere";
 import { useJustLeft } from "./useJustLeft";
@@ -136,9 +137,6 @@ function SheetFirstFocus({
   );
   return null;
 }
-
-/** The drawn sheet on an iPhone while it asks: a second pull down leaves the question where it is. */
-const stay = () => {};
 
 /** B-15b. Never dismiss a draft on a backdrop tap. Keep the actual draft with its owner across lock and return.
  * U2.2 (Y-11b): with `nativeSheet` the route itself is an iOS form sheet (app/_layout.tsx), so this draws the page
@@ -389,6 +387,13 @@ export function CaseEditorSheet({
     Keyboard.dismiss();
     onEscape();
   };
+  const pull = usePulledSheet({
+    on: pulls,
+    holds: dirty || busy || confirm,
+    busy,
+    // While it asks, a second pull leaves the question where it is.
+    close: () => void (confirm || escape()),
+  });
   const question = (
     <View ref={askRef} accessible accessibilityLiveRegion="polite" style={{ paddingHorizontal: space.lg, paddingVertical: space.md }}>
       <Txt bold>Discard your changes?</Txt>
@@ -649,6 +654,7 @@ export function CaseEditorSheet({
       </GuardedSheet>
     );
   }
+  if (pull.away) return null;
   return (
     <GuardedModal
       transparent={!pulls}
@@ -658,8 +664,8 @@ export function CaseEditorSheet({
       presentationStyle={pulls ? "pageSheet" : undefined}
       backdropColor={pulls ? theme.bg : undefined}
       // S-951: while it is off a pull is given back, and iOS then asks to close (onRequestClose); while it is on, iOS has closed.
-      allowSwipeDismissal={pulls && !dirty && !busy && !confirm}
-      onRequestClose={pulls && confirm ? stay : escape}
+      allowSwipeDismissal={pull.may}
+      onRequestClose={pulls ? pull.pulled : escape}
       onShow={onShown}
       supportedOrientations={["portrait", "landscape"]}
     >

@@ -30,8 +30,11 @@ export function prefsBackTarget(from: string | undefined): string | undefined {
   return root && root !== "/today" ? from : undefined;
 }
 
-/** S-948: the OR tab as the page of the case in the room, opened from its card; Back there leads to the tab the card is on. */
-export const roomHref = (from: "/today" | "/plan") => ({ pathname: "/(tabs)/or" as const, params: { from } });
+/**
+ * S-948: the OR tab as the page of the case in the room, opened from its card; Back there leads to the tab the card is on. `prep`: the
+ * id of a case nobody has worked on yet, which opens on its Prep stage.
+ */
+export const roomHref = (from: "/today" | "/plan", prep?: string) => ({ pathname: "/(tabs)/or" as const, params: prep ? { from, prep } : { from } });
 
 /** S-948: the tab that a card opened OR from. Nothing for a tap on the OR tab itself, whose page has no Back. */
 export const roomBackTarget = (from: unknown): "/today" | "/plan" | undefined =>
