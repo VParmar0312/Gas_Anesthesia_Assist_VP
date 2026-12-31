@@ -14,9 +14,14 @@ import { useReducedMotion } from "../ui/useReducedMotion";
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const run = (value: Animated.Value, to: number, by: MotionBy, native: boolean) => {
-  const how = { toValue: to, delay: by.delayMs ?? 0, useNativeDriver: native };
-  if ("spring" in by) return Animated.spring(value, { ...how, ...motionSprings[by.spring] });
-  return Animated.timing(value, { ...how, duration: by.ms, easing: easing(by.curve) });
+  const wait = by.delayMs ?? 0;
+  const how = { toValue: to, useNativeDriver: native };
+  if ("spring" in by) return Animated.spring(value, { ...how, delay: wait, ...motionSprings[by.spring] });
+  const curve = easing(by.curve);
+  // S-888 (44): the wait is part of the one timing. As a delay of Animated's own it is a JavaScript timer, and what comes after
+  // what leaves then set out two or three frames late, with nothing on the screen.
+  const still = wait / (wait + by.ms);
+  return Animated.timing(value, { ...how, duration: wait + by.ms, easing: wait ? (u) => (u <= still ? 0 : curve((u - still) / (1 - still))) : curve });
 };
 
 /** The draw as styles on the value. An interpolation goes on in a straight line past 0 and 1, as a spring does. */

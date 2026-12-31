@@ -45,12 +45,11 @@ const KIND: Record<HapticEvent, HapticKind> = {
   caseBuilt: "light",
   // U2.4: the read-back found a real mismatch (readBackMismatch); the read-back notice is the visible counterpart.
   filingMismatch: "warning",
-  // C3.2 (craft program §3.4, map v2): the four below. A backup file handed over; the notice or the date in Preferences is
+  // C3.2 (craft program §3.4, map v2): the three below. A backup file handed over; the notice or the date in Preferences is
   // the visible counterpart. Not a success, which stays with changes to the case log.
   backupMade: "light",
   // The finger passed the point where letting go runs the row's action (C3.5); the row's panel is the counterpart.
   swipeArmed: "selection",
-  // A sheet went past one of its heights (C3.6); the sheet itself is the counterpart.
   // One step of a glove stepper; the value beside it is the counterpart.
   stepChanged: "selection",
 };

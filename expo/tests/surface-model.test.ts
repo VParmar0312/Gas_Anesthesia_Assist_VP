@@ -200,7 +200,8 @@ test("C1.2: a container with both a border and a fill outside increased contrast
   const accordion = appear.slice(appear.indexOf("export function Accordion"), appear.indexOf("export function AsyncButton"));
   assert.deepEqual([...accordion.matchAll(/border\w*Width: ([^,}]+)/g)].map((m) => m[1].trim()), ["t.containerEdge"]);
   // The dark toast is the top layer: the floating fill, and a line only with the palette's edge.
-  edge("components/ui/Toast.tsx", "backgroundColor: t.floating, ...(t.dark ? { borderWidth: t.containerEdge, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),");
+  // C3.7 (T-C3.7), table procedure: was Toast.tsx; the top layer is one kit part, and no other file draws its ground (tests/floating-c37.test.ts).
+  edge("components/ui/FloatingSurface.tsx", "backgroundColor: t.floating, ...(t.dark ? { borderWidth: t.containerEdge, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),");
   // The edge is 0 in light and dark and 1 where the line returns.
   assert.deepEqual(SIX.map(([, p]) => p.containerEdge), [0, 1, 0, 1, 1, 1]);
 });

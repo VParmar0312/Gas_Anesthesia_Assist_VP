@@ -67,12 +67,14 @@ test("Y-12: content that answers a tap fades in within the spec's 200 ms, never 
   // S-445: on the phone a basis of "auto" left the message 82 pt beside two actions; now it keeps 60% or they wrap.
   assert.match(toast, /flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%"/);
   // S-453: two actions wider than the screen go one under the other, each no wider than the box.
-  assert.match(toast, /flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto"/);
+  assert.match(toast, /flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto", marginRight: -TOAST_ACTION_SIDE/);
   assert.match(toast, /minWidth: metrics\.target,\s*maxWidth: "100%",/);
   // C3.2 (T-C3.2), table procedure (program §4.4): was a timing of the toast's own, with its own Reduce Motion. It
   // arrives by the kit's named motions, which are 160 ms on the enter curve and nothing with Reduce Motion, under both engines
   // (MotionAppear and MotionReceipt in tests/motion-kit.test.ts; the toast itself in tests/touch-c32.test.ts).
-  assert.match(toast, /if \(receipt\) return <MotionReceipt style=\{look\}>\{body\}<\/MotionReceipt>;\s*return \(\s*<MotionAppear live style=\{look\}>/);
+  // C3.7 (T-C3.7), table procedure: the look was the moving view's own style; it is the FloatingSurface inside it, so the motion holds
+  // nothing but the motion.
+  assert.match(toast, /if \(receipt\) return <MotionReceipt>\{body\}<\/MotionReceipt>;\s*return <MotionAppear live atOnce=\{atOnce\}>\{body\}<\/MotionAppear>;/);
   assert.doesNotMatch(toast, /Animated|setValue|duration:/);
   assert.match(read("today"), /<Notice appear>\{held\.text\}/);
   assert.match(ui, /<Notice error appear>/, "AsyncButton's failure notice");

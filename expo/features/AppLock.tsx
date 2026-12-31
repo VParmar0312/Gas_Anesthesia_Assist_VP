@@ -13,6 +13,7 @@ import { useIsFocused, useRouter, useSegments } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
+import { AnyFinger } from "../components/ui/Pressable";
 import { StaticScope } from "../components/ui/StaticScope";
 import { LockSession } from "../services/lockSession";
 import { clearWhenAway, clearWhenLocked, clearWhenOff, NBSP } from "../content/sharedValues";
@@ -245,11 +246,13 @@ export function GuardedSheet({
       <CoverFrame>
         <UnlockCard />
         {/* S-041 (D-74): a protocol in 2 taps from the locked sheet. */}
-        <Button
-          danger
-          title="Crisis protocols"
-          onPress={() => leave("/(tabs)/or/crisis")}
-        />
+        <AnyFinger.Provider value>
+          <Button
+            danger
+            title="Crisis protocols"
+            onPress={() => leave("/(tabs)/or/crisis")}
+          />
+        </AnyFinger.Provider>
         <Button
           subtle
           title="Tools in the room"
@@ -276,11 +279,13 @@ export function AppLockCover() {
           <UnlockCard />
           {/* S-041 (D-74): crisis straight to the crisis list (a protocol in 2 taps, as before the single chip); the
               room tools keep their own way to the OR tab (2 taps to a tool, as before). */}
-          <Button
-            danger
-            title="Crisis protocols"
-            onPress={() => router.navigate("/(tabs)/or/crisis")}
-          />
+          <AnyFinger.Provider value>
+            <Button
+              danger
+              title="Crisis protocols"
+              onPress={() => router.navigate("/(tabs)/or/crisis")}
+            />
+          </AnyFinger.Provider>
           <Button
             subtle
             title="Tools in the room"

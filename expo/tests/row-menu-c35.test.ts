@@ -212,7 +212,8 @@ test("T-C3.5: nothing is said of a star once Gas is locked or not in front, then
 test("T-C3.5: the Library draws the message once, at its foot", () => {
   const code = fileText("features/Discovery.tsx");
   assert.equal(code.split("<StarSaid />").length, 2);
-  assert.match(code, /<StarSaid \/>\s*<\/Screen>/);
+  // C3.7 (S-888 item 62), table procedure: was always there; not while the four ways in are, whose Crisis tile it covered.
+  assert.match(code, /\{!query && root \? null : <StarSaid \/>\}\s*<\/Screen>/);
   assert.match(fileText("features/library/StarSaid.tsx"), /<MessageFooter>/);
 });
 

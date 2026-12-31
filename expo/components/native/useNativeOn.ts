@@ -16,27 +16,32 @@ const has = (module: string) => requireOptionalNativeModule(module) != null;
  * told in one go, so a page's items and its bar's ground never answer differently, even for one frame.
  */
 const reduced = createSlot(true);
-function useReduceTransparency(): boolean {
+/** C3.7: iOS Increase Contrast, the same way. */
+const contrasted = createSlot(true);
+function useSystemSetting(slot: typeof reduced, ask: () => Promise<boolean>, event: "reduceTransparencyChanged" | "darkerSystemColorsChanged"): boolean {
   useEffect(() => {
-    void AccessibilityInfo.isReduceTransparencyEnabled()
-      .then(reduced.set)
+    void ask()
+      .then(slot.set)
       .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener("reduceTransparencyChanged", reduced.set);
+    const sub = AccessibilityInfo.addEventListener(event, slot.set);
     return () => sub.remove();
-  }, []);
-  return useSyncExternalStore(reduced.subscribe, reduced.get, reduced.get);
+  }, [slot, ask, event]);
+  return useSyncExternalStore(slot.subscribe, slot.get, slot.get);
 }
+const askTransparency = () => AccessibilityInfo.isReduceTransparencyEnabled();
+const askContrast = () => AccessibilityInfo.isDarkerSystemColorsEnabled();
 
 /**
  * C1.1 (design rule 11): whether a native surface of content/native.ts is drawn here, now. It gathers what nativeOn
  * asks for: the platform and iOS version, the optional-module lookup, the palette in use (dark, OR-dim), the stored
- * contrast, glove mode, Reduce Transparency, Reduce Motion and whether a StaticScope is above.
+ * contrast, glove mode, iOS's Reduce Transparency, Increase Contrast and Reduce Motion, and whether a StaticScope is above.
  */
 export function useNativeOn(feature: NativeFeature): boolean {
   const t = useTheme();
   const contrast = usePreference("contrast");
   const glove = useGlove();
-  const reduceTransparency = useReduceTransparency();
+  const reduceTransparency = useSystemSetting(reduced, askTransparency, "reduceTransparencyChanged");
+  const systemContrast = useSystemSetting(contrasted, askContrast, "darkerSystemColorsChanged");
   const reduceMotion = useReducedMotion();
   const staticScope = useStaticScope();
   // The OR stack hands its screens the OR-dim palette, or its increased-contrast copy (constants/theme.ts orPalette).
@@ -51,6 +56,7 @@ export function useNativeOn(feature: NativeFeature): boolean {
       scheme: orDim ? undefined : t.dark ? "dark" : "light",
       reduceTransparency,
       increasedContrast: contrast === "increased",
+      systemContrast,
       orDim,
       glove,
       reduceMotion,

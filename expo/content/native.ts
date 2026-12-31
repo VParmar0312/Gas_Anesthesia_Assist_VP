@@ -32,12 +32,14 @@ export const NATIVE_GAS_SYSTEM: boolean = true; // C3.1 (services/launchReadout.
 /**
  * A setting under which the React twin is drawn although the surface could be.
  * dark: the app is not in its light appearance. orDim: the OR-dim palette is drawn, whatever the app's own appearance.
+ * systemContrast: iOS's own Increase Contrast, whatever Gas's contrast preference says; increasedContrast is that preference.
  * staticScope: inside a StaticScope (crisis routes, design rule 12).
  */
 export type NativeFallback =
   | "dark"
   | "reduceTransparency"
   | "increasedContrast"
+  | "systemContrast"
   | "orDim"
   | "glove"
   | "reduceMotion"
@@ -56,12 +58,13 @@ export type NativeEntry = {
 
 export const NATIVE = {
   // node_modules/expo-glass-effect/src/GlassView.ios.tsx:9. Liquid Glass is iOS 26. Spike S5: light appearance only;
-  // the opaque twin in dark, OR-dim, Reduce Transparency, increased contrast and glove mode.
+  // the opaque twin in dark, OR-dim, Reduce Transparency, increased contrast (Gas's or the system's) and glove mode, and on
+  // every crisis page (C3.7). No screen draws the pair: a message is opaque (GAS2-C0B-3 a, components/ui/FloatingSurface.tsx).
   glass: {
     on: NATIVE_GLASS,
     minIOS: 26,
     module: "ExpoGlassEffect",
-    fallsBack: ["dark", "orDim", "reduceTransparency", "increasedContrast", "glove"],
+    fallsBack: ["dark", "orDim", "reduceTransparency", "increasedContrast", "systemContrast", "glove", "staticScope"],
   },
   // node_modules/expo-keep-awake/src/ExpoKeepAwake.ts:2.
   keepAwake: { on: NATIVE_KEEP_AWAKE, minIOS: 0, module: "ExpoKeepAwake", fallsBack: [] },
@@ -113,6 +116,8 @@ export type NativeEnv = {
   reduceTransparency?: boolean;
   /** Increased contrast is drawn. */
   increasedContrast?: boolean;
+  /** iOS Increase Contrast. */
+  systemContrast?: boolean;
   /** The OR-dim palette is drawn here. */
   orDim?: boolean;
   /** Glove mode. */

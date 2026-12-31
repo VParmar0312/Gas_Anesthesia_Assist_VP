@@ -83,7 +83,11 @@ test("U1.4: no rendered screen reaches the light fallback", () => {
   // C2.7 (T-C2.7), table procedure (program §4.4): was the four without it. An instrument panel hands what it holds the
   // panel's palette, which is panelPalette over its own useTheme value, so it too never reaches the light fallback.
   const panel = path.join("components", "ui", "InstrumentPanel.tsx");
-  assert.deepEqual(providers.sort(), [orStack, orOrigin, kitScreen, panel, path.join("app", "_layout.tsx")].sort());
+  // C3.7 (T-C3.7), table procedure (program §4.4): was the five without it. The catalogue's sample of OR-dim gives what it
+  // holds that palette itself, a constant, so no light fallback.
+  const catalogue = path.join("app", "catalogue.tsx");
+  assert.deepEqual(providers.sort(), [orStack, orOrigin, kitScreen, panel, path.join("app", "_layout.tsx"), catalogue].sort());
+  assert.deepEqual(fileText(catalogue).match(/PaletteContext\.Provider value=\{[^}]*\}/g), ["PaletteContext.Provider value={orDim}"]);
   assert.match(fileText(panel), /const t = useTheme\(\);\s*const panel = panelPalette\(t\);\s*return \(\s*<PaletteContext\.Provider value=\{panel\}>/);
   assert.equal(fileText(panel).split("PaletteContext.Provider value=").length - 1, 1, "one provider, its value the palette above");
   const kit = fileText(kitScreen);

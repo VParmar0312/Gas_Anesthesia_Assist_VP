@@ -62,7 +62,8 @@ test("S-409 to S-416: only the tap that made the change starts the wait, and a c
 test("S-409 to S-416: the root view asks the guard at every touch; a kit button that leaves, and a page that opens, tell it", () => {
   assert.match(code("app/_layout.tsx"), /const bounceGuard = useBounceGuard\(\);[\s\S]*<GestureHandlerRootView [^>]*\{\.\.\.bounceGuard\}>/);
   const root = code("features/useBounceGuard.ts");
-  assert.match(root, /onStartShouldSetResponderCapture: \(e\) => \{ spot\.down\(e\.nativeEvent\.pageX, e\.nativeEvent\.pageY\);/);
+  // C3.7 (S-888 item 61), table procedure: was without the number of fingers.
+  assert.match(root, /onStartShouldSetResponderCapture: \(e\) => \{ spot\.down\(e\.nativeEvent\.pageX, e\.nativeEvent\.pageY, e\.nativeEvent\.touches\?\.length\);/);
   assert.match(root, /useLayoutEffect\(\(\) => spot\.changed\(\), \[path\]\)/, "S-416: Crisis and All tools");
   assert.match(root, /if \(!spot\.refused\(\) \|\| !e\.detail\) return;/, "a click from the keyboard or a screen reader is never stopped");
   assert.match(code("components/ui/useLeaveGuard.ts"), /useLayoutEffect\( \(\) => \(\) => \{ if \(pressed\.current\) spot\.changed\(pressed\.current\); \}, \[\], \)/);
@@ -85,7 +86,7 @@ test("S-409 to S-416: a refused touch presses nothing, and still scrolls the pag
   spot.down(200, 500);
   assert.equal(spot.refused(), false, "each touch has its own answer");
   // iOS stops every scroll view under a view that takes the touch, so the root only looks; each Pressable asks.
-  assert.match(code("features/useBounceGuard.ts"), /spot\.down\(e\.nativeEvent\.pageX, e\.nativeEvent\.pageY\); return false; \},/);
+  assert.match(code("features/useBounceGuard.ts"), /spot\.down\(e\.nativeEvent\.pageX, e\.nativeEvent\.pageY, e\.nativeEvent\.touches\?\.length\); return false; \},/);
   const pressable = code("components/ui/Pressable.tsx");
   assert.match(pressable, /refused\.current = spot\.refused\(\); if \(!refused\.current\) onPressIn\?\.\(e\);/);
   assert.match(pressable, /if \(!refused\.current \|\| !\("changedTouches" in e\.nativeEvent\)\) act\(e\);/, "VoiceOver's press is not a touch");

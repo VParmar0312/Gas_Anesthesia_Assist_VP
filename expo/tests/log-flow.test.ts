@@ -740,7 +740,8 @@ test("U3.3 fix (native feel): on the web a button's focus ring is the theme's fo
   assert.match(button, /Platform\.OS === "web" && \{ outlineColor: t\.accent \},/);
   const field = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "Field.tsx"), "utf8");
   // C2.2 (T-C2.2), table procedure: at rest it was `t\.line` (1.5:1); a field's edge is a control's line (3:1).
-  assert.match(field, /borderColor: focused \? t\.accent : t\.controlLine/, "the same colour as the focused field's ring");
+  // C3.7 (S-888 item 74), table procedure: was without the first part; a box whose value was refused has the error's edge.
+  assert.match(field, /borderColor: wrong \? t\.tones\.rose\.ink : focused \? t\.accent : t\.controlLine/, "the same colour as the focused field's ring");
 });
 
 // U3.3 fix (D-51, rule 10): a value still suggested keeps its Suggested mark when its row reopens the question.

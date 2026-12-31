@@ -25,6 +25,7 @@ export function Field({
   labelCap,
   inline,
   inputRef,
+  wrong,
 }: {
   label: string;
   value: string;
@@ -59,6 +60,9 @@ export function Field({
   inline?: { title: string; note: string; width: number };
   /** U4.6 fix 8 (accessibility): the input, so the calculator can keep the field being typed in on screen. */
   inputRef?: Ref<ComponentRef<typeof TextInput>>;
+  /** S-888 (74): why what is typed cannot be saved, said by the caller under the box: the box has the error's edge, and VoiceOver
+   * says the reason with it. */
+  wrong?: string;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -81,6 +85,8 @@ export function Field({
       {...caret(t)}
       ref={input}
       accessibilityLabel={`${label}${unit ? ` in ${unit}` : ""}`}
+      accessibilityHint={wrong}
+      {...(Platform.OS === "web" && wrong ? { "aria-invalid": true } : null)}
       value={value}
       onFocus={() => {
         setFocused(true);
@@ -112,7 +118,7 @@ export function Field({
           ...noWebRing,
           // C2.2: a control's line at rest (3:1 on its ground in every scheme). The focused edge's second point comes out
           // of the padding, so focus moves nothing.
-          borderColor: focused ? t.accent : t.controlLine,
+          borderColor: wrong ? t.tones.rose.ink : focused ? t.accent : t.controlLine,
           borderWidth: focused ? 2 : 1,
           padding: focused ? FIELD_PAD - 1 : FIELD_PAD,
           backgroundColor: t.surface,

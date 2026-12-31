@@ -31,6 +31,7 @@ const CLEAR = {
   scheme: "light",
   reduceTransparency: false,
   increasedContrast: false,
+  systemContrast: false,
   orDim: false,
   glove: false,
   reduceMotion: false,
@@ -42,6 +43,7 @@ const SET: Record<NativeFallback, Partial<NativeEnv>> = {
   dark: { scheme: "dark" },
   reduceTransparency: { reduceTransparency: true },
   increasedContrast: { increasedContrast: true },
+  systemContrast: { systemContrast: true },
   orDim: { orDim: true },
   glove: { glove: true },
   reduceMotion: { reduceMotion: true },
@@ -52,6 +54,7 @@ const MISSING: Record<NativeFallback, Partial<NativeEnv>> = {
   dark: { scheme: undefined },
   reduceTransparency: { reduceTransparency: undefined },
   increasedContrast: { increasedContrast: undefined },
+  systemContrast: { systemContrast: undefined },
   orDim: { orDim: undefined },
   glove: { glove: undefined },
   reduceMotion: { reduceMotion: undefined },
@@ -97,7 +100,9 @@ test("C1.1: the registry lists every native surface of Build A, and every one is
   // Spike S5: glass in the light appearance only. Craft program §3.3 and spike S2: the React bar for glove mode, OR-dim,
   // increased contrast and Reduce Transparency. Craft program §4: symbol effects off in a StaticScope and under Reduce Motion.
   // C2.5 (S-850), table procedure: barItems was ["glove", "orDimOnLight", "reduceTransparency"].
-  assert.deepEqual([...NATIVE.glass.fallsBack].sort(), ["dark", "glove", "increasedContrast", "orDim", "reduceTransparency"]);
+  // C3.7 (T-C3.7), table procedure: glass was ["dark", "glove", "increasedContrast", "orDim", "reduceTransparency"]; the system's own
+  // Increase Contrast is one more, and so is a crisis page.
+  assert.deepEqual([...NATIVE.glass.fallsBack].sort(), ["dark", "glove", "increasedContrast", "orDim", "reduceTransparency", "staticScope", "systemContrast"]);
   assert.deepEqual([...NATIVE.barItems.fallsBack].sort(), ["glove", "increasedContrast", "orDim", "reduceTransparency"]);
   assert.deepEqual([...NATIVE.imageEffects.fallsBack].sort(), ["reduceMotion", "staticScope"]);
 });
@@ -165,7 +170,7 @@ test("C1.1: an entry falls back to its twin under each of its settings, and unde
   }
   // Spike S5, by name: glass is drawn in the light appearance only.
   const glass = withSwitch("glass", true);
-  for (const more of [{ scheme: "dark" }, { orDim: true }, { reduceTransparency: true }, { increasedContrast: true }, { glove: true }] as const)
+  for (const more of [{ scheme: "dark" }, { orDim: true }, { reduceTransparency: true }, { increasedContrast: true }, { glove: true }, { systemContrast: true }, { staticScope: true }] as const)
     assert.equal(nativeOn("glass", env(more), glass), false, JSON.stringify(more));
   // Craft program §3.3: the React bar under OR-dim, whatever the system's appearance, and in increased contrast.
   // C2.5 (S-850), table procedure: OR-dim on a dark system and increased contrast kept the native bar (true, twice).
@@ -175,6 +180,9 @@ test("C1.1: an entry falls back to its twin under each of its settings, and unde
   assert.equal(nativeOn("barItems", env({ orDim: true, scheme: undefined }), bar), false);
   assert.equal(nativeOn("barItems", env({ scheme: "dark" }), bar), true);
   assert.equal(nativeOn("barItems", env({ increasedContrast: true }), bar), false);
+  // C3.7: the system's Increase Contrast is glass's alone; the bar's answer to it is what it was.
+  assert.equal(nativeOn("barItems", env({ systemContrast: true }), bar), true);
+  assert.equal(nativeOn("barItems", env({ systemContrast: undefined }), bar), true);
   assert.equal(nativeOn("barItems", env({ glove: true }), bar), false);
   assert.equal(nativeOn("barItems", env({ reduceTransparency: true }), bar), false);
 });

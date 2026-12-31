@@ -47,10 +47,13 @@ export function swipeTurn() {
       const side = look.get()?.side;
       if (home && (!next.on || (side && !next[side]))) stop();
     },
-    /** A drag has begun. `toRest` puts the row at 0 with no motion. */
+    /**
+     * A drag has begun. `toRest` puts the row at 0 with no motion. S-888 (61): refused, and the row put back, when another finger
+     * lay on the screen as this one came down: the row's own gesture sees only the fingers on the row.
+     */
     begin(toRest: () => void) {
       end();
-      if (!given.on) return;
+      if (!given.on || spot.several()) return toRest();
       home = toRest;
       felt = [];
       // The row's own gesture sees only the fingers on the row.

@@ -1,8 +1,9 @@
 import React, { useEffect } from "react";
-import { AccessibilityInfo, Platform, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Platform, Text, useWindowDimensions, View } from "react-native";
 import { AX1, metrics, rowFill, textRoles } from "../../constants/theme";
 import { spot } from "../../utils/tapGuard";
-import { MESSAGE_SHARE, toastFit } from "../../utils/toastFit";
+import { MESSAGE_SHARE, TOAST_ACTION_SIDE, TOAST_SIDE, toastFit } from "../../utils/toastFit";
+import { FloatingSurface } from "./FloatingSurface";
 import { Icon, scaledIconSize } from "./Icon";
 import { MotionAppear, MotionPop, MotionReceipt } from "./Motion";
 import { PressableScale } from "./PressableScale";
@@ -10,9 +11,6 @@ import { useGlove, useTheme } from "./theme";
 import { usePageWidth } from "./usePageWidth";
 import { useMotionEngine } from "./StaticScope";
 import { capAt, largeContent } from "./Txt";
-
-/** 04 §2.5: the one shadow in the app, for floating things; dark schemes use a lighter 1-pt border instead. */
-export const FLOATING_SHADOW = "0px 8px 24px rgba(12, 18, 32, 0.12)";
 
 /** The cross that puts a message away (S-437). */
 export function CloseMessage({ onPress }: { onPress: () => void }) {
@@ -26,7 +24,7 @@ export function CloseMessage({ onPress }: { onPress: () => void }) {
       style={{
         minHeight: glove ? metrics.gloveTarget : metrics.target,
         minWidth: metrics.target,
-        paddingHorizontal: 12,
+        paddingHorizontal: TOAST_ACTION_SIDE,
         alignItems: "center",
         justifyContent: "center",
       }}
@@ -54,6 +52,8 @@ export function Toast({
   maxScale: given,
   inPage = false,
   receipt = false,
+  atOnce = false,
+  turn,
 }: {
   message: string;
   /** S-244: what VoiceOver says when `message` is a shorter line drawn for the largest text. */
@@ -69,6 +69,11 @@ export function Toast({
   inPage?: boolean;
   /** C3.2: a case was logged: a check before the words, and the receipt's own motion. */
   receipt?: boolean;
+  /** S-888 (23): there when it is mounted, with no fade: it takes the place of another message in one frame. */
+  atOnce?: boolean;
+  /** Which message this is, where a new one is drawn in the place of the last: the same words are then said again, and its buttons are
+   * new ones, so the second tap of a bounce on the last one's Undo is refused (useLeaveGuard) and does not take back this one too. */
+  turn?: string | number;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -86,7 +91,7 @@ export function Toast({
   const still = useMotionEngine() === null;
   useEffect(() => {
     if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(spoken);
-  }, [spoken]);
+  }, [spoken, turn]);
   const textButton = (title: string, onPress: () => void, label?: string) => (
     <PressableScale
       accessibilityRole="button"
@@ -97,7 +102,7 @@ export function Toast({
         minHeight: glove ? metrics.gloveTarget : metrics.target,
         minWidth: metrics.target,
         maxWidth: "100%",
-        paddingHorizontal: 12,
+        paddingHorizontal: TOAST_ACTION_SIDE,
         alignItems: "center",
         justifyContent: "center",
       }}
@@ -105,20 +110,6 @@ export function Toast({
       <Text {...capAt(maxScale)} style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>
     </PressableScale>
   );
-  const look: ViewStyle = {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    columnGap: 4,
-    paddingVertical: 4,
-    paddingLeft: 16,
-    paddingRight: 4,
-    borderRadius: metrics.radius.control,
-    // C1.2: the top layer. In dark, lighter means nearer (floating), so the toast needs no line; the line returns
-    // with the palette's edge (OR-dim, increased contrast).
-    backgroundColor: t.floating,
-    ...(t.dark ? { borderWidth: t.containerEdge, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),
-  };
   const words = (
     <Text
       {...capAt(maxScale)}
@@ -130,8 +121,11 @@ export function Toast({
     </Text>
   );
   const line = textRoles.body.lineHeight * Math.min(fontScale, maxScale ?? fontScale);
+  const acts = !!(onUndo || action || onClose);
   const body = (
-    <>
+    // S-889: 16 on both sides of the words, whether they stand alone, beside an action or over it. A text button's own 12
+    // of padding goes into that margin, so an action is as near the edge as it was and takes no more of the words' line.
+    <FloatingSurface style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 4, paddingVertical: 4, paddingHorizontal: TOAST_SIDE }}>
       {/* The message keeps 60% of the width or the actions go under it. From a basis of "auto" the phone gave it what
           two actions left over, 82 pt on a 402 pt screen, while the web wrapped. With a cross, half: on a
           320 pt phone Undo and the cross then stay beside the words, not in a row of their own under them. */}
@@ -148,23 +142,21 @@ export function Toast({
         )}
       </View>
       {/* S-453: at the largest text two actions are wider than the screen, so they go one under the other. */}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto" }}>
-        {onUndo ? textButton("Undo", onUndo, `Undo: ${message}`) : null}
-        {action ? textButton(action.title, action.onPress) : null}
-        {onClose ? <CloseMessage onPress={onClose} /> : null}
-      </View>
-    </>
+      {acts ? (
+        <View key={turn} style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto", marginRight: -TOAST_ACTION_SIDE }}>
+          {onUndo ? textButton("Undo", onUndo, `Undo: ${message}`) : null}
+          {action ? textButton(action.title, action.onPress) : null}
+          {onClose ? <CloseMessage onPress={onClose} /> : null}
+        </View>
+      ) : null}
+    </FloatingSurface>
   );
   if (still)
     return (
-      <View accessibilityLiveRegion="polite" aria-live="polite" style={{ opacity: 1, ...look }}>
+      <View accessibilityLiveRegion="polite" aria-live="polite" style={{ opacity: 1 }}>
         {body}
       </View>
     );
-  if (receipt) return <MotionReceipt style={look}>{body}</MotionReceipt>;
-  return (
-    <MotionAppear live style={look}>
-      {body}
-    </MotionAppear>
-  );
+  if (receipt) return <MotionReceipt>{body}</MotionReceipt>;
+  return <MotionAppear live atOnce={atOnce}>{body}</MotionAppear>;
 }

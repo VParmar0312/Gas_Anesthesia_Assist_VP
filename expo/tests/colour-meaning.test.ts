@@ -66,6 +66,9 @@ test("U2.3 (D-60): purple and rose appear only where they mean Suggested, crisis
     // Appear: the error alert's fill, its bar on a crisis page (t.danger) and its mark. Owner question (U2.3): kept rose by
     // default. C2.3 (T-C2.3), table procedure: was 2; the third is the octagon that tells an error from a caution by shape.
     "components/ui/Appear.tsx": 3,
+    // Field: the edge of a box whose value was refused, in the error alert's own colour beside its reason (kept rose as Appear's error is).
+    // C3.7 (S-888 item 74), table procedure: was not listed.
+    "components/ui/Field.tsx": 1,
     // Read-back mismatch on the filing match card. Owner question (U2.3): kept rose by default; amber would merge it
     // with the "set" state.
     "features/filing/MatchCardView.tsx": 1,
@@ -808,7 +811,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       // S-872: a new sign-in code that was refused.
       "app/account.tsx": 1,
       "app/board.tsx": 1,
-      "app/catalogue.tsx": 1,
+      // C3.7 (T-C3.7), table procedure: was 1; the second is the reason under the sample of a wrong field.
+      "app/catalogue.tsx": 2,
       "app/file/[id].tsx": 3,
       "features/AcidBase.tsx": 1,
       "features/Anticoagulation.tsx": 1,

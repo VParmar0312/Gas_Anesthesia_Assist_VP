@@ -2,12 +2,14 @@
 /**
  * Bug bash round 1 (S-272 to S-280, S-313 to S-320): crisis, double taps, large text and spoken names on the web export.
  *
- *   node scripts/bug-bash-taps-check.js expo/dist [--port 0] [--only S-314,S-319] [--shot <dir>]
+ *   node scripts/bug-bash-taps-check.js expo/dist [--port 0] [--only S-314,S-319] [--shot <dir>] [--still | --motion]
  *
  * One line per report: "OK  S-314 ..." or "FAIL S-314 ...", with what was read. Every check starts from the synthetic
  * demo scene in a fresh browser context. Large text is emulated: the bundle's fontScale is served as 3.571 (AX5), so the
  * app takes its own large-text layouts, and the text itself is scaled in the page (caps read from data-fscap).
  * --shot saves the changed states at 375x667 and 440x956, light and dark, default and AX5.
+ * They run with Reduce Motion; those with a double tap then again with motion on and the taps 40 and 80 ms apart, less than the
+ * 120 ms in which a thing leaves (S-888, 41). --still, --motion: one of the two alone.
  * Exit 0: every check passed. Exit 1: one failed. Exit 2: bad arguments.
  */
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -16,6 +18,7 @@ const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", 
 const waitForScreen = require("./wait-for-screen");
 const { sceneSeed } = require("./synthetic-lists");
 const storage = require("./case-storage");
+const { twoTaps, Missed, again } = require("./two-taps");
 const args = process.argv.slice(2);
 const dist = args[0];
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : ""; };
@@ -69,10 +72,15 @@ const server = http.createServer((q, r) => {
 });
 
 let browser, base;
+/** S-888 (41): motion on, for the checks named here, whose two taps then come at these gaps. */
+let motion = false;
+// Not S-319: 40 and 80 ms after the first tap the list is not there yet, so that one passes with every guard switched off.
+const TWICE = ["S-315", "S-313"], SHORT = [40, 80];
+const gaps = (list) => (motion ? SHORT : list);
 /** Runs `fn` on a fresh context holding the demo scene. */
 async function open({ size = SE, ax = false, scheme = "light", prefs = {} }, fn) {
   large = ax;
-  const ctx = await browser.newContext({ viewport: size, reducedMotion: "reduce", colorScheme: scheme, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: size, reducedMotion: motion ? "no-preference" : "reduce", colorScheme: scheme, hasTouch: true });
   await ctx.route((u) => u.hostname !== "localhost", (r) => r.abort());
   const seed = Object.fromEntries(Object.entries(sceneSeed("demo")).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]));
   const key = "gas:preferences:v1", p = JSON.parse(seed[key]);
@@ -88,6 +96,11 @@ async function open({ size = SE, ax = false, scheme = "light", prefs = {} }, fn)
     go: async (route) => { await page.goto(base + route, { waitUntil: "networkidle" }); await waitForScreen(page, route); await page.waitForTimeout(900); },
     path: () => new URL(page.url()).pathname,
     el: (name, role = "button") => page.getByRole(role, { name }).filter({ visible: true }).first(),
+    /** Two taps at one point, by `tap`; with motion on, a finger's, as near as asked. */
+    twice: async ({ x, y }, gap, tap) => {
+      if (!motion) { await tap(x, y); await page.waitForTimeout(gap); await tap(x, y); return page.waitForTimeout(900); }
+      if ((await twoTaps(page, { x, y }, { x, y }, gap)) === null) throw new Missed(gap);
+    },
     text: (t) => page.getByText(t).filter({ visible: true }).first(),
     store: (k) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null")?.data, k),
     lap: async () => (await storage.read(page, "pages")).find((c) => c.draft.procedure === "Lap chole"),
@@ -192,11 +205,11 @@ const checks = {
     const said = []; let ok = true;
     const done = async () => (await u.lap()).checklist.filter((i) => i.done).map((i) => i.text);
     // 700 ms apart is two taps, not a bounce: the next line ticks as before.
-    for (const gap of [700, 60, 120, 250, 400]) {
+    for (const gap of gaps([700, 60, 120, 250, 400])) {
       await u.go("/or");
       const before = await done(), line = u.page.getByRole("checkbox").filter({ visible: true }).first();
       const { x, y } = await u.center(line), name = await line.getAttribute("aria-label");
-      await u.page.mouse.click(x, y); await u.wait(gap); await u.page.mouse.click(x, y); await u.wait(900);
+      await u.twice({ x, y }, gap, (x, y) => u.page.mouse.click(x, y));
       const now = (await done()).filter((t) => !before.includes(t));
       ok &&= now.length === (gap === 700 ? 2 : 1) && now.some((t) => name.includes(t)); said.push(`${gap} ms: ${now.length} ticked`);
     }
@@ -210,18 +223,17 @@ const checks = {
   "S-313": ["a double tap on 'Case done · log it' changes nothing in the sheet", async () => {
     const said = []; let ok = true;
     for (const [glove, size] of [["on", { width: 390, height: 844 }], ["off", { width: 390, height: 844 }], ["on", SE]])
-      for (const gap of [150, 300, 400]) await open({ prefs: { glove }, size }, async (u) => {
+      for (const gap of gaps([150, 300, 400])) await open({ prefs: { glove }, size }, async (u) => {
         await u.go("/or");
         const before = JSON.stringify((await u.lap()).draft), b = await u.el("Case done · log it").boundingBox();
-        await u.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await u.wait(gap); await u.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-        await u.wait(900);
+        await u.twice({ x: b.x + b.width / 2, y: b.y + b.height / 2 }, gap, (x, y) => u.page.touchscreen.tap(x, y));
         const c = await u.lap(), sheet = await u.page.getByText("Ready to log").filter({ visible: true }).count();
         const same = JSON.stringify(c.draft) === before && !c.loggedAt && sheet === 1;
         ok &&= same; if (!same) said.push(`glove ${glove}, ${size.width}, ${gap} ms: emergency ${c.draft.emergency}, sheet ${sheet}`);
         // Afterwards the switch works.
-        if (gap === 400 && same) { await u.el("Emergency", "switch").click(); await u.wait(500); const on = (await u.lap()).draft.emergency !== c.draft.emergency; ok &&= on; if (!on) said.push("the switch did not work after the wait"); }
+        if (gap === gaps([150, 300, 400]).at(-1) && same) { await u.el("Emergency", "switch").click(); await u.wait(500); const on = (await u.lap()).draft.emergency !== c.draft.emergency; ok &&= on; if (!on) said.push("the switch did not work after the wait"); }
       });
-    return [ok, said.join("; ") || "9 of 9 double taps left the case as it was"];
+    return [ok, said.join("; ") || `${motion ? 6 : 9} of ${motion ? 6 : 9} double taps left the case as it was`];
   }],
   "S-316": ["the dantrolene helper's refusal shows beside Calculate, on screen above the tab bar", async () => {
     const said = []; let ok = true;
@@ -439,7 +451,8 @@ const checks = {
       await u.el(new RegExp(`^Change ${field}`)).click(); await u.wait(500);
       const on = await u.page.locator('[role=radio][aria-checked="true"]').filter({ visible: true }).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
       ok &&= on.length === 1 && value.test(on[0]); said.push(`${field}: ${on.join(", ") || "none checked"}`);
-      await u.el(/^Keep it as it is/).click(); await u.wait(400);
+      // Longer than utils/tapGuard.ts BOUNCE_MS: the next row to change can lie where this button was, and a tap there sooner is a bounce.
+      await u.el(/^Keep it as it is/).click(); await u.wait(600);
     }
     return [ok, said.join("; ")];
   })],
@@ -523,14 +536,19 @@ server.listen(PORT, async () => {
   base = `http://localhost:${server.address().port}`;
   browser = await chromium.launch();
   let failed = 0, ran = 0;
-  for (const [id, [what, fn]] of Object.entries(checks)) {
-    if (only && !only.includes(id)) continue;
-    ran++;
-    let r;
-    try { r = await fn(); } catch (e) { r = [false, `threw: ${e.message.split("\n")[0]}`]; }
-    if (!r[0]) failed++;
-    console.log(`${r[0] ? "OK  " : "FAIL"} ${id} ${what}: ${r[1]}`);
+  for (motion of args.includes("--still") ? [false] : args.includes("--motion") ? [true] : [false, true]) {
+    const wanted = Object.entries(checks).filter(([id]) => (!only || only.includes(id)) && (!motion || TWICE.includes(id)));
+    const read = ([, [, fn]]) => again(fn).catch((e) => [false, `threw: ${e.message.split("\n")[0]}`]);
+    // With motion on side by side, each in its own window: a gap that was missed is taken again.
+    const all = motion ? wanted.map(read) : [];
+    for (const [i, one] of wanted.entries()) {
+      const [id, [what]] = one, r = await (all[i] ?? read(one));
+      ran++;
+      if (!r[0]) failed++;
+      console.log(`${r[0] ? "OK  " : "FAIL"} ${id}${motion ? ", motion on," : ""} ${what}: ${r[1]}`);
+    }
   }
+  motion = false;
   if (shotDir) await shots();
   await browser.close(); server.close();
   console.log(`${ran - failed} of ${ran} passed`);

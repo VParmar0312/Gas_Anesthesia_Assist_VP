@@ -2,13 +2,15 @@
 /**
  * S-409 to S-418: a second tap in the OR never does something nobody chose, and nothing is lost without a way back.
  *
- *   node scripts/second-tap-check.js expo/dist [--port 0] [--only S-409,S-416] [--shot <dir>]
- *   node scripts/second-tap-check.js expo/dist --sweep [--only "OR tab;Today"] [--json out.json]
+ *   node scripts/second-tap-check.js expo/dist [--port 0] [--only S-409,S-416] [--shot <dir>] [--still | --motion]
+ *   node scripts/second-tap-check.js expo/dist --sweep [--motion] [--only "OR tab;Today"] [--json out.json]
  *
  * The rows: one line each, "OK  S-409 ..." or "FAIL S-409 ...". Exit 0: every row passed. Exit 1: one failed.
+ * They run with Reduce Motion, and then those with a double tap again with motion on and the taps 40 and 80 ms apart, less than
+ * the 120 ms in which a thing leaves (S-888, 41). --still, --motion: one of the two alone.
  *
  * --sweep taps every control of the OR tab, the crisis pages, the case page, Today and the log sheet once, and twice at
- * the same point (120, 250 and 400 ms apart), each time from the same fresh synthetic scene, and compares what is stored
+ * the same point (120, 250 and 400 ms apart; with --motion, motion on and 40 and 80 ms too), each time from the same fresh synthetic scene, and compares what is stored
  * and what is on screen. A double tap must end as one tap does, or back where it began (a tick taken back). Anything else
  * is printed with what the second tap did. Exit 1 when one does. All pages take about 40 minutes.
  */
@@ -18,6 +20,7 @@ const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", 
 const waitForScreen = require("./wait-for-screen");
 const { sceneSeed } = require("./synthetic-lists");
 const storage = require("./case-storage");
+const { twoTaps, Missed, again } = require("./two-taps");
 const args = process.argv.slice(2);
 const dist = args[0];
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : ""; };
@@ -37,11 +40,15 @@ const server = http.createServer((q, r) => {
   fs.createReadStream(f).pipe(r);
 });
 let browser, base, scene;
+/** S-888 (41): motion on. Then the two taps come at these gaps, whatever a row asks for. */
+let motion = false;
+const SHORT = [40, 80];
+const gaps = (list) => (motion ? SHORT : list);
 const CRISIS = "gas:crisis:v1";
 
 /** Runs `fn` on a fresh context holding the demo scene. */
 async function open({ size = PRO, scheme = "light", prefs = { glove: "on" } }, fn) {
-  const ctx = await browser.newContext({ viewport: size, reducedMotion: "reduce", colorScheme: scheme, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: size, reducedMotion: motion ? "no-preference" : "reduce", colorScheme: scheme, hasTouch: true });
   await ctx.route((u) => u.hostname !== "localhost", (r) => r.abort());
   const key = "gas:preferences:v1", p = JSON.parse(scene[key]);
   p.data = { ...p.data, theme: "system", ...prefs };
@@ -67,7 +74,7 @@ async function open({ size = PRO, scheme = "light", prefs = { glove: "on" } }, f
     /** Brings the control in view and gives its middle, or `fy` of its height. */
     at: async (l, fy = 0.5) => { await l.scrollIntoViewIfNeeded(); await page.waitForTimeout(250); const b = await l.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height * fy }; },
     tap: (p) => page.touchscreen.tap(p.x, p.y),
-    twice: async (l, gap, fy) => { const p = await u.at(l, fy); await u.tap(p); await page.waitForTimeout(gap); await u.tap(p); await page.waitForTimeout(900); return p; },
+    twice: async (l, gap, fy) => { const p = await u.at(l, fy); if (motion) { if ((await twoTaps(page, p, p, gap)) === null) throw new Missed(gap); return p; } await u.tap(p); await page.waitForTimeout(gap); await u.tap(p); await page.waitForTimeout(900); return p; },
     swipeLeft: async (l) => {
       await u.at(l); const box = await l.boundingBox(), cdp = await ctx.newCDPSession(page), y = box.y + box.height / 2, x = box.x + box.width - 20;
       const send = (type, px) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: px === null ? [] : [{ x: px, y }] });
@@ -85,13 +92,13 @@ async function open({ size = PRO, scheme = "light", prefs = { glove: "on" } }, f
 const rows = {
   "S-409": ["a double tap on 'Delete this case' keeps the page, with Undo in view", () => open({}, async (u) => {
     const said = []; let ok = true;
-    for (const gap of [150, 200, 350]) {
+    for (const gap of gaps([150, 200, 350])) {
       await u.fresh("/or"); await u.el(/^History and delete/).click(); await u.wait(400);
       await u.twice(u.el("Delete this case"), gap);
       const undo = u.el(/^Undo: Case deleted/), here = u.path() === "/or" && (await u.seen(undo));
-      if (gap === 150) { await u.shot("S-409"); await undo.click({ timeout: 2000 }).catch(() => {}); await u.wait(6500); }
-      const kept = gap !== 150 || !!(await u.lap());
-      ok &&= here && kept; said.push(`${gap} ms: ${u.path()}, Undo ${here ? "in view" : "not in view"}${gap === 150 ? `, case after Undo ${kept ? "kept" : "gone"}` : ""}`);
+      if (gap === gaps([150])[0]) { await u.shot("S-409"); await undo.click({ timeout: 2000 }).catch(() => {}); await u.wait(6500); }
+      const kept = gap !== gaps([150])[0] || !!(await u.lap());
+      ok &&= here && kept; said.push(`${gap} ms: ${u.path()}, Undo ${here ? "in view" : "not in view"}${gap === gaps([150])[0] ? `, case after Undo ${kept ? "kept" : "gone"}` : ""}`);
     }
     // Crisis is another control: a first tap on it 300 ms later opens the list.
     await u.fresh("/or"); await u.el(/^History and delete/).click(); await u.wait(400);
@@ -102,11 +109,11 @@ const rows = {
   })],
   "S-410": ["v1 crisis pages: a double tap on Reset leaves its question up and keeps the ticks", async () => {
     const said = []; let ok = true;
-    for (const glove of ["on", "off"]) await open({ prefs: { glove } }, async (u) => {
-      let bad = 0;
+    for (const glove of motion ? ["on"] : ["on", "off"]) await open({ prefs: { glove } }, async (u) => {
+      let bad = 0, all = 0;
       const start = async () => { await u.fresh("/appstore/crisis/high-spinal"); for (let i = 0; i < 3; i++) { await u.page.getByRole("checkbox").nth(i).click(); await u.wait(60); } await u.wait(300); };
-      for (const gap of [90, 200, 350]) for (const fy of [0.3, 0.5, 0.8]) {
-        await start(); await u.twice(u.el(/^Reset \/ start/), gap, fy);
+      for (const gap of gaps([90, 200, 350])) for (const fy of motion ? [0.5] : [0.3, 0.5, 0.8]) {
+        all++; await start(); await u.twice(u.el(/^Reset \/ start/), gap, fy);
         if ((await u.ticks()) !== "hs1,hs2,hs3" || !(await u.el("Confirm new event").count())) bad++;
       }
       await u.shot(`S-410-${glove}`);
@@ -115,13 +122,13 @@ const rows = {
       await start(); await u.tap(await u.at(u.el(/^Reset \/ start/))); await u.wait(300);
       const k = await u.el("Keep event").boundingBox(); await u.tap({ x: k.x + k.width / 2, y: k.y + k.height / 2 }); await u.wait(500);
       const kept = !(await u.el("Confirm new event").count()) && (await u.ticks()) === "hs1,hs2,hs3";
-      ok &&= !bad && cleared && kept; said.push(`glove ${glove}: ${9 - bad} of 9 double taps kept hs1,hs2,hs3 and the question; Confirm then ${cleared ? "clears" : "does not clear"}; Keep event at 300 ms ${kept ? "works" : "does not"}`);
+      ok &&= !bad && cleared && kept; said.push(`glove ${glove}: ${all - bad} of ${all} double taps kept hs1,hs2,hs3 and the question; Confirm then ${cleared ? "clears" : "does not clear"}; Keep event at 300 ms ${kept ? "works" : "does not"}`);
     });
     return [ok, said.join("; ")];
   }],
   "S-411": ["crisis pages: a double tap on 'Confirm end event' ticks nothing", () => open({}, async (u) => {
     const said = []; let ok = true;
-    for (const id of ["/appstore/crisis/high-spinal", "/appstore/crisis/pulmonary-embolism", "/or/crisis/anaphylaxis", "/or/crisis/arrest"]) for (const gap of [120, 300]) {
+    for (const id of ["/appstore/crisis/high-spinal", "/appstore/crisis/pulmonary-embolism", "/or/crisis/anaphylaxis", "/or/crisis/arrest"].filter((id) => !motion || !/embolism|arrest/.test(id))) for (const gap of gaps([120, 300])) {
       await u.fresh(id); for (let i = 0; i < 2; i++) await u.page.getByRole("checkbox").filter({ visible: true }).nth(i).click();
       await u.el("End this event").click(); await u.wait(700);
       await u.twice(u.el("Confirm end event"), gap);
@@ -136,14 +143,14 @@ const rows = {
   })],
   "S-412": ["a double tap on 'Undo delete' or 'Delete' ticks nothing and deletes one line", () => open({}, async (u) => {
     const said = []; let ok = true;
-    for (const gap of [150, 300]) {
+    for (const gap of gaps([150, 300])) {
       await u.fresh("/or"); const n = (await u.lap()).checklist.length, was = (await u.done()).length;
       await u.swipeLeft(u.page.getByRole("checkbox").filter({ visible: true }).nth(1));
       const less = (await u.lap()).checklist.length; await u.twice(u.el("Undo delete"), gap);
       const c = await u.lap(), ticked = (await u.done()).length - was;
       ok &&= less === n - 1 && c.checklist.length === n && ticked === 0; said.push(`Undo delete ${gap} ms: ${c.checklist.length} of ${n} lines, ${ticked} ticked`);
     }
-    for (const gap of [150, 200, 350]) {
+    for (const gap of gaps([150, 200, 350])) {
       await u.fresh("/or"); const n = (await u.lap()).checklist.length, was = (await u.done()).length;
       await u.el(/^Edit list/).click(); await u.wait(400); await u.twice(u.el(/^Delete “/), gap);
       const c = await u.lap(), ticked = (await u.done()).length - was;
@@ -198,10 +205,12 @@ const rows = {
   })],
   "S-416": ["a double tap on the Crisis chip, or All tools, opens that page only; another row 300 ms later opens", async () => {
     const said = []; let ok = true;
+    // A page takes over 80 ms to come: only a later tap finds it there.
+    const PAGE = motion ? [...SHORT, 350] : [120, 250, 300, 350, 400, 450];
     for (const [from, name, to] of [["/today", "Crisis scenarios", "/or/crisis"], ["/or", "Crisis scenarios", "/or/crisis"], ["/or", /^All tools, |^All tools(?! \()/, "/or/tools"]]) await open({}, async (u) => {
       const wrong = [];
-      for (const gap of [120, 250, 300, 350, 400, 450]) { await u.fresh(from); await u.twice(u.el(name), gap); if (u.path() !== to) wrong.push(`${gap} ms: ${u.path()}`); }
-      ok &&= !wrong.length; said.push(`${from} to ${to}: ${wrong.join(", ") || "6 of 6"}`);
+      for (const gap of PAGE) { await u.fresh(from); await u.twice(u.el(name), gap); if (u.path() !== to) wrong.push(`${gap} ms: ${u.path()}`); }
+      ok &&= !wrong.length; said.push(`${from} to ${to}: ${wrong.join(", ") || `all ${PAGE.length}`}`);
     });
     await open({}, async (u) => {
       // Where the row is drawn, read on a first visit, so the tap can come exactly 300 ms after the chip's.
@@ -259,7 +268,26 @@ const rows = {
     });
     return [ok, said.join("; ")];
   }],
+  // Cases of earlier days: one that comes back and is then the case the tab shows has its page drawn anew, and hides the fault.
+  "S-888-23": ["OR tab, two earlier cases marked Not my case: a double tap on Undo brings back one", () => open({}, async (u) => {
+    const said = []; let ok = true;
+    await u.go("/or"); const lap = await u.lap();
+    const back = (days) => { const d = new Date(); d.setDate(d.getDate() - days); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"); };
+    const made = (id, procedure, days) => ({ ...structuredClone(lap), id, asks: [], checklist: [], draft: { ...lap.draft, procedure, date: back(days), caseId: `G-2222${days + 2}` } });
+    const earlier = [["e1", "Synthetic cesarean"], ["e2", "Synthetic craniotomy"], ["e3", "Synthetic tonsillectomy"]].map(([id, title], i) => made(id, title, 2 + i));
+    const marked = async () => (await storage.read(u.page, "pages")).filter((c) => c.notMine).map((c) => c.id).join();
+    for (const [where, cases] of [["no case today", earlier], ["one today", [made("t1", "Synthetic hernia repair", 0), ...earlier]]]) for (const gap of gaps([200, 350])) {
+      await storage.write(u.page, "pages", cases); await u.go("/or");
+      for (const title of ["Synthetic cesarean", "Synthetic craniotomy"]) { await u.el(new RegExp(`^Not my case: ${title}`)).click(); await u.wait(700); }
+      const both = await marked(); await u.twice(u.el(/^Undo: /), gap); const left = await marked();
+      ok &&= both === "e1,e2" && left === "e1"; said.push(`${where}, ${gap} ms: ${both || "none"} > ${left || "none"}`);
+    }
+    return [ok, said.join("; ")];
+  })],
 };
+
+/** The rows whose fault a double tap was. */
+const TWICE = ["S-409", "S-410", "S-411", "S-412", "S-416", "S-888-23"];
 
 // ---- the sweep ----
 const tickTwo = async (u) => { for (let i = 0; i < 2; i++) { await u.page.getByRole("checkbox").filter({ visible: true }).nth(i).click(); await u.wait(80); } await u.wait(500); };
@@ -369,15 +397,16 @@ async function sweep() {
       const [name, i] = job;
       const run = async (gap) => {
         await prep(u, name); const p = await control(u, i); await u.wait(150); const before = await state(u);
-        await u.tap(p); if (gap) { await u.wait(gap); await u.tap(p); }
-        await u.wait(gap ? 1100 : 1100 + 250); return { p, before, after: await state(u) };
+        if (gap && gap < 120) { if ((await twoTaps(u.page, p, p, gap, 1100)) === null) throw new Missed(gap); }
+        else { await u.tap(p); if (gap) { await u.wait(gap); await u.tap(p); } await u.wait(gap ? 1100 : 1100 + 250); }
+        return { p, before, after: await state(u) };
       };
       try {
         const one = await run(0);
-        for (const gap of [120, 250, 400]) {
-          let two = await run(gap), verdict = same(two.after, one.after) ? "as one tap" : same(two.after, two.before) ? "back where it began" : "";
+        for (const gap of motion ? [...SHORT, 120, 250, 400] : [120, 250, 400]) {
+          let two = await again(() => run(gap)), verdict = same(two.after, one.after) ? "as one tap" : same(two.after, two.before) ? "back where it began" : "";
           // Once more before it is called a difference: the page's own late changes are not the tap's.
-          if (!verdict) { const again = await run(gap), once = await run(0); verdict = same(again.after, once.after) ? "as one tap" : same(again.after, again.before) ? "back where it began" : differs(once.after, again.after); }
+          if (!verdict) { const more = await again(() => run(gap)), once = await run(0); verdict = same(more.after, once.after) ? "as one tap" : same(more.after, more.before) ? "back where it began" : differs(once.after, more.after); }
           results.push({ page: name, control: `${one.p.role}: ${one.p.name}`, gap, verdict, odd: !/^(as one tap|back where)/.test(verdict) });
         }
       } catch (e) { results.push({ page: name, control: `#${i}`, verdict: `error: ${e.message.split("\n")[0]}`, odd: true }); }
@@ -403,16 +432,20 @@ async function sweep() {
   base = `http://localhost:${server.address().port}`;
   browser = await chromium.launch();
   let bad = 0;
-  if (args.includes("--sweep")) bad = await sweep();
-  else {
-    const names = Object.keys(rows).filter((n) => !only || only.includes(n));
-    for (const n of names) {
-      const [what, fn] = rows[n];
-      const [ok, said] = await fn().catch((e) => [false, e.message.split("\n")[0]]);
-      if (!ok) bad++;
-      console.log(`${ok ? "OK  " : "FAIL"} ${n} ${what}: ${said}`);
+  if (args.includes("--sweep")) { motion = args.includes("--motion"); bad = await sweep(); }
+  else for (motion of args.includes("--still") ? [false] : args.includes("--motion") ? [true] : [false, true]) {
+    const names = Object.keys(rows).filter((n) => (!only || only.includes(n)) && (!motion || TWICE.includes(n)));
+    let failed = 0;
+    const read = (n) => again(rows[n][1]).catch((e) => [false, e.message.split("\n")[0]]);
+    // With motion on side by side, each in its own window: a gap that was missed is taken again.
+    const all = motion ? names.map(read) : [];
+    for (const [i, n] of names.entries()) {
+      const [what] = rows[n], [ok, said] = await (all[i] ?? read(n));
+      if (!ok) failed++;
+      console.log(`${ok ? "OK  " : "FAIL"} ${n}${motion ? ", motion on," : ""} ${what}: ${said}`);
     }
-    console.log(`${names.length - bad} of ${names.length} passed`);
+    bad += failed;
+    console.log(`${names.length - failed} of ${names.length} passed${motion ? " with motion on" : ""}`);
   }
   await browser.close(); server.close();
   process.exit(bad ? 1 : 0);

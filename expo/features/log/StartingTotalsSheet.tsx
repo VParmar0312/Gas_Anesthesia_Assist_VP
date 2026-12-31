@@ -23,9 +23,17 @@ import { useLocalDay } from "../../services/useServiceDay";
 import { dateTitleIn } from "../../utils/dayTitle";
 import { CaseEditorSheet } from "../CaseEditorSheet";
 import { Refused, ShownOnAsk } from "../Refused";
+import { useHeldReasons } from "./useHeldReasons";
 import { sheetIsPage, useSheetDraft, useSheetOwner, useSheetPage } from "../useSheetRoute";
 
 const titleOf = (id: string) => requirements.find(([, , , ruleId]) => ruleId === id)![1];
+/** The rows from the top down. */
+const ROWS = ["day", ...requirements.map(([, , , id]) => id)];
+/** Why each row cannot be saved. */
+const problemsOf = ({ typed }: Pick<Draft, "typed">, day: string, today: string): Record<string, string> => {
+  const badDay = asOfProblem(day.trim(), today);
+  return { ...(badDay ? { day: badDay } : null), ...totalsProblems(typed, titleOf) };
+};
 const typedFrom = (saved: StartingTotals | null): Record<string, string> =>
   Object.fromEntries(Object.entries(saved?.counts ?? {}).map(([id, n]) => [id, String(n)]));
 
@@ -97,33 +105,33 @@ function TotalsSheet({ native }: { native: boolean }) {
    * In the footer it covered the whole form at the largest text. `n`: which try it was, so the same reason twice shows twice.
    */
   const [refused, setRefused] = useState({ at: "", why: "", n: 0 });
+  // S-888 (74, 80): each wrong row is marked, its box and its reason, not the one the Save was refused for alone.
+  const problems = draft?.tried ? problemsOf(draft, draft.asOf ?? today, today) : {};
+  const { reasons, box } = useHeldReasons(problems, ROWS, refused.n);
   if (!draft) return null;
-  const { typed, tried } = draft;
+  const { typed } = draft;
   const day = draft.asOf ?? today;
-  const wrongAt = (d: Draft, at: string) => (at === "day" ? asOfProblem((d.asOf ?? today).trim(), today) : totalsProblems(d.typed, titleOf)[at]);
   const set = (part: Partial<Draft>) => {
     const to = { ...draft, ...part };
     hold.change(to);
     // Put right, the refusal of a row is over: wrong again on the way to another number ("1" of "120"), it moves nothing under the
     // typing. The reason at the top stays until the next Save: gone, it would take the box being typed in up with it.
-    if (refused.at && !wrongAt(to, refused.at)) setRefused((was) => ({ ...was, at: "", why: "" }));
+    if (refused.at && !problemsOf(to, to.asOf ?? today, today)[refused.at]) setRefused((was) => ({ ...was, at: "", why: "" }));
   };
-  /** The row a Save is refused for: the one its reason speaks of. */
-  const wrongRow = () => (asOfProblem(day.trim(), today) ? "day" : (Object.keys(totalsProblems(typed, titleOf))[0] ?? ""));
+  /** The row a Save is refused for, the first from the top that is wrong: its reason is said, and it comes into view. */
+  const wrongRow = () => ROWS.find((id) => problemsOf(draft, day, today)[id]) ?? "";
   const clear = async () => {
     if (!hold.isOpen()) return;
     await startingTotalsStore.update(() => null);
     hold.done({ totals: saved, recoveries: startingTotalsStore.recoveries });
   };
-  const problems = tried ? totalsProblems(typed, titleOf) : {};
-  const badDate = tried ? asOfProblem(day.trim(), today) : null;
   const save = async () => {
     if (!hold.isOpen()) return;
     set({ tried: true });
     const asOf = day.trim();
-    const [first] = Object.entries(totalsProblems(typed, titleOf));
-    const wrong = asOfProblem(asOf, today) ?? (first && `${titleOf(first[0])}: ${first[1]}`);
-    if (wrong) throw Error(wrong);
+    const at = wrongRow();
+    const why = problemsOf(draft, day, today)[at];
+    if (why) throw Error(at === "day" ? why : `${titleOf(at)}: ${why}`);
     const counts = typedCounts(typed);
     if (!Object.keys(counts).length) {
       if (saved) return clear();
@@ -134,19 +142,18 @@ function TotalsSheet({ native }: { native: boolean }) {
   };
   // The box over a reason, about as tall as it is drawn. Its label is too tall to come with them at the large sizes.
   const boxOver = Math.round(large ? 2 * space.lg + typeScale.body.line * fontScale : 64 * Math.max(1, fontScale));
-  const reason = (key: string, text: string | null | undefined) =>
-    text && refused.why && refused.at === key ? (
-      <ShownOnAsk key={refused.n} ask={refused.n} over={boxOver}>
-        <Notice error appear>
-          {/* The row's name may be over the view there. */}
-          {large && key !== "day" ? `${titleOf(key)}: ${text}` : text}
-        </Notice>
-      </ShownOnAsk>
-    ) : text ? (
-      <Txt muted role="secondary">
-        {text}
-      </Txt>
-    ) : null;
+  const reason = (key: string) => {
+    const why = reasons[key];
+    if (!why) return null;
+    const words = (
+      <Notice error appear>
+        {/* The row's name may be over the view there. */}
+        {large && key !== "day" ? `${titleOf(key)}: ${why.text}` : why.text}
+      </Notice>
+    );
+    if (why.gone) return <View style={{ opacity: 0 }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>{words}</View>;
+    return refused.why && refused.at === key ? <ShownOnAsk key={refused.n} ask={refused.n} over={boxOver}>{words}</ShownOnAsk> : <View>{words}</View>;
+  };
   // One card of rows, each a title and a box; from the accessibility sizes each field stands by itself, box under label.
   const row = (key: string, field: React.ReactNode, why: React.ReactNode) => (
     <View key={key} style={large ? { gap: 4 } : { paddingHorizontal: space.lg, paddingBottom: why ? space.sm : 0 }}>
@@ -185,8 +192,10 @@ function TotalsSheet({ native }: { native: boolean }) {
             inline={{ title: "Day ACGME showed these", note: "(YYYY-MM-DD)", width: 136 }}
             value={day}
             onChange={(text) => set({ asOf: text === today ? null : text })}
+            wrong={problems.day}
+            {...box("day")}
           />,
-          reason("day", badDate),
+          reason("day"),
         )}
       </Rows>
       <Rows>
@@ -199,8 +208,10 @@ function TotalsSheet({ native }: { native: boolean }) {
               value={typed[id] ?? ""}
               onChange={(text) => set({ typed: { ...typed, [id]: text } })}
               keyboard="number-pad"
+              wrong={problems[id]}
+              {...box(id)}
             />,
-            reason(id, problems[id]),
+            reason(id),
           ),
         )}
       </Rows>

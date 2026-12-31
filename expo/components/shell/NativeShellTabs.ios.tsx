@@ -28,6 +28,9 @@ import { useFilingReviews } from "../../features/filing/useFilingReviews";
 /** From iOS 26 the tab bar is the system's glass and takes no ground: a colour handed to it is not drawn. */
 const TAKES_GROUND = iosMajor(Platform.Version) < 26;
 
+const DARK_BAR = { colorScheme: "dark" } as const;
+const LIGHT_BAR = { colorScheme: "light" } as const;
+
 /**
  * The Log badge: the cases ready to file, the same list as the Log tab's File all ready (D-88: fileable cases only).
  * A student's log files nothing (B-18a), so it has no badge. SF5: while Gas is locked or covered the badge shows
@@ -97,6 +100,9 @@ export default function NativeShellTabs() {
       backgroundColor={TAKES_GROUND ? t.chrome : undefined}
       // C2.5 (S-853): the bar never shrinks, so iOS never puts the accessory inside it: it has one form, the line above.
       minimizeBehavior="never"
+      // S-882: the bar's own scheme, said with its inks. Left to take it from the window, iOS 26.2 with Reduce Transparency on kept
+      // the ground from before a change of light and dark, and the chosen label stood on it at 1.4 to 1.
+      unstable_nativeProps={t.dark ? DARK_BAR : LIGHT_BAR}
     >
       {room ? (
         <NativeTabs.BottomAccessory>

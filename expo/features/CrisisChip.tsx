@@ -1,6 +1,7 @@
 import React from "react";
 import { useRouter } from "expo-router";
 import { Button } from "../components/ui";
+import { AnyFinger } from "../components/ui/Pressable";
 import { StaticScope } from "../components/ui/StaticScope";
 
 /** S-041, D-74: where the Crisis chip goes, the list of crisis scenarios (each protocol one tap from it). */
@@ -16,6 +17,7 @@ export function CrisisChip() {
   const router = useRouter();
   return (
     <StaticScope>
+      <AnyFinger.Provider value>
       <Button
         subtle
         danger
@@ -25,6 +27,7 @@ export function CrisisChip() {
         onPress={() => router.push(CRISIS_LIST)}
         once
       />
+      </AnyFinger.Provider>
     </StaticScope>
   );
 }

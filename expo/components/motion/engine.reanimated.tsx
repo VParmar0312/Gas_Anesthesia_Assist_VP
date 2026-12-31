@@ -36,6 +36,15 @@ const curve = (name: MotionCurve) => {
   const [x1, y1, x2, y2] = motionCurves[name];
   return name === "linear" ? Easing.linear : Easing.bezier(x1, y1, x2, y2);
 };
+/** The same after a wait that is `still` of the whole time: one timing, so no frame is lost between the two (S-888, 44). */
+const curveAfter = (name: MotionCurve, still: number) => {
+  const [x1, y1, x2, y2] = motionCurves[name];
+  const then = name === "linear" ? Easing.linear : Easing.bezierFn(x1, y1, x2, y2);
+  return (u: number) => {
+    "worklet";
+    return u <= still ? 0 : then((u - still) / (1 - still));
+  };
+};
 const NEVER = ReduceMotion.Never;
 
 /** The style at a progress: components/ui/Motion.tsx drawnAt, on the UI thread. */
@@ -59,11 +68,12 @@ function moved(to: number, by: MotionBy, arrived: () => void) {
     "worklet";
     if (finished) scheduleOnRN(arrived);
   };
-  const move =
-    "spring" in by
-      ? withSpring(to, { ...motionSprings[by.spring], reduceMotion: NEVER }, done)
-      : withTiming(to, { duration: by.ms, easing: curve(by.curve), reduceMotion: NEVER }, done);
-  return by.delayMs ? withDelay(by.delayMs, move, NEVER) : move;
+  const wait = by.delayMs ?? 0;
+  if ("spring" in by) {
+    const move = withSpring(to, { ...motionSprings[by.spring], reduceMotion: NEVER }, done);
+    return wait ? withDelay(wait, move, NEVER) : move;
+  }
+  return withTiming(to, { duration: wait + by.ms, easing: wait ? curveAfter(by.curve, wait / (wait + by.ms)) : curve(by.curve), reduceMotion: NEVER }, done);
 }
 
 function Mover({ to, from = to, by, draw, onEnd, press, style, children, ...rest }: MoverProps) {

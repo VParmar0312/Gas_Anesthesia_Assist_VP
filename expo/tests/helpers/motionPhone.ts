@@ -8,8 +8,25 @@
 import { palettes } from "../../constants/theme";
 import { nativeBinary, typesOf, type Drawn } from "./nativeBinary";
 
-export type Move = { how: string; to: number; ms?: number; delay?: number; spring?: number; from: number };
+/** `delay`: how late it sets out. `timer`: the part of that which was asked for as a delay of the library's own. */
+export type Move = { how: string; to: number; ms?: number; delay?: number; timer?: number; spring?: number; from: number };
 export type Engine = "none" | "legacy" | "reanimated";
+
+/**
+ * C3.7 (S-888, 44): a wait inside a timing is the part in which its curve stays at 0, to the millisecond. A plain curve is a name
+ * here and has none.
+ */
+const timed = (duration?: number, curve?: unknown): Partial<Move> => {
+  if (duration === undefined) return {};
+  if (typeof curve !== "function") return { ms: duration };
+  let still = 0;
+  while (still < duration && curve((still + 1) / duration) === 0) still++;
+  return still ? { ms: duration - still, delay: still } : { ms: duration };
+};
+/** A move after a delay of the library's own, over any wait its curve has. */
+const late = <M extends Partial<Move>>(move: M, by = 0): M => (by ? { ...move, delay: (move.delay ?? 0) + by, timer: by } : move);
+/** A named curve as both libraries give it: text to compare, and a line from 0 to 1 when it is asked. */
+const bezier = (...points: number[]) => Object.assign((u: number) => u, { toString: () => points.join() });
 
 /** Lets a move of `value` end: at once, or, held, when told to. */
 type Land = (value: object, end: (finished: boolean) => void) => void;
@@ -24,14 +41,14 @@ function fakeReanimated(moves: Move[], land: Land) {
     default: views,
     createAnimatedComponent: (of: { name: string }) => `Reanimated(${of.name})`,
     cubicBezier: (...p: number[]) => p.join(),
-    Easing: { linear: "linear", bezier: (...p: number[]) => p.join() },
+    Easing: { linear: "linear", bezier: (...p: number[]) => p.join(), bezierFn: bezier },
     ReduceMotion: { Never: "never" },
     LinearTransition: { duration: (ms: number) => ({ easing: () => ({ reduceMotion: () => ({ ms }) }) }) },
     useAnimatedStyle: (f: () => unknown) => f(),
     useSharedValue: undefined as unknown as (v: number) => Shared,
-    withTiming: (to: number, c: { duration: number }, done?: (f: boolean) => void) => ask({ how: "timing", to, ms: c.duration }, done),
+    withTiming: (to: number, c: { duration: number; easing?: unknown }, done?: (f: boolean) => void) => ask({ how: "timing", to, ...timed(c.duration, c.easing) }, done),
     withSpring: (to: number, c: { stiffness: number }, done?: (f: boolean) => void) => ask({ how: "spring", to, spring: c.stiffness }, done),
-    withDelay: (delay: number, m: { move: Move }) => ({ ...m, move: { ...m.move, delay } }),
+    withDelay: (delay: number, m: { move: Move }) => ({ ...m, move: late(m.move, delay) }),
     shared: (v: number): Shared => {
       const s: Shared = {
         v,
@@ -81,7 +98,7 @@ export function phone(which: Engine, reduced: boolean, { fontScale = 1, symbols 
   // React Native's Animated, with a value that keeps its number and draws a straight line.
   const native = bin.importPackage("react-native") as { Animated: Record<string, unknown>; Easing: unknown };
   const { Animated } = native;
-  native.Easing = { linear: "linear", bezier: (...points: number[]) => points.join() };
+  native.Easing = { linear: "linear", bezier };
   class Value {
     constructor(public v: number) {}
     setValue(v: number) {
@@ -93,9 +110,9 @@ export function phone(which: Engine, reduced: boolean, { fontScale = 1, symbols 
       return `${parseFloat(a) + (parseFloat(String(b)) - parseFloat(a)) * this.v}%`;
     }
   }
-  const go = (how: string) => (value: Value, c: { toValue: number; duration?: number; delay?: number; stiffness?: number }) => ({
+  const go = (how: string) => (value: Value, c: { toValue: number; duration?: number; delay?: number; easing?: unknown; stiffness?: number }) => ({
     start: (done?: (r: { finished: boolean }) => void) => {
-      moves.push({ how, to: c.toValue, from: value.v, ...(c.duration === undefined ? {} : { ms: c.duration }), ...(c.stiffness ? { spring: c.stiffness } : {}), ...(c.delay ? { delay: c.delay } : {}) });
+      moves.push(late({ how, to: c.toValue, from: value.v, ...timed(c.duration, c.easing), ...(c.stiffness ? { spring: c.stiffness } : {}) }, c.delay));
       land(value, (finished) => {
         if (finished) value.v = c.toValue;
         done?.({ finished });

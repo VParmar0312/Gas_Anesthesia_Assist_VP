@@ -5,6 +5,7 @@ import { useCaseRouter } from "./case/usePageCase";
 import { StarSaid } from "./library/StarSaid";
 import { showsStar, useRowMenu } from "./library/useRowMenu";
 import { CrisisWay } from "./CrisisWay";
+import { AnyFinger } from "../components/ui/Pressable";
 import { StaticScope } from "../components/ui/StaticScope";
 import { usePagedCount } from "../components/ui/usePagedCount";
 import { View, TextInput, useWindowDimensions } from "react-native";
@@ -560,15 +561,17 @@ function SearchPage() {
               />
               {/* C3.1: static, as every way to Crisis: it never depends on the motion engine. */}
               <StaticScope>
-                <Tile
-                  title="Crisis"
-                  // C2.P (papercuts-c2r 20): one line on an iPhone SE, as the other three, so no tile keeps an empty one.
-                  subtitle="Step by step"
-                  tone="rose"
-                  icon="crisis"
-                  plain
-                  onPress={() => router.push("/(tabs)/or/crisis")}
-                />
+                <AnyFinger.Provider value>
+                  <Tile
+                    title="Crisis"
+                    // C2.P (papercuts-c2r 20): one line on an iPhone SE, as the other three, so no tile keeps an empty one.
+                    subtitle="Step by step"
+                    tone="rose"
+                    icon="crisis"
+                    plain
+                    onPress={() => router.push("/(tabs)/or/crisis")}
+                  />
+                </AnyFinger.Provider>
               </StaticScope>
             </Grid>
           ) : (
@@ -581,6 +584,7 @@ function SearchPage() {
                 detail="Step by step"
                 tone="rose"
                 icon="crisis"
+                anyFinger
                 onPress={() => router.push("/(tabs)/or/crisis")}
               />
               <WayRow
@@ -798,7 +802,9 @@ function SearchPage() {
         Content is bundled for offline access. External sources require a
         connection.
       </Txt>
-      <StarSaid />
+      {/* S-888 (62): it speaks of a result. Once the four ways in are there instead, the Crisis tile is among them, and on an iPhone SE
+          with the keyboard up a message stood over it. */}
+      {!query && root ? null : <StarSaid />}
     </Screen>
   );
 }
@@ -895,12 +901,15 @@ function WayRow({
   detail,
   tone,
   icon,
+  anyFinger = false,
   onPress,
 }: {
   title: string;
   detail: string;
   tone: Tone;
   icon: SymbolName;
+  /** S-895: it answers while another finger rests on the screen. */
+  anyFinger?: boolean;
   onPress: () => void;
 }) {
   const { fontScale } = useWindowDimensions();
@@ -908,6 +917,7 @@ function WayRow({
   return (
     <StaticScope>
       <PressableScale
+        anyFinger={anyFinger}
         accessibilityRole="button"
         onPress={onPress}
         style={{

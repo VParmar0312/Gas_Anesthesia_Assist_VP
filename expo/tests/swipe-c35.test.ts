@@ -20,6 +20,7 @@ import { AX1, contrastRatio, increasedContrast, orDim, palettes, type Palette } 
 import { swipeResult, SWIPE_THRESHOLD } from "../components/flow/model";
 import { spot } from "../utils/tapGuard";
 import { phone } from "./helpers/motionPhone";
+import { nativeBinary } from "./helpers/nativeBinary";
 import { flat, swipePhone, WIDTH, type SwipeEngine } from "./helpers/swipePhone";
 
 const ENGINES: SwipeEngine[] = ["legacy", "reanimated"];
@@ -318,6 +319,42 @@ both("T-C3.5: a finger that comes down anywhere else on the screen ends the drag
   spot.down(187, 20);
   await row.swipe(200);
   assert.deepEqual(done, ["edit"], "the next drag counts");
+});
+
+both("S-888 (61): two fingers that land at the same moment, one of them beside the row, do nothing, and the row is at its place", async (t, which) => {
+  const { done, left, right } = actions();
+  const row = await swipePhone(t, which, { left, right });
+  for (const dx of [200, -200]) {
+    // As the app's root hears them, one after the other, each with how many are on the screen. The row's gesture is told of its own alone.
+    spot.down(300, 600, 2);
+    spot.down(187, 20, 2);
+    await row.finger.down();
+    await row.finger.by(dx);
+    await row.settle();
+    assert.equal(row.at(), 0, "it does not follow");
+    await row.finger.up();
+    await row.wait(1000);
+    assert.equal(row.at(), 0);
+  }
+  assert.deepEqual(done, []);
+  spot.down(187, 20, 1);
+  await row.swipe(200);
+  assert.deepEqual(done, ["edit"], "one finger again");
+});
+
+test("S-888 (61): the app's root says how many fingers are on the screen", async (t) => {
+  t.after(() => void spot.down(-999, -999));
+  const bin = nativeBinary({ present: [], given: { "expo-router": { usePathname: () => "/" }, "utils/tapGuard": { spot } } });
+  const { useBounceGuard } = bin.load("features/useBounceGuard");
+  let root!: ReturnType<typeof useBounceGuard>;
+  const Root = () => ((root = useBounceGuard()), null);
+  await bin.render(bin.h(Root) as never);
+  const down = (touches: number) => root.onStartShouldSetResponderCapture({ nativeEvent: { pageX: 1, pageY: 1, touches: Array(touches).fill({}) } });
+  assert.equal(down(2), false, "it never takes the touch");
+  assert.equal(spot.several(), true);
+  down(1);
+  assert.equal(spot.several(), false);
+  bin.close();
 });
 
 // iOS ends a line's press when gesture-handler's pan begins only if the library has put its recognizer on the page. After a cold

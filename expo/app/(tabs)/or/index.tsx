@@ -308,7 +308,7 @@ export default function OperatingRoom() {
       {/* S-463: right under the chip, as in the case view: lower down a running event was under an SE's tab bar. */}
       {activeEvents}
       {earlierEvents}
-      {locked ? null : <NotMineUndo pinned />}
+      {locked ? null : <NotMineUndo pinned atOnce />}
       {/* F-09 (U7.3): the case logged last here took its page's messages with it; above the day's list, so it is in view
           however long that is. With a case left, its page has the line. */}
       {locked ? null : <AskAfterLog />}
@@ -369,7 +369,7 @@ export default function OperatingRoom() {
 /** S-244: its Undo is in the footer the case's page draws, which is away while that case is being deleted. */
 function NotMineWhileDeleting({ id }: { id: string }) {
   useSyncExternalStore(caseDeletes.subscribe, caseDeletes.snapshot, caseDeletes.snapshot);
-  return caseDeletes.isPending(id) ? <NotMineUndo pinned /> : null;
+  return caseDeletes.isPending(id) ? <NotMineUndo pinned atOnce /> : null;
 }
 
 /** The Crisis chip's least height: a control that starts this far down the row stands under it. */

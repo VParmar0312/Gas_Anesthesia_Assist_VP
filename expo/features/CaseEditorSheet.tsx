@@ -4,6 +4,7 @@ import React, {
   type PropsWithChildren,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -281,6 +282,11 @@ export function CaseEditorSheet({
     !!banner,
   );
   const { inset, scrollHeader } = layout;
+  // A drawn sheet comes over the page with no change of path, so features/useBounceGuard.ts does not see it: where its opener stood
+  // there can now be Crisis or a row, and the second tap of a double one would press it.
+  useLayoutEffect(() => {
+    if (!nativeSheet) spot.changed();
+  }, [nativeSheet]);
   /**
    * U2.2 fix: from the native sheet, crisis and links leave the sheet. S-836 (1): with this router (expo-router 58) a page
    * pushed from a form sheet is shown as a modal over it, and one that sets its header's options is drawn again without end

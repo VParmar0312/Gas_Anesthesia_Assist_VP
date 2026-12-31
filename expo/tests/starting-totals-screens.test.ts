@@ -168,10 +168,12 @@ test("S-897: a refused Save says why at the row it is about, brings that row int
   assert.ok(asked()[0].props.ask > first, "the same reason twice comes into view twice");
   // Typed digit by digit, the parent is too small again on the way: nothing comes into view under the typing.
   app.type("Children under 12", "");
-  assert.deepEqual([asked().length, errors().length], [0, 0]);
+  // C3.7 (S-888 item 74), table procedure: was no error, the parent's own reason in grey.
+  assert.deepEqual([asked().length, errors()], [0, ["Type this number too: Children under 3 years is part of it."]]);
   for (const text of ["1", "12", "120"]) {
     app.type("Children under 12", text);
-    assert.deepEqual([asked().length, errors().length], [0, 0], text);
+    // C3.7 (S-888 item 74), table procedure: was 0 errors, the reason in grey; every wrong row has the error's own notice.
+    assert.deepEqual([asked().length, errors().length], [0, text === "1" ? 1 : 0], text);
     assert.equal(words(app.draw()).some((x) => /At most 1, /.test(x)), text === "1", "it is still said");
   }
   app.type("Day ACGME showed", day(22));
@@ -180,6 +182,37 @@ test("S-897: a refused Save says why at the row it is about, brings that row int
   assert.match(over(asked()[0]), /^Day ACGME/);
   app.type("Day ACGME showed", day(21));
   assert.deepEqual(errors(), [], "put right, it goes");
+});
+
+test("S-888 (74, 80, 81): in Starting totals every wrong row has its box's edge and its reason as an error, from the first Save on; the first of them comes into view", async (t) => {
+  const app = await open(t, at(21, 18));
+  app.openSheet();
+  const { draw } = app;
+  const field = (label: string) => draw().find((n) => n.type === "Field" && n.props.label.startsWith(label))!;
+  field("Spinal").props.onChange("3.5");
+  field("Epidural").props.onChange("x");
+  field("Cardiopulmonary").props.onChange("4");
+  const wrong = () => draw().filter((n) => n.type === "Field" && n.props.wrong).map((n) => n.props.label.split(" (")[0]);
+  const errors = () => draw().filter((n) => n.type === "Notice" && n.props.error);
+  assert.deepEqual([wrong(), errors().length], [[], 0], "not before a Save");
+  const { action, onError } = draw().find((n) => n.type === "AsyncButton" && n.props.title === "Save totals")!.props;
+  const why = await action().catch((e: Error) => e.message);
+  onError(why);
+  const three = wrong();
+  assert.equal(three.length, 3, three.join());
+  assert.equal(errors().length, 3, "each says why, none of them in grey");
+  assert.ok(why.startsWith(`${three[0]}: `), "the first from the top is the one said and shown");
+  const tree = draw();
+  const shown = tree.findIndex((n) => n.type === "ShownOnAsk");
+  assert.ok(tree.slice(0, shown).filter((n) => n.type === "Field").at(-1)!.props.label.startsWith(three[0]));
+  // The box typed in is under the first: put right by it, that one keeps its room, unseen and unread.
+  field("Cardiopulmonary").props.onFocus();
+  field("Cardiopulmonary").props.onChange("");
+  assert.equal(wrong().length, 2);
+  draw();
+  const kept = draw().filter((n) => n.props.style?.opacity === 0);
+  assert.equal(kept.length, 1);
+  assert.deepEqual([kept[0].props["aria-hidden"], kept[0].props.accessibilityElementsHidden, kept[0].props.pointerEvents], [true, true, "none"]);
 });
 
 test("S-355: Update opens with the saved numbers and today's date; emptied, it clears; saved unchanged the same day, it keeps its time", async (t) => {

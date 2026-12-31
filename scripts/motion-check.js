@@ -17,7 +17,7 @@
 //     While a card of the log sheet leaves, no second tap does anything: not one that bounces, not one on the card, not one under it.
 //     The sheet's title does not change over a card that is still seen, and a card that leaves a sheet scrolled down stays where it was seen.
 // Every frame is read inside the page (opacity, transform, size, place and colours). The gate runs it inside its "flow" step.
-// Usage: node scripts/motion-check.js expo/dist [--port 0]     (exits 1 when a check fails)
+// Usage: node scripts/motion-check.js expo/dist [--port 0] [--only motions,taps]     (exits 1 when a check fails)
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -28,11 +28,12 @@ const { sceneSeed } = require("./synthetic-lists");
 const storage = require("./case-storage");
 const waitForScreen = require("./wait-for-screen");
 const answerStarter = require("./answer-starter");
+const { taps, twoTaps } = require("./two-taps");
 const { serveExport, scaleText, AX5 } = require("./screen-measures");
 const args = process.argv.slice(2);
 const at = args.indexOf("--port");
 const port = at < 0 ? 0 : Number(args[at + 1]);
-const dist = path.resolve(args.find((a, i) => !a.startsWith("--") && (at < 0 || i !== at + 1)) || "expo/dist");
+const dist = path.resolve(args.find((a, i) => !a.startsWith("--") && !(args[i - 1] ?? "").startsWith("--")) || "expo/dist");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 const server = http.createServer((q, r) => {
   let f = path.join(dist, decodeURIComponent(q.url.split("?")[0]));
@@ -50,10 +51,46 @@ const check = (name, ok, got) => {
   console.log(`${ok ? "OK  " : "FAIL"} ${name}${ok || got === undefined ? "" : ` (${got})`}`);
 };
 
+/**
+ * S-888 (89). In every page: the clock of a reading. It runs for `ms` from the press, as the page received it, so that on a busy Mac a
+ * press that comes late is still read to its end. `pressed` false: for a reading of a page nobody touches, from now. With no press in ten
+ * seconds the reading is an error. `goes` is asked once a frame, after the frame was read; `at` is the time since the press.
+ */
+const pressClock = () => {
+  window.readings = { begun: 0, reading: 0 };
+  window.fromPress = (ms, pressed = true) => {
+    const made = performance.now();
+    let from = pressed ? null : made, first = true;
+    window.readings.begun++;
+    const heard = () => (from ??= performance.now());
+    if (pressed) for (const type of ["pointerdown", "click"]) addEventListener(type, heard, { capture: true, once: true });
+    return {
+      at: () => (from === null ? 0 : performance.now() - from),
+      goes: () => {
+        if (first) window.readings.reading++;
+        first = false;
+        if (from === null && performance.now() - made > 10_000) throw new Error("a reading waited ten seconds for a press");
+        return from === null || performance.now() - from < ms;
+      },
+    };
+  };
+};
+/** Every page of this check. */
+async function fresh(browser, how) {
+  const ctx = await browser.newContext(how);
+  await ctx.addInitScript(pressClock);
+  return ctx;
+}
+/** Each reading asked for has seen the page as it is before the press. */
+async function reads(page, ms = 60) {
+  await page.waitForTimeout(ms);
+  await page.waitForFunction(() => window.readings.begun > 0 && window.readings.begun === window.readings.reading);
+}
+
 /** What moves in each, and what one press of "Play the motions" does to it. `leaves`: the second press takes it away. */
 const PLAYED = {
   appear: "opacity", "appear-glass": "shift", highlight: "opacity", tick: "scale", complete: "scale",
-  advance: "opacity", swap: "opacity", slide: "shift", fill: "shift", roll: "shift", receipt: "opacity", seal: "scale",
+  advance: "opacity", swap: "opacity", slide: "shift", fill: "shift", level: "shift", roll: "shift", receipt: "opacity", seal: "scale",
 };
 /** Only the reanimated engine moves these two; the legacy one cuts them. */
 const ENGINE_ONLY = { ink: "colour", fold: "place" };
@@ -62,8 +99,9 @@ const LEAVES = ["appear", "appear-glass", "receipt"];
 const PASSING = ["roll", "swap"];
 
 /** Runs in the page: records each frame's look of every motion for `ms`, starting with a click or without one. */
-const record = ({ ms, press }) =>
-  new Promise((done) => {
+const record = ({ ms, press, touched = !!press }) =>
+  new Promise((done, fail) => {
+    const clock = window.fromPress(ms, touched);
     const frames = {};
     const look = () => {
       for (const el of document.querySelectorAll('[data-testid^="motion-"]')) {
@@ -82,11 +120,14 @@ const record = ({ ms, press }) =>
     };
     look();
     if (press) [...document.querySelectorAll('[role="button"]')].find((b) => b.textContent.trim() === press).click();
-    const start = performance.now();
     const step = () => {
       look();
-      if (performance.now() - start < ms) requestAnimationFrame(step);
-      else done(frames);
+      try {
+        if (clock.goes()) requestAnimationFrame(step);
+        else done(frames);
+      } catch (e) {
+        fail(e);
+      }
     };
     requestAnimationFrame(step);
   });
@@ -94,8 +135,9 @@ const record = ({ ms, press }) =>
  * Runs in the page: how every element looks at each frame for `ms`: how clear, moved, large, where and in which colours.
  * Gives those of which one of these had more than two values (a jump has two), and those that changed at all.
  */
-const watch = (ms) =>
-  new Promise((done) => {
+const watch = ({ ms, touched }) =>
+  new Promise((done, fail) => {
+    const clock = window.fromPress(ms, touched);
     const seen = new Map();
     let frames = 0;
     const tenth = (n) => Math.round(n * 10) / 10;
@@ -118,10 +160,13 @@ const watch = (ms) =>
       }
     };
     look();
-    const start = performance.now();
     const step = () => {
       look();
-      if (performance.now() - start < ms) return requestAnimationFrame(step);
+      try {
+        if (clock.goes()) return requestAnimationFrame(step);
+      } catch (e) {
+        return fail(e);
+      }
       const name = (el) => `${el.getAttribute("role") ?? el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent).slice(0, 30)}"`;
       const looks = [...seen].map(([el, had]) => {
         const [what, set] = Object.entries(had).sort((x, y) => y[1].size - x[1].size)[0];
@@ -135,8 +180,8 @@ const watch = (ms) =>
   });
 /** Watches every element while `act` is done to the page, and for the rest of `ms`. */
 async function watchWhile(page, ms, act) {
-  const got = page.evaluate(watch, ms);
-  await page.waitForTimeout(80);
+  const got = page.evaluate(watch, { ms, touched: true });
+  await reads(page, 80);
   await act();
   return got;
 }
@@ -156,15 +201,15 @@ async function heldWatch(page, locator) {
  * C3.3. Runs in the page, for `ms`: at each frame every two texts that lie over each other, the checks inside the checkboxes (how
  * clear and how large each is, the press of the whole line aside), and the head of the section named. `only`: of texts that match.
  */
-const watchWords = ({ find, OVER, ms, section, only }) =>
-  new Promise((done) => {
+const watchWords = ({ find, OVER, ms, section, only, touched }) =>
+  new Promise((done, fail) => {
+    const clock = window.fromPress(ms, touched);
     const overlaps = eval(`(${find})`);
     const over = {}, checks = new Map(), heads = [];
     let frames = 0;
-    const start = performance.now();
     const step = () => {
       frames++;
-      for (const o of overlaps(OVER)) if (!only || (new RegExp(only).test(o.a) && new RegExp(only).test(o.b))) over[`"${o.a}" / "${o.b}" ${o.w} x ${o.h}`] ??= Math.round(performance.now() - start);
+      for (const o of overlaps(OVER)) if (!only || (new RegExp(only).test(o.a) && new RegExp(only).test(o.b))) over[`"${o.a}" / "${o.b}" ${o.w} x ${o.h}`] ??= Math.round(clock.at());
       for (const box of document.querySelectorAll('[role="checkbox"]')) {
         const name = box.getAttribute("aria-label") || box.textContent.trim();
         let opacity = 1, scale = 1;
@@ -181,16 +226,20 @@ const watchWords = ({ find, OVER, ms, section, only }) =>
       if (head) {
         const after = [...document.querySelectorAll('[role="button"][aria-expanded]')].filter((b) => / done$/.test(b.getAttribute("aria-label") ?? ""));
         const next = after[after.indexOf(head) + 1];
-        heads.push({ at: performance.now() - start, open: head.getAttribute("aria-expanded") === "true", marks: head.querySelectorAll("svg").length, next: next ? Math.round(next.getBoundingClientRect().top + scrollY - head.getBoundingClientRect().top - scrollY) : null });
+        heads.push({ at: clock.at(), open: head.getAttribute("aria-expanded") === "true", marks: head.querySelectorAll("svg").length, next: next ? Math.round(next.getBoundingClientRect().top + scrollY - head.getBoundingClientRect().top - scrollY) : null });
       }
-      if (performance.now() - start < ms) requestAnimationFrame(step);
-      else done({ frames, over: Object.entries(over).map(([k, at]) => `${k} at ${at} ms`), checks: [...checks].map(([name, set]) => ({ name, looks: [...set] })), heads });
+      try {
+        if (clock.goes()) return requestAnimationFrame(step);
+      } catch (e) {
+        return fail(e);
+      }
+      done({ frames, over: Object.entries(over).map(([k, at]) => `${k} at ${at} ms`), checks: [...checks].map(([name, set]) => ({ name, looks: [...set] })), heads });
     };
     requestAnimationFrame(step);
   });
-async function wordsWhile(page, { ms, section, only }, act) {
-  const got = page.evaluate(watchWords, { find: overlapsInPage.toString(), OVER, ms, section, only });
-  await page.waitForTimeout(60);
+async function wordsWhile(page, { ms, section, only, touched = true }, act) {
+  const got = page.evaluate(watchWords, { find: overlapsInPage.toString(), OVER, ms, section, only, touched });
+  await reads(page);
   await act();
   return got;
 }
@@ -198,7 +247,7 @@ async function wordsWhile(page, { ms, section, only }, act) {
 /** C3.3: Tick, Fold and Complete where they are used, on a synthetic case. */
 async function caseLines(browser, reduced, route) {
   const how = `${route.replace(/\/case\/.*/, "/case")}: ${reduced ? "Reduce Motion" : "motion on"}`;
-  const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, reducedMotion: reduced ? "reduce" : "no-preference" });
+  const ctx = await fresh(browser, { viewport: { width: 402, height: 874 }, hasTouch: true, reducedMotion: reduced ? "reduce" : "no-preference" });
   await ctx.addInitScript((seed) => {
     if (sessionStorage.getItem("seeded")) return;
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
@@ -267,7 +316,7 @@ async function caseLines(browser, reduced, route) {
   await last.scrollIntoViewIfNeeded();
   const end = await wordsWhile(page, { ms: 1500, section }, () => last.click());
   apart("a section finished", end);
-  if (leaves) check(`${how}: a finished section leaves at once`, (await head.count()) === 0 && end.heads.length > 0 && end.heads.at(-1).at < 500, `last seen at ${Math.round(end.heads.at(-1)?.at)} ms`);
+  if (leaves) check(`${how}: a finished section leaves at once`, (await head.count()) === 0 && end.heads.length > 0 && end.heads.at(-1).at < 440, `last seen at ${Math.round(end.heads.at(-1)?.at)} ms`);
   const whole = end.heads.filter((h) => h.marks === Math.max(...end.heads.map((x) => x.marks)));
   const folded = end.heads.find((h) => !h.open);
   if (!leaves && reduced) check(`${how}: a finished section folds at once, with no check in the count's place`, !!folded && whole.length === end.heads.length, `${whole.length} of ${end.heads.length} frames`);
@@ -276,7 +325,7 @@ async function caseLines(browser, reduced, route) {
     check(`${how}: a finished section shows its check while it is held, then folds`, whole.length < end.heads.length && held > 350 && held < 1000 && !end.heads.at(-1).open, `${Math.round(held)} ms, ${whole.length} of ${end.heads.length} frames`);
   }
   // The reading can tell: words laid over a line of the page for a few frames are seen.
-  const planted = await wordsWhile(page, { ms: 400 }, () => page.evaluate(() => {
+  const planted = await wordsWhile(page, { ms: 400, touched: false }, () => page.evaluate(() => {
     const seen = (b) => b.width > 40 && b.top > innerHeight / 4 && b.bottom < innerHeight / 2;
     const line = [...document.querySelectorAll("#root div")].find((d) => !d.childElementCount && d.textContent.trim() && seen(d.getBoundingClientRect()) && d.checkVisibility());
     const b = line.getBoundingClientRect();
@@ -308,7 +357,7 @@ async function seededPage(browser, base, route, { width, scale = 1, reduced = fa
   const key = Object.keys(seed).find((k) => /preferences/.test(k));
   const kept = JSON.parse(seed[key]);
   seed[key] = JSON.stringify(kept.data ? { ...kept, data: { ...kept.data, ...prefs } } : { ...kept, ...prefs });
-  const ctx = await browser.newContext({ viewport: { width, height: 874 }, reducedMotion: reduced ? "reduce" : "no-preference" });
+  const ctx = await fresh(browser, { viewport: { width, height: 874 }, reducedMotion: reduced ? "reduce" : "no-preference" });
   await ctx.addInitScript((all) => {
     if (sessionStorage.getItem("seeded")) return;
     for (const [k, v] of Object.entries(all)) localStorage.setItem(k, v);
@@ -339,9 +388,9 @@ async function checkPops(browser, scale) {
     await unticked.scrollIntoViewIfNeeded();
     const reading = page.evaluate(
       (section) =>
-        new Promise((done) => {
+        new Promise((done, fail) => {
           const at = [];
-          const start = performance.now();
+          const clock = window.fromPress(1000);
           const step = () => {
             const head = [...document.querySelectorAll('[role="button"][aria-expanded]')].find((b) => (b.getAttribute("aria-label") ?? "").startsWith(`${section}, `));
             // The check stands in the count's own room: an svg in a box laid over it, in the header.
@@ -353,14 +402,18 @@ async function checkPops(browser, scale) {
               const [b, h] = [svg.getBoundingClientRect(), head.getBoundingClientRect()];
               at.push({ x: b.left + b.width / 2 - h.left, width: b.width });
             }
-            if (performance.now() - start < 1000) requestAnimationFrame(step);
-            else done(at);
+            try {
+              if (clock.goes()) requestAnimationFrame(step);
+              else done(at);
+            } catch (e) {
+              fail(e);
+            }
           };
           requestAnimationFrame(step);
         }),
       section,
     );
-    await page.waitForTimeout(60);
+    await reads(page);
     await unticked.click();
     const at = await reading;
     const xs = at.map((a) => a.x), widths = at.map((a) => a.width);
@@ -388,7 +441,7 @@ async function roomRow(browser) {
 
 /** S-888 (31): a case really built from a note stands whole at every frame it is seen; so does a section that leaves in the room and is undone. */
 async function builtWhole(browser) {
-  const ctx = await browser.newContext({ viewport: { width: 402, height: 3000 }, reducedMotion: "no-preference" });
+  const ctx = await fresh(browser, { viewport: { width: 402, height: 3000 }, reducedMotion: "no-preference" });
   const page = await ctx.newPage();
   const url = `http://localhost:${server.address().port}/case/new`;
   await page.goto(url, { waitUntil: "networkidle" });
@@ -398,9 +451,9 @@ async function builtWhole(browser) {
   await page.waitForTimeout(400);
   /** How clear each section's head is at each frame it is on the page. */
   const heads = (ms, act) => {
-    const got = page.evaluate((ms) => new Promise((done) => {
+    const got = page.evaluate((ms) => new Promise((done, fail) => {
       const seen = {};
-      const start = performance.now();
+      const clock = window.fromPress(ms);
       const step = () => {
         for (const b of document.querySelectorAll('[role="button"][aria-expanded]')) {
           const name = b.getAttribute("aria-label") ?? "";
@@ -409,12 +462,16 @@ async function builtWhole(browser) {
           for (let e = b; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
           (seen[name.split(", ")[0]] ??= []).push(opacity);
         }
-        if (performance.now() - start < ms) requestAnimationFrame(step);
-        else done(seen);
+        try {
+          if (clock.goes()) requestAnimationFrame(step);
+          else done(seen);
+        } catch (e) {
+          fail(e);
+        }
       };
       requestAnimationFrame(step);
     }), ms);
-    return page.waitForTimeout(60).then(act).then(() => got);
+    return reads(page).then(act).then(() => got);
   };
   const faded = (all) => Object.entries(all).filter(([, o]) => o.some((v) => v < 0.99)).map(([name, o]) => `${name} from ${Math.min(...o).toFixed(2)}`);
   const built = await heads(2500, () => page.getByRole("button", { name: "Start the case", exact: true }).click());
@@ -443,9 +500,9 @@ async function builtWhole(browser) {
  * one of its own, how much of that is drawn (`seen`: what holds it cuts it), and its tabs.
  */
 const watchThumb = ({ ms, name }) =>
-  new Promise((done) => {
+  new Promise((done, fail) => {
     const frames = [];
-    const start = performance.now();
+    const clock = window.fromPress(ms);
     const step = () => {
       const list = [...document.querySelectorAll('[role="tablist"]')].find((l) => l.getAttribute("aria-label") === name && l.checkVisibility());
       if (list) {
@@ -458,8 +515,12 @@ const watchThumb = ({ ms, name }) =>
         });
         frames.push({ wide: at.width, pad: parseFloat(getComputedStyle(list).paddingLeft), thumbs: own, tabs: [...list.querySelectorAll('[role="tab"]')].map((e) => ({ ...box(e), on: e.getAttribute("aria-selected") === "true" })) });
       }
-      if (performance.now() - start < ms) requestAnimationFrame(step);
-      else done(frames);
+      try {
+        if (clock.goes()) requestAnimationFrame(step);
+        else done(frames);
+      } catch (e) {
+        fail(e);
+      }
     };
     requestAnimationFrame(step);
   });
@@ -469,6 +530,7 @@ const outside = (way, ends) => way.map((f) => Math.max(0, ...f.thumbs.map((t) =>
 /** Two segments chosen `gap` ms apart by the page itself: whatever the way, the thumb is drawn inside its track, and the last is filled. */
 async function twoChoices(page, how, name, [one, two], gap) {
   const got = page.evaluate(watchThumb, { ms: 1500, name });
+  await reads(page);
   await page.evaluate(({ name, one, two, gap }) => {
     const tab = (words) => [...document.querySelectorAll('[role="tablist"]')].find((l) => l.getAttribute("aria-label") === name && l.checkVisibility()).querySelectorAll('[role="tab"]').values().find((t) => t.textContent === words);
     setTimeout(() => tab(one).click(), 80);
@@ -483,7 +545,7 @@ async function twoChoices(page, how, name, [one, two], gap) {
 async function slides(page, how, name, tab, also = async () => {}, act = () => page.getByRole("tablist", { name }).filter({ visible: true }).getByRole("tab", { name: tab, exact: true }).click()) {
   const got = page.evaluate(watchThumb, { ms: 1700, name });
   const more = also();
-  await page.waitForTimeout(80);
+  await reads(page, 80);
   await act();
   const frames = await got;
   const filled = (f) => f.tabs.filter((t) => t.ground !== CLEAR);
@@ -512,10 +574,10 @@ async function slides(page, how, name, tab, also = async () => {}, act = () => p
  * was moved by what holds it. `inside`: of what is in it.
  */
 const watchClear = ({ ms, words, inside }) =>
-  new Promise((done) => {
+  new Promise((done, fail) => {
     const wanted = new RegExp(words);
     const frames = [];
-    const start = performance.now();
+    const clock = window.fromPress(ms);
     const step = () => {
       const seen = {};
       const walk = document.createTreeWalker(document.querySelector(inside) ?? document.body, NodeFilter.SHOW_TEXT);
@@ -531,8 +593,12 @@ const watchClear = ({ ms, words, inside }) =>
         (seen[text] ??= []).push([Math.round(opacity * 1000) / 1000, Math.round(moved * 10) / 10]);
       }
       frames.push(seen);
-      if (performance.now() - start < ms) requestAnimationFrame(step);
-      else done(frames);
+      try {
+        if (clock.goes()) requestAnimationFrame(step);
+        else done(frames);
+      } catch (e) {
+        fail(e);
+      }
     };
     requestAnimationFrame(step);
   });
@@ -548,6 +614,10 @@ async function takesPlace(page, how, what, { from, to, leaves = true, inside = '
   const at = (f, w) => Math.max(0, ...Object.entries(f).filter(([k]) => new RegExp(`^(${w})`).test(k)).flatMap(([, v]) => v.map(([o]) => o)));
   const old = clear.map((f) => at(f, from)), next = clear.map((f) => at(f, to));
   const between = (all) => all.filter((o) => o > 0.02 && o < 0.98).length;
+  // S-888 (44): between the two only the last frame of the one and the first of the other may be empty.
+  // This is a limit, not the proof: the old delay showed 1 here where there is now none. tests/motion-kit.test.ts holds what is asked for.
+  const empty = old.filter((o, i) => o < 0.02 && next[i] < 0.02).length;
+  check(`${how}: ${what}: at most two frames with neither`, empty <= 2, `${empty} empty frames`);
   const looks = `${[...new Set(old)].slice(0, 6)} | ${[...new Set(next)].slice(0, 6)}`;
   check(`${how}: ${what}: no text over another at any frame`, words.over.length === 0 && words.frames > 8, `${words.over.slice(0, 3).join("; ")}; ${words.frames} frames`);
   check(`${how}: ${what}: the one goes, the other comes, and they are never seen together`, old[0] === 1 && next[0] === 0 && old.at(-1) === 0 && next.at(-1) === 1 && old.every((o, i) => o < 0.02 || next[i] < 0.02), looks);
@@ -570,19 +640,6 @@ async function logSheet(page, go, fields) {
   return page.getByRole("dialog");
 }
 const lapDraft = async (page) => (await storage.read(page, "pages")).find((c) => c.draft.procedure === "Lap chole");
-/** Two taps of a finger, each at its own point, `gap` ms apart by the page's own clock (to 25 ms): the gap it had, or null when it was missed. */
-async function twoTaps(page, one, two, gap) {
-  await page.evaluate(() => { window.downs = []; window.sees ??= addEventListener("pointerdown", (e) => window.downs.push(e.timeStamp), true) ?? 1; });
-  const cdp = await page.context().newCDPSession(page);
-  const tap = (p) => Promise.all([cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [p] }), cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })]);
-  const first = tap(one);
-  await new Promise((done) => setTimeout(done, gap));
-  await Promise.all([first, tap(two)]);
-  await page.waitForTimeout(900);
-  await cdp.detach();
-  const [a, b] = await page.evaluate(() => window.downs);
-  return Math.abs(b - a - gap) <= 25 ? Math.round(b - a) : null;
-}
 /** The middle of a control. */
 const middle = async (l) => { const b = await l.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
 /** The name of the control at a point. */
@@ -592,23 +649,38 @@ async function timed(name, go) {
   for (let i = 0; i < 6; i++) if (await go()) return;
   check(`${name}: two taps at the wanted time apart`, false, "six tries missed");
 }
-/** A double tap on a row of the entry opens its question and answers nothing (S-409). */
+/**
+ * A double tap on a row of the entry opens its question and answers nothing (S-409). Nor does a third (S-888, 42): the second is over
+ * while the entry leaves, and the third finds the question there. Only a guard armed as the entry starts to leave refuses that one.
+ */
 async function bounces(page, how, go) {
-  for (const gap of [40, 80])
+  for (const at of [[0, 40], [0, 80], [0, 80, 200]])
     await timed(`log sheet: ${how}: Change ASA`, async () => {
       const sheet = await logSheet(page, go, []);
       const row = await middle(sheet.getByRole("button", { name: /^Change ASA/ }));
-      const had = await twoTaps(page, row, row, gap);
+      const had = await taps(page, at.map(() => row), at);
       if (had === null) return false;
       const { asa } = (await lapDraft(page)).draft, there = await under(page, row);
       const asked = await sheet.getByRole("heading", { name: ASKS.asa }).count();
-      check(`log sheet: ${how}: two taps ${gap} ms apart on Change ASA leave ASA 2 as it is and its question open`, asa === 2 && asked === 1 && /^ASA class\? [^2]/.test(there ?? ""), `${had} ms apart: ASA ${asa}, question ${asked ? "open" : "not open"}, under the finger ${there}`);
+      check(`log sheet: ${how}: taps on Change ASA at ${at.join(", ")} ms leave ASA 2 as it is and its question open`, asa === 2 && asked === 1 && /^ASA class\? [^2]/.test(there ?? ""), `at ${had.join(", ")} ms: ASA ${asa}, question ${asked ? "open" : "not open"}, under the finger ${there}`);
       return true;
     });
 }
 /** With motion on: the bounce, and a tap on what cannot be seen yet: where the answered card still leaves, and past its end. */
 async function tapsWhileLeaving(page, how, go) {
   await bounces(page, how, go);
+  // S-888 (42): the cover of what leaves. A second finger's tap, on another row of the entry while it goes, opens nothing in the place of the question chosen.
+  for (const gap of [40, 80])
+    await timed(`log sheet: ${how}: another row of the leaving entry`, async () => {
+      const sheet = await logSheet(page, go, []);
+      const one = await middle(sheet.getByRole("button", { name: /^Change ASA/ })), two = await middle(sheet.getByRole("button", { name: /^Change Anesthesia/ }));
+      const had = await twoTaps(page, one, two, gap);
+      if (had === null) return false;
+      const open = (await sheet.getByRole("heading").allTextContents()).filter((t) => t.endsWith("?"));
+      const { asa } = (await lapDraft(page)).draft, far = Math.round(Math.hypot(one.x - two.x, one.y - two.y));
+      check(`log sheet: ${how}: a tap ${gap} ms after Change ASA, on another row of the leaving entry, leaves ASA's question open and unanswered`, open.join() === ASKS.asa && asa === 2 && far > 44, `${had} ms apart, ${far} pt: ${open.join(", ") || "no question"} open, ASA ${asa}`);
+      return true;
+    });
   for (const gap of [40, 80])
     for (const place of ["on another answer of the leaving card", "past the end of the leaving card"])
       await timed(`log sheet: ${how}: ${place}`, async () => {
@@ -649,9 +721,9 @@ async function logSheetTurns(browser) {
         const answer = sheet.getByRole("radio", { name: new RegExp(`^${asked.replace("?", "\\?")} .*${pick.source}`) }).last();
         await answer.evaluate((e) => e.scrollIntoView({ block: "center" }));
         await page.waitForTimeout(150);
-        const reading = page.evaluate((asked) => new Promise((done) => {
+        const reading = page.evaluate((asked) => new Promise((done, fail) => {
           const at = [];
-          const start = performance.now();
+          const clock = window.fromPress(900);
           const step = () => {
             const box = document.querySelector('[role="dialog"]');
             const clear = (e) => { let o = 1; for (; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
@@ -659,12 +731,16 @@ async function logSheetTurns(browser) {
             const old = words.find((e) => e.textContent.trim() === asked);
             const title = words.find((e) => /quick question|^Your log entry|^Log this case|^Ready/.test(e.textContent)) ?? box.querySelector('[role="heading"]');
             at.push({ title: title?.textContent, old: old ? clear(old) : 0, top: old?.getBoundingClientRect().top });
-            if (performance.now() - start < 900) requestAnimationFrame(step);
-            else done(at);
+            try {
+              if (clock.goes()) requestAnimationFrame(step);
+              else done(at);
+            } catch (e) {
+              fail(e);
+            }
           };
           requestAnimationFrame(step);
         }), asked);
-        await page.waitForTimeout(60);
+        await reads(page);
         await answer.evaluate((e) => e.click());
         const at = await reading;
         const seen = at.filter((f) => f.old > 0.02), had = at[0].title;
@@ -699,15 +775,19 @@ async function slideAndAdvance(browser, reduced) {
     await go("/log");
     for (const [tab, sees] of [["Progress", /minimum/i], ["Cases", /Logged/]]) {
       const veil = await slides(page, `/log: ${how}`, "Show", tab, () =>
-        page.evaluate((ms) => new Promise((done) => {
+        page.evaluate((ms) => new Promise((done, fail) => {
           const seen = [];
-          const start = performance.now();
+          const clock = window.fromPress(ms);
           const step = () => {
             const list = [...document.querySelectorAll('[role="tablist"]')].find((l) => l.checkVisibility()).getBoundingClientRect();
             const over = [...document.querySelectorAll('[aria-hidden="true"]')].filter((e) => !e.childElementCount && getComputedStyle(e).position === "absolute" && e.offsetHeight > 200 && e.checkVisibility());
             seen.push(over.map((e) => ({ opacity: Number(getComputedStyle(e).opacity), under: e.getBoundingClientRect().top - list.bottom, wide: e.offsetWidth, ground: getComputedStyle(e).backgroundColor })));
-            if (performance.now() - start < ms) requestAnimationFrame(step);
-            else done(seen);
+            try {
+              if (clock.goes()) requestAnimationFrame(step);
+              else done(seen);
+            } catch (e) {
+              fail(e);
+            }
           };
           requestAnimationFrame(step);
         }), 1700));
@@ -740,9 +820,6 @@ async function slideAndAdvance(browser, reduced) {
     await slides(page, `/case: ${how}`, stage, "Log");
     await slides(page, `/case: ${how}`, stage, "In room", undefined, close);
     await twoChoices(page, `/case: ${how}`, stage, ["Log", "In room"], 260);
-    if (!reduced) await tapsWhileLeaving(page, how, go);
-    else await bounces(page, how, go);
-
     // The log sheet: two questions, then the entry, then a row opened from it and left as it was.
     await storage.evaluate(page, (s) => {
       const all = s.read("pages");
@@ -779,15 +856,19 @@ async function slideAndAdvance(browser, reduced) {
     await page.waitForTimeout(500);
     const chip = page.getByRole("dialog").getByRole("radio", { name: /hernia repair: .*3/i }).or(page.getByRole("dialog").getByRole("button", { name: /hernia repair: .*3/i })).first();
     await chip.scrollIntoViewIfNeeded();
-    const under = page.evaluate(() => new Promise((done) => {
+    const under = page.evaluate(() => new Promise((done, fail) => {
       const at = [];
-      const start = performance.now();
+      const clock = window.fromPress(800);
       const step = () => {
         const title = [...document.querySelectorAll('[role="dialog"] *')].find((e) => !e.childElementCount && /^Synthetic tonsillectomy/.test(e.textContent));
         const top = document.querySelector('[role="dialog"]').getBoundingClientRect().top;
         if (title) at.push(Math.round(title.getBoundingClientRect().top - top));
-        if (performance.now() - start < 800) requestAnimationFrame(step);
-        else done(at);
+        try {
+          if (clock.goes()) requestAnimationFrame(step);
+          else done(at);
+        } catch (e) {
+          fail(e);
+        }
       };
       requestAnimationFrame(step);
     }));
@@ -799,8 +880,22 @@ async function slideAndAdvance(browser, reduced) {
   });
 }
 
+/** The taps that come while something leaves the log sheet (C3.4, C3.7). */
+async function tapsInSheet(browser, reduced) {
+  await served(1, async (base) => {
+    const page = await seededPage(browser, base, "/catalogue", { width: 402, reduced });
+    const go = async (route) => {
+      await page.goto(base + route, { waitUntil: "networkidle" });
+      await waitForScreen(page, route);
+      await page.waitForTimeout(700);
+    };
+    await (reduced ? bounces : tapsWhileLeaving)(page, reduced ? "Reduce Motion" : "motion on", go);
+    await page.context().close();
+  });
+}
+
 async function open(browser, reducedMotion) {
-  const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, reducedMotion });
+  const ctx = await fresh(browser, { viewport: { width: 402, height: 874 }, hasTouch: true, reducedMotion });
   const page = await ctx.newPage();
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(String(e)));
@@ -811,147 +906,231 @@ async function open(browser, reducedMotion) {
   return page;
 }
 
+/** The catalogue's motions, and Crisis, where nothing may move. */
+async function motionsAndCrisis(browser, reduced) {
+  const page = await open(browser, reduced ? "reduce" : "no-preference");
+  const how = reduced ? "Reduce Motion" : "motion on";
+  const first = await page.evaluate(record, { ms: 1400, press: "Play the motions" });
+  const engine = distinct(first.ink, "colour").length > 2 || distinct(first.fold, "place").length > 2 ? "reanimated" : "legacy or none";
+  if (!reduced) console.log(`engine seen: ${engine}`);
+  const wanted = process.env.GAS_MOTION_ENGINE || "legacy";
+  if (!reduced) check(`the engine is ${wanted}`, (engine === "reanimated") === (wanted === "reanimated"), engine);
+  for (const [name, key] of Object.entries({ ...PLAYED, ...(wanted === "reanimated" ? ENGINE_ONLY : {}) })) {
+    const seen = distinct(first[name], key);
+    // A thing that was there before has a start and an end; a thing that arrives has an end alone when it does not move.
+    const between = seen.length - 2;
+    const last = first[name]?.at(-1);
+    if (reduced) check(`${name}: ${how}: at its end at once`, seen.length <= 2 && (!!last || PASSING.includes(name)), `${seen.length} looks: ${seen.slice(0, 5)}`);
+    else check(`${name}: ${how}: seen on its way`, between > 0, `${seen.length} looks: ${seen.slice(0, 5)}`);
+    // Where it ends, not only that it moved: the slide 120 pt along, the fill and the level at 80% of their tracks, the glass row in place.
+    const end = { slide: 120, fill: -0.2 * first.fill.at(-1).width, level: -0.2 * first.level.at(-1).width, "appear-glass": 0 }[name];
+    if (end !== undefined) check(`${name}: ${how}: ends in its place`, !!last && Math.abs(last.shift - end) < 0.6, `${last?.shift}, not ${end}`);
+    if (last && ["opacity", "scale"].includes(key) && !PASSING.includes(name)) check(`${name}: ${how}: ends whole`, Math.abs(last[key] - 1) < 0.02, last[key]);
+  }
+  // C3.4: the veil starts over the whole of the new body, and nothing of it stays.
+  check(`swap: ${how}: ${reduced ? "no veil" : "a veil from whole to gone"}`, (reduced ? !first.swap : Math.max(...first.swap.map((f) => f.opacity)) > 0.9 && first.swap.at(-1).opacity < 0.3) && (await page.locator('[data-testid="motion-swap"]').count()) === 0, distinct(first.swap, "opacity").slice(0, 6));
+  const second = await page.evaluate(record, { ms: 900, press: "Play the motions" });
+  for (const name of LEAVES) {
+    const seen = distinct(second[name], PLAYED[name]);
+    check(`${name}: ${how}: leaves`, (reduced ? seen.length <= 1 : seen.length > 2) && (await page.locator(`[data-testid="motion-${name}"]`).count()) === 0, `${seen.length} looks`);
+  }
+  // The piece that rolls is drawn only while it rolls; the count itself reads whole.
+  check(`roll: ${how}: reads the new count`, (await page.getByLabel("2", { exact: true }).count()) === 1);
+  // Swipe: a finger that drags the row to the left past the threshold, as an iPhone sends it.
+  const row = page.getByText(/^Swipe left: /);
+  await row.scrollIntoViewIfNeeded();
+  const rest0 = await row.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const y = rest0.y + rest0.height / 2;
+  const touch = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  await touch("touchStart", 300);
+  const places = [];
+  for (let i = 1; i <= 12; i++) {
+    await touch("touchMove", 300 - 12 * i);
+    await page.waitForTimeout(16);
+    places.push(Math.round((await row.boundingBox()).x - rest0.x));
+  }
+  await touch("touchEnd", 156);
+  // C3.5: a row whose line stays is out for 400 ms and then comes back (components/flow/swipeTurn.ts, RETURN_MS).
+  await page.waitForTimeout(1200);
+  const back = Math.round((await row.boundingBox()).x - rest0.x);
+  check(`swipe: ${how}: follows the finger, acts once and is back in place`, places.at(-1) < -100 && new Set(places).size > 4 && back === 0 && (await page.getByText("Swipe left: 1").count()) === 1, `${places} then ${back}, ${await row.textContent()}`);
+  // Press and Hold: a finger that stays down.
+  const down = async (locator, ms) => {
+    await locator.scrollIntoViewIfNeeded();
+    const b = await locator.boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    const frames = page.evaluate(record, { ms, touched: true });
+    await reads(page);
+    await page.mouse.down();
+    const got = await frames;
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    return got;
+  };
+  const press = distinct((await down(page.locator('[data-testid="motion-press"]'), 500)).press, "opacity");
+  check(`press: ${how}`, press.includes(0.75) && (reduced ? press.length === 2 : press.length > 2), press.slice(0, 6));
+  const hold = distinct((await down(page.getByRole("button", { name: "Hold" }), 900)).hold, "shift");
+  check(`hold: ${how}`, reduced ? hold.length === 1 : hold.length > 5, `${hold.length} looks`);
+  check(`hold: ${how}: the hold acted once`, (await page.getByText("Hold, or tap: 1").count()) === 1);
+  // Nothing loops: with nobody touching it, the page stands still.
+  const rest = await page.evaluate(record, { ms: 1000 });
+  check(`${how}: nothing moves at rest`, Object.values(rest).every((f) => ["opacity", "scale", "shift", "colour", "place"].every((k) => distinct(f, k).length === 1)));
+  // Taps that come before the last motion is over: what is left is the last state, whole, with nothing of the others.
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole("button", { name: "Play the motions" }).click();
+    await page.waitForTimeout(60);
+  }
+  await page.waitForTimeout(1200);
+  const whole = await page.evaluate(() => ["appear", "receipt", "tick", "advance"].map((n) => [...document.querySelectorAll(`[data-testid="motion-${n}"]`)].map((e) => getComputedStyle(e).opacity).join()));
+  check(`${how}: three taps in a row end in the last state`, whole.every((o) => o === "1") && (await page.getByText(/^Advance: question/).count()) === 1 && (await page.getByText(/^Swap: the/).count()) === 1 && (await page.locator('[data-testid="motion-swap"]').count()) === 0, JSON.stringify(whole));
+  // C3.3: the rows that glide do not pass over one another.
+  const play = page.getByRole("button", { name: "Play the motions" });
+  if ((await page.getByText("Row one goes").count()) === 1 && (await page.locator('[data-testid="motion-appear"]').count())) await play.click();
+  await play.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(900);
+  const rows = await wordsWhile(page, { ms: 700, only: "^Row " }, () => play.click());
+  check(`${how}: the rows that glide never lie over one another`, rows.over.length === 0 && rows.frames > 8, `${rows.over[0]}; ${rows.frames} frames`);
+  check(`${how}: no page error`, page.errors.length === 0, page.errors[0]);
+  // The reading can tell: the same hold on the catalogue's own Press is seen on its way.
+  const moved = await heldWatch(page, page.locator('[data-testid="motion-press"]'));
+  check(`${how}: the watch sees a press that moves`, reduced ? moved.moving.length === 0 && moved.changed.length > 0 : moved.moving.length > 0, `${moved.moving.length} moving, ${moved.changed.length} changed, ${moved.frames} frames`);
+  const said = (got) => got.moving.map((m) => `${m.name}: ${m.looks} looks of ${m.what}`).slice(0, 3).join("; ");
+  const still = (what, got, more = true) =>
+    check(`${what}: ${how}: never between two looks`, got.moving.length === 0 && got.frames > 20 && more, `${said(got) || "nothing moving"}; ${got.changed.length} changed; ${got.frames} frames`);
+  const base = `http://localhost:${server.address().port}`;
+  const go = async (route, words) => {
+    await page.goto(base + route, { waitUntil: "networkidle" });
+    await page.getByText(words).first().waitFor({ timeout: 10_000 });
+  };
+  // As a resident gets there: the app is open and knows the Reduce Motion setting, so an entrance would play (after a
+  // fresh load nothing does: the setting starts as reduced until the phone answers).
+  const MH = { name: /^Malignant hyperthermia/ };
+  await go("/or", "All tools");
+  await page.waitForTimeout(500);
+  const chip = page.getByRole("button", { name: /^Crisis/ }).first();
+  still("the Crisis chip opens the list", await watchWhile(page, 1500, () => chip.click()), page.url() === `${base}/or/crisis`);
+  const mh = page.getByRole("button", MH).last();
+  still("a list row opens its protocol", await watchWhile(page, 1500, () => mh.click()), page.url() === `${base}/or/crisis/mh`);
+  const crisis = [
+    ["/or/crisis", "Malignant hyperthermia", { "a list row": (p) => p.getByRole("button", MH).first() }],
+    ["/or/crisis/mh", "Malignant hyperthermia", {
+      "a check": (p) => p.getByRole("checkbox").first(),
+      "the step button": (p) => p.getByRole("button", { name: /dantrolene/i }).first(),
+      "the first fold or source row": (p) => p.locator('[aria-expanded]').first(),
+    }],
+    ["/appstore/crisis", "Malignant Hyperthermia", { "a v1.0.0 card": (p) => p.locator('[data-testid^="crisis-card-"]').first() }],
+    ["/appstore/crisis/or-fire", "Fire in the Operating Room", { "a v1.0.0 step": (p) => p.getByRole("checkbox").first() }],
+  ];
+  for (const [route, words, controls] of crisis) {
+    await go(route, words);
+    const rest = await page.evaluate(watch, { ms: 600, touched: false });
+    check(`${route}: ${how}: open, and nothing on it moves`, rest.moving.length === 0 && rest.changed.length === 0, said(rest) || `${rest.changed.length} changed`);
+    for (const [what, find] of Object.entries(controls)) {
+      const control = find(page);
+      check(`${route}: ${how}: ${what} is there`, (await control.count()) === 1);
+      const got = await heldWatch(page, control);
+      // The one exception (D-12): v1.0.0's card shrinks under a finger, and only the card.
+      got.moving = got.moving.filter((m) => !m.v1Card);
+      still(`${route}: ${what}, held: seen pressed`, got, got.changed.length > 0);
+      // A press may open another page; the next control is on this one.
+      await go(route, words);
+    }
+  }
+  await page.context().close();
+}
+
+/**
+ * T-C3.7: the messages of "Not my case". A message comes and goes by its own motion (S-889, 2), its words are given 16 pt on both
+ * sides (S-889, 3), and on the OR tab a new one takes the place of the last in one frame, as a tick's does: no frame is without one (S-888, 23).
+ */
+async function messages(browser, reduced) {
+  const how = reduced ? "Reduce Motion" : "motion on";
+  await served(1, async (base) => {
+    const page = await seededPage(browser, base, "/catalogue", { width: 375, reduced });
+    await storage.evaluate(page, (s) => {
+      const all = s.read("pages");
+      const lap = all.find((c) => c.draft.procedure === "Lap chole");
+      const now = new Date();
+      const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+      const more = ["Synthetic hernia repair", "Synthetic tonsillectomy", "Synthetic knee scope", "Synthetic hip pinning"].map((procedure, i) => ({ ...structuredClone(lap), id: `case-c37-${i}`, asks: [], createdAt: `${lap.createdAt.slice(0, 20)}00${i}Z`, draft: { ...lap.draft, procedure, date, caseId: `G-2222${i + 2}` } }));
+      s.write("pages", [...all, ...more]);
+    });
+    const SAID = "cases? taken off";
+    const mark = () => page.getByRole("button", { name: /^Not my case: / }).filter({ visible: true }).first();
+    /** Its words at each frame of what `act` does: how clear each is. */
+    const read = async (act, ms = 700, words = SAID) => {
+      const got = page.evaluate(watchClear, { ms, words, inside: "body" });
+      await reads(page);
+      await act();
+      return got;
+    };
+    const clear = (frames) => frames.map((f) => Math.max(0, ...Object.values(f).flat().map(([o]) => o)));
+    const looks = (frames) => [...new Set(clear(frames))].slice(0, 6).join(", ");
+    // The room the words are given, not where this message's happen to end: a full line of another ends there.
+    const room = await page.evaluate(() => ["Sample saved.", "Sample item moved.", "Another sample removed."].map((words) => {
+      const line = [...document.querySelectorAll("#root *")].find((e) => !e.childElementCount && e.textContent === words);
+      let box = line;
+      while (box && getComputedStyle(box).boxShadow === "none") box = box.parentElement;
+      const [b, l] = [box.getBoundingClientRect(), line.getBoundingClientRect()];
+      const act = [...box.querySelectorAll('[role="button"]')].map((e) => e.getBoundingClientRect()).filter((e) => e.top < l.bottom && e.bottom > l.top);
+      return { words, left: l.left - b.left, right: (act.length ? Math.min(...act.map((e) => e.left)) + 12 : b.right) - l.right };
+    }));
+    check(`/catalogue: ${how}: a message's words have 16 pt on both sides, to its edge or to the words of its first button`, room.every((r) => Math.abs(r.left - 16) < 0.6 && r.right >= 15.5), JSON.stringify(room));
+    for (const route of ["/today", "/or"]) {
+      await page.goto(base + route, { waitUntil: "networkidle" });
+      await waitForScreen(page, route);
+      await page.waitForTimeout(700);
+      const first = clear(await read(async () => mark().click())), way = first.filter((o) => o > 0.02 && o < 0.98).length;
+      check(`${route}: ${how}: the message of the first case is ${route === "/or" || reduced ? "there at once" : "seen coming"}`, first[0] === 0 && first.at(-1) === 1 && (route === "/or" || reduced ? way === 0 : way > 2), [...new Set(first)].slice(0, 6).join(", "));
+      if (route === "/or") {
+        const next = await read(async () => mark().click());
+        const o = clear(next), said = next.map((f) => Object.keys(f).join(" + "));
+        check(`/or: ${how}: a second case's message takes the first one's place in one frame`, Math.min(...o) === 1 && new Set(said).size === 2 && /^1 case /.test(said[0]) && /^2 cases /.test(said.at(-1)), `${looks(next)}: ${[...new Set(said)].join(" | ")}`);
+        await page.waitForTimeout(500);
+      } else {
+        const gone = await read(async () => page.getByRole("button", { name: /^Undo/ }).filter({ visible: true }).first().click()), o = clear(gone);
+        const out = o.filter((v) => v > 0.02 && v < 0.98).length;
+        check(`${route}: ${how}: undone, the message ${reduced ? "goes at once" : "leaves by its own exit"}`, o[0] === 1 && o.at(-1) === 0 && (reduced ? out === 0 : out > 2 && out < 16), `${out} frames on its way: ${looks(gone)}`);
+      }
+    }
+    // The tab with no case to show has its own line for a mark the phone refused.
+    await storage.evaluate(page, (s) => {
+      const lap = s.read("pages").find((c) => c.draft.procedure === "Lap chole");
+      const then = new Date();
+      then.setDate(then.getDate() - 2);
+      const date = [then.getFullYear(), then.getMonth() + 1, then.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+      s.write("pages", [{ ...lap, id: "case-c37-earlier", asks: [], notMine: undefined, draft: { ...lap.draft, procedure: "Synthetic cesarean", date } }]);
+    });
+    await page.goto(base + "/or", { waitUntil: "networkidle" });
+    await waitForScreen(page, "/or");
+    await page.waitForTimeout(700);
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("no space"); }; });
+    const refused = clear(await read(async () => mark().click(), 700, "did not save|Not saved")), part = refused.filter((o) => o > 0.02 && o < 0.98).length;
+    check(`/or with no case: ${how}: a mark the phone refused is said at once`, refused[0] === 0 && refused.at(-1) === 1 && part === 0, [...new Set(refused)].slice(0, 6).join(", "));
+    await page.context().close();
+  });
+}
+
+const both = (part) => async (browser) => { for (const reduced of [false, true]) await part(browser, reduced); };
+/** --only motions,taps: these alone. The gate runs all. */
+const PARTS = {
+  motions: both(motionsAndCrisis),
+  lines: both(async (browser, reduced) => { for (const route of ["/case/case-demo-lap-chole", "/or"]) await caseLines(browser, reduced, route); }),
+  slide: both(slideAndAdvance),
+  taps: both(tapsInSheet),
+  messages: both(messages),
+  pops: async (browser) => { for (const scale of [1, 1.353, 1.7]) await checkPops(browser, scale); },
+  built: builtWhole,
+  turns: logSheetTurns,
+  room: roomRow,
+};
 async function main() {
+  const i = args.indexOf("--only"), only = i < 0 ? Object.keys(PARTS) : args[i + 1].split(",");
+  if (only.some((name) => !PARTS[name])) throw new Error(`--only takes ${Object.keys(PARTS).join(", ")}`);
   const browser = await chromium.launch();
   try {
-    for (const reduced of [false, true]) {
-      const page = await open(browser, reduced ? "reduce" : "no-preference");
-      const how = reduced ? "Reduce Motion" : "motion on";
-      const first = await page.evaluate(record, { ms: 1400, press: "Play the motions" });
-      const engine = distinct(first.ink, "colour").length > 2 || distinct(first.fold, "place").length > 2 ? "reanimated" : "legacy or none";
-      if (!reduced) console.log(`engine seen: ${engine}`);
-      const wanted = process.env.GAS_MOTION_ENGINE || "legacy";
-      if (!reduced) check(`the engine is ${wanted}`, (engine === "reanimated") === (wanted === "reanimated"), engine);
-      for (const [name, key] of Object.entries({ ...PLAYED, ...(wanted === "reanimated" ? ENGINE_ONLY : {}) })) {
-        const seen = distinct(first[name], key);
-        // A thing that was there before has a start and an end; a thing that arrives has an end alone when it does not move.
-        const between = seen.length - 2;
-        const last = first[name]?.at(-1);
-        if (reduced) check(`${name}: ${how}: at its end at once`, seen.length <= 2 && (!!last || PASSING.includes(name)), `${seen.length} looks: ${seen.slice(0, 5)}`);
-        else check(`${name}: ${how}: seen on its way`, between > 0, `${seen.length} looks: ${seen.slice(0, 5)}`);
-        // Where it ends, not only that it moved: the slide 120 pt along, the fill at 80% of its track, the glass row in place.
-        const end = { slide: 120, fill: -0.2 * first.fill.at(-1).width, "appear-glass": 0 }[name];
-        if (end !== undefined) check(`${name}: ${how}: ends in its place`, !!last && Math.abs(last.shift - end) < 0.6, `${last?.shift}, not ${end}`);
-        if (last && ["opacity", "scale"].includes(key) && !PASSING.includes(name)) check(`${name}: ${how}: ends whole`, Math.abs(last[key] - 1) < 0.02, last[key]);
-      }
-      // C3.4: the veil starts over the whole of the new body, and nothing of it stays.
-      check(`swap: ${how}: ${reduced ? "no veil" : "a veil from whole to gone"}`, (reduced ? !first.swap : Math.max(...first.swap.map((f) => f.opacity)) > 0.9 && first.swap.at(-1).opacity < 0.3) && (await page.locator('[data-testid="motion-swap"]').count()) === 0, distinct(first.swap, "opacity").slice(0, 6));
-      const second = await page.evaluate(record, { ms: 900, press: "Play the motions" });
-      for (const name of LEAVES) {
-        const seen = distinct(second[name], PLAYED[name]);
-        check(`${name}: ${how}: leaves`, (reduced ? seen.length <= 1 : seen.length > 2) && (await page.locator(`[data-testid="motion-${name}"]`).count()) === 0, `${seen.length} looks`);
-      }
-      // The piece that rolls is drawn only while it rolls; the count itself reads whole.
-      check(`roll: ${how}: reads the new count`, (await page.getByLabel("2", { exact: true }).count()) === 1);
-      // Swipe: a finger that drags the row to the left past the threshold, as an iPhone sends it.
-      const row = page.getByText(/^Swipe left: /);
-      await row.scrollIntoViewIfNeeded();
-      const rest0 = await row.boundingBox();
-      const cdp = await page.context().newCDPSession(page);
-      const y = rest0.y + rest0.height / 2;
-      const touch = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
-      await touch("touchStart", 300);
-      const places = [];
-      for (let i = 1; i <= 12; i++) {
-        await touch("touchMove", 300 - 12 * i);
-        await page.waitForTimeout(16);
-        places.push(Math.round((await row.boundingBox()).x - rest0.x));
-      }
-      await touch("touchEnd", 156);
-      // C3.5: a row whose line stays is out for 400 ms and then comes back (components/flow/swipeTurn.ts, RETURN_MS).
-      await page.waitForTimeout(1200);
-      const back = Math.round((await row.boundingBox()).x - rest0.x);
-      check(`swipe: ${how}: follows the finger, acts once and is back in place`, places.at(-1) < -100 && new Set(places).size > 4 && back === 0 && (await page.getByText("Swipe left: 1").count()) === 1, `${places} then ${back}, ${await row.textContent()}`);
-      // Press and Hold: a finger that stays down.
-      const down = async (locator, ms) => {
-        await locator.scrollIntoViewIfNeeded();
-        const b = await locator.boundingBox();
-        await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-        const frames = page.evaluate(record, { ms });
-        await page.waitForTimeout(60);
-        await page.mouse.down();
-        const got = await frames;
-        await page.mouse.up();
-        await page.waitForTimeout(500);
-        return got;
-      };
-      const press = distinct((await down(page.locator('[data-testid="motion-press"]'), 500)).press, "opacity");
-      check(`press: ${how}`, press.includes(0.75) && (reduced ? press.length === 2 : press.length > 2), press.slice(0, 6));
-      const hold = distinct((await down(page.getByRole("button", { name: "Hold" }), 900)).hold, "shift");
-      check(`hold: ${how}`, reduced ? hold.length === 1 : hold.length > 5, `${hold.length} looks`);
-      check(`hold: ${how}: the hold acted once`, (await page.getByText("Hold, or tap: 1").count()) === 1);
-      // Nothing loops: with nobody touching it, the page stands still.
-      const rest = await page.evaluate(record, { ms: 1000 });
-      check(`${how}: nothing moves at rest`, Object.values(rest).every((f) => ["opacity", "scale", "shift", "colour", "place"].every((k) => distinct(f, k).length === 1)));
-      // Taps that come before the last motion is over: what is left is the last state, whole, with nothing of the others.
-      for (let i = 0; i < 3; i++) {
-        await page.getByRole("button", { name: "Play the motions" }).click();
-        await page.waitForTimeout(60);
-      }
-      await page.waitForTimeout(1200);
-      const whole = await page.evaluate(() => ["appear", "receipt", "tick", "advance"].map((n) => [...document.querySelectorAll(`[data-testid="motion-${n}"]`)].map((e) => getComputedStyle(e).opacity).join()));
-      check(`${how}: three taps in a row end in the last state`, whole.every((o) => o === "1") && (await page.getByText(/^Advance: question/).count()) === 1 && (await page.getByText(/^Swap: the/).count()) === 1 && (await page.locator('[data-testid="motion-swap"]').count()) === 0, JSON.stringify(whole));
-      // C3.3: the rows that glide do not pass over one another.
-      const play = page.getByRole("button", { name: "Play the motions" });
-      if ((await page.getByText("Row one goes").count()) === 1 && (await page.locator('[data-testid="motion-appear"]').count())) await play.click();
-      await play.evaluate((e) => e.scrollIntoView({ block: "center" }));
-      await page.waitForTimeout(900);
-      const rows = await wordsWhile(page, { ms: 700, only: "^Row " }, () => play.click());
-      check(`${how}: the rows that glide never lie over one another`, rows.over.length === 0 && rows.frames > 8, `${rows.over[0]}; ${rows.frames} frames`);
-      check(`${how}: no page error`, page.errors.length === 0, page.errors[0]);
-      // The reading can tell: the same hold on the catalogue's own Press is seen on its way.
-      const moved = await heldWatch(page, page.locator('[data-testid="motion-press"]'));
-      check(`${how}: the watch sees a press that moves`, reduced ? moved.moving.length === 0 && moved.changed.length > 0 : moved.moving.length > 0, `${moved.moving.length} moving, ${moved.changed.length} changed, ${moved.frames} frames`);
-      const said = (got) => got.moving.map((m) => `${m.name}: ${m.looks} looks of ${m.what}`).slice(0, 3).join("; ");
-      const still = (what, got, more = true) =>
-        check(`${what}: ${how}: never between two looks`, got.moving.length === 0 && got.frames > 20 && more, `${said(got) || "nothing moving"}; ${got.changed.length} changed; ${got.frames} frames`);
-      const base = `http://localhost:${server.address().port}`;
-      const go = async (route, words) => {
-        await page.goto(base + route, { waitUntil: "networkidle" });
-        await page.getByText(words).first().waitFor({ timeout: 10_000 });
-      };
-      // As a resident gets there: the app is open and knows the Reduce Motion setting, so an entrance would play (after a
-      // fresh load nothing does: the setting starts as reduced until the phone answers).
-      const MH = { name: /^Malignant hyperthermia/ };
-      await go("/or", "All tools");
-      await page.waitForTimeout(500);
-      const chip = page.getByRole("button", { name: /^Crisis/ }).first();
-      still("the Crisis chip opens the list", await watchWhile(page, 1500, () => chip.click()), page.url() === `${base}/or/crisis`);
-      const mh = page.getByRole("button", MH).last();
-      still("a list row opens its protocol", await watchWhile(page, 1500, () => mh.click()), page.url() === `${base}/or/crisis/mh`);
-      const crisis = [
-        ["/or/crisis", "Malignant hyperthermia", { "a list row": (p) => p.getByRole("button", MH).first() }],
-        ["/or/crisis/mh", "Malignant hyperthermia", {
-          "a check": (p) => p.getByRole("checkbox").first(),
-          "the step button": (p) => p.getByRole("button", { name: /dantrolene/i }).first(),
-          "the first fold or source row": (p) => p.locator('[aria-expanded]').first(),
-        }],
-        ["/appstore/crisis", "Malignant Hyperthermia", { "a v1.0.0 card": (p) => p.locator('[data-testid^="crisis-card-"]').first() }],
-        ["/appstore/crisis/or-fire", "Fire in the Operating Room", { "a v1.0.0 step": (p) => p.getByRole("checkbox").first() }],
-      ];
-      for (const [route, words, controls] of crisis) {
-        await go(route, words);
-        const rest = await page.evaluate(watch, 600);
-        check(`${route}: ${how}: open, and nothing on it moves`, rest.moving.length === 0 && rest.changed.length === 0, said(rest) || `${rest.changed.length} changed`);
-        for (const [what, find] of Object.entries(controls)) {
-          const control = find(page);
-          check(`${route}: ${how}: ${what} is there`, (await control.count()) === 1);
-          const got = await heldWatch(page, control);
-          // The one exception (D-12): v1.0.0's card shrinks under a finger, and only the card.
-          got.moving = got.moving.filter((m) => !m.v1Card);
-          still(`${route}: ${what}, held: seen pressed`, got, got.changed.length > 0);
-          // A press may open another page; the next control is on this one.
-          await go(route, words);
-        }
-      }
-      await page.context().close();
-      for (const route of ["/case/case-demo-lap-chole", "/or"]) await caseLines(browser, reduced, route);
-      await slideAndAdvance(browser, reduced);
-    }
-    for (const scale of [1, 1.353, 1.7]) await checkPops(browser, scale);
-    await builtWhole(browser);
-    await logSheetTurns(browser);
-    await roomRow(browser);
+    for (const name of only) await PARTS[name](browser);
   } finally {
     await browser.close();
     server.close();

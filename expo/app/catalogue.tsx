@@ -38,7 +38,7 @@ import {
   StaticScope,
   SwitchRow,
   CloseMessage,
-  FLOATING_SHADOW,
+  FloatingSurface,
   Toast,
   Txt,
   iconNames,
@@ -58,14 +58,17 @@ import {
   Tile,
 } from "../components/ui/clinical";
 import { CaseEditorSheet } from "../features/CaseEditorSheet";
+import { DOCKED_TEXT_MAX_SCALE, DockedTextScale } from "../components/ui/Button";
 import { CautionGlyph } from "../components/ui/Card";
 import { Rise } from "../components/ui/Appear";
 import { FactLine } from "../components/ui/FactLine";
 import { InfoSheet } from "../components/ui/InfoSheet";
 import { SystemSymbol } from "../components/ui/Symbol";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
+import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
+import { PaletteContext } from "../components/ui/theme";
 import { largeContent } from "../components/ui/Txt";
-import { AX1, metrics, radius, stack, typeScale, type TextRole, type Tone } from "../constants/theme";
+import { AX1, metrics, orDim, radius, stack, typeScale, type TextRole, type Tone } from "../constants/theme";
 import { EntryRow } from "../features/Discovery";
 import { MotionCatalogue } from "../features/dev/MotionCatalogue";
 import { TouchCatalogue } from "../features/dev/TouchCatalogue";
@@ -98,9 +101,13 @@ const noop = () => {};
 export default function Catalogue() {
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
+  const large = fontScale >= ACCESSIBILITY_SCALE;
+  const InlineRows = large ? React.Fragment : RowGroup;
   const flags = useFlags();
   const [editor,setEditor] = useState(false);
   const [sample,setSample] = useState("");
+  const [longSheet, setLongSheet] = useState(false);
+  const [rowsTo, setRowsTo] = useState<number | null>(null);
   const [choice, setChoice] = useState("first");
   const [checked, setChecked] = useState(true);
   const [text, setText] = useState("");
@@ -240,17 +247,9 @@ export default function Catalogue() {
             Separator: the hairline above this line
           </Txt>
         </View>
-        <View
-          style={{
-            padding: 12,
-            borderRadius: radius.control,
-            borderCurve: "continuous",
-            backgroundColor: t.floating,
-            boxShadow: FLOATING_SHADOW,
-          }}
-        >
-          <Txt>Floating: the top layer (sheets, menus, toasts)</Txt>
-        </View>
+        <FloatingSurface style={{ padding: 12 }}>
+          <Txt>Floating: the top layer (messages and receipts)</Txt>
+        </FloatingSurface>
         <View
           style={{
             minHeight: 48,
@@ -283,6 +282,17 @@ export default function Catalogue() {
       <Accordion title="A fold on the page">
         <Txt>The header takes the surface fill and the container corner.</Txt>
       </Accordion>
+      <PaletteContext.Provider value={orDim}>
+        <View style={{ padding: 12, gap: 12, borderRadius: radius.card, backgroundColor: orDim.bg }}>
+          <Card>
+            <Txt>OR-dim: a card, with its line</Txt>
+          </Card>
+          <FloatingSurface style={{ padding: 12 }}>
+            <Txt>OR-dim: a message</Txt>
+          </FloatingSurface>
+          <Button title="OR-dim: a button" onPress={noop} />
+        </View>
+      </PaletteContext.Provider>
 
       <Heading>Corners</Heading>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
@@ -318,6 +328,9 @@ export default function Catalogue() {
         <Button title="Unavailable" subtle disabled onPress={noop} />
       </View>
       <Button title="A filled label long enough that it wraps onto a second line at every size" onPress={noop} />
+      <DockedTextScale.Provider value={DOCKED_TEXT_MAX_SCALE}>
+        <Button title="Docked: one line" onPress={noop} />
+      </DockedTextScale.Provider>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {([["Track", t.raised], ["Thumb", t.thumb], ["Tint", t.secondaryFill]] as const).map(([name, fill]) => (
           <View
@@ -373,6 +386,15 @@ export default function Catalogue() {
       <Heading>Entry</Heading>
       <Field label="Text field" value={text} onChange={setText} />
       <Field label="Number with a unit" value={number} onChange={setNumber} unit="units" keyboard="decimal-pad" />
+      {/* The page that owns a wrong field draws the reason under it. */}
+      <Field label="Number that is wrong" value="3.5" onChange={noop} keyboard="number-pad" wrong="Type a whole number." />
+      <Notice error>Type a whole number.</Notice>
+      {/* As in Starting totals: from 1.35x text the field stands by itself, its box under its label. */}
+      <InlineRows>
+        <View style={large ? null : { paddingHorizontal: 16 }}>
+          <Field label="Inline number" inline={{ title: "Inline number", note: "(one row of a list)", width: 72 }} value={number} onChange={setNumber} keyboard="decimal-pad" />
+        </View>
+      </InlineRows>
       <SearchField value={query} onChange={setQuery} />
       <Txt muted role="secondary">
         Slider, keypad or stepper: follows Preferences (Slider input, Glove mode).
@@ -430,6 +452,9 @@ export default function Catalogue() {
         const entry = catalog.find((e) => e.kind === kind);
         return entry ? <EntryRow key={kind} entry={entry} /> : null;
       })}
+      <Txt muted role="secondary">
+        A search result in the Library also has a menu on an iPhone: hold it to save or remove a favorite.
+      </Txt>
 
       <Heading>Containers</Heading>
       <Button title="Try the case editor" subtle onPress={() => { setSample(""); setEditor(true); }} />
@@ -438,6 +463,22 @@ export default function Catalogue() {
           actions={<Button title="Done" onPress={() => setEditor(false)} />}>
           <Field label="Example" value={sample} onChange={setSample} />
           <Txt muted>This example stays on this screen. Closing it saves nothing.</Txt>
+        </CaseEditorSheet>
+      )}
+      <Txt muted role="secondary">
+        On the iPhone, Start a case, Starting totals, Wrap up and About your training open in the system&apos;s own sheet.
+      </Txt>
+      <Button title="Try a sheet longer than the screen" subtle onPress={() => { setRowsTo(null); setLongSheet(true); }} />
+      {longSheet && (
+        <CaseEditorSheet title="Long sheet" dirty={false} onCancel={() => setLongSheet(false)} seenTo={rowsTo} below="Done is below"
+          actions={<Button title="Done" onPress={() => setLongSheet(false)} />}>
+          <View onLayout={(e) => setRowsTo(e.nativeEvent.layout.height)}>
+            <RowGroup>
+              {Array.from({ length: 24 }, (_, i) => (
+                <Row key={i} title={`Sample row ${i + 1}`} />
+              ))}
+            </RowGroup>
+          </View>
         </CaseEditorSheet>
       )}
       <InfoSheet title="View details">
@@ -728,6 +769,11 @@ export default function Catalogue() {
       <InstrumentPanel>
         <Heading>Instrument panel</Heading>
         <Txt muted>One dark surface for what a screen is about.</Txt>
+        {/* A bar with something in it, and an empty one. */}
+        <View style={{ flexDirection: "row", gap: 8, paddingVertical: 8 }}>
+          <View style={{ flex: 1, height: 8, borderRadius: radius.badge, backgroundColor: t.panel.mark }} />
+          <View style={{ flex: 1, height: 8, borderRadius: radius.badge, backgroundColor: t.panel.track }} />
+        </View>
         <Button title="Its one action" onPress={noop} />
       </InstrumentPanel>
 

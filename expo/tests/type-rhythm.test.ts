@@ -516,7 +516,8 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
   // C2.2 (S-866 item 18): a pinned footer's cap reaches a button through a context, which neither walk above sees. The
   // screens that set one are these, and Button names itself in the viewer whenever that cap is what holds its label down.
   const providers = Object.keys(read).filter((f) => /<(FooterTextScale|DockedTextScale)\.Provider/.test(read[f])).sort();
-  assert.deepEqual(providers, ["components/ui/index.tsx", "features/CaseEditorSheet.tsx", "features/CaseImport.tsx"]);
+  // C3.7 (T-C3.7), table procedure: the catalogue is new here; its sample of a docked button sets the same cap.
+  assert.deepEqual(providers, ["app/catalogue.tsx", "components/ui/index.tsx", "features/CaseEditorSheet.tsx", "features/CaseImport.tsx"]);
   assert.ok(flat("components/ui/Button.tsx").includes("const pinnedMaxScale = dockedMaxScale ?? footerMaxScale;"));
   assert.ok(flat("components/ui/Button.tsx").includes("{...(pinnedMaxScale !== undefined && pinnedMaxScale < fontScale ? largeContent(largeTitle ?? title) : {})}"));
   assert.ok(flat("components/ui/useSearchWell.ts").includes("{ ...capAt(cap), ...(fontScale >= AX1 ? largeContent(words) : {}) }"));

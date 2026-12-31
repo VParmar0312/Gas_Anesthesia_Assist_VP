@@ -122,13 +122,16 @@ function Inert({ when, children }: PropsWithChildren<{ when: boolean }>) {
 const LIVE = { accessibilityLiveRegion: "polite", "aria-live": "polite" } as const;
 const COVER = { position: "absolute", top: 0, bottom: 0, left: 0, right: 0 } as const;
 
-/** Appear and Leave: something that arrives or goes in place. On glass, whose opacity cannot change, it moves 8 pt. */
-export function MotionAppear({ shown = true, onGlass = false, gap, live = false, style, children, testID }: PropsWithChildren<{ shown?: boolean; onGlass?: boolean; gap?: number; live?: boolean; style?: StyleProp<ViewStyle>; testID?: string }>) {
+/**
+ * Appear and Leave: something that arrives or goes in place. On glass, whose opacity cannot change, it moves 8 pt. `atOnce`: it is
+ * there when it is mounted, for what takes the place of something like it in one frame.
+ */
+export function MotionAppear({ shown = true, atOnce = false, onGlass = false, gap, live = false, style, children, testID }: PropsWithChildren<{ shown?: boolean; atOnce?: boolean; onGlass?: boolean; gap?: number; live?: boolean; style?: StyleProp<ViewStyle>; testID?: string }>) {
   const { Mover } = useParts();
   const { present, gone } = usePresent(shown, useInstant());
   if (!present) return null;
   return (
-    <Mover testID={testID} {...(live && shown ? LIVE : null)} {...(shown ? null : GOING)} from={0} to={shown ? 1 : 0} by={shown ? ENTER : LEAVE} draw={onGlass ? { y: [8, 0] } : { opacity: [0, 1] }} onEnd={shown ? undefined : gone} style={[{ gap }, style]}>
+    <Mover testID={testID} {...(live && shown ? LIVE : null)} {...(shown ? null : GOING)} from={atOnce && shown ? 1 : 0} to={shown ? 1 : 0} by={shown ? ENTER : LEAVE} draw={onGlass ? { y: [8, 0] } : { opacity: [0, 1] }} onEnd={shown ? undefined : gone} style={[{ gap }, style]}>
       <Inert when={!shown}>{children}</Inert>
     </Mover>
   );
@@ -368,6 +371,21 @@ export function MotionFill({ name, f, ink, across = false, index = 0, style, tes
     <View {...HIDDEN} style={[style, { overflow: "hidden" }]}>
       <Mover testID={testID} from={from} to={to} by={{ ms: fillMs, curve: "enter", delayMs: wait(index) }} draw={across ? { xPct: [-100, 0] } : { yPct: [100, 0] }} style={{ ...COVER, backgroundColor: ink, borderRadius: style?.borderRadius }} />
     </View>
+  );
+}
+
+/**
+ * Level: a box as long as the way a level can go (its parent's sides less `inset` at both ends), moved so that its leading edge
+ * stands at `f` (0 to 1): up from the bottom, or `across` from the left. What it holds rides on that edge. The box never changes
+ * its size, and its one value is only ever told where to go, never set back to where it was: a new layout and a value set back
+ * reach an iPhone's screen apart, and one frame is wrong (S-888, 35). The first show is drawn in place.
+ */
+export function MotionLevel({ f, inset = 0, across = false, children, testID }: PropsWithChildren<{ f: number; inset?: number; across?: boolean; testID?: string }>) {
+  const { Mover } = useParts();
+  return (
+    <Mover testID={testID} pointerEvents="none" to={f} by={{ ms: fillMs, curve: "enter" }} draw={across ? { xPct: [-100, 0] } : { yPct: [100, 0] }} style={{ ...COVER, ...(across ? { left: inset, right: inset } : { top: inset, bottom: inset }) }}>
+      {children}
+    </Mover>
   );
 }
 

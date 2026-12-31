@@ -2,6 +2,7 @@ const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
 const MESSAGE = "Only components/motion may import this. Draw motion with the kit's Motion components (components/ui/Motion.tsx).";
+const GLASS_MESSAGE = "Only components/native/Glass.ios.tsx may load this, behind its lookup. What floats is drawn by the kit's FloatingSurface.";
 const ENGINES = ["react-native-reanimated", "react-native-worklets", "react-native-keyboard-controller"];
 /** Every subpath too. `all`: gesture-handler whole; otherwise all of it, each subpath too, but GestureHandlerRootView. */
 const motionOnly = (all) => ({
@@ -11,6 +12,8 @@ const motionOnly = (all) => ({
       group: [...ENGINES.flatMap((name) => [name, `${name}/*`]), ...(all ? ["react-native-gesture-handler"] : []), "react-native-gesture-handler/*"],
       message: MESSAGE,
     },
+    // C3.7: glass is asked for in one file, which loads it behind the lookup and imports its types only.
+    { group: ["expo-glass-effect", "expo-glass-effect/*"], message: GLASS_MESSAGE, allowTypeImports: true },
   ],
 });
 

@@ -220,6 +220,7 @@ export function nativeBinary({ present, os = "ios", version = "26.2", given = {}
     AccessibilityInfo: {
       isReduceMotionEnabled: () => Promise.resolve(false),
       isReduceTransparencyEnabled: () => Promise.resolve(false),
+      isDarkerSystemColorsEnabled: () => Promise.resolve(false),
       addEventListener: () => ({ remove() {} }),
       announceForAccessibility() {},
     },

@@ -112,10 +112,14 @@ test("packet 002: only the catalogue and services/flags.ts read a flag (S-073)",
   assert.match(fs.readFileSync(path.join(root, "services/launchReadout.ts"), "utf8"), /import \{ flagSwitchesShown \} from "\.\.\/content\/flags";/);
 });
 
-test("S-050: the progress rail fills by flex weight, never a percentage height (a collapsed section stayed tall on iOS once one item was ticked)", () => {
+test("S-050: the progress rail fills by a level that slides, never by a height that follows it (a collapsed section stayed tall on iOS once one item was ticked)", () => {
   const rail = fs.readFileSync(path.join(__dirname, "..", "components", "flow", "Rail.tsx"), "utf8");
   assert.doesNotMatch(rail, /height:\s*`[^`]*%`/);
   assert.doesNotMatch(rail, /height:\s*["'][0-9.]+%["']/);
-  assert.match(rail, /flexGrow: f,\s*flexBasis: 0/);
-  assert.match(rail, /flexGrow: 1 - f, flexBasis: 0/);
+  // C3.7 (T-C3.7, S-888 item 35), table procedure: were the two flex weights, `f` and `1 - f`. The layout does not follow the level now: the
+  // kit's Level moves a box as long as the tube, so no size, weight or length in either file is made of `f`.
+  assert.match(rail, /<RailFill\s+f=\{f\}\s+across=\{across\}/);
+  const motion = fs.readFileSync(path.join(__dirname, "..", "components", "flow", "SectionMotion.tsx"), "utf8");
+  assert.equal(motion.match(/<MotionLevel f=\{f\} inset=\{INSET\} across=\{across\}>/g)?.length, 2, "the ink and the float");
+  for (const src of [rail, motion]) assert.doesNotMatch(src, /(flex\w*|height|width|top|bottom|left|right|padding\w*|margin\w*):[^,}]*(\bf\b|%)/);
 });

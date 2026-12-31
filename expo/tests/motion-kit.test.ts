@@ -16,6 +16,7 @@ import { metrics, motionCurves, motionSprings, palettes } from "../constants/the
 import type { MotionDraw } from "../components/ui/Motion";
 import { animated, flat, lookOf, phone, type Move } from "./helpers/motionPhone";
 import { nativeBinary, wordsOf } from "./helpers/nativeBinary";
+import { SAME_SPOT, tapGuard } from "../utils/tapGuard";
 import { fileText, ROOT } from "./helpers/source";
 
 /** Every named motion from its first state to its second; what is asked for; what is then drawn on the element of the id. */
@@ -41,6 +42,9 @@ const CASES: { part: string; first: Record<string, unknown>; then: Record<string
   // C3.4: the thumb of a control, mounted as its choice changes: it sets out from the old place.
   { part: "MotionSlide", first: { x: 50, width: 50, from: 4 }, then: { x: 50, width: 50, from: 4 }, asks: [{ how: "spring", spring: motionSprings.move.stiffness, from: 4, to: 50 }], ends: { transform: [{ translateX: 50 }] } },
   { part: "MotionFill", first: { name: "n", f: 0.25, ink: "red", across: true }, then: { name: "n", f: 0.75, ink: "red", across: true }, asks: [{ how: "timing", ms: fillMs, from: 0.25, to: 0.75 }], ends: { transform: [{ translateX: "-25%" }] } },
+  // C3.7 (S-888, 35): told where to go, from where it is.
+  { part: "MotionLevel", first: { f: 0.25 }, then: { f: 0.75 }, asks: [{ how: "timing", ms: fillMs, delay: undefined, from: 0.25, to: 0.75 }], ends: { transform: [{ translateY: "25%" }] } },
+  { part: "MotionLevel", first: { f: 1, across: true }, then: { f: 0.5, across: true }, asks: [{ how: "timing", ms: fillMs, from: 1, to: 0.5 }], ends: { transform: [{ translateX: "-50%" }] } },
   { part: "MotionReceipt", first: { shown: false }, then: { shown: true }, asks: [{ how: "spring", spring: motionSprings.move.stiffness, from: 0 }], ends: { opacity: 1, transform: [{ translateY: 0 }] } },
   { part: "MotionSeal", first: { event: "filed-1" }, then: { event: "filed-1" }, asks: [{ how: "spring", spring: motionSprings.pop.stiffness, from: 0 }], ends: { opacity: 1, transform: [{ scale: 1 }] } },
 ];
@@ -65,6 +69,21 @@ test("C3.1: under each engine every named motion asks for its own move, once, an
         else assert.equal(tree.some((n) => n.props.testID === "it"), false, `${why}: gone`);
         p.close();
       }
+    }
+});
+
+test("S-888 (44): under both engines what waits for another asks for one timing with its wait inside it, never for a delay of the library's own", async () => {
+  // Such a delay is a JavaScript timer: the next question set out two or three frames late, with nothing on the screen.
+  for (const which of ["legacy", "reanimated"] as const)
+    for (const [part, first, then, wait, ms] of [
+      ["MotionAdvance", { id: "a" }, { id: "b" }, exitMs, exitMs],
+      ["MotionFill", { name: "n", f: 0.25, ink: "red", index: 2 }, { name: "n", f: 0.75, ink: "red", index: 2 }, 2 * staggerMs, fillMs],
+    ] as [string, object, object, number, number][]) {
+      const p = phone(which, false);
+      for (const props of [first, then]) await p.draw(part, { ...props }, "words");
+      const waits = p.moves.filter((m) => m.delay);
+      assert.deepEqual(waits.map((m) => [m.how, m.delay, m.ms, m.timer]), [["timing", wait, ms, undefined]], `${part}, ${which}`);
+      p.close();
     }
 });
 
@@ -355,7 +374,7 @@ test("C3.1 (design rule 15): no dose, rate, volume, weight or calculator result 
 
 test("C3.1 (S-850): a touch the bounce guard refuses is not drawn as a press", async () => {
   let refused = true;
-  const bin = nativeBinary({ present: [], given: { "utils/tapGuard": { spot: { refused: () => refused } } } });
+  const bin = nativeBinary({ present: [], given: { "utils/tapGuard": { spot: { refused: () => refused }, tapGuard, SAME_SPOT } } });
   const { Pressable } = bin.load("features/Pressable");
   const asked: boolean[] = [];
   const style = ({ pressed }: { pressed: boolean }) => (asked.push(pressed), { opacity: pressed ? 0.6 : 1 });

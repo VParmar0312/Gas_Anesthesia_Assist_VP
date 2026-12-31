@@ -8,6 +8,8 @@ type TapEvent = {
   clientX: number;
   clientY: number;
   detail: number;
+  /** False for a finger that comes down while another is there. */
+  isPrimary?: boolean;
   preventDefault: () => void;
   stopPropagation: () => void;
 };
@@ -28,7 +30,7 @@ export function useBounceGuard(): Pick<ViewProps, "onStartShouldSetResponderCapt
   useEffect(() => {
     if (Platform.OS !== "web") return;
     const page = (globalThis as unknown as { document: Page }).document;
-    const down = (e: TapEvent) => void spot.down(e.clientX, e.clientY);
+    const down = (e: TapEvent) => void spot.down(e.clientX, e.clientY, e.isPrimary === false ? 2 : 1);
     const click = (e: TapEvent) => {
       if (!spot.refused() || !e.detail) return;
       e.preventDefault();
@@ -45,7 +47,7 @@ export function useBounceGuard(): Pick<ViewProps, "onStartShouldSetResponderCapt
     ? {}
     : {
         onStartShouldSetResponderCapture: (e) => {
-          spot.down(e.nativeEvent.pageX, e.nativeEvent.pageY);
+          spot.down(e.nativeEvent.pageX, e.nativeEvent.pageY, e.nativeEvent.touches?.length);
           return false;
         },
       };

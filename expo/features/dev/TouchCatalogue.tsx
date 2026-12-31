@@ -15,6 +15,7 @@ export function TouchCatalogue() {
   const t = useTheme();
   const [receipt, setReceipt] = useState(false);
   const [message, setMessage] = useState(false);
+  const [turn, setTurn] = useState(0);
   const box = { minHeight: metrics.target, justifyContent: "center", paddingHorizontal: space.lg, borderRadius: metrics.radius.control, backgroundColor: t.surface } as const;
   return (
     <View style={{ gap: space.md }}>
@@ -43,6 +44,8 @@ export function TouchCatalogue() {
       <MotionLeave>{receipt ? <Toast receipt message="Saved a sample." onUndo={() => setReceipt(false)} /> : null}</MotionLeave>
       <Button title={message ? "Close the message" : "Show a message"} subtle onPress={() => setMessage(!message)} />
       <MotionLeave>{message ? <Toast message="Sample removed." onUndo={() => setMessage(false)} /> : null}</MotionLeave>
+      <Button title="Change the message at once" subtle onPress={() => setTurn(turn + 1)} />
+      <Toast atOnce turn={turn} message={turn % 2 ? "The second message, in one frame." : "The first message."} onClose={noop} />
       <RowGroup>
         {hapticEvents.map((e) => (
           <Row key={e} title={e} value={hapticKind(e)} chevron={false} onPress={() => feel(e)} />

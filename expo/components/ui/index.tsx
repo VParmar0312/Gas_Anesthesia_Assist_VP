@@ -46,6 +46,7 @@ import { Button, DOCKED_TEXT_MAX_SCALE, DockedTextScale } from "./Button";
 import { BAR_EDGE_INSET, s } from "./styles";
 import { Appear } from "./Appear";
 import { useLeaving } from "./Motion";
+import { AnyFinger } from "./Pressable";
 import { MotionScopeContext, StaticScope } from "./StaticScope";
 import { PaletteContext, useTheme } from "./theme";
 import { Txt, useRoleProps, useRoleStyle, useTitleFit } from "./Txt";
@@ -82,7 +83,8 @@ export { Row, RowGroup } from "./Row";
 export { Chip } from "./Chip";
 export { Segmented } from "./Segmented";
 export { SwitchRow } from "./SwitchRow";
-export { CloseMessage, Toast, FLOATING_SHADOW } from "./Toast";
+export { FLOATING_SHADOW, FloatingSurface } from "./FloatingSurface";
+export { CloseMessage, Toast } from "./Toast";
 export { Skeleton } from "./Skeleton";
 export { ScreenSkeleton } from "./ScreenSkeleton";
 export { GasMark } from "./GasMark";
@@ -100,6 +102,7 @@ export {
   MotionHold,
   MotionInk,
   MotionLeave,
+  MotionLevel,
   MotionReceipt,
   MotionRoll,
   MotionSeal,
@@ -527,6 +530,7 @@ const Page = React.memo(function Page({
           protocol (crisis={false}). Subtle rose, the same on every screen, so it is never the loudest thing there;
           `bar` keeps it at the bar's 44 pt height (SF8). C3.1: static on every page, so it never needs the motion engine. */}
       <StaticScope>
+      <AnyFinger.Provider value>
       {crisis && headerCrisisOnRoot(pathname) && (
         <Button
           title="Crisis"
@@ -537,6 +541,7 @@ const Page = React.memo(function Page({
           once
         />
       )}
+      </AnyFinger.Provider>
       </StaticScope>
     </View>
     </MotionScopeContext.Provider>

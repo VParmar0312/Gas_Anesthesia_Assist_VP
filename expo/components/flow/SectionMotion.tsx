@@ -1,14 +1,15 @@
-import React, { useEffect, useLayoutEffect, useRef, useState, type PropsWithChildren, type RefObject } from "react";
-import { Animated, Platform, type ViewStyle } from "react-native";
+import React, { useEffect, useState, type PropsWithChildren } from "react";
+import { Animated, Platform, View, type ViewStyle } from "react-native";
 import { Icon } from "../ui/Icon";
+import { MotionLevel } from "../ui/Motion";
 import { easing } from "../ui/easing";
 import { useMotionEngine } from "../ui/StaticScope";
 import { useReducedMotion } from "../ui/useReducedMotion";
-import { metrics } from "../../constants/theme";
+import { metrics, tube } from "../../constants/theme";
 
 /**
- * U2.4 (S-078, ops/design/MOTION-HAPTICS.md): the case sections' motion, on React Native's own Animated (B-06i keeps
- * Reanimated out of the bundle). Each piece explains a change and runs once; nothing loops. With Reduce Motion every
+ * U2.4 (S-078, ops/design/MOTION-HAPTICS.md): the case sections' motion: the chevron on React Native's own Animated, the tube's
+ * level and float by the kit's Level (C3.7), on whichever engine the build has. Each piece explains a change and runs once; nothing loops. With Reduce Motion every
  * value is set at once, so the screen is in its final state on the first frame; the same with no engine (C3.1).
  */
 const native = Platform.OS !== "web";
@@ -38,65 +39,34 @@ export function TurnChevron({ open, color }: { open: boolean; color: string }) {
   );
 }
 
+/** Half the float: the fill's level is the float's middle, so the float stands whole inside the tube at 0 and at 1. */
+export const INSET = tube.float / 2;
+
 /**
- * The rail's fill grows from where it was to `f`. The fill keeps its flex weight (S-050: never a percentage height);
- * only a vertical scale from the bottom edge moves, from the old fraction over the new one to 1, over fillMs. The
- * first show is drawn full, with no motion. Known fault (S-888 item 35):
- * the start value and the new layout reach the screen apart, so one frame can be wrong; the layout effect does not cure it. `across` (C2.7): a level that fills from the left grows from its left edge.
+ * The level of a tube, `f` of the way up, or `across` of the way from the left. It is as long as the tube at every level and
+ * slides out of it, cut to the tube's round ends; `style` is its ink and the corners of its leading edge. Nothing here has a
+ * size that follows the level, so there is no percentage height either (S-050). With nothing done there is no ink at all.
  */
 export function RailFill({ f, across = false, style }: { f: number; across?: boolean; style: ViewStyle }) {
-  const still = useMotionEngine() === null;
-  const reduced = useReducedMotion() || still;
-  const [scale] = useState(() => new Animated.Value(1));
-  const prev = useRef(f);
-  useLayoutEffect(() => {
-    const from = prev.current;
-    prev.current = f;
-    if (from === f) return;
-    if (reduced || f <= 0) {
-      scale.setValue(1);
-      return;
-    }
-    scale.setValue(from / f);
-    Animated.timing(scale, {
-      toValue: 1,
-      duration: metrics.motion.fillMs,
-      easing: easing("enter"),
-      useNativeDriver: native,
-    }).start();
-  }, [f, reduced, scale]);
   return (
-    <Animated.View
-      style={[style, across ? { transformOrigin: "left", transform: [{ scaleX: scale }] } : { transformOrigin: "bottom", transform: [{ scaleY: scale }] }]}
-    />
+    <View style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, overflow: "hidden", borderRadius: tube.radius }}>
+      <MotionLevel f={f} inset={INSET} across={across}>
+        {/* Its foot goes on under the inset that the float needs at the tube's end. */}
+        {f > 0 ? <View style={{ position: "absolute", top: 0, right: 0, bottom: across ? 0 : -INSET, left: across ? -INSET : 0, ...style }} /> : null}
+      </MotionLevel>
+    </View>
   );
 }
 
 /**
- * C2.7 (T-C2.7): the float rides from its old place to the new one, with the level under it (RailFill's own time). The
- * layout puts it at `f` at once; only a translation moves, by the difference of the two over `room`, the points the level
- * can travel, which the tube reads from its own layout. The first show is drawn in place, with no motion.
+ * C2.7 (T-C2.7): the float rides on the level: the same move, in a box that cuts nothing. Its child is drawn about the middle
+ * of the level's edge, `size` points wide and high.
  */
-export function FloatTravel({ f, room, across, style, children }: PropsWithChildren<{ f: number; room: RefObject<number>; across: boolean; style: ViewStyle }>) {
-  const still = useMotionEngine() === null;
-  const reduced = useReducedMotion() || still;
-  const [away] = useState(() => new Animated.Value(0));
-  const prev = useRef(f);
-  useLayoutEffect(() => {
-    const moved = (f - prev.current) * room.current;
-    prev.current = f;
-    if (reduced || !moved) {
-      away.setValue(0);
-      return;
-    }
-    // Up the tube is a smaller y; along the bar is a larger x.
-    away.setValue(across ? -moved : moved);
-    Animated.timing(away, {
-      toValue: 0,
-      duration: metrics.motion.fillMs,
-      easing: easing("enter"),
-      useNativeDriver: native,
-    }).start();
-  }, [f, room, across, reduced, away]);
-  return <Animated.View style={[style, { transform: [across ? { translateX: away } : { translateY: away }] }]}>{children}</Animated.View>;
+export function FloatTravel({ f, across, size, style, children }: PropsWithChildren<{ f: number; across: boolean; size: number; style: ViewStyle }>) {
+  const middle = (tube.track - size) / 2;
+  return (
+    <MotionLevel f={f} inset={INSET} across={across}>
+      <View style={{ position: "absolute", width: size, height: size, ...(across ? { right: -size / 2, top: middle } : { top: -size / 2, left: middle }), ...style }}>{children}</View>
+    </MotionLevel>
+  );
 }

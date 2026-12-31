@@ -1,5 +1,6 @@
 import React, { type ComponentRef, type ComponentType, type ReactElement, type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { type GestureResponderEvent, type PointerEvent, Platform, View } from "react-native";
+import { AnyFinger } from "../components/ui/Pressable";
 import { StaticScope } from "../components/ui/StaticScope";
 import { useRouter } from "expo-router";
 import { fingerOn, GONE_MS, inside } from "../content/crisisPress";
@@ -107,7 +108,9 @@ export function CrisisHold({ children, laid, here }: { children: CrisisButton; l
   return (
     <StaticScope>
       <View ref={box} onLayout={measured} {...heard}>
-        <PressedBy onPress={press}>{children}</PressedBy>
+        <AnyFinger.Provider value>
+          <PressedBy onPress={press}>{children}</PressedBy>
+        </AnyFinger.Provider>
       </View>
     </StaticScope>
   );

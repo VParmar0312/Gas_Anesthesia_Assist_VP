@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { fingerOn, GONE_MS } from "../content/crisisPress";
 import { newCase } from "../content/caseWorkspace";
 import { forgetSheets } from "../content/sheetHold";
-import { spot } from "../utils/tapGuard";
+import { BOUNCE_MS, SAME_SPOT, spot } from "../utils/tapGuard";
 import { row } from "./helpers/cases";
 import { nativeBinary } from "./helpers/nativeBinary";
 import { DRAWN } from "./helpers/screen";
@@ -128,6 +128,22 @@ test("S-899: the second tap of a double one is no finger on Crisis", async (t) =
   await p.step("tap", () => hold(p)!.onTouchStart(touch()));
   await p.save();
   assert.deepEqual(p.nav.now(), [LOG]);
+});
+
+test("the tap that opened a drawn sheet counts as one that changed what is under the finger: its second tap presses no Crisis there", async (t) => {
+  // At rest since the app came up, then one tap, then the sheet. Elsewhere and later Crisis answers at once.
+  const said = (at: number, x: number) => {
+    t.mock.method(performance, "now", () => at);
+    return spot.down(x, ON.pageY);
+  };
+  for (const [ms, x, refused] of [[200, ON.pageX, true], [BOUNCE_MS, ON.pageX, false], [200, ON.pageX - SAME_SPOT - 1, false]] as const) {
+    t.mock.method(performance, "now", () => 10_000);
+    spot.down(ON.pageX, ON.pageY);
+    const p = await totals(t, { sheet: false });
+    assert.equal(said(10_000 + ms, x), refused, `${ms} ms later at ${x}`);
+    t.mock.restoreAll();
+    await p.close();
+  }
 });
 
 test("S-899: the lock takes what the sheet holds from under a finger on Crisis: Crisis opens as by its button, and what is typed is kept", async (t) => {

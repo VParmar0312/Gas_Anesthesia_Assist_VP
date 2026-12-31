@@ -39,8 +39,10 @@ export function NotMineButton({ id, name, disabled, onDone }: { id: string; name
  * button; VoiceOver still says it whole. `or`: in the footer of the case on the OR tab, where the text size alone does not
  * keep it, it is one message at every size and leaves the Crisis row whole, as the case page's own there (D-74,
  * features/useToastFit.ts); that page draws the newer of its own message and this one, never both (usePageState.ts).
+ * `atOnce` (S-888, 23): everywhere on the OR tab a new one is there in one frame, in the place of the last: no fade, and no key
+ * of its own. Its 6 s begin again (useNotMine.ts), it is said again and its Undo is a new control (`turn`).
  */
-export function NotMineUndo({ pinned, or = false }: { pinned?: boolean; or?: boolean }) {
+export function NotMineUndo({ pinned, or = false, atOnce = or }: { pinned?: boolean; or?: boolean; atOnce?: boolean }) {
   const { ids, failed } = useNotMine();
   const inFront = useIsFocused();
   const window = useWindowDimensions();
@@ -56,12 +58,14 @@ export function NotMineUndo({ pinned, or = false }: { pinned?: boolean; or?: boo
   const line = large ? (failed ? "Not saved. Try again." : said) : failed || whole;
   const fit = useToastFit(line, ids.length ? "Undo" : undefined, !!failed || stays, or);
   const undo = ids.length ? () => void bringBack(stays) : undefined;
+  const last = ids.at(-1);
+  const key = atOnce ? "one" : last;
   const toasts = !inFront || !(failed || ids.length) ? null : large || or ? (
-    <Toast key={ids.at(-1)} message={line} spoken={failed || whole} onUndo={undo} onClose={failed || stays ? () => closeNotMine("both") : undefined} maxScale={fit} />
+    <Toast key={key} atOnce={atOnce} turn={last} message={line} spoken={failed || whole} onUndo={undo} onClose={failed || stays ? () => closeNotMine("both") : undefined} maxScale={fit} />
   ) : (
     <>
-      {failed ? <Toast message={failed} onClose={() => closeNotMine("failed")} /> : null}
-      {undo ? <Toast key={ids.at(-1)} message={whole} onUndo={undo} onClose={stays ? () => closeNotMine("undo") : undefined} /> : null}
+      {failed ? <Toast atOnce={atOnce} message={failed} onClose={() => closeNotMine("failed")} /> : null}
+      {undo ? <Toast key={key} atOnce={atOnce} turn={last} message={whole} onUndo={undo} onClose={stays ? () => closeNotMine("undo") : undefined} /> : null}
     </>
   );
   if (pinned) return <MessageFooter>{toasts}</MessageFooter>;

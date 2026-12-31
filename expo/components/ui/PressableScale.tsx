@@ -44,6 +44,8 @@ export type PressableScaleProps = Omit<PressableProps, "style" | "children"> & {
   highlight?: boolean | number;
   /** Given, it says when the control is drawn at half opacity, in place of `disabled`: only while its action runs. */
   busy?: boolean;
+  /** S-895: a way to Crisis: it answers while another finger rests on the screen (AnyFinger in Pressable.tsx). */
+  anyFinger?: boolean;
   /** The opacity at rest, whatever the state: 1 for a control that is not dimmed when disabled (Check, EvidenceBadge). */
   restOpacity?: number;
 };

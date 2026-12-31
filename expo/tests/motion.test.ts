@@ -74,8 +74,15 @@ test("U2.4: every animation in SectionMotion has a Reduce Motion path and reads 
   const animated = parts.filter((p) => /Animated\.timing/.test(p));
   // C2.7 (T-C2.7), table procedure: was 3; the tube's float is the fourth, under the same rules below. C3.3 (T-C3.3), table
   // procedure: was 4. C3.6c (T-C3.6), table procedure: the one part that timed nothing was Assemble, which is gone; none is left.
-  assert.equal(animated.length, 3, "TurnChevron, RailFill, FloatTravel");
-  assert.deepEqual(parts.filter((p) => !animated.includes(p)), []);
+  // C3.7 (T-C3.7, S-888 item 35), table procedure: was 3; the tube's level and its float are the kit's Level (MotionLevel), whose end state
+  // with Reduce Motion and with no engine is in tests/motion-kit.test.ts. Neither sets a value itself.
+  assert.equal(animated.length, 1, "TurnChevron");
+  const level = parts.filter((p) => !animated.includes(p));
+  assert.deepEqual(level.map((p) => p.slice(16, p.indexOf("("))), ["RailFill", "FloatTravel"]);
+  for (const p of level) {
+    assert.match(p, /<MotionLevel f=\{f\} inset=\{INSET\} across=\{across\}>/);
+    assert.doesNotMatch(p, /setValue|Animated|useLayoutEffect|onLayout/);
+  }
   for (const p of animated) {
     const name = p.slice(16, p.indexOf("("));
     assert.match(p, /useReducedMotion\(\)/, name);
@@ -83,7 +90,6 @@ test("U2.4: every animation in SectionMotion has a Reduce Motion path and reads 
     assert.match(p, /duration: metrics\.motion\.(expandMs|fillMs)/, name);
   }
   assert.match(src, /outputRange: \["0deg", "180deg"\]/);
-  assert.match(src, /transformOrigin: "bottom", transform: \[\{ scaleY: scale \}\]/);
 });
 
 test("U2.4: nothing loops on the case page, and no fill is a percentage height (S-050)", () => {
@@ -95,7 +101,9 @@ test("U2.4: nothing loops on the case page, and no fill is a percentage height (
     assert.doesNotMatch(s, /Animated\.loop|setInterval\(|react-native-reanimated/, f);
   }
   const motion = read("components/flow/SectionMotion.tsx");
-  assert.doesNotMatch(motion, /height:/);
+  // C3.7, table procedure: was no height at all; the float's box is as high as it is wide, in points. Nothing is a percentage.
+  assert.deepEqual(motion.match(/height:[^,}]*/g), ["height: size"]);
+  assert.doesNotMatch(motion.replace(/\/\*[\s\S]*?\*\//g, ""), /%/);
   const rail = read("components/flow/Rail.tsx");
   assert.match(rail, /<RailFill\s+f=\{f\}/);
   const section = read("components/flow/ChecklistSection.tsx");

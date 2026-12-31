@@ -13,6 +13,7 @@ import {
   MotionHold,
   MotionInk,
   MotionLeave,
+  MotionLevel,
   MotionReceipt,
   MotionRoll,
   MotionSeal,
@@ -115,6 +116,9 @@ export function MotionCatalogue() {
       <MotionAdvance id={String(plays)} testID="motion-advance">
         <Txt>{`Advance: question ${plays + 1}`}</Txt>
       </MotionAdvance>
+      <MotionAdvance id={on ? "folded" : "open"} leaves={false}>
+        <Txt>{on ? "Folded to one row: the old look goes at once" : "Open again: the new look rises"}</Txt>
+      </MotionAdvance>
       <View>
         <Txt>{on ? "Swap: the second body" : "Swap: the first body"}</Txt>
         <MotionSwap id={String(on)} ground={t.bg} testID="motion-swap" />
@@ -123,6 +127,11 @@ export function MotionCatalogue() {
         <MotionSlide x={on ? 120 : 0} width={120} style={{ backgroundColor: t.raised, borderRadius: metrics.radius.badge }} testID="motion-slide" />
       </View>
       <MotionFill name="catalogue" f={on ? 0.8 : 0.3} across ink={t.text} style={{ height: 8, borderRadius: metrics.radius.badge, backgroundColor: t.raised }} testID="motion-fill" />
+      <View style={{ height: 8, borderRadius: metrics.radius.badge, overflow: "hidden", backgroundColor: t.raised }}>
+        <MotionLevel f={on ? 0.8 : 0.3} across testID="motion-level">
+          <View style={{ flex: 1, backgroundColor: t.muted }} />
+        </MotionLevel>
+      </View>
       <MotionRoll count={plays} testID="motion-roll" />
       <MotionHold label={`Hold, or tap: ${held}`} ink={t.raised} onHold={() => setHeld(held + 1)} onPress={() => setHeld(held + 1)} style={target} testID="motion-hold">
         <Txt>{`Hold, or tap: ${held}`}</Txt>

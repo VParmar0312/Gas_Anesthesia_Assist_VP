@@ -37,6 +37,8 @@ const KIT = {
   useTheme: () => anything,
   useRoleStyle: () => ({}),
   useRoleProps: () => ({}),
+  /** S-895: the scope round a way to Crisis draws what it holds. */
+  AnyFinger: { Provider: "Provider" },
   /** Opened by a link without values. */
   useLocalSearchParams: () => ({}),
   useDoseRoom: (numberSize: number, unitSize = 16) => ({ line: 235, numberSize, unitSize, scale: 1 }),

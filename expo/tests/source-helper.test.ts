@@ -19,6 +19,7 @@ const KIT = [
   "components/ui/Heading.tsx",
   "components/ui/Button.tsx",
   "components/ui/Field.tsx",
+  "components/ui/FloatingSurface.tsx",
   "components/ui/Choice.tsx",
   "components/ui/Check.tsx",
   "components/ui/Appear.tsx",

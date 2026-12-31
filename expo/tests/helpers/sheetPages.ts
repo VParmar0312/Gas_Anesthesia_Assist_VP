@@ -128,7 +128,7 @@ export async function sheetPhone(
         },
       },
       "content/shell": { NATIVE_SHEET: sheet, nativeSheetOn: (os: string, on: boolean) => on && os === "ios" },
-      "components/ui/Pressable": { Leaving: React.createContext(true) },
+      "components/ui/Pressable": { Leaving: React.createContext(true), AnyFinger: React.createContext(false) },
       "components/ui/Motion": { ScrolledBy: React.createContext(null) },
       "components/ui/Row": { ACCESSIBILITY_SCALE: 1.35 },
       "services/useServiceDay": { useLocalDay: () => "2026-12-22" },

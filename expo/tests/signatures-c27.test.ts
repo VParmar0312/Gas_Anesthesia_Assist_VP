@@ -40,6 +40,8 @@ const drawnIn = (p: Palette) => ({
 });
 const draw = (part: "Rail" | "FlowBar" | "Fraction", props: object, p: Palette = palettes.light) =>
   screen(`components/flow/${part}.tsx`, {} as never, drawnIn(p)).draw(part, props);
+/** The level or the float of a tube by its own code, on the kit's Level, which is only a name here. */
+const drawMoving = (part: "RailFill" | "FloatTravel", props: object) => screen("components/flow/SectionMotion.tsx", {} as never, { "components/ui/Motion": { MotionLevel: "MotionLevel" } }).draw(part, props);
 const NOW = new Date("2026-12-10T12:00:00Z");
 /** A synthetic case with its whole checklist, nothing ticked. */
 const lapChole = (): GasCase =>
@@ -102,10 +104,13 @@ test("a tube has its float at 0 of n, at some and at n of n; with nothing to cou
   assert.deepEqual(at({ done: 0, total: 0, full: true }), [false, "filed"]);
 });
 
-test("a tube is measured only where a float is drawn, so a page of Log cards measures none", () => {
+// C3.7 (T-C3.7, S-888 item 35), table procedure: was "a tube is measured only where a float is drawn". The way of the level is the box it
+// moves in, so no tube is measured at all.
+test("no tube is measured, with a float or without, so a page of Log cards measures none", () => {
   const measured = (props: object) => draw("Rail", props).some((n) => n.props.onLayout !== undefined);
-  assert.deepEqual([0, 2, 4].map((done) => measured({ done, total: 4 })), [true, true, true]);
-  assert.equal(measured({ done: 0, total: 4, across: true }), true, "the FlowBar piece that holds the float");
+  assert.deepEqual([0, 2, 4].map((done) => measured({ done, total: 4 })), [false, false, false]);
+  assert.equal(measured({ done: 0, total: 4, across: true }), false, "the FlowBar piece that holds the float");
+  for (const part of ["RailFill", "FloatTravel"] as const) assert.ok(drawMoving(part, { f: 0.5, across: false, size: 14, style: {} }).every((n) => n.props.onLayout === undefined), part);
   assert.equal(measured({ done: 0, total: 0 }), false, "nothing to count");
   assert.equal(measured({ done: 0, total: 0, full: true }), false, "filed");
   assert.equal(measured({ done: 12, total: 12, full: true }), false, "filed, with a count");
@@ -128,14 +133,24 @@ test("a level is slate until the count is whole with nothing owed; then, and onc
 test("the float is a 10-pt disc with a 2-pt ring in its ground's colour, over the middle of the tube, and nothing cuts it", () => {
   for (const across of [false, true]) {
     const tree = draw("Rail", { done: 1, total: 4, across });
-    const [box, disc] = [tree.find((n) => n.type === "FloatTravel")!, tree[tree.findIndex((n) => n.type === "FloatTravel") + 1]].map((n) => n.props.style);
+    // C3.7 (S-888 item 35), table procedure: the places were in the float's own style and in the tube's padding. The float hangs on the leading edge
+    // of a box as long as the way of the level, half a float short of the tube at both ends.
+    const at = tree.findIndex((n) => n.type === "FloatTravel");
+    const [level, own] = drawMoving("FloatTravel", { ...tree[at].props, children: null });
+    const [box, disc] = [own.props.style, tree[at + 1].props.style];
     assert.deepEqual([box.width, box.height, disc.width, disc.height], [14, 14, tube.float, tube.float]);
     assert.equal(box.backgroundColor, across ? palettes.light.bg : palettes.light.surface, "the page's bar, a card's tube");
     assert.equal(disc.backgroundColor, palettes.light.accent);
     assert.equal((across ? box.top : box.left) + box.width / 2, tube.track / 2, "on the tube's middle line");
-    assert.equal((across ? box.left : box.top) + box.width / 2, 0, "on the level");
+    assert.equal((across ? box.right : box.top) + box.width / 2, 0, "on the level");
+    assert.deepEqual([box.position, box.left === undefined, level.type, level.props.f, level.props.across], ["absolute", across, "MotionLevel", 0.25, across]);
     // Its ends keep half a float free, so it stands whole inside the tube at 0 and at n.
-    assert.equal(across ? tree[0].props.style.paddingHorizontal : tree[0].props.style.paddingVertical, tube.float / 2);
+    assert.equal(level.props.inset, tube.float / 2);
+    const fill = drawMoving("RailFill", tree.find((n) => n.type === "RailFill")!.props);
+    assert.equal(fill.find((n) => n.type === "MotionLevel")!.props.inset, tube.float / 2, "and the level under it goes the same way");
+    // The level is cut to the tube's round ends, and its foot goes on under the inset at the tube's start.
+    const [cut, , ink] = fill.map((n) => n.props.style);
+    assert.deepEqual([cut.overflow, cut.borderRadius, across ? ink.left : ink.bottom, across ? ink.right : ink.top], ["hidden", tube.radius, -tube.float / 2, 0]);
   }
   for (const f of ["Rail", "FlowBar"]) assert.doesNotMatch(code(`components/flow/${f}.tsx`), /overflow/, f);
 });
@@ -159,12 +174,17 @@ test("S-050: a section's tube is as long as its header's target, open or closed,
   assert.equal(draw("Rail", { done: 1, total: 4 })[0].props.style.alignSelf, "stretch", "a case card's is as tall as the card's words");
   const rail = code("components/flow/Rail.tsx");
   assert.doesNotMatch(rail, /useState|%/);
-  // The level and the space over it are weights that add up to the whole tube, whatever is ticked.
-  for (const done of [0, 1, 3, 4]) {
-    const tree = draw("Rail", { done, total: 4, length: 48 });
-    const [space, fill] = tree.map((n) => n.props.style).filter((x) => x?.flexBasis === 0);
-    assert.deepEqual([space.flexGrow + fill.flexGrow, space.flexBasis, fill.flexBasis], [1, 0, 0], `${done} of 4`);
-  }
+  // C3.7 (S-888 item 35), table procedure: the level and the space over it were weights that add up to the whole tube. Now no size or place
+  // in the tube follows the level: it is the same tree at every count, but for the ink and where the level is told to go.
+  const sizes = (done: number) => {
+    const rail = draw("Rail", { done, total: 4, length: 48 });
+    const all = [...rail, ...rail.filter((n) => n.type === "RailFill" || n.type === "FloatTravel").flatMap((n) => drawMoving(n.type as "RailFill", n.props))];
+    assert.deepEqual([...new Set(all.map((n) => n.props.f).filter((f) => f !== undefined))], [done / 4], "one level for all");
+    return all.map((n) => Object.fromEntries(Object.entries({ type: n.type, ...n.props.style }).filter(([k]) => k !== "backgroundColor")));
+  };
+  for (const done of [3, 4]) assert.deepEqual(sizes(done), sizes(1), `${done} of 4`);
+  assert.doesNotMatch(JSON.stringify(sizes(1)), /flex(Grow|Basis)|%/);
+  assert.equal(sizes(0).length, sizes(1).length - 1, "with nothing done there is no ink");
 });
 
 test("the FlowBar has one float, in the first section that is not whole, and at the end once all are", () => {

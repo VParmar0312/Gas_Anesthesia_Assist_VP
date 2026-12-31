@@ -418,22 +418,31 @@ test("C3.3, S-888 (31): a section that is first shown, leaves and comes back, or
 
 // ------------------------------------------------------------------------------------------- the tube's float
 
-test("S-875 (17): the float starts where it was and ends at its new level: up a tube from below, along the bar from the left", async () => {
-  for (const [across, up, axis] of [[false, 1, "translateY"], [true, -1, "translateX"]] as const) {
-    const p = phone("legacy", false);
-    const { FloatTravel } = p.load("components/flow/SectionMotion");
-    const room = { current: 40 };
-    const draw = (f: number) => p.show(p.h(FloatTravel, { f, room, across, style: {} }));
-    await draw(0.25);
-    assert.equal(p.moves.length, 0, "drawn in place when first shown");
-    await draw(0.75);
-    assert.deepEqual(p.moves.map((m) => [m.from, m.to, m.ms]), [[up * 20, 0, fillMs]], axis);
-    await draw(0.5);
-    assert.deepEqual(p.moves.at(-1)!.from, up * -10, "an untick: back the other way");
-    const [node] = await draw(0.5);
-    assert.deepEqual(Object.keys(flat(node.props.style).transform[0]), [axis]);
-    p.close();
-  }
+// C3.7 (T-C3.7, S-888 item 35), table procedure: was the float alone, set back by the difference of the two levels in points and sent to 0. The
+// level and the float are now each told the new level and nothing else, so neither can be drawn at an old place on a new layout.
+test("S-875 (17), S-888 (35): the level and the float go from where they were to the new level and are never set back; first shown, with Reduce Motion or no engine they are there", async () => {
+  for (const which of ["legacy", "reanimated", "none"] as const)
+    for (const reduced of [false, true])
+      for (const across of [false, true]) {
+        const p = phone(which, reduced);
+        const { FloatTravel, RailFill } = p.load("components/flow/SectionMotion");
+        const why = `${which}${reduced ? ", Reduce Motion" : ""}${across ? ", across" : ""}`;
+        const draw = async (f: number) => {
+          await p.show([p.h(RailFill, { f, across, style: {} }), p.h(FloatTravel, { f, across, size: 14, style: {} })]);
+          const tree = await p.show([p.h(RailFill, { f, across, style: {} }), p.h(FloatTravel, { f, across, size: 14, style: {} })]);
+          return tree.map((n) => flat(n.props.style).transform?.[0]).filter(Boolean).map((m) => m[across ? "translateX" : "translateY"]);
+        };
+        /** The box as long as the way, that much of it still to go. */
+        const at = (left: number) => Array(2).fill(`${across ? -left : left}%`);
+        assert.deepEqual(await draw(0.25), at(75), why);
+        assert.equal(p.moves.length, 0, `${why}: drawn in place when first shown`);
+        assert.deepEqual(await draw(0.75), at(25), why);
+        assert.deepEqual(await draw(0.5), at(50), why);
+        assert.deepEqual(await draw(0.5), at(50), why);
+        const moves = p.moves.map((m) => [m.from, m.to, m.ms]);
+        assert.deepEqual(moves, reduced || which === "none" ? [] : [[0.25, 0.75, fillMs], [0.25, 0.75, fillMs], [0.75, 0.5, fillMs], [0.75, 0.5, fillMs]], `${why}: up, and an untick back the other way`);
+        p.close();
+      }
   // S-875 (17), accepted: a line whose condition is met raises the section's total, so the bar is another bar, drawn at once
   // (tests/signatures-c27.test.ts holds the keys). A section's own tube goes on.
 });

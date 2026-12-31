@@ -116,6 +116,8 @@ export function useFeedback(focused = true, or = false) {
       action: back?.title === "Redo" ? { title: back.title, onPress: press } : undefined,
       onClose: stays ? hush : undefined,
       maxScale,
+      // S-888 (23): it takes the place of what "Not my case" said there in one frame.
+      atOnce: or && !!(marks.failed || marks.ids.length),
     },
     say: (text: string, back?: WayBack, ticking = false, stays = false) => {
       drop();

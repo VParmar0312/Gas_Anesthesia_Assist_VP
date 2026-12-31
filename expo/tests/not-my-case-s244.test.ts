@@ -295,8 +295,9 @@ test("S-244: Undo is in the screen's pinned footer on Today and on OR, once, and
   const drawn = (...files: string[]) => files.map(source).join("\n").match(/<NotMineUndo[^>]*>/g);
   assert.deepEqual(drawn("app/(tabs)/today/index.tsx"), ["<NotMineUndo pinned />"]);
   // OR: with no case the tab's own; with one, in the footer its case page already has, or pinned while that is away.
-  assert.deepEqual(drawn("app/(tabs)/or/index.tsx"), ["<NotMineUndo pinned />", "<NotMineUndo pinned />"]);
-  assert.match(source("app/(tabs)/or/index.tsx"), /caseDeletes\.isPending\(id\) \? <NotMineUndo pinned \/> : null/);
+  // C3.7 (S-888 item 23), table procedure: was `<NotMineUndo pinned />`, twice, which faded in. On the OR tab it is there at once.
+  assert.deepEqual(drawn("app/(tabs)/or/index.tsx"), ["<NotMineUndo pinned atOnce />", "<NotMineUndo pinned atOnce />"]);
+  assert.match(source("app/(tabs)/or/index.tsx"), /caseDeletes\.isPending\(id\) \? <NotMineUndo pinned atOnce \/> : null/);
   // Wrap up: the sheet's own footer scrolls away at the large sizes, so the sheet keeps the toast in view itself.
   const sheet = source("features/CaseEditorSheet.tsx");
   assert.match(source("features/log/WrapUp.tsx"), /const undo = <NotMineUndo \/>;[\s\S]*toast=\{undo\}/);
