@@ -1,6 +1,7 @@
 import React, { type ComponentProps, createContext, useContext, useRef } from "react";
 import { type GestureResponderEvent, Platform, Pressable as NativePressable, type ViewProps } from "react-native";
-import { SAME_SPOT, spot } from "../../utils/tapGuard";
+import { type Finger, landed, sameFinger } from "../../utils/ownFinger";
+import { spot } from "../../utils/tapGuard";
 
 /**
  * C3.2: true round what is on its way out (components/ui/Motion.tsx). A press in it does nothing: its cover takes the touches,
@@ -21,9 +22,14 @@ export const Dragged = createContext<{ held: boolean; taken: { current: number }
  * is the press of that touch and the other does nothing, however late: React Native's own comes when the last finger is lifted. Not on the web, where each finger clicks for itself. `anyFinger` on a control says the same.
  */
 export const AnyFinger = createContext(false);
-/** S-895: how many times such a control has acted. A press begun before the last of them does nothing: a hand that rested on a row
- * while Crisis was opened would act on that row, behind Crisis, as it is lifted ("Repeat last" logged a case). */
+/**
+ * S-895: goes up as a finger comes down on such a control, and as the control acts. A press on any control counts only while it still
+ * reads what it read as it began. So a hand that rested on a row while Crisis was pressed does not act on that row as it is lifted,
+ * before or after ("Repeat last" logged a case behind Crisis); and React Native's late report of a press already made does nothing.
+ */
 let opened = 0;
+/** How far that finger may move: further, and it scrolls the page (iOS begins at about 10 pt, and tells the touches nothing of it). */
+const STILL = 10;
 
 /**
  * S-409 to S-416: React Native's Pressable, and the only one Gas draws: a touch that `spot` refused (utils/tapGuard.ts)
@@ -38,37 +44,37 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
   const began = useRef(0);
   const round = useContext(AnyFinger);
   const anyFinger = (round || !!any) && Platform.OS !== "web" && !!onPress && !leaving && !rest.disabled;
-  const from = useRef<{ x: number; y: number } | null>(null);
-  // This touch has pressed. No clock: the other finger may rest for as long as it likes.
-  const done = useRef(false);
+  const from = useRef<Finger | null>(null);
   const openedThen = useRef(0);
   const onPressIn = leaving ? undefined : pressIn;
   const unlessRefused = (act: typeof onLongPress) =>
     act && !leaving
       ? (e: GestureResponderEvent) => {
-          const over = began.current !== taken.current || (anyFinger ? done.current : openedThen.current !== opened);
+          const over = began.current !== taken.current || openedThen.current !== opened;
           if (over && "changedTouches" in e.nativeEvent) return;
-          if (anyFinger && !refused.current) {
-            done.current = true;
-            opened++;
-          }
+          if (anyFinger && !refused.current) opened++;
           if (!refused.current || !("changedTouches" in e.nativeEvent)) act(e);
         }
       : undefined;
-  const near = ({ nativeEvent: e }: GestureResponderEvent) => !!from.current && Math.hypot(e.pageX - from.current.x, e.pageY - from.current.y) <= SAME_SPOT;
+  const near = (f: Finger) => !!from.current && Math.hypot(f.pageX - from.current.pageX, f.pageY - from.current.pageY) <= STILL;
   const touches: ViewProps = {
     onTouchStart: (e) => {
       began.current = taken.current;
       refused.current = spot.refused();
-      done.current = false;
-      from.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+      openedThen.current = refused.current ? opened : ++opened;
+      from.current = landed(e);
     },
     onTouchMove: (e) => {
-      if (!near(e)) from.current = null;
+      const f = sameFinger(e, from.current);
+      if (f && !near(f)) from.current = null;
     },
-    onTouchCancel: () => void (from.current = null),
+    onTouchCancel: (e) => {
+      if (sameFinger(e, from.current)) from.current = null;
+    },
     onTouchEnd: (e) => {
-      const on = near(e);
+      const f = sameFinger(e, from.current);
+      if (!f) return;
+      const on = near(f);
       from.current = null;
       if (on) unlessRefused(onPress)?.(e);
     },
@@ -80,7 +86,8 @@ export function Pressable({ onPressIn: pressIn, onPress, onLongPress, style, any
       style={typeof style === "function" ? (state) => style({ ...state, pressed: state.pressed && !refused.current && !leaving }) : style}
       onPressIn={(e) => {
         began.current = taken.current;
-        openedThen.current = opened;
+        // Such a control reads it as the finger comes down on it, which React Native tells it just after this.
+        if (!anyFinger) openedThen.current = opened;
         refused.current = spot.refused();
         if (!refused.current) onPressIn?.(e);
       }}

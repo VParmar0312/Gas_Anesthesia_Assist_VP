@@ -5,6 +5,7 @@ import { StaticScope } from "../components/ui/StaticScope";
 import { useRouter } from "expo-router";
 import { fingerOn, GONE_MS, inside } from "../content/crisisPress";
 import { forgetNextPages } from "../content/sheetHold";
+import { type Finger, landed, sameFinger } from "../utils/ownFinger";
 import { spot, tapGuard } from "../utils/tapGuard";
 import { CRISIS_LIST } from "./CrisisChip";
 import { onDeadTouch, tagsIn } from "./deadTouch";
@@ -86,7 +87,12 @@ export function CrisisHold({ children, laid, here }: { children: CrisisButton; l
     [],
   );
 
-  const at = ({ nativeEvent: e }: GestureResponderEvent) => [e.pageX, e.pageY] as const;
+  // The finger that is on Crisis: a hand at rest elsewhere changes in the same event (utils/ownFinger.ts).
+  const own = useRef<Finger | null>(null);
+  const ofIt = (e: GestureResponderEvent, then: (f: Finger) => void) => {
+    const f = sameFinger(e, own.current);
+    if (f) then(f);
+  };
   const pointer = ({ nativeEvent: e }: PointerEvent) => [e.clientX, e.clientY] as const;
   // The second tap of a double one is no press (utils/tapGuard.ts), here either.
   const down = (x: number, y: number) => void (spot.refused() || finger.down(x, y));
@@ -100,10 +106,13 @@ export function CrisisHold({ children, laid, here }: { children: CrisisButton; l
           onPointerUp: () => finger.up(),
         }
       : {
-          onTouchStart: (e: GestureResponderEvent) => down(...at(e)),
-          onTouchMove: (e: GestureResponderEvent) => finger.move(...at(e)),
-          onTouchCancel: () => finger.lost(),
-          onTouchEnd: () => finger.up(),
+          onTouchStart: (e: GestureResponderEvent) => {
+            own.current = landed(e);
+            down(own.current.pageX, own.current.pageY);
+          },
+          onTouchMove: (e: GestureResponderEvent) => ofIt(e, (f) => finger.move(f.pageX, f.pageY)),
+          onTouchCancel: (e: GestureResponderEvent) => ofIt(e, () => finger.lost()),
+          onTouchEnd: (e: GestureResponderEvent) => ofIt(e, () => finger.up()),
         };
   return (
     <StaticScope>

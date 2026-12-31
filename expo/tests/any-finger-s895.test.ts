@@ -6,9 +6,10 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { SAME_SPOT, spot } from "../utils/tapGuard";
+import { spot } from "../utils/tapGuard";
 import { fileText } from "./helpers/source";
 import { nativeBinary } from "./helpers/nativeBinary";
+import { Box, pressable, touchPhone } from "./helpers/touchPhone";
 
 const at = (pageX = 320, pageY = 40) => ({ nativeEvent: { pageX, pageY, changedTouches: [{ pageX, pageY }] } });
 type Way = { os?: "ios" | "web"; any?: boolean; prop?: boolean; leaving?: boolean; disabled?: boolean; refused?: boolean };
@@ -16,94 +17,104 @@ async function crisis(t: TestContext, { os = "ios", any = true, prop, leaving = 
   const bin = nativeBinary({ present: [], os, given: { "utils/tapGuard": { ...(await import("../utils/tapGuard")), spot } } });
   t.after(() => bin.close());
   t.mock.method(spot, "refused", () => refused);
-  let now = 10_000;
-  t.mock.method(performance, "now", () => now);
   const { Pressable, AnyFinger, Leaving } = bin.load("components/ui/Pressable");
   let opened = 0;
   const control = bin.h(Pressable, { onPress: () => opened++, disabled, anyFinger: prop });
   const tree = await bin.render(bin.h(Leaving.Provider, { value: leaving }, bin.h(AnyFinger.Provider, { value: any }, control)));
   const p = tree.find((n: any) => n.type === "Pressable")!.props as Record<string, any>;
-  return { p, opened: () => opened, later: (ms: number) => void (now += ms) };
+  return { p, opened: () => opened };
 }
 
-test("S-895: a finger that comes down on Crisis and is lifted there opens it, though another finger holds the screen", async (t) => {
-  // The other finger has the screen: React Native tells this control of the touches and of no press.
-  const row = await crisis(t, { any: false, prop: true });
-  row.p.onTouchStart(at());
-  row.p.onTouchEnd(at());
-  assert.equal(row.opened(), 1, "a row that says so itself");
-  assert.ok(!("anyFinger" in row.p), "not handed on to the view");
-  const { p, opened, later } = await crisis(t);
-  p.onTouchStart(at());
-  assert.equal(opened(), 0, "not as it comes down");
-  p.onTouchMove(at(330, 60));
-  p.onTouchEnd(at(330, 60));
-  assert.equal(opened(), 1);
-  // And the press that React Native makes late, once the resting finger is lifted, opens nothing more, however long that finger
-  // rested: at 550 ms and later a second list came over the first on both simulators (r18).
-  for (const ms of [480, 70, 2000, 60_000]) {
-    later(ms);
-    p.onPress(at());
-    assert.equal(opened(), 1, `${ms} ms more`);
-  }
-  p.onTouchStart(at());
-  p.onTouchEnd(at());
-  assert.equal(opened(), 2, "Crisis is itself again");
-});
-
-test("S-895: one finger alone opens it once, whichever way comes first; VoiceOver's press has no touch and counts", async (t) => {
-  for (const order of [["onPress", "onTouchEnd"], ["onTouchEnd", "onPress"]]) {
-    const { p, opened } = await crisis(t);
-    p.onTouchStart(at());
-    p.onPressIn(at());
-    for (const way of order) p[way](at());
-    assert.equal(opened(), 1, order.join());
-  }
-  const { p, opened } = await crisis(t);
-  p.onPress({ nativeEvent: {} });
-  assert.equal(opened(), 1);
-});
-
-test("S-895: no touch opens it that slid off, was taken by a scroll, came down elsewhere, or was refused", async (t) => {
-  const ways: Record<string, [Way, (p: Record<string, any>) => void]> = {
-    "slid off": [{}, (p) => (p.onTouchStart(at()), p.onTouchMove(at(320, 40 + SAME_SPOT + 1)), p.onTouchEnd(at()))],
-    "lifted far off with no move told": [{}, (p) => (p.onTouchStart(at()), p.onTouchEnd(at(200, 300)))],
-    "taken by a scroll": [{}, (p) => (p.onTouchStart(at()), p.onTouchCancel(at()), p.onTouchEnd(at()))],
-    "came down elsewhere": [{}, (p) => p.onTouchEnd(at())],
-    "the second tap of a double one": [{ refused: true }, (p) => (p.onTouchStart(at()), p.onTouchEnd(at()))],
-    "on its way out": [{ leaving: true }, (p) => (p.onTouchStart?.(at()), p.onTouchEnd?.(at()))],
-    disabled: [{ disabled: true }, (p) => (p.onTouchStart?.(at()), p.onTouchEnd?.(at()))],
+/** Today, as a hand sees it: Crisis in the bar, a second one lower down, a row, a protocol and empty page, in one scroll view. */
+async function screen(t: TestContext) {
+  const guard = await import("../utils/tapGuard");
+  const own = guard.spotGuard();
+  const bin = nativeBinary({ present: [], given: { "utils/tapGuard": { ...guard, spot: own } } });
+  t.after(() => bin.close());
+  const { Pressable, AnyFinger } = bin.load("components/ui/Pressable");
+  const did: string[] = [];
+  const control = (name: string, more = {}) => bin.h(Pressable, { key: name, testID: name, onPress: () => did.push(name), ...more });
+  const tree = await bin.render(
+    bin.h("View", {}, bin.h(AnyFinger.Provider, { value: true, key: "bar" }, control("Crisis")), control("Crisis below", { anyFinger: true }),
+      control("Repeat last", { onLongPress: () => did.push("menu") }), control("Protocol")),
+  );
+  let touching = false;
+  const page = { coasting: false };
+  const root = new Box("root", { onStartShouldSetResponderCapture: (e: any) => (own.down(e.nativeEvent.pageX, e.nativeEvent.pageY), false) }, null);
+  const scroll = new Box("scroll", {
+    onStartShouldSetResponderCapture: () => page.coasting,
+    onScrollShouldSetResponder: () => touching,
+    onTouchStart: () => (touching = true),
+    onTouchEnd: (e: any) => (touching = e.nativeEvent.touches.length > 0),
+  }, root);
+  const box = (name: string, rect: number[]) => new Box(name, pressable(tree.find((n: any) => n.props.testID === name)!.props), scroll, rect);
+  return {
+    ...touchPhone(), did, page, scroll,
+    crisis: box("Crisis", [283, 16, 76, 48]), below: box("Crisis below", [0, 500, 390, 56]), row: box("Repeat last", [0, 380, 390, 60]), protocol: box("Protocol", [0, 200, 390, 60]),
   };
-  for (const [what, [way, fingers]] of Object.entries(ways)) {
+}
+type Screen = Awaited<ReturnType<typeof screen>>;
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** What the fingers do, and what Gas then does. Finger 0 is the hand at rest, finger 1 the one on Crisis. */
+const FINGERS: [string, (s: Screen) => unknown, string[]][] = [
+  ["one finger", (s) => (s.down([[1, 320, 40, s.crisis]]), s.move([[1, 322, 41]]), s.up([1])), ["Crisis"]],
+  ["one finger that strays 25 pt in the bar", (s) => (s.down([[1, 300, 40, s.crisis]]), s.move([[1, 325, 40]]), s.up([1])), ["Crisis"]],
+  ["a hand on a row, lifted after 700 ms", async (s) => (s.down([[0, 100, 400, s.row]]), s.down([[1, 320, 40, s.crisis]]), s.up([1]), await pause(700), s.up([0])), ["Crisis"]],
+  ["a hand on the page, lifted after 700 ms", async (s) => (s.down([[0, 100, 600, s.scroll]]), s.down([[1, 320, 40, s.crisis]]), s.up([1]), await pause(700), s.up([0])), ["Crisis"]],
+  ["the hand comes after the finger on Crisis", (s) => (s.down([[1, 320, 40, s.crisis]]), s.down([[0, 100, 400, s.row]]), s.up([1]), s.up([0])), ["Crisis"]],
+  ["the hand on a row is lifted first", (s) => (s.down([[0, 100, 400, s.row]]), s.down([[1, 320, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
+  ...[0, 1].flatMap((first): typeof FINGERS => [
+    [`the hand trembles in one frame with the finger; the event is of ${first}`, (s) => (s.down([[0, 100, 400, s.row]]), s.down([[1, 320, 40, s.crisis]]), s.move([[0, 101, 400], [1, 321, 40]], first), s.up([1]), s.up([0])), ["Crisis"]],
+    [`the same on the page itself; of ${first}`, (s) => (s.down([[0, 100, 600, s.scroll]]), s.down([[1, 320, 40, s.crisis]]), s.move([[0, 101, 600], [1, 321, 40]], first), s.up([1]), s.up([0])), ["Crisis"]],
+    [`both come down in one frame; of ${first}`, (s) => (s.down([[0, 100, 400, s.row], [1, 320, 40, s.crisis]], first), s.up([1]), s.up([0])), ["Crisis"]],
+    [`both are lifted in one frame; of ${first}`, (s) => (s.down([[0, 100, 400, s.row]]), s.down([[1, 320, 40, s.crisis]]), s.up([0, 1], first)), ["Crisis"]],
+  ]),
+  ["two fingers on Crisis, one after the other", (s) => (s.down([[0, 310, 40, s.crisis]]), s.down([[1, 330, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
+  ["two fingers on Crisis at once", (s) => (s.down([[0, 310, 40, s.crisis], [1, 330, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
+  ["a finger on each of two Crisis controls", (s) => (s.down([[0, 200, 520, s.below]]), s.down([[1, 320, 40, s.crisis]]), s.up([0]), s.up([1])), ["Crisis"]],
+  ["the same, the other way round", (s) => (s.down([[0, 200, 520, s.below]]), s.down([[1, 320, 40, s.crisis]]), s.up([1]), s.up([0])), ["Crisis"]],
+  ["a scroll of 30 pt that begins on Crisis", (s) => (s.down([[1, 200, 520, s.below]]), s.move([[1, 200, 508]]), s.scrolled(s.scroll), s.move([[1, 200, 490]]), s.scrolled(s.scroll), s.up([1])), []],
+  ["a scroll of 30 pt that begins on a row", (s) => (s.down([[1, 100, 400, s.row]]), s.move([[1, 100, 388]]), s.scrolled(s.scroll), s.move([[1, 100, 370]]), s.scrolled(s.scroll), s.up([1])), []],
+  ["a finger that slides off Crisis while a hand rests", (s) => (s.down([[0, 100, 600, s.scroll]]), s.down([[1, 320, 40, s.crisis]]), s.move([[1, 320, 140]]), s.up([1]), s.up([0])), []],
+  ["a finger the phone takes away", (s) => (s.down([[1, 320, 40, s.crisis]]), s.cancel([1])), []],
+  ["a hand on a row, its finger alone", (s) => (s.down([[0, 100, 400, s.row]]), s.up([0])), ["Repeat last"]],
+  // Written down, not wished for: Crisis counts as a page that still coasts is stopped by the touch on it; another row does not.
+  ["a tap on Crisis that stops a coasting page", (s) => ((s.page.coasting = true), s.down([[1, 200, 520, s.below]]), s.up([1])), ["Crisis below"]],
+  ["a tap on a row that stops a coasting page", (s) => ((s.page.coasting = true), s.down([[1, 100, 220, s.protocol]]), s.up([1])), []],
+];
+test("S-895: Crisis opens once for each finger that presses it, whatever another hand does, and that hand presses nothing", async (t) => {
+  for (const [what, fingers, does] of FINGERS) {
+    const s = await screen(t);
+    await fingers(s);
+    assert.deepEqual(s.did, does, what);
+    // The next honest tap counts, on a row and on Crisis (past the 500 ms of a bounce, elsewhere on the control).
+    s.page.coasting = false;
+    s.down([[2, 300, 430, s.row]]);
+    s.up([2]);
+    s.down([[3, 20, 550, s.below]]);
+    s.up([3]);
+    assert.deepEqual(s.did.slice(does.length), ["Repeat last", "Crisis below"], `${what}; then a tap on each`);
+  }
+});
+
+test("S-895: a control that is disabled, on its way out, or touched by the second tap of a double one stays shut; a press with no touch counts", async (t) => {
+  for (const [what, way] of Object.entries({ disabled: { disabled: true }, "on its way out": { leaving: true }, "the second tap": { refused: true } } as Record<string, Way>)) {
     const { p, opened } = await crisis(t, way);
-    fingers(p);
+    p.onTouchStart?.(at());
+    p.onTouchEnd?.(at());
+    if (!way.disabled) p.onPress?.(at());
     assert.equal(opened(), 0, what);
   }
-});
-
-test("S-895: a row under the resting finger does nothing as that finger is lifted once Crisis was opened; the next press on it counts", async (t) => {
-  for (const os of ["ios", "web"] as const) {
-    const bin = nativeBinary({ present: [], os, given: { "utils/tapGuard": { ...(await import("../utils/tapGuard")), spot } } });
-    t.after(() => bin.close());
-    const { Pressable } = bin.load("components/ui/Pressable");
-    const did: string[] = [];
-    const draw = async (props: object) => (await bin.render(bin.h(Pressable, props))).find((n: any) => n.type === "Pressable")!.props as Record<string, any>;
-    const row = await draw({ onPress: () => did.push("Repeat last"), onLongPress: () => did.push("menu") });
-    const crisis = await draw({ onPress: () => did.push("Crisis"), anyFinger: true });
-    row.onPressIn(at(100, 400));
-    if (os === "web") crisis.onPress(at());
-    else {
-      crisis.onTouchStart(at());
-      crisis.onTouchEnd(at());
-    }
-    row.onLongPress(at(100, 400));
-    row.onPress(at(100, 400));
-    assert.deepEqual(did, os === "web" ? ["Crisis", "menu", "Repeat last"] : ["Crisis"], os);
-    row.onPress({ nativeEvent: {} });
-    row.onPressIn(at(100, 400));
-    row.onPress(at(100, 400));
-    assert.deepEqual(did.slice(os === "web" ? 3 : 1), ["Repeat last", "Repeat last"], "VoiceOver's press, and a new touch");
-  }
+  const { p, opened } = await crisis(t);
+  p.onTouchStart(at());
+  p.onTouchEnd(at(320, 90));
+  assert.equal(opened(), 0, "lifted far off, with no move told before");
+  p.onTouchStart(at());
+  p.onTouchCancel(at());
+  p.onTouchEnd(at());
+  assert.equal(opened(), 0, "taken away by the phone");
+  p.onPress({ nativeEvent: {} });
+  assert.equal(opened(), 1);
 });
 
 test("S-895: every other control, and the web, hears its press as before", async (t) => {

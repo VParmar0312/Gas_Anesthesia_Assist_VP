@@ -264,5 +264,8 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   that acted under a resting hand would act by accident.
 - The design documents were read against the code by four readers and a judge: 85 corrections, all in, read again by one who did not write them.
   FLOWLINE-2.md section 12 names what of the plan's section 3 is not built. No unit has the menus that repeat the swipe actions, nor the 12 pt bottom inset.
-- S-895, after simulator r18: no clock decides whether two reports are one press; the touch itself is marked. And a press that began before Crisis was opened does
-  nothing when it is lifted, on any control: a hand resting on Repeat last logged a case behind the crisis list. VoiceOver's presses are not touches and always count.
+- S-895, after simulator r18 and a fresh read: no clock decides whether two reports are one press. Each finger is followed by its identifier. A press that began before
+  a finger came down on Crisis does nothing when it is lifted, on any control: a hand resting on Repeat last logged a case behind the crisis list. Price: a finger that lands on
+  Crisis and slides off also ends that other press. A finger that moves more than 10 pt scrolls and does not press, except where React Native itself still counts it.
+- Tests of touches with more than one finger run on React Native's installed touch code (tests/helpers/touchPhone.ts), not on made-up events: the made-up ones had one finger each
+  and passed all of this.

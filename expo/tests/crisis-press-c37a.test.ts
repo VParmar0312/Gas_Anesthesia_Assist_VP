@@ -122,6 +122,24 @@ test("S-899: a finger that slid off, was lifted elsewhere, or was taken by a scr
   assert.deepEqual(p.nav.now(), [LOG, LIST]);
 });
 
+test("S-895, S-899: a hand that rests elsewhere and moves, or is lifted, is not taken for the finger on Crisis as the sheet goes", async (t) => {
+  const on = { identifier: 2, ...ON }, hand = { identifier: 1, pageX: 60, pageY: 500 };
+  // iOS tells of both in one event, whose own place is that of either.
+  const told = (own: object, changedTouches: object[]) => ({ nativeEvent: { ...own, changedTouches, targetTouches: [on] } });
+  for (const [what, then, stack] of [
+    ["trembles", (v) => v.onTouchMove(told(hand, [hand, on])), [LOG, LIST]],
+    ["comes down in the same frame", (v) => v.onTouchStart(told(hand, [hand, on])), [LOG, LIST]],
+    ["is lifted", (v) => v.onTouchEnd(told(hand, [hand])), [LOG, LIST]],
+    ["trembles as the finger slides off", (v) => v.onTouchMove(told(hand, [hand, { ...on, pageX: 200 }])), [LOG]],
+  ] as [string, (v: any) => void, string[]][]) {
+    const p = await totals(t);
+    await p.step("tap", () => (hold(p)!.onTouchStart(told(on, [on])), then(hold(p)!)));
+    await p.save();
+    assert.deepEqual(p.nav.now(), stack, what);
+    await p.close();
+  }
+});
+
 test("S-899: the second tap of a double one is no finger on Crisis", async (t) => {
   const p = await totals(t);
   t.mock.method(spot, "refused", () => true);
