@@ -124,6 +124,8 @@ and its box's edge to the accent at once, and no row changes height. After Clear
 stands on Progress.
 Wrap up and About your training (T-C3.6c) are the system's own sheets on the iPhone too, with no motion of ours, and drawn on the web and Android.
 A refused Log, Done or Skip takes the form to its top at once and its reason fades in there.
+About this result (T-C3.6d) is drawn over the case with the drawn sheet's own motion; it was iOS's page sheet, with a pull down and no Crisis.
+The reason under a box of the first run fades in as any notice does, and the form goes to it at once, with no glide of ours.
 
 A refused Save (S-897) scrolls once, to the row it is about, at once under Reduce Motion; its reason fades in there. Nothing moves the form again
 while it is typed in.

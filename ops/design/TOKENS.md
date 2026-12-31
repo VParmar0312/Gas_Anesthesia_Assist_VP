@@ -162,6 +162,7 @@ missing from it. The a11y, screenshot and states audits visit it (26 routes in a
 
 Use [InfoSheet](../../expo/components/ui/InfoSheet.tsx) for a short explanation and
 [CaseEditorSheet](../../expo/features/CaseEditorSheet.tsx) for an editable draft. Both have examples in the catalogue.
+InfoSheet is CaseEditorSheet, drawn: Close leads, Crisis trails, no footer. Heads inside a sheet are Section with `within={space.md}`, the sheet's own gap.
 Keep draft state on the owning screen so opening Crisis or covering the app can safely remove the modal.
 Use [GuardedModal](../../expo/features/AppLock.tsx) for the editor, help and atlas zoom.
 

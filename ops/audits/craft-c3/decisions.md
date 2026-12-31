@@ -186,3 +186,34 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   it, also from outside links, and each would need a rule of its own. It is the first patch of a package in this repository; it stops the
   install when the router's code is another, and a test fails where it is missing. It goes when the library puts it right.
 - package-lock.json has "hasInstallScript", as npm writes it: else a plain `npm install` changes the lock, and testflight.py refuses to run.
+
+## 30 Dec 2026, C3.6c on the simulator (r12 b9211527, r13 02ee8736, r14 1f821e6c)
+
+- SE and 17 Pro, iOS 26.2, both engines, synthetic data. Passed: the ways each page sheet closes; answers and typed words over Crisis, the
+  lock and the app switcher; double Log; the wrap link, also from a locked cold start; the first run at the largest text; the refused Done;
+  Discard beside Crisis in light, dark, glove and increased contrast (seen by the lead); the log sheet's title; a case from a note.
+- Not run: a refused Log, `template` links, S-901 on SE reanimated, the locked /first-run and /starting-totals links on the 17 Pro, cost,
+  a phone. OR-dim beside the native filled Crisis cannot be shown: OR-dim is the OR tab's alone, whose log sheet is drawn.
+- The app switcher shows Wrap up in full while the app lock is off (lockSession.ts, as before C3): on the owner's list with S-891.
+- Two faults of main were found by these runs and fixed in the same step: S-900 (Wrap up opened by itself), S-901 (Repeat last and Today's
+  search once in a run). S-899 (a press on Crisis lost as a sheet slides away) is open and goes to C3.7.
+
+## 30 Dec 2026, C3.6d (small rows of the sheets)
+
+- About this result stays drawn and has no Done: nothing is confirmed in it. It loses iOS's pull down and gains Close and Crisis.
+- First run, the exact start: Done keeps it; the separate Save is gone. A Year chosen after it clears it, as both answer one question and
+  the box is seen to go: accepted by the lead (the critic asked). A start stored elsewhere later wins over the one typed here.
+- Accepted: on the web only, a sheet put away in the very moment a Program length is pressed loses a typed exact start; nothing wrong
+  is stored.
+- S-161 is closed by its test for a link or notification during a save; the half of the guard that asks whether the page is in front has no
+  test of its own (S-888 item 114).
+- Moved out of T-C3.6: S-157 (2), (8), (9) and S-846 (1), (4) to C13.1; papercuts 5, 18 and 21 to C13.1; S-834's picture to K1.R.
+
+## 30 Dec 2026, gate r15 (bda6389b)
+
+- Legacy RED 12 of 13: motion-check, the thumb of /catalogue's Sample view 1.6 pt outside its track at frame 3, none of it drawn. The chosen
+  label turns bold and the thumb takes its 2 pt a frame or two after it set out. Measured on 54 new pages: 5 times still so in a fourth frame,
+  0 pt drawn in 108 slides. Not a fault of the app; the check allowed three frames. It now goes by the way the thumb has gone (bf008e8d).
+  With the clamp of Segmented.tsx taken out it fails in two places, 16.7 and 27.2 pt.
+- So C3.6c, S-898, S-900 and S-901 go to main together with C3.6d, by the gates r16 and the simulator run r16.
+

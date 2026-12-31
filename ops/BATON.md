@@ -13,13 +13,13 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode craft program, Claude on the Mac, session c3 (resumed on 29 Dec 2026 on the owner's word) |
-| Updated | 2026-12-29 UTC, round 1 |
+| Updated | 2026-12-31 UTC, before gate r16 |
 | Branch | claude/craft-c3 (from main at b9b9ba1a) |
-| Last pushed commit | the commit this file is in, on the branch; `main` is still at b9b9ba1a until round 1's gate |
+| Last pushed commit | the commit this file is in, on the branch; `main` is at 180d067a |
 | Last reviewed commit | b9b9ba1a. 6159e7f2 (C3.R) was read by its own reviewer except its last fix (account.tsx, screenshots.js, text-match.js); the read of the whole round is still owed |
 | Starting checks | `npm run check` 4,528 of 4,528 with C3.R and the papercuts, in New York time and in UTC (scratch/ultracode/c3/logs/apply-p2.log, test-utc.log). The gate of round 1 is the next step |
-| Row in hand | main is at 180d067a (C3.0 to C3.5, C3.6a, C3.6b, S-896, S-897). C3.6c and S-898 (a save that ends as Crisis is pressed took Crisis away; also in main) are the two newest feat/fix commits on claude/craft-c3. Once both gates (gate/r12) and a simulator run (native/r12) pass at the newer one, main moves to it. Then C3.6d and C3.7, one at a time: rulings in scratch/ultracode/c3/rulings-c3-6d.md and args-c3-7.json |
-| Next step | (1) C3.6c, d, C3.7, each with two gates (one after the other: together on a busy Mac they fail on time) and a simulator run, then main: ops/audits/craft-c3/decisions.md (its last section first), then refresh.md, then the briefs; sheets by c3-6-judge.md. (2) At the session end the ranked list for the owner (S-890; a first collection is in scratch/ultracode/c3/refresh.json; add S-895). K1 must close before Build A |
+| Row in hand | main is at 180d067a (C3.0 to C3.5, C3.6a, C3.6b, S-896, S-897). On claude/craft-c3 since: C3.6c, S-898, S-900 (expo-router carries one patch, expo/scripts/patch-router.js, by postinstall), S-901, C3.6d and bf008e8d (a check). C3.6c to S-901 passed the simulator (r12 to r14). Once both gates r16 and the simulator run r16 (C3.6d) pass, main moves to the gated commit. Being built from there: c3-7a (S-899, a press on Crisis lost while a sheet slides) and c3-7 (T-C3.7); rulings in scratch/ultracode/c3/rulings-c3-7a.md and rulings-c3-7.md |
+| Next step | (1) main to the gated commit; rows S-898, S-900, S-901, S-161, S-801, K-23a, T-C3.6. (2) c3-7a, c3-7: each two gates and a simulator run, then main. (3) T-C3.D, T-C3.P, the session end, and for the owner the ranked list with the part on sessions side by side (S-890; first collection in scratch/ultracode/c3/refresh.json; add S-895, S-899). K1 must close before Build A |
 | Uncommitted intentions | none. The seven worktrees of C2 and the Release apps in scratch/ultracode/c2/release: the owner was asked on 27 Dec whether to delete them at the end of C3 and has not answered. A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off, and let no simulator driver tap by a loose name: on 30 Dec `Log` matched `Log and file now` and opened the filing screen (off mode, copy list only) |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
