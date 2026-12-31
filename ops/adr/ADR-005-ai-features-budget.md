@@ -32,6 +32,10 @@ byte-identical, so the shared instructions are written to the cache once per fiv
 
 ## 3. Model routing (starting point; E-31 decides)
 
+**D-160 (31 December 2026) overrides this table for two tasks:** the case page goes to Claude Opus, plans to Sonnet or Opus, each with a rewritten
+prompt. Unit C5.8 builds it, measures it before release (D-09), looks up the prices again and rewrites section 1 and the costs of section 4. The
+limits of D-21 stand. Until then the server runs the routes below.
+
 The router lives on the server (C-23), so a model change needs no app release.
 
 | Task | Start on | Effort | Escalate to | Why |
@@ -105,7 +109,7 @@ guideline release. The agent counts its own spend per run and stops at $100 (N-1
 **Changes reach users only after a person approves** (agent note under D-23): major-society guideline changes arrive
 in a fast lane marked "apply" with the diff and source (N-13); other findings are added with their evidence level. When
 a new study conflicts with a current guideline, the guideline text stays and the study is shown beside it as newer
-evidence; the difference goes to `ops/OWNER-REVIEW.md` (CLINICAL-CONTENT §2).
+evidence; the difference goes to `ops/CLINICAL-REVIEW.md` (CLINICAL-CONTENT §2).
 
 ## 7. Evidence-strength scale (N-08)
 

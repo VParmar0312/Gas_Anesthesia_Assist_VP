@@ -2,9 +2,8 @@
 
 **Version:** v1, 27 November 2026. **Applies to:** every page, app screen, calculator, simulator, chalk talk, question,
 dataset, prompt and LLM feature in the studio that states anything about patients, drugs, physiology, procedures or
-clinical practice. **Origin:** the binding ground rules of `lag-anesthesia-subi` (`design/review/NEXT-SESSION-PROMPT.md`
-§2 and `HANDOFF.md` §3), made studio-wide, plus the release gate already built into `Gas_Anesthesia_Assist_VP`
-(`expo/docs/CLINICAL_REVIEW.md`).
+clinical practice. **Origin:** the binding ground rules of `lag-anesthesia-subi` in November 2026, plus
+the release gate of Gas (`expo/content/review.ts`). In Gas, D-12 comes first: nothing in the v1.0.0 app is withheld or gated.
 
 These rules bind every agent. They do not replace clinical judgment, local policy or an attending's review, and nothing
 the studio publishes is a substitute for them.
@@ -21,13 +20,13 @@ the studio publishes is a substitute for them.
 
 - Reword or change existing clinical content **only** where a textbook or current guideline shows it is wrong or out of
   date, and cite that source.
-- Record every correction in the ledger's Corrections table: page or unit | old | new | source | commit. A changed
+- Record every correction in `ops/CORRECTIONS.md`: page or unit | old | new | source | commit. A changed
   number, threshold, dose, unit, mechanism, sign or ordering counts; so does a changed qualifier ("late" → "often late").
 - When sources **disagree** or the difference is defensible (label versus textbook, two textbooks, a newer guideline):
-  do not change the product. Write the difference in `ops/OWNER-REVIEW.md` for the owner or an attending to decide,
+  do not change the product. Write the difference in `ops/CLINICAL-REVIEW.md` for the owner or an attending to decide,
   with both sources.
 - When a source looks wrong (an apparent erratum, such as a units error in a textbook dose), do not reproduce it; note
-  it in `ops/OWNER-REVIEW.md`.
+  it in `ops/CLINICAL-REVIEW.md`.
 
 ## 3. Sources and citation
 
@@ -35,12 +34,12 @@ the studio publishes is a substitute for them.
   or **guideline, issuing body and year** (for example "ASRA Pain Medicine antithrombotic guideline, 5th ed., 2025"),
   or a label (DailyMed set ID and revision date). Put the citation on the page or screen, not only in the repo.
 - Cite the edition you actually read. Check the title page of the file. (In November 2026 the Drive copy of
-  Ehrenwerth's *Anesthesia Equipment* was the 2nd edition while some citations said 3rd; see `studio-hq/OWNER-QUEUE.md`.)
+  Ehrenwerth's *Anesthesia Equipment* was the 2nd edition while some citations said 3rd.)
 - Prefer current society guidelines over textbooks for anything a guideline covers; prefer textbooks for mechanism and
   physiology. Say which you used.
 - A guideline cited but not re-read against its current text in this session is written down as such in
-  `ops/OWNER-REVIEW.md`.
-- The studio's textbook library and how to read it: `studio-hq/knowledge/anesthesia/`.
+  `ops/CLINICAL-REVIEW.md`.
+- The studio's textbook library and how to read it: `ops/knowledge/anesthesia/`.
 
 ## 4. Original words, original figures
 
@@ -62,7 +61,7 @@ the studio publishes is a substitute for them.
 - **Never commit textbook files or extracted textbook text** to any repository, public or private. They live in a
   session scratch directory only and are deleted with it.
 - Ledger evidence for a read file is metadata ("opened: 94 pp, text extracted"), not content.
-- Method: `studio-hq/knowledge/anesthesia/HOW-TO-READ.md`.
+- Method: `ops/knowledge/anesthesia/HOW-TO-READ.md`.
 
 ## 6. Patients and data
 
@@ -84,8 +83,8 @@ the studio publishes is a substitute for them.
   for every weight-based dose.
 - Show the range, not only the computed dose, where the owner has asked for it (lag-anesthesia-subi's pre-chart builder
   shows calculated doses **and** mg/kg ranges).
-- Do not output a number the sources do not support. Withhold it and say why (Gas withholds pediatric device sizing and
-  antithrombotic timing until reviewed); never invent a universal rule to fill a gap.
+- Do not output a number the sources do not support. Leave it out and say why; never invent a universal rule to fill a gap. (Content that
+  was in Gas v1.0.0 stays visible, D-12: a difference from the sources is a correction with its source, not a reason to withhold.)
 
 ## 8. Simulators and models
 
@@ -115,5 +114,5 @@ Before any feature that uses a language model on clinical content ships:
   lag-anesthesia-subi drug cards: `status: 'draft' | 'review' | 'approved'`). Nothing moves to approved without a
   named reviewer the owner has confirmed. Agents never fill in a reviewer or an approval date.
 - No new caution, warning, "needs review" or "under review" banners or labels are added to a product to stand in for
-  review. If something needs review, it goes to `ops/OWNER-REVIEW.md`. (A product may keep a global status the owner
-  chose, such as Gas's draft banner, until a release is actually approved.)
+  review. If something needs review, it goes to `ops/CLINICAL-REVIEW.md`. (In Gas, D-51: no review-status text
+  on everyday screens.)

@@ -131,30 +131,15 @@ phone; only the de-identified result syncs (ADR-002). Training-year mismatches r
 Gas does not fill. It shows the case as a field list with copy buttons (option D) and tells the resident why. The
 resident can still file by hand. The owner gets the hash alert (§5).
 
-## 8. Optional desktop extension (same rules)
+## 8. Optional desktop extension (not built; row K-09 is cut)
 
-- Chrome and Safari extension that runs only on the ACGME case-entry pages, never on sign-in pages, and holds no ACGME
-  credential.
-- Pairing: the phone shows a one-time code (8 characters, 10-minute expiry, single use); the extension exchanges it for
-  a device token scoped to "read my ready queue, report status". Revocable from the phone.
-- It pulls the de-identified ready queue from the Gas backend (so it needs sync on), fills, reads back, shows the same
-  match card, and the resident presses Submit. Confirmation as §3.8.
-- Build only if residents ask after phone filing ships (Phase K row K-extension). Capnolog retired its extension in
-  November 2026 in favor of phone filing, which is evidence that the phone path is enough.
+It would run only on ACGME's case-entry pages, hold no ACGME credential, pull the ready queue with a one-time code from the phone, and
+leave Submit to the resident. Only if residents ask for it after filing on the phone has shipped.
 
-## 9. Optional "resident's own agent" path (specified, not built)
+## 9. Optional "resident's own agent" path (not built)
 
-- **What Gas exports:** a filing queue file the resident downloads to their own computer:
-  `gas-acgme-queue.v1.json` = {schema version, field map version, generated-at, cases: [{gasCaseId, acgmeFields:
-  {field: value}, expected read-back}], instructions}. No credentials, no tokens, no patient data (ADR-002).
-- **What the resident's agent does:** on the resident's computer, in the resident's own browser session, under the
-  resident's supervision, it fills each case, reads back, stops for the resident to press Submit, then writes a result
-  file `gas-acgme-results.v1.json` = [{gasCaseId, acgmeCaseNumber, filledAt, readBackOk}] that the resident imports
-  into Gas. Gas marks `filed` only from a later Gas read-back (§3.8) or a reconciliation, not from the agent's word.
-- **Instructions in the file** tell the agent: never press Submit; never store or transmit the ACGME password; stop on
-  any field mismatch; one case at a time.
-- **Why not built yet:** the ACGME Terms of Use bar "any robot, spider or other automatic device" on ACGME.org; whether
-  that reaches apps.acgme.org and a resident-supervised agent is unknown (GAS2-03). Owner decides (GAS2-04).
+Gas would export a queue file without credentials or patient data; the resident's agent fills, reads back and stops, the resident presses Submit, and
+`filed` still comes only from Gas's own read-back. Whether ACGME's terms allow it is unknown (`ops/ACGME-RULES.md` section 1).
 
 ## 10. Tests that make the rules enforceable
 
