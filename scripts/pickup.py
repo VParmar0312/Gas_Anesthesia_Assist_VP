@@ -19,6 +19,8 @@ import re
 import subprocess
 import sys
 
+import ledger
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BATON = os.path.join(ROOT, "ops", "BATON.md")
 
@@ -33,13 +35,20 @@ def git(*args):
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
-def corrections_rows(ledger_text):
-    """Rows in the ledger's 'Corrections to existing clinical content' table."""
-    part = ledger_text.split("## Corrections", 1)
+def corrections_rows(commit):
+    """Rows of the Corrections table at a commit: ops/CORRECTIONS.md, or the ledger itself before the split (S-964)."""
+    text = git("show", f"{commit}:ops/CORRECTIONS.md") or git("show", f"{commit}:ops/LEDGER.md")
+    part = text.split("## Corrections", 1)
     if len(part) < 2:
         return 0
     section = part[1].split("\n## ", 1)[0]
     return sum(1 for l in section.splitlines() if l.startswith("| ") and not l.startswith("| ---"))
+
+
+def row_states(commit):
+    """{row: status} at a commit, from the three row files (one file before the split)."""
+    rows = ledger.Ledger(ROOT, read=lambda path: git("show", f"{commit}:{path}")).rows
+    return {r.item: r.status for r in rows}
 
 
 def baton_fields():
@@ -56,7 +65,11 @@ def baton_fields():
 def main():
     since = None
     if "--since" in sys.argv:
-        since = sys.argv[sys.argv.index("--since") + 1]
+        after = sys.argv[sys.argv.index("--since") + 1:]
+        if not after or after[0].startswith("-"):
+            print("usage: python3 scripts/pickup.py [--since <commit>]", file=sys.stderr)
+            sys.exit(2)
+        since = after[0]
     fields = baton_fields()
     print("== 1. Baton (ops/BATON.md)")
     if not fields:
@@ -100,9 +113,7 @@ def main():
         for l in removed_tests[:8]:
             print("     " + l[:140])
     clinical = [n for n in names if CLINICAL.match(n)]
-    ledger_diff = git("diff", "-U0", f"{since}..HEAD", "--", "ops/LEDGER.md")
-    corrections_added = corrections_rows(git("show", f"{since}:ops/LEDGER.md")) < corrections_rows(
-        git("show", "HEAD:ops/LEDGER.md"))
+    corrections_added = corrections_rows(since) < corrections_rows("HEAD")
     if clinical:
         flags += 1
         print(f"   clinical content files changed: {len(clinical)}; read each hunk: additive is fine, a changed"
@@ -115,11 +126,13 @@ def main():
     if SECRET.search(added):
         flags += 1
         print("   SECRET-LIKE STRING ADDED: stop, tell the owner, do not copy it anywhere")
-    status_rows = [l[1:] for l in ledger_diff.splitlines() if l.startswith("+| ") and re.search(r"\| (done|blocked|in progress) \|", l)]
+    before = row_states(since)
+    status_rows = [(state, item) for item, state in row_states("HEAD").items()
+                   if state in ("done", "blocked", "in progress") and before.get(item) != state]
     if status_rows:
         print(f"   ledger rows set done, blocked or in progress: {len(status_rows)}")
-        for l in status_rows[:15]:
-            print("     " + l.split("|")[1].strip()[:100])
+        for state, item in status_rows[:15]:
+            print(f"     {state}: {item[:100]}")
     if not flags:
         print("   no automatic flags; still read the code diff (git diff " + since + "..HEAD -- expo supabase scripts)")
     print("\nWhen the review is done, set 'Last reviewed commit' in ops/BATON.md to " + git("rev-parse", "--short", "HEAD"))

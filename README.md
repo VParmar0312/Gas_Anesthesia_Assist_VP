@@ -5,7 +5,7 @@ Anesthesia companion app for students, residents and attendings, on the App Stor
 
 - App: [`expo/`](expo/) (`cd expo && npm ci && npm run check`)
 - Rules for agents: [`AGENTS.md`](AGENTS.md)
-- Plan, work list and decisions: [`ops/`](ops/) (`python3 scripts/ledger.py summary`)
+- Where the work stands: [`ops/ROADMAP.md`](ops/ROADMAP.md); the work list, decisions and other papers: [`ops/`](ops/)
 - Privacy policy (App Store link): [`docs/privacy-policy.html`](docs/privacy-policy.html)
 
 The v1.0.0 App Store source is preserved in git history (`main` at `5ca7f5b`); its content is carried into 2.0 under

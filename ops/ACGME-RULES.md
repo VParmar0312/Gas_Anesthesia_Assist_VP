@@ -2,7 +2,7 @@
 
 **Written:** 28 November 2026 (Phase 0, row 0.2). Every quotation below was read on that date from the ACGME's own
 pages or PDFs (sources in §6). Quotations are short and only where the exact words matter. This file is not legal
-advice; items that need a lawyer or the ACGME are in `ops/OWNER-REVIEW.md` (GAS2-03).
+advice. The owner has decided the Terms of Use question: D-13 (GAS2-03).
 
 ---
 
@@ -84,7 +84,10 @@ versioned data, not code.
 | 4.4.c.3.b | … of which with cardiopulmonary bypass | 10 | 4.4.c.3.a |
 | 4.4.c.4.a | Open or endovascular procedures on major vessels (not vascular access) | 20 | — |
 
-_W-03e (run 140):_ requirement 4.4.c.4 itself reads "open or endovascular procedures on major vessels, including carotid surgery, intrathoracic vascular surgery, intra-abdominal vascular surgery, or peripheral vascular surgery" (040_anesthesiology_2026.pdf, PDF page 26, SHA-256 6e12089a…27c). Gas therefore counts a carotid endarterectomy as "Major vessel, open" in the board rules, the plan rules and the case builder. The ACGME's own Case Log guidelines document for residents was not found on acgme.org (16 Dec 2026); it may exist only inside ADS.
+_W-03e (run 140):_ requirement 4.4.c.4 itself reads "open or endovascular procedures on major vessels, including carotid surgery, intrathoracic
+vascular surgery, intra-abdominal vascular surgery, or peripheral vascular surgery" (040_anesthesiology_2026.pdf, PDF page 26, SHA-256 6e12089a…27c).
+Gas therefore counts a carotid endarterectomy as "Major vessel, open" in the board rules, the plan rules and the case builder. The ACGME's own Case
+Log guidelines document for residents was not found on acgme.org (16 Dec 2026); it may exist only inside ADS.
 
 | 4.4.c.5.a | Non-cardiac intrathoracic surgery | 20 | — |
 | 4.4.c.6.a | Intracerebral procedures, the majority with an open cranium | 20 | — |
@@ -101,8 +104,8 @@ rows (<3 years 30, 3–12 years 40) do not match 4.4.b.1. Fixing them is a corre
 Corrections table) and needs owner sign-off because main is the shipped build (GAS2-02).
 
 **Off-pump cardiac.** Capnolog shows "of these, off-pump (no CPB) 10". The 2026 PR text gives 20 cardiac with 10 on
-bypass; it does not state a separate off-pump minimum. Gas shows only what the PR states and lists the difference in
-`ops/OWNER-REVIEW.md` (GAS2-12).
+bypass; it does not state a separate off-pump minimum. Gas shows only what the PR states, 20 and 10, unless a
+Review Committee document says otherwise (GAS2-12).
 
 ## 3. Counting rules (2026 PR FAQ appendix)
 
@@ -135,7 +138,7 @@ and ACGME publishes no rule for assigning credit to one (a JEPM review notes ACG
 anesthesiology; ACGME pediatric fellowship minimums group caudal with epidural and neuraxial cases). Gas logs a caudal
 as **Epidural**, because a caudal is an epidural injection through the sacral hiatus (Morgan & Mikhail 7e ch 45), and
 shows it with the "Suggested" marker so the resident can change it. A named peripheral block is "PNB single shot"
-unless the plan says catheter or infusion. Confirm with a program coordinator (TESTFLIGHT-REVIEW 168).
+unless the plan says catheter or infusion. Confirm with a program coordinator (`ops/CLINICAL-REVIEW.md`, item 168).
 
 ## 5. Data and identifiers
 

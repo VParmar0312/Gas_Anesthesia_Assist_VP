@@ -1,7 +1,7 @@
 # Gas icon: model choice and prompts (concept A, the breathing bag)
 
-**For:** the owner, generating candidates (D-64). **Rules behind it:** packet 028 (Apple's app-icon page, read 13 Dec
-2026). **Row:** K-38, then K-39 (layers) and K-40 (swap in the 2.0 build, D-65).
+**For:** the owner, generating candidates (D-64). **Rows:** K-38, then K-39 (layers), K-40 (swap in the 2.0 build, D-65), K-43
+(icons a resident can choose).
 
 ## Which model
 
@@ -98,3 +98,31 @@ the dark variant of whichever style you like.
 **S9 · Minimal vector (for tinted and small sizes).** "A flat, bold vector icon of a breathing bag: one rounded
 teardrop shape with three short horizontal ridges at the neck, solid teal on white, no gradients, no outline, centred,
 square." A session can trace this into the clear and tinted layers.
+
+## Rules (Apple's app-icon page, read 13 December 2026)
+
+https://developer.apple.com/design/human-interface-guidelines/app-icons
+
+- Square layers of 1024 × 1024 px, not masked: the system rounds the corners. Layers from Icon Composer are preferred to one flat picture.
+- An illustration, not a photo; one simple idea; no text, no thin lines. The system adds the glow and shadow, so paint none.
+- Default, dark, clear and tinted versions keep the same shapes. Color spaces: sRGB, Display P3, Gray Gamma 2.2.
+- Gas's own: no gas-cylinder color code, no brand's machine or trade dress, no ECG line, no syringe.
+
+## Other concepts (use them in any style above)
+
+- **B, capnogram in glass:** "App icon, square: a single capnography waveform breath extruded into a thick rounded ribbon of translucent teal
+  glass, floating, soft caustics, warm off-white background, no text, no grid, 3D render, minimal."
+- **C, vapor sphere:** "App icon, square: a small glass sphere with a brushed steel cap, a swirl of teal vapour sealed inside, soft studio
+  light, off-white background, no text, 3D render, minimal, premium."
+- **D, tiny cylinder:** "App icon, square: a chubby toy-scale gas cylinder with a polished chrome valve, matte teal body, no labels, no text,
+  soft studio light, warm grey background, 3D render, playful, premium." Before use, check that its color means no gas in the US color standard.
+
+## The steps (rows K-38 to K-40)
+
+1. **Before a picture is called "Original (Gas)":** the picture tool's terms must give the owner the rights. Record maker, tool, date and license.
+2. **K-38, boards:** each candidate at 1024, 180, 120, 87, 60 and 40 px on a light and a dark Home Screen mock-up beside grey placeholders, plus
+   tinted. Save as `ops/design/icon/board-<A–D>.png` with a `README.md` beside them that holds the record of step 1. The owner picks.
+3. **K-39, layers:** a foreground with sharp edges and a background, 1024 px PNG each, checked in Icon Composer in every appearance.
+4. **K-40, swap:** the flat route overwrites `expo/assets/images/icon.png` (RGB, no transparency); the Android and splash pictures only if the owner
+   wants. The layered route (`.icon`) needs an `app.json` line and a read of Expo SDK 58's docs first [unsourced]. Run
+   `tests/image-licences.test.ts` (`APP_ICON_FILES`).

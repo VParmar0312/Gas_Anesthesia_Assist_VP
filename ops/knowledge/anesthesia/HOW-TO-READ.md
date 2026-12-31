@@ -67,7 +67,7 @@ files with `python3 -I`, from outside the scratch folders.
 
 - In the ledger row: the chapters read, what was confirmed, corrected (old → new, source) or expanded, and what was not
   checked. Evidence for a read file is metadata only ("opened: 94 pp, text extracted").
-- Differences between sources go to `ops/OWNER-REVIEW.md`; corrections go to the Corrections table
+- Differences between sources go to `ops/CLINICAL-REVIEW.md`; corrections go to `ops/CORRECTIONS.md`
   (`ops/standards/CLINICAL-CONTENT.md` §2).
 
 ## Which books for which work

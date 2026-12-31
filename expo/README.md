@@ -1,46 +1,35 @@
-# Gas Anesthesia — clinical companion review build
+# Gas 2.0: the app
 
-Expo / React Native app with five workspaces: Home, Prepare, Tools, Library and Crisis. **This branch is a review build, not a clinically approved release.** Source reconciliation is distinct from independent clinical validation.
+Expo SDK 58, React Native 0.88.2, expo-router 58, TypeScript. iPhone first; a web export serves tests and previews.
+Rules, commands and the record: `../AGENTS.md`, `../ops/HANDOFF.md`. The list of work: `python3 ../scripts/ledger.py summary`.
 
 ## Run
 
-Requires Node 22 and npm. From this directory:
-
 ```sh
-npm ci
-npm run start
-npm run start-web
-npm run check
-npm run export:web
+npm ci                  # not `npm install`; it also patches one line of expo-router (scripts/patch-router.js)
+npm run check           # types, lint with 0 warnings, unit tests, content check
+npm run test:e2e        # browser flows against a mock ACGME site
+npm run export:web      # the web build that the scripts in ../scripts read
+npm run sim:metro       # Metro and the mock ACGME site for a development build on a simulator
+npm run release:check   # lists entries without a named clinical reviewer; it fails by design and stops nothing (D-12)
 ```
 
-`npm run check` runs TypeScript, ESLint (zero warnings), 33 regression tests and content-schema checks. `npx expo export --platform all` bundles web, iOS and Android; it does not build/sign native binaries or prove native runtime behavior. `npm run release:check` intentionally fails while clinical approvals are missing or expired.
+Builds and updates for the phone: `../ops/guides/TESTFLIGHT-LOOP.md`.
 
-## Implemented
+## Where things are
 
-- Ten scoped arithmetic tools, including body size, blood loss, lidocaine label ceilings, infusion conversion, dilution, concentration, measurements, ventilation and hemodynamics. Inputs start empty; results clear on change. No hidden pediatric age, universal LA maximum, automatic NPO replacement or negative-result clamping.
-- Eight procedure preparation guides with Quick/Learn views, personal checklists and related references.
-- Category-colored drug detail screens with dedicated dosing, mechanism, onset/duration and expandable safety sections. Propofol has a representative exact-product reconciliation; unsupported fields remain explicit review gaps. Forty-four historical agents remain discoverable in a monograph review queue.
-- Twenty-three source-linked medication references with indication/population/route context; entries distinguish selected label values from regimens requiring the full label.
-- Seven crisis reference workflows, persisted event start/progress, formulation-specific MH arithmetic and explicit new-event confirmation. Timers measure wall-clock elapsed time; they are not drug alarms.
-- Offline in-app search with aliases, typo tolerance, filters, favorites and recents. Native content is bundled; external source links require connectivity. Web offline cold launch is not implemented as a PWA.
-- Airway review with unassessed states and a separate complete-answer adult STOP-Bang screen. Pediatric preparation and anticoagulation scenario checklists explicitly withhold unvalidated sizing/timing outputs.
-- Labs & Interpretation: six lab groups with scoped selected adult intervals; an explicit-input adult ABG worksheet with user-selected compensation model, optional chemistry anion gap, albumin correction, delta ratio and P/F arithmetic. Results clear on edits and never prescribe treatment.
-- Room preparation sessions, stale-day warnings, reset confirmation and reusable local items.
-- Case facts with age in completed months (including zero), multiple techniques/qualifying experiences, distinct procedure counts, derived ACGME experience totals, legacy reconciliation, all-history search, edit, delete/undo, CSV export and validated JSON merge/import.
-- A separate saved pediatric preparation context preserves zero months, measured weight, timestamp and checks; changed context clears checks. No unreviewed pediatric size/dose output.
-- Semantic colored dashboard, accessible progress, recent searches, increased contrast and reduced-motion navigation across all stacks.
-- Light/dark/system appearance, resident/attending home, reading-depth preferences and personal institution notes.
-- Serialized local persistence, backup-before-write, validation, explicit recovery and raw export. Original legacy keys are preserved. AsyncStorage is not encrypted.
+| Folder | Holds |
+|---|---|
+| `app/` | Routes. Five tabs: Today, Plan, OR, Log, Library. `appstore/` has the v1.0.0 screens |
+| `components/`, `constants/` | The kit and the tokens (`constants/theme.ts`; the design: `../ops/design/FLOWLINE-2.md`) |
+| `content/` | Clinical content with its sources, and the rules as plain functions. `content/appstore/` is the v1.0.0 content word for word; `tests/appstore-parity.test.ts` guards it |
+| `features/`, `services/`, `utils/` | Screens' parts; storage, search, sign-in, export; arithmetic |
+| `modules/gas-system/` | Gas's own native iPhone module |
+| `tests/` | Unit tests and `tests/e2e/` |
 
-## Architecture
+## Before you change something
 
-`app/` contains routes; `components/ui/` holds accessible controls and color tokens; `content/` contains versioned source-linked data and scope; `features/` holds reusable workflows; `services/` owns local persistence, export and search; `utils/` contains pure arithmetic. There is one state owner per stored domain. Reference access does not depend on case-log health.
-
-The previous unused location/image-picker and Rork SDK dependencies were removed. The npm lockfile is the dependency authority; the stale Bun lockfile is removed. Package and app permissions still require review of the actual native artifact.
-
-## Clinical and release work
-
-See the [historical parity matrix and roadmap](docs/REFURBISHMENT.md), [67-drug historical inventory](docs/HISTORICAL_DRUGS.md), [clinical review requirements](docs/CLINICAL_REVIEW.md), [implementation coverage](docs/IMPLEMENTATION.md) and [verification](docs/VERIFICATION.md). No cloud sync, signed institution packs, automatic clinical updating, widgets, Watch app or autonomous patient-specific recommendations are implemented.
-
-Do not add patient identifiers to cases, notes, backups, screenshots or bug reports. Keep production distribution blocked until clinical review and real-device release verification are complete.
+- No value of the v1.0.0 app is withheld or changed without a cited source and a row in `../ops/CORRECTIONS.md`.
+- No patient details anywhere, test data included.
+- Drug IDs: a first draft of September 2026 (pull request 1) used the same numbers for other drugs. Never carry favorites
+  over by its IDs.

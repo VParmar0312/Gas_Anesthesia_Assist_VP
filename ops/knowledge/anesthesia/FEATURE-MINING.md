@@ -40,8 +40,8 @@ row is built (`HOW-TO-READ.md`), not before.
 
 **Constraints that shape the catalog** (Gas `ops/REGULATORY.md`): crisis cards are reference, never time-critical
 directives (FDA CDS guidance, 29 Jan 2026, Criterion 4); weight-based drug dose outputs fall under App Store
-Guideline 1.4.2; pediatric sizing and dosing stay withheld until reviewed (Gas `expo/docs/CLINICAL_REVIEW.md` on
-`backup/pre-appstore-rollback`); the Stanford Emergency Manual and AHA figures are linked, not reproduced; Hadzic is
+Guideline 1.4.2; pediatric sizing and dosing stay withheld until reviewed (branch
+`backup/pre-appstore-rollback`; in Gas D-12 comes first); the Stanford Emergency Manual and AHA figures are linked, not reproduced; Hadzic is
 used to check regional content only.
 
 ### Catalog, ranked by ICE

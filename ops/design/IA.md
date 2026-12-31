@@ -1,8 +1,6 @@
-# Information architecture: a resident's day
+# A resident's day, and what must be close at hand
 
-**Row:** B-07. **Written:** 29 November 2026. **Feeds:** B-16 (navigation shell), B-17 (Today), B-27 (re-skin), D, E,
-H, M. **Must hold:** D-12 (every v1.0.0 output stays reachable), D-13 (background ACGME tab), D-18 (seamless logging,
-glove and voice use), iOS tab bars hold at most five items.
+Section numbers are kept: code comments name them. Which routes exist and where the old ones lead: `expo/content/routes.ts`.
 
 ## 1. The day this is built around
 
@@ -17,18 +15,8 @@ glove and voice use), iOS tab bars hold at most five items.
 
 ## 2. Tabs
 
-Five tabs, ordered by the day. The labels are verbs or times a tired resident reads at a glance.
-
-| Tab | Label | Holds | Replaces (today) |
-|---|---|---|---|
-| 1 | **Today** | Today's and tomorrow's cases, unfiled count, pace hint, search, "Log a case" | Home |
-| 2 | **Plan** | Paste or dictate a plan, OR-board import, a preparation page per case, attending and institution profiles | Prepare |
-| 3 | **OR** | Crisis protocols first, then the current case's preparation page, calculators (pre-filled when a case is open), airway and pediatric sizing | Crisis, Tools |
-| 4 | **Log** | Cases (drafts, ready, filed), the background ACGME tab and filing, reconciliation, progress against minimums, export | Cases (hidden today) |
-| 5 | **Library** | Drugs (all 67 v1 monographs plus reconciled cards), case setups, regional atlas, guidelines, references, labs | Library |
-
-Crisis keeps two-tap reach from anywhere (OR tab → protocol), the same count as the v1.0.0 Crisis tab, and adds a
-voice command ("open malignant hyperthermia") and a search hit at the top for any crisis name.
+Today, Plan, OR, Log, Library: five, in the order of the day, and iOS holds no more. Crisis is two taps from anywhere (OR, then the
+protocol), and a crisis name is the first hit in search. Every v1.0.0 output stays reachable (D-12).
 
 ## 3. Cross-cutting
 
@@ -51,22 +39,21 @@ voice command ("open malignant hyperthermia") and a search hit at the top for an
 | Open the preparation page for the next case | Today | 1 tap |
 | Pediatric sizing for a weight | Any screen | 2 taps (OR → Pediatric) plus the weight |
 
-## 5. Route map (B-16 implements; old routes redirect)
+## 6. Students
 
-| Current route | New home | Note |
+A student has no ACGME account, so Log shows a personal log: no filing, no minimums, no pace. The program director's side is a web
+page of its own (`ops/LATER.md`, stage 3.0-4), never a tab.
+
+## 7. Who opens Gas (from the case workspace note)
+
+Asked once, changed in Preferences; a choice sets what comes first and hides nothing.
+
+| User | Wants | Comes first |
 |---|---|---|
-| `/(tabs)/home` | `/(tabs)/today` | Redirect |
-| `/(tabs)/prepare` | `/(tabs)/plan` | Redirect |
-| `/(tabs)/tools`, `/tool/[id]` | `/(tabs)/or/tools`, `/tool/[id]` | `tool/[id]` stays as the deep link |
-| `/(tabs)/crisis`, `/(tabs)/crisis/[protocolId]` | `/(tabs)/or/crisis/…` | Redirect; protocol IDs unchanged |
-| `/(tabs)/cases`, `/new-case` | `/(tabs)/log`, `/(tabs)/log/new` | Redirect |
-| `/(tabs)/library`, `/library/[id]` | `/(tabs)/library`, `/library/[id]` | Unchanged |
-| `/appstore/*` (v1.0.0 screens) | Reached from OR (calculators, pediatric, airway, crisis) and Library (references) | Routes kept as they are until B-27 re-skins each one |
-| `/pediatric-setup`, `/airway-assessment`, `/preflight` | OR → current case | Redirect |
-| `gas-anesthesia://` and `rork-app://` links | Same targets | Both schemes kept (ADR-004 §5) |
+| Logger | cases logged in seconds, on pace | Today |
+| Planner | tomorrow's cases ready | Plan |
+| Power user | everything | Today; In-depth one tap away |
+| Learner | to read and understand | the Library, In-depth |
 
-## 6. What is not decided here
-
-- The exact Today layout (B-17) and the preparation page layout (E-30) get their own rows and screenshots (B-21).
-- Program-director screens (Phase I) are a separate web dashboard, not tabs in the resident app.
-- Whether students on rotation see Log (no ACGME account) is settled in onboarding (B-18): Log shows a personal log only.
+One case is one record from the first detail to filed. Any input starts it, every later one adds to it, shows what it added and can be undone;
+nothing typed or ticked is overwritten, and an ACGME field is asked, never guessed.

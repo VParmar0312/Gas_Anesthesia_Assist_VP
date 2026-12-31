@@ -1,0 +1,2 @@
+# ripgrep skips these; `python3 scripts/ledger.py show <id>` reads the archive.
+ops/archive/

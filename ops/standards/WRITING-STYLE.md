@@ -42,13 +42,17 @@ sentences, numbers with units, every claim traceable, every open question stated
 
 | Document | Structure |
 |---|---|
-| Owner question (`ops/OWNER-REVIEW.md`, `OWNER-QUEUE.md`) | Where it lives · the choice (options) · what happens if nothing is decided · source link |
+| Owner question (`ops/FOR-REVIEW.md`; clinical: `ops/CLINICAL-REVIEW.md`) | Where it lives · the choice (options) · what happens if nothing is decided · source link |
 | Decision record (`ops/DECISIONS.md`) | ID · date · decision in one sentence · why · what it rules out · who decided |
 | Proposal | Question · options with cost · recommendation and why · what would change the recommendation |
 | Ledger note | Sources read · confirmed / corrected (old → new, source) / expanded · what was not checked |
-| Handoff | As `LEDGER-SPEC.md` §6 |
+| Handoff (`ops/HANDOFF.md`) | State · starting checks with their numbers · builds and backend · lessons that still bite · where things are |
 | Commit message | Subject in the imperative, ≤ 72 characters ("Add receipt status hook"); body: what and why, measurements, ledger row |
 | Final session message | Ledger totals · what changed · clinical corrections · not done and why · needs review · next row |
+
+**Length.** D-163: papers are kept short. The baton is one screen; the handoff about 3,000 words; a guide about 2,000 (the phone pack may be longer, it is a
+list to pick from); an owner question a few lines. When a paper passes its length, take out what is finished: git keeps it. Never cut an open question, a rule
+in force, a licence record or a lesson that still bites.
 
 ## 5. How the owner reads
 

@@ -7,7 +7,7 @@ number, label model output) still apply because they cost nothing and help App R
 Support Software: Guidance for Industry and FDA Staff*, issued 29 January 2026, superseding the 6 January 2026 issue
 (27 pp, `fda.gov/media/109618/download`); Apple App Review Guidelines (developer.apple.com, read 28 Nov 2026).
 **Not re-read this session:** FDA's *Policy for Device Software Functions and Mobile Medical Apps* (which covers simple
-medical calculators) and the January 2026 general wellness guidance; both are owner item GAS2-08.
+medical calculators) and the January 2026 general wellness guidance; both are row S-971 (GAS2-08).
 
 ## 1. The tests
 

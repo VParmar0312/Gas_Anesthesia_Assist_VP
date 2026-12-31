@@ -6,7 +6,7 @@
  * clamp hides do not count). Checks: no Quick line shows more than three lines; every clamped line has a "More"
  * beside it; on the first clamped line, More shows the whole line (as many lines as without the clamp) and Less
  * clamps it again. Drug pages (drug-N, features/DrugDetail.tsx) are reported apart and not clamped: their Quick lines are
- * label doses and cautions, kept whole so no dose ceiling sits behind a tap (run 145 safe default, OWNER-REVIEW). U2.8c
+ * label doses and cautions, kept whole so no dose ceiling sits behind a tap (D-91; default GAS2-D91-1, ops/FEEDBACK-LOG.md). U2.8c
  * (S-080): the v1.0.0 monograph pages (rx-…) open on the same layout, so their lines are drug-page lines too, and a drug
  * page line that shows More fails the run. Rendered dose tokens carry word joiners (U+2060, never typed text), which
  * the comparison drops. Usage: node scripts/quick-lines-check.js expo/dist blocks.json [page ...]. Exits 1 on a failure.

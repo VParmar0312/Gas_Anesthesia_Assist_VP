@@ -1,5 +1,5 @@
 /**
- * Surface budgets (ops/v3/fable/03-VISION-AND-IA.md §4.4; packet 002): how many controls and words a screen may show
+ * Surface budgets (ops/design/FLOWLINE-2.md §14): how many controls and words a screen may show
  * above the fold at iPhone SE size (375x667, light, default text), measured on the web export by
  * scripts/review-pack.js --metrics-only (same counting as the Z-02 review pack).
  *

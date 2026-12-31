@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Z-02: screenshots and clutter metrics for the Fable review pack (ops/review-pack/), from the web export.
+ * Z-02: screenshots and clutter metrics of the main screens, from the web export.
  *
- *   node scripts/review-pack.js expo/dist --out ops/review-pack/screens [--json metrics.json]
+ *   node scripts/review-pack.js expo/dist --out scratch/review-pack/screens [--json metrics.json]
+ * The pictures are never committed.
  *
  * What it does, all offline and with synthetic data only (D-07):
  * 1. Seeds a phone the way a resident would: skips the first-run questions, starts one workspace case from the single

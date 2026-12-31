@@ -2,7 +2,8 @@
 
 **Written:** 2026-12-03 (thirty-third run); **revised** 2026-12-03 (thirty-fourth run) after the owner answered
 GAS2-26: Siri takes free-text case descriptions (D-39). **Rows:** B-29a to B-29m and E-06 in `ops/LEDGER.md`.
-**Status:** planned; nothing is built yet. The Apple facts in §6 are from memory and marked "to verify" (B-29b).
+**Status (31 Dec 2026):** the review queue, the reader and its test set are built (B-29k to B-29m); no phrase is (B-29b to B-29j are open).
+What ships in 2.0 is unit C11.3: shortcuts that only open Gas, with no free text. The Apple facts in §6 are from memory.
 
 ## 1. The workflow the owner asked for (D-39)
 
@@ -57,7 +58,7 @@ The mitigations above limit what Gas keeps; they cannot stop what a resident say
 - **Later, optional:** once the proxy exists (Phase C) the de-identified text may go to Claude for harder cases (E-10),
   under the same golden set; the rules parser stays the offline default.
 
-## 5. How it is built, and when (roadmap, `ops/PLAN.md` §5)
+## 5. How it is built, and when (`ops/ROADMAP.md`)
 
 **Now (no Apple build needed), in this order:** E-06 parser → B-29k inbox (import, de-identify, parse, delete; a test
 hook feeds sample text) → B-29l review queue (Yes / Edit / Discard, Yes = Submit in Gas) → B-29m golden set. These are

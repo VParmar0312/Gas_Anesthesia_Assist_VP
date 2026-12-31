@@ -61,6 +61,9 @@ The raw text is then discarded from memory.
 a case is kept for the day with nobody having reviewed it. It never leaves the phone from there; what it can miss is in
 `ops/THREAT-MODEL.md` T22.
 
+**Doubtful words (D-155, 31 December 2026; built in session K1).** A word that may be a name or a clinical word is hidden in everything
+that leaves the phone (message, files, AI). On the resident's own screens it stays, with a mark; one tap hides or keeps it.
+
 **Measured, not assumed.** A synthetic golden set of 200 snippets with planted identifiers (ledger row E-deid-golden)
 measures recall per identifier type. Release threshold proposed: **recall ≥ 99% overall and 100% for MRN and date of
 birth patterns**, precision reported; the owner approves the threshold (GAS2-07). Re-measured on every change.
@@ -90,8 +93,9 @@ birth patterns**, precision reported; the owner approves the threshold (GAS2-07)
   ciphertext only. New-device restore through Sign in with Apple plus a recovery key the user saves (no Gas reset path).
 - **Sync of P3 (D-04):** on by default, plain (de-identified) so the program side can count; one switch turns it off and
   purges the server copy; the app explains it once at first use.
-- **Backups:** iOS device backups include the encrypted store; the key does not leave the Keychain
-  (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` for the data key; the wrapped sync key is separate).
+- **Backups (D-152, 31 December 2026):** iPhone backups, iCloud and computer, include the resident's cases, so a new phone restored from one has
+  them. Keys and the ACGME session stay out. Not built yet (row S-962): today the storage library leaves Gas's folder out of both. Any later
+  data key stays in the Keychain on this device only, so encrypting the store must not make a restored backup unreadable.
 
 ## 7. Analytics and crash reports
 
