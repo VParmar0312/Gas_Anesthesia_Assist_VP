@@ -1,7 +1,7 @@
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { asGiven, caseProblems, FINISH } from "../../content/acgme/caseModel";
 import { isSample } from "../../content/sample";
-import { confirmAsks, type GasCase } from "../../content/caseWorkspace";
+import { CHECK_EMERGENCY, confirmAsks, type GasCase } from "../../content/caseWorkspace";
 import {
   answerLogQuestion,
   logQuestions,
@@ -49,6 +49,10 @@ export const isToFinish = (c: AcgmeCase) =>
   !!c.reconcile?.length &&
   c.reconcile.every((r) => r.startsWith(FINISH)) &&
   caseProblems(asGiven(c)).length > 0;
+
+/** S-459: the case's page asks the class and then Emergency. One tap answers one of them, so the case has no chips and is opened. */
+export const asksEmergencyToo = (pages: readonly GasCase[], label: string | undefined): boolean =>
+  pages.some((p) => p.draft.caseId === label && p.asks?.some((a) => a.question === CHECK_EMERGENCY));
 
 export function finishRow(stored: AcgmeCase, context: LogContext = {}): FinishRow {
   const c = asGiven(stored);

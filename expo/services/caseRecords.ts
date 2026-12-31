@@ -3,9 +3,10 @@
  * one queue for all four: a view's `update`, or a `change` to several lists at once, is applied to the records as they
  * are at that moment. After the load no case record is read from storage again (§7).
  */
-import { isSent } from "../content/acgme/filingStatus";
+import { isByWord, isSent } from "../content/acgme/filingStatus";
 import { LIVE_AGAIN, NO_ENTRY, sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
 import { removedFromLog } from "../content/logFlow";
+import { settledCopies } from "../content/oneSet";
 import {
   afterRemoval,
   changeRecords,
@@ -37,7 +38,7 @@ import {
 import { casesOver, changedParts, inStep, NotSaved, VALID, type Cases, type CasesNow, type Change } from "./caseChange";
 import { backToOld, moveCases, removeOldStores, saveOldMarker, type OldStores } from "./caseRecordsMigrate";
 import { readMany, type GasStorage } from "./gasStorage";
-import { markLogged, owedOnRows } from "./logTrash";
+import { doubtOnRows, markLogged, owedOnRows } from "./logTrash";
 import { RecoveryCopies, readsAs } from "./recoveryCopies";
 import { NOT_SAVED, Store, type KeyValue, type Read, type Snapshot, type StoreView } from "./store";
 import { finishLogged } from "./workspaceLog";
@@ -135,6 +136,9 @@ export class CaseRecords implements Cases {
   };
   /** A known label of a case that could not be read: it may be on ACGME (D-13). */
   hides = (label: string): boolean => this.unread.some((u) => u.labels?.includes(label));
+  /** S-743: such a label when no receipt of it that reads, there or in a case here, says that the case was sent. */
+  private unproven = (label: string): boolean =>
+    this.hides(label) && ![this.lists.filing, ...this.unread.map((u) => u.receipts)].some((r) => isSent(r[label]) || isByWord(r[label]));
 
   // ---- The load ----
 
@@ -263,8 +267,15 @@ export class CaseRecords implements Cases {
     if (this.onOld) return this.oldCases.change(fn);
     this.mustRead();
     const base = this.lists;
-    const now = { ...base, unreadable: NONE, whole: !this.unread.length && !this.twice.length && !this.notComplete, both: this.both };
-    const { next: asked, result, quiet } = fn(now);
+    const now: CasesNow = {
+      ...base,
+      unreadable: NONE,
+      whole: !this.unread.length && !this.twice.length && !this.notComplete,
+      both: this.both,
+      aside: this.twice.flatMap((n) => this.cases.get(n)?.page?.value ?? []),
+      unproven: this.unproven,
+    };
+    const { next: asked, result, quiet, joined } = fn(now);
     const next = inStep(now, asked, this.now(), this.hides);
     const parts = changedParts(base, next);
     if (!parts.length) return result;
@@ -275,6 +286,8 @@ export class CaseRecords implements Cases {
     const change = changeRecords(seen, base, next, this.next, (row) =>
       mayBeHidden(row, this.unread, this.marker?.removed) ? { status: "held", heldAt, from: "restore" } : undefined,
     );
+    // Last: Gas closed before it, the next launch joins them once more and adds nothing.
+    for (const [n, r] of joined ? settledCopies(this.cases, this.twice, base) : []) change.order.push((change.next.set(n, r), n));
     const was = new Map(this.cases);
     try {
       await this.save(change);
@@ -632,17 +645,20 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
   };
   previousRaw = async () => (this.records.onOld ? this.old.previousRaw() : null);
   reads = (text: string) => readsAs(text, this.validate);
+  /** A page takes its open questions with it, so its row first says what nobody has answered (S-439: or may not have). */
+  private async owed(next: CaseLists["pages"]) {
+    const [held, before] = this.sound ? [null, null] : [await this.old.raw(), await this.previousRaw()];
+    await this.records.apply((now) => {
+      const sent = (id: string) => now.unreadable.has("filing") || isSent(now.filing[id]) || this.records.hides(id);
+      return { next: this.sound ? owedOnRows(now, next, sent) : doubtOnRows(now, held, before, next, sent), result: undefined };
+    });
+  }
   recoverWith = (to: CaseLists[P] | ((current: CaseLists[P]) => CaseLists[P])) =>
     this.run(async () => {
       await this.load();
-      // A page takes its open questions with it, so its row first says what nobody has answered.
-      if (this.part === "pages" && !this.snapshot().error) {
+      if (this.part === "pages" && (this.records.onOld || this.sound)) {
         const next = (typeof to === "function" ? to(this.snapshot().data) : to) as CaseLists["pages"];
-        if (this.validate(next))
-          await this.records.apply((now) => ({
-            next: owedOnRows(now, next, (id) => now.unreadable.has("filing") || isSent(now.filing[id]) || this.records.hides(id)),
-            result: undefined,
-          }));
+        if (this.validate(next)) await this.owed(next);
       }
       if (this.records.onOld) {
         await this.old.recoverWith(to);
@@ -663,7 +679,13 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
     this.run(async () => {
       await this.load();
       if (!this.records.onOld) throw new Error("No previous backup is available.");
-      await this.old.recoverPrevious();
+      const text = await this.old.previousRaw();
+      if (this.part === "pages" && text && this.old.reads(text)) {
+        // The rows can change a page, and with it the previous copy, so it is read first.
+        const next = JSON.parse(text).data as CaseLists[P];
+        await this.owed(next as CaseLists["pages"]);
+        await this.old.recoverWith(next);
+      } else await this.old.recoverPrevious();
       await this.records.rejoin();
     });
   forget = async () => {

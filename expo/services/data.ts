@@ -47,7 +47,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { Cases } from "./caseChange";
 import { openCases } from "./caseRecords";
 import { GasStorage } from "./gasStorage";
-import { Store, type Snapshot, type StoreView } from "./store";
+import { asRead, Store, type Snapshot, type StoreView } from "./store";
 import { CaseRecord, isCases, migrateCases } from "../content/cases";
 import {
   daySite,
@@ -56,6 +56,7 @@ import {
   isScheduleState,
   type ScheduleState,
 } from "../content/scheduleFeeds";
+export { asRead };
 /** ADR-007 §7.2: every store reads and writes the phone through this one object. */
 export const gasStorage = new GasStorage(AsyncStorage);
 /**
@@ -135,7 +136,7 @@ export const seenOnList = new Set<string>();
  * the label of a case that could not be read.
  */
 export const maybeSent = (caseId: string): boolean => {
-  const { data, loaded, error } = filingStore.snapshot();
+  const { data, loaded, error } = asRead(filingStore);
   return !loaded || !!error || isSent(data[caseId]) || caseRecords.hides(caseId);
 };
 /** B-14, L-20: the app lock; on by default, five minutes. */
@@ -414,7 +415,8 @@ export function useStore<T>(store: StoreView<T>) {
   useEffect(() => {
     void store.load();
   }, [store]);
-  return useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
+  const read = () => asRead(store);
+  return useSyncExternalStore(store.subscribe, read, read);
 }
 /**
  * U1.4 (S-074): one value read from a store. The component re-renders only when that value changes (Object.is), not on
@@ -428,7 +430,7 @@ export function useStoreSelect<T, R>(
   useEffect(() => {
     void store.load();
   }, [store]);
-  const read = () => select(store.snapshot());
+  const read = () => select(asRead(store));
   return useSyncExternalStore(store.subscribe, read, read);
 }
 /** U1.4 (S-074): one preference. Its fields are strings, booleans or arrays that a write to another field keeps. */
@@ -612,7 +614,7 @@ export function watchSamples(
 ): () => void {
   let before = log.snapshot().data;
   return log.subscribe(() => {
-    const { data: after, loaded, error } = log.snapshot();
+    const { data: after, loaded, error } = asRead(log);
     const was = before;
     before = after;
     if (!loaded || error) return;

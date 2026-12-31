@@ -3,7 +3,7 @@
  * was never sent to ACGME is held: it is in no filing queue until a list read finds it or the resident says it is not
  * there. Nothing here ever makes a case ready.
  */
-import type { StoreView } from "./store";
+import { asRead, type StoreView } from "./store";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { isBroughtAgain, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered, moreAdvanced, pressedMark, wasPressed, type FilingState } from "../content/acgme/filingStatus";
 import { stillInTrash, type Trashed } from "../content/acgme/trash";
@@ -39,9 +39,9 @@ const notYet = (page: Waiting, today: string) => !page.loggedAt && page.draft.da
  */
 export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): Promise<number> {
   await Promise.all([s.filing.load(), s.log.load(), s.workspace.load(), s.trash.load()]);
-  if (s.filing.snapshot().error || s.log.snapshot().error)
+  if (asRead(s.filing).error || asRead(s.log).error)
     throw Error("Gas could not read the case log or its filing status. Recover it below, then restore the backup.");
-  if (b.kind === "workspace" && s.workspace.snapshot().error)
+  if (b.kind === "workspace" && asRead(s.workspace).error)
     throw Error("Gas could not read your cases. Recover them below, then restore the backup.");
   const rows = new Set([...s.log.snapshot().data, ...stillInTrash(s.trash.snapshot().data, now).map((t) => t.case)].map((c) => c.caseId));
   const logTo =
@@ -71,8 +71,9 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
       if (!sent && !wasPressed(receipt) && (mine || here.has(a.id) || a.notYet)) continue;
       const kept = moreAdvanced(
         mine,
-        // S-655: of a case that is here, a file that says it was not sent tells only of the press.
-        mine && !sent ? { status: "ready", pressed: true } : sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from, ...pressedMark(receipt) },
+        // S-655: of a case whose state is here, a file that says it was not sent tells only of the press. S-666: with no state
+        // here a ready one stays ready, and one held there is held here.
+        (mine || (here.has(a.id) && mayBeOffered(receipt))) && !sent ? { status: "ready", pressed: true } : sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from, ...pressedMark(receipt) },
       );
       if (kept === mine) continue;
       next[a.id] = kept;
@@ -94,10 +95,14 @@ export async function receiveGone({ filing, log, trash, workspace }: FilingStore
   const cases = [...log.snapshot().data, ...stillInTrash(trash.snapshot().data, now).map((t) => t.case)];
   const here = new Set([...cases, ...workspace.snapshot().data.map((c) => c.draft)].map((c) => c.caseId));
   const plan = (states: States): States => {
-    // S-655: of a case that is here, one held there tells only of the press.
+    // S-655: of a case that is here, one not sent there tells only of the press. S-666: of another, a pressed one is held.
+    const told = (id: string, s: FilingState): FilingState =>
+      here.has(id) && (isHeld(s) || mayBeOffered(s))
+        ? { status: "ready", pressed: true }
+        : mayBeOffered(s) ? { status: "held", heldAt: now.toISOString(), from: "restore", ...pressedMark(s) } : s;
     const more = Object.entries(gone)
-      .filter(([id, s]) => !mayBeOffered(s) && (!isHeld(s) || !here.has(id) || wasPressed(s)))
-      .map(([id, s]): [string, FilingState] => [id, isHeld(s) && here.has(id) ? { status: "ready", pressed: true } : s])
+      .filter(([id, s]) => wasPressed(s) || (!mayBeOffered(s) && !(isHeld(s) && here.has(id))))
+      .map(([id, s]): [string, FilingState] => [id, told(id, s)])
       .filter(([id, s]) => moreAdvanced(states[id], s) !== states[id]);
     if (!more.length) return states;
     const news = more.some(([id]) => !states[id] && !here.has(id));
@@ -125,7 +130,7 @@ async function previousOf<T>(store: StoreView<T>): Promise<T | undefined> {
  */
 async function allHeld(s: FilingStores, now: Date): Promise<States> {
   await Promise.all([s.filing.load(), s.log.load(), s.workspace.load(), s.trash.load()]);
-  if ([s.log, s.workspace, s.trash].some((store) => store.snapshot().error))
+  if ([s.log, s.workspace, s.trash].some((store) => asRead<unknown>(store).error))
     throw Error("Gas could not read all your cases, so it cannot tell which to check on ACGME. Recover the cases first.");
   const today = localDate(now);
   const log = [...s.log.snapshot().data, ...((await previousOf(s.log)) ?? [])];
@@ -136,7 +141,7 @@ async function allHeld(s: FilingStores, now: Date): Promise<States> {
     ...pages.filter((c) => !isSample(c.draft) && !notYet(c, today)).map((c) => c.draft.caseId),
     ...Object.keys({ ...s.filing.snapshot().data, ...(await previousOf(s.filing)) }),
   ];
-  const was = { ...(s.filing.snapshot().error ? await previousOf(s.filing) : {}), ...s.filing.snapshot().data };
+  const was = { ...(asRead(s.filing).error ? await previousOf(s.filing) : {}), ...s.filing.snapshot().data };
   return Object.fromEntries(
     labels.map((id) => [id, isBroughtAgain(was[id]) || isHeldWaiting(was[id]) ? was[id] : ({ status: "held", heldAt: now.toISOString(), from: "reset", ...pressedMark(was[id]) } as const)]),
   );
@@ -157,7 +162,7 @@ export async function previousFilings(s: FilingStores, now = new Date()): Promis
   if (!(await s.filing.previousRaw())) throw Error("No previous backup is available.");
   const old = await previousOf(s.filing);
   if (!old) throw Error("Backup is invalid.");
-  const held = s.filing.snapshot().error ? await allHeld(s, now) : {};
+  const held = asRead(s.filing).error ? await allHeld(s, now) : {};
   await s.filing.recoverWith((states) => {
     const next = { ...held, ...states };
     for (const [id, state] of Object.entries(old)) next[id] = moreAdvanced(next[id], state);
@@ -172,7 +177,7 @@ export async function backupWithFilings(
   unread = 0,
 ): Promise<{ json: string; left: string }> {
   await filing.load();
-  const { data, error } = filing.snapshot();
+  const { data, error } = asRead(filing);
   const missing = notInFile(unread, "backup");
   return error
     ? { json, left: `Your filing status could not be read, so it is not in this backup.${missing && ` ${missing}`}` }

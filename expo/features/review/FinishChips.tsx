@@ -9,11 +9,11 @@ import { View } from "react-native";
 import { Button, Txt } from "../../components/ui";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import type { LogField } from "../../content/logQuestions";
-import { caseRecords } from "../../services/data";
+import { caseRecords, useStore, workspaceStore } from "../../services/data";
 import { answerLogged } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
 import { useKnownNames } from "../log/useKnownNames";
-import { finishRow, finishWith, isToFinish } from "../log/toFinish";
+import { asksEmergencyToo, finishRow, finishWith, isToFinish } from "../log/toFinish";
 
 export function FinishChips({
   entry,
@@ -33,9 +33,10 @@ export function FinishChips({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const names = useKnownNames(log);
+  const { data: pages } = useStore(workspaceStore);
   if (!entry || !isToFinish(entry)) return null;
   const row = finishRow(entry, names);
-  if (!row.field) return null;
+  if (!row.field || asksEmergencyToo(pages, entry.caseId)) return null;
   const field: LogField = row.field;
   const finish = async (value: string) => {
     if (busy) return;

@@ -17,6 +17,8 @@ export type Snapshot<T> = {
   data: T;
   loaded: boolean;
   error: string | null;
+  /** S-797: with an `error` that only says why a recovery was refused: the data reads (asRead). */
+  sound?: true;
   writeError?: string | null;
 };
 /** Y-07b: what a resident reads when the phone refused a write (full disk, storage unavailable). */
@@ -44,6 +46,19 @@ export interface StoreView<T> {
   /** Erase only: once a write or a load under way has ended, empties the list in memory and writes nothing. */
   forget(): Promise<void>;
 }
+/**
+ * S-797: a store as the app reads it: with an `error` only when its data could not be read. On sound data the store keeps
+ * one to say why a recovery was refused, which is no reason to leave its data out, to stop a count or to refuse a restore.
+ */
+export function asRead<T>(store: Pick<StoreView<T>, "snapshot">): Snapshot<T> {
+  const now = store.snapshot();
+  if (!now.error || !now.sound) return now;
+  // The same object for the same state: a screen draws again for a new one.
+  const read = quiet.get(now) ?? { ...now, error: null };
+  quiet.set(now, read);
+  return read as Snapshot<T>;
+}
+const quiet = new WeakMap<object, object>();
 /** ADR-007 §1: iOS keeps a text of this many characters or fewer in its manifest, a longer one in a file of its own. */
 export const IN_MANIFEST = 1024;
 /** What a read gave: a text, nothing, or an error. */
@@ -87,6 +102,7 @@ export class Store<T> implements StoreView<T> {
   };
   private publish(data: T, error: string | null = null) {
     this.current = { data, error, loaded: true, writeError: null };
+    if (error && this.valid) this.current.sound = true;
     this.listeners.forEach((f) => f());
   }
   /** Y-07b: a refused change leaves the data and its read state as they were and records why it was not saved. Null: nothing to say. */

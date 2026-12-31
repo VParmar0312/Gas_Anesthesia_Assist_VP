@@ -41,6 +41,7 @@ import {
   seenOnList,
   workspaceStore,
   useStore,
+  asRead,
 } from "../../services/data";
 import { caseProblems } from "../../content/acgme/caseModel";
 import { isSample } from "../../content/sample";
@@ -768,9 +769,9 @@ function FilingSession({
       new Date(),
       (row = c) => {
         // Storage can yield to navigation, a lock, a new page or an edit.
-        const log = acgmeCaseStore.snapshot();
-        const workspace = workspaceStore.snapshot();
-        const pages = acgmeSiteStore.snapshot();
+        const log = asRead(acgmeCaseStore);
+        const workspace = asRead(workspaceStore);
+        const pages = asRead(acgmeSiteStore);
         return (
           generation.current === version &&
           !!tab.current &&

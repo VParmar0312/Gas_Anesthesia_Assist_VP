@@ -185,6 +185,9 @@ export const LIST_NOTE = /^Imported from your (ACGME|case) list/;
 const answered = (field: string) => `; ${inSentence([field])[0]} answered`;
 export const withListAnswers = (notes: readonly string[], fields: readonly string[]): string[] =>
   notes.map((n) => (LIST_NOTE.test(n) ? fields.reduce((said, f) => (said.includes(answered(f)) ? said : said + answered(f)), n) : n));
+/** Whether that note says this field was answered since. */
+export const listAnswered = (c: AcgmeCase, field: string): boolean =>
+  !!c.reconcile?.some((n) => LIST_NOTE.test(n) && n.includes(answered(field)));
 
 /**
  * S-376: the case with only the answers it was given, by its own notes: a "Finish: …" note names what it owes, and one
@@ -194,7 +197,7 @@ export function asGiven(c: AcgmeCase): AcgmeCase {
   const notes = c.reconcile ?? [];
   const list = notes.find((n) => LIST_NOTE.test(n)) ?? "";
   const open = notedFields(notes, FINISH);
-  const asks = (field: string) => !list.includes(answered(field));
+  const asks = (field: string) => !listAnswered(c, field);
   if (/ASA|ACGME list/.test(list) && asks("ASA class") && c.kind === "procedure" && c.asa === 2) open.push("ASA class");
   if (list.includes("age band") && asks("Patient age band") && c.ageBand === "12 to <65 years") open.push("Patient age band");
   return withoutAnswers(c, open);

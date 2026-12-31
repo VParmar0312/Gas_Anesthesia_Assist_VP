@@ -11,6 +11,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import type { TestContext } from "node:test";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import ts from "typescript";
+import { asRead, type StoreView } from "../../services/store";
 import { IosStorage, type Disk } from "./iosStorage";
 
 /** The text size the screens are drawn at; a test that changes it puts 1 back. */
@@ -174,8 +175,8 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     "services/haptics": { feel: () => {} },
     "services/data": {
       ...data,
-      useStore: (s: { snapshot(): unknown }) => s.snapshot(),
-      useStoreSelect: (s: { snapshot(): unknown }, f: (x: unknown) => unknown) => f(s.snapshot()),
+      useStore: (s: StoreView<unknown>) => asRead(s),
+      useStoreSelect: (s: StoreView<unknown>, f: (x: unknown) => unknown) => f(asRead(s)),
       usePreference: (k: keyof ReturnType<typeof data.preferencesStore.snapshot>["data"]) => data.preferencesStore.snapshot().data[k],
       useCaseProblems: () => data.caseRecords.problems(),
       useCrisisNotSaved: () => data.gasStorage.notSaved(),

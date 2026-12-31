@@ -6,18 +6,29 @@
 import { isFilingStates } from "../content/acgme/filingStatus";
 import { isAcgmeCases } from "../content/acgme/quickLog";
 import { isTrash } from "../content/acgme/trash";
-import { isGasCases } from "../content/caseWorkspace";
+import { isGasCases, type GasCase } from "../content/caseWorkspace";
 import { keepOneSet } from "../content/oneSet";
 import { emptyLists, type CaseLists, type Part } from "../content/storedCase";
 import { IN_MANIFEST, NOT_SAVED, type Store } from "./store";
 
 /**
  * Old stores only: `unreadable` names the lists that could not be read. A change to one of them is refused. `whole`: every
- * case was read, so a case that is in no list is not on this phone. `both`: the case records only (listsOf).
+ * case was read, so a case that is in no list is not on this phone. `both`: the case records only (listsOf), as are the
+ * next two. `aside` (S-925): the pages of second records, in no list. `unproven` (S-743): the label of a case that could
+ * not be read, and nothing that reads says it was sent.
  */
-export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part>; whole: boolean; both?: readonly string[] };
-/** `trashLast`: only Restore sets it, for the order of the old stores. `quiet`: no screen says that it was refused. */
-export type Change<R> = { next: CaseLists; result: R; trashLast?: true; quiet?: true };
+export type CasesNow = CaseLists & {
+  unreadable: ReadonlySet<Part>;
+  whole: boolean;
+  both?: readonly string[];
+  aside?: readonly GasCase[];
+  unproven?: (label: string) => boolean;
+};
+/**
+ * `trashLast`: only Restore sets it, for the order of the old stores. `quiet`: no screen says that it was refused.
+ * `joined`: what the pages `aside` had is in `next`, so the second records give them up.
+ */
+export type Change<R> = { next: CaseLists; result: R; trashLast?: true; quiet?: true; joined?: boolean };
 export interface Cases {
   load(): Promise<void>;
   /** Runs `fn` once, on the lists as they are after every change asked for before. If it throws, nothing changes. */

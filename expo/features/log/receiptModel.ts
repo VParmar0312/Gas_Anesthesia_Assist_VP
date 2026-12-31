@@ -38,10 +38,11 @@ export function receiptUndo(
   filing: {
     loaded: boolean;
     error: string | null;
+    sound?: true;
     data: Readonly<Record<string, FilingState>>;
   },
 ): boolean {
-  if (!filing.loaded || filing.error) return false;
+  if (!filing.loaded || (filing.error && !filing.sound)) return false;
   const ids = new Set(log.map((c) => c.caseId));
   return (
     all.length > 0 &&

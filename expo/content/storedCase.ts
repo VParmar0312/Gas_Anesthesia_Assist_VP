@@ -3,8 +3,8 @@
  * (§3.1), the order of a list (§3.2), the difference a write makes (§2.1, §10), and what is held back while a case is
  * hidden or after it was removed (§6.4). Storage: services/caseRecords.ts and services/caseRecordsMigrate.ts.
  */
-import type { AcgmeCase } from "./acgme/caseModel";
-import { isByWord, isFilingStates, isSent, moreAdvanced, pressedMark, type FilingState } from "./acgme/filingStatus";
+import { minimumsCountedBy, type AcgmeCase } from "./acgme/caseModel";
+import { isByWord, isFilingStates, isRead, isSent, mayBeOffered, moreAdvanced, pressedMark, sentAt, type FilingState } from "./acgme/filingStatus";
 import { isAcgmeCases } from "./acgme/quickLog";
 import { isTrash, type Trashed } from "./acgme/trash";
 import { isGasCases, type GasCase } from "./caseWorkspace";
@@ -144,6 +144,52 @@ export function unreadCase(n: number, text: string | null, previous: string | nu
     for (const [label, s] of Object.entries(v?.filing ?? {}))
       if (isFilingStates({ [label]: s })) receipts[label] = moreAdvanced(receipts[label], s as FilingState);
   return { n, text, previous, restorable, labels: known.length ? [...new Set(known.flat())] : null, receipts };
+}
+/** What is known of an unread case: its record when that reads (it is named for a label another record has, §6.3), else its previous copy. */
+function knownOf(u: Unread): StoredCase | undefined {
+  return [parseText(u.text), parseText(u.previous)].find((v): v is StoredCase => isStoredCase(v) && !isEmptyCase(v));
+}
+const rowsOf = (r: StoredCase): AcgmeCase[] => [...(r.log ? [r.log.value] : []), ...(r.deleted ?? []).map((t) => t.value.case)];
+/**
+ * S-791: the unread cases that a count leaves out: not one whose every entry is counted in the log already, by its label and
+ * date, or is in Trash here as there. A damaged record is known from its copy before the last change, and that change can
+ * have put a deleted case back or found a sent one on ACGME: so its deleted entry must be in the log here, and its receipt,
+ * unless the case could still be offered, is one that was read on ACGME's list and is here too. A record that reads (it is
+ * named for a label another record has) shares its receipts with the lists. One whose copy has no entry can have been logged since.
+ */
+export function missingFrom(unread: readonly Unread[], { log, trash, filing }: Pick<CaseLists, "log" | "trash" | "filing">): Unread[] {
+  if (!unread.length) return [];
+  const key = (c: AcgmeCase) => `${c.caseId} ${c.date}`;
+  const logged = new Map(log.map((c) => [key(c), c]));
+  const deleted = new Set(trash.map((t) => key(t.case)));
+  return unread.filter((u) => {
+    const known = knownOf(u);
+    if (!known) return true;
+    const reads = isStoredCase(parseText(u.text));
+    if (!hasRow(known)) return !reads;
+    const told = (label: string) => {
+      const [there, here] = [u.receipts[label], filing[label]];
+      return reads || mayBeOffered(there) || (isRead(there) && isRead(here) && there.filedAt === here.filedAt && sentAt(there) === sentAt(here));
+    };
+    const counted = (c: AcgmeCase) => {
+      const shown = logged.get(key(c));
+      const counts = shown && minimumsCountedBy(shown);
+      return !!counts && minimumsCountedBy(c).every((id) => counts.includes(id)) && told(c.caseId);
+    };
+    const gone = (known.deleted ?? []).map((t) => t.value.case);
+    return (!!known.log && !counted(known.log.value)) || gone.some((c) => !counted(c) && !(reads && deleted.has(key(c))));
+  });
+}
+/** S-791: whether an unread case can be dated from `from` to `to`: not when its dates are known and none is. */
+export function mayBeDated(u: Unread, from: string, to: string): boolean {
+  const known = knownOf(u);
+  const dates = known ? [...rowsOf(known), ...(known.page ? [known.page.value.draft] : [])].map((c) => c.date) : [];
+  return !dates.length || dates.some((d) => !d || (d >= from && d <= to));
+}
+/** S-791: whether Gas can have found it on the ACGME list on `day` or later: not when it was found there before. */
+export function mayBeFiledSince(u: Unread, day: string): boolean {
+  const states = Object.values(u.receipts);
+  return !states.length || states.some((s) => !isRead(s) || !(localDate(new Date(s.filedAt)) < day));
 }
 /** The numbers the marker keeps: those with no text first, because the others stay listed. */
 export function unreadNumbers(unread: readonly Unread[]): number[] {

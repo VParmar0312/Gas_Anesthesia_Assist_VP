@@ -10,9 +10,10 @@ import { Button, Txt } from "../../components/ui";
 import { useKeepCount } from "../../components/ui/useFactLines";
 import { CaseCard } from "../../components/flow";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
+import { useStore, workspaceStore } from "../../services/data";
 import { useLocalDay } from "../../services/useServiceDay";
 import type { LogContext, LogField } from "../../content/logQuestions";
-import { finishRow, isToFinish } from "./toFinish";
+import { asksEmergencyToo, finishRow, isToFinish } from "./toFinish";
 import { CHECK_LIST } from "../../content/acgme/filingScreen";
 import { heldCard, READY_TO_FILE, readyCard, toFinishCard, WAITING, waitingCard, type CaseCardText } from "./logListsModel";
 
@@ -70,12 +71,13 @@ export function ToFinishList({
 }) {
   const keepCount = useKeepCount();
   const today = useLocalDay();
+  const { data: pages } = useStore(workspaceStore);
   if (!cases.length) return null;
   return (
     <View style={{ gap: 8 }}>
       <Txt bold>{keepCount(`To finish (${cases.length})`)}</Txt>
       {cases.slice(0, LIST_SHOWN).map((c) => {
-        const row = isToFinish(c) ? finishRow(c, context) : null;
+        const row = isToFinish(c) && !asksEmergencyToo(pages, c.caseId) ? finishRow(c, context) : null;
         return (
           <View key={c.caseId} style={{ gap: 8 }}>
             <Card c={toFinishCard(c, today)} nameAll onPress={() => onOpen(c)} />

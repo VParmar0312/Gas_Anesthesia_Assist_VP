@@ -1,7 +1,9 @@
 import { mustKnow, type Cases, type CasesNow } from "./caseChange";
-import type { AcgmeCase } from "../content/acgme/caseModel";
-import { asOwed, ASKED, deriveStatus, neverGiven, rowAsPage, rowComesBack, stillOwing, type GasCase } from "../content/caseWorkspace";
+import { FINISH, notedFields, UNSURE, type AcgmeCase } from "../content/acgme/caseModel";
+import { asOwed, ASKED, deriveStatus, doubtAsGiven, isGasCases, neverGiven, rowAsPage, rowComesBack, saidOtherwise, stillOwing, unsureCases, withDoubt, type GasCase } from "../content/caseWorkspace";
+import { isSent } from "../content/acgme/filingStatus";
 import { meet } from "../content/oneSet";
+import { isSample } from "../content/sample";
 import {
   DELETED_FROM_LOG,
   LIVE_AGAIN,
@@ -78,6 +80,22 @@ export function finishDeletes(lists: CasesNow, sent: Sent): CasesNow {
   return trash === lists.trash ? lists : { ...lists, pages, trash };
 }
 
+/** S-743: a label known only from a case that could not be read. It may be on ACGME, so its entry stays; its page is still asked. */
+export const unproven = (lists: CasesNow, label: string): boolean => !!lists.unproven?.(label);
+/** The delete of this entry took the logged mark of its page: the two were in step, and the case was not sent. */
+const tookMark = (t: Trashed) => !!t.pageId && !!t.loggedAt;
+/**
+ * S-459: a page takes the values of its entry in Trash as those of the delete. Not from an entry deleted without a logged
+ * page and not sent: then nothing tells which of the two is newer, so a class or band that they say otherwise is asked.
+ * S-439: nor does it for one that the entry says may not have been answered.
+ */
+export function meetsEntry(lists: CasesNow, page: GasCase, gone: Trashed, now: Date, sent: Sent): GasCase {
+  const entry = gone.case;
+  const doubted = doubtAsGiven(entry, page) !== entry;
+  const alone = !page.filedAt && (unproven(lists, entry.caseId) || ((!tookMark(gone) || doubted) && !sent(entry.caseId)));
+  return meet(page, entry, now, { sent: !alone, old: alone }).page;
+}
+
 /**
  * D-14a. Moves the case from the log to Trash. A queued edit must never be discarded by a tap on an older rendering.
  * S-175: the case page's case for this row is marked not logged, so its page offers logging again; the trash entry keeps
@@ -128,10 +146,20 @@ const rowToo = (page: GasCase, rows: readonly AcgmeCase[], sent: Sent) =>
  * class or age band nobody answered on the page is no answer of the page's, so the row keeps its own under the note.
  */
 function keepOwed(lists: CasesNow, page: GasCase, sent: Sent): CasesNow {
+  const { row, entry } = owing(lists, page, sent);
+  // A list that nothing changes stays the same one, so one that cannot be read does not hold up the page's delete.
+  return {
+    ...lists,
+    log: lists.log.some((c) => row(c) !== c) ? lists.log.map(row) : lists.log,
+    trash: lists.trash.some((t) => entry(t) !== t) ? lists.trash.map(entry) : lists.trash,
+  };
+}
+/** What keepOwed makes of a log row and of a Trash entry. */
+function owing(lists: CasesNow, page: GasCase, sent: Sent) {
   const label = page.draft.caseId;
   const never = neverGiven(page);
-  const last = (c: AcgmeCase) => {
-    if (sent(label)) return stillOwing(c, page);
+  const last = (c: AcgmeCase, isSent = sent(label)) => {
+    if (isSent) return stillOwing(c, page);
     const own = {
       ...(never.includes(ASKED.asa) && c.kind === "procedure" ? { asa: c.asa, ...(c.emergency ? { emergency: true } : {}) } : {}),
       ...(never.includes(ASKED.ageBand) ? { ageBand: c.ageBand } : {}),
@@ -145,16 +173,13 @@ function keepOwed(lists: CasesNow, page: GasCase, sent: Sent): CasesNow {
     // Another copy in the log (an older backup): Trash keeps its own, and the delete is refused (checkCollision).
     if (inLog && JSON.stringify(inLog) !== JSON.stringify(t.case)) return t;
     // A sent case whose page was never marked logged takes no value from it (D-13).
-    const edited = sent(label) && isOpen(page) ? t.case : { ...withPageEdits(t, page.draft), caseId: t.case.caseId };
-    const kept = last(edited);
+    // S-459: one whose delete took this page's logged mark was not sent, also while the filing record cannot be read.
+    const isSent = sent(label) && !(lists.unreadable.has("filing") && t.pageId === page.id && tookMark(t));
+    const edited = isSent && isOpen(page) ? t.case : { ...withPageEdits(t, page.draft), caseId: t.case.caseId };
+    const kept = last(edited, isSent);
     return JSON.stringify(kept) === JSON.stringify(t.case) ? t : { ...t, case: kept };
   };
-  // A list that nothing changes stays the same one, so one that cannot be read does not hold up the page's delete.
-  return {
-    ...lists,
-    log: lists.log.some((c) => row(c) !== c) ? lists.log.map(row) : lists.log,
-    trash: lists.trash.some((t) => entry(t) !== t) ? lists.trash.map(entry) : lists.trash,
-  };
+  return { row, entry };
 }
 
 /**
@@ -181,6 +206,60 @@ function entryToTrash(lists: CasesNow, page: GasCase, now: Date, sent: Sent): Ca
 export function owedOnRows(lists: CasesNow, next: readonly GasCase[], sent: Sent): CasesNow {
   const stay = new Set(next.map((c) => c.id));
   return lists.pages.filter((c) => !stay.has(c.id)).reduce((now, page) => keepOwed(now, page, sent), lists);
+}
+
+/** S-439: the pages of a stored list that read, also when others do not. `damaged`: the labels of those; absent when not every label is known. */
+function pagesIn(text: string | null): { pages: GasCase[]; damaged?: ReadonlySet<string> } {
+  try {
+    const list = JSON.parse(text ?? "").data as GasCase[];
+    const labels = list.filter((c) => !isGasCases([c])).map((c) => c?.draft?.caseId);
+    return { pages: list.filter((c) => isGasCases([c])), damaged: labels.every(Boolean) ? new Set(labels) : undefined };
+  } catch {
+    return { pages: [] };
+  }
+}
+/** Its class and band are those of its delete. After an earlier Reset it can have a later answer of its page than the copy before. */
+function asDeleted({ case: c, pageFields: then }: Trashed): boolean {
+  const now = fieldMarks(c);
+  return !!then && ["asa", "emergency", "ageBand"].every((f) => now[f] === then[f]);
+}
+/**
+ * S-439: owedOnRows when the list of pages (`held`) cannot be read. A page of it that does read tells what it asked; for
+ * another the copy before the last change (`before`) does. A log row is in step with its page, so its own class and band are
+ * the later ones. A page goes on without its Trash entry, so the entry takes what the copy was given since the delete, and
+ * where nothing tells which is later it says so of a class or band that the copy has otherwise. A row that neither tells of
+ * keeps its values, and says of a class or band that can be a placeholder that it may not have been answered, as in a backup
+ * made then. Not one of a sent case (D-13).
+ */
+export function doubtOnRows(lists: CasesNow, held: string | null, before: string | null, next: readonly GasCase[], sent: Sent): CasesNow {
+  const { pages, damaged } = pagesIn(held);
+  const stays = new Set(next.map((c) => c.draft.caseId));
+  const told = new Set([...stays, ...pages.flatMap((c) => [c.id, c.draft.caseId])]);
+  const older = new Map(pagesIn(before).pages.flatMap((c) => [[c.draft.caseId, c], [c.id, c]]));
+  const known = (c: AcgmeCase, pageId = "") =>
+    isSent(lists.filing[c.caseId]) || isSample(c) || told.has(c.caseId) || told.has(pageId) || damaged?.has(c.caseId) === false;
+  const doubt = (c: AcgmeCase, page: GasCase | undefined) => {
+    if (page) return stillOwing(c, page);
+    const { reconcile } = unsureCases([c])[0];
+    return JSON.stringify(reconcile) === JSON.stringify(c.reconcile) ? c : { ...c, reconcile };
+  };
+  const { log, trash } = pages.filter((c) => !stays.has(c.draft.caseId)).reduce((now, page) => keepOwed(now, page, sent), lists);
+  const row = (c: AcgmeCase) => (known(c) ? c : doubt(c, older.get(c.caseId)));
+  const entry = (t: Trashed) => {
+    if (known(t.case, t.pageId)) return t;
+    const page = older.get(t.pageId ?? "") ?? older.get(t.case.caseId);
+    if (page && tookMark(t) && asDeleted(t) && t.pageId === page.id) return owing(lists, page, sent).entry(t);
+    const kept = doubt(t.case, page);
+    const noted = (prefix: string) => notedFields(kept.reconcile, prefix);
+    const differ = page ? saidOtherwise(kept, page).filter((f) => !noted(FINISH).includes(f) && !noted(UNSURE).includes(f)) : [];
+    if (differ.length) return { ...t, case: withDoubt(kept, [...noted(UNSURE), ...differ]) };
+    return kept === t.case ? t : { ...t, case: kept };
+  };
+  return {
+    ...lists,
+    log: log.some((c) => row(c) !== c) ? log.map(row) : log,
+    trash: trash.some((t) => entry(t) !== t) ? trash.map(entry) : trash,
+  };
 }
 
 /** S-456: takes the page itself away; its open questions stay with its row (keepOwed). */
@@ -247,7 +326,7 @@ export const restoreLogged = (cases: Cases, selected: Trashed, now: Date, sent: 
     const at = selected.loggedAt ?? now.toISOString();
     const back = (c: GasCase) => {
       if (c !== page) return c;
-      const met = older ? meet(c, selected.case, now, { sent: true, old: !selected.pageId && !sent(selected.case.caseId) }).page : c;
+      const met = older ? meetsEntry(lists, c, selected, now, sent) : c;
       return isOpen(met) ? markLogged(met, at, now) : met;
     };
     return {

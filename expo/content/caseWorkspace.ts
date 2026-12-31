@@ -15,6 +15,7 @@ import {
   notedFields,
   type ProcedureCase,
   procedureCategories,
+  listAnswered,
   UNSURE,
   withoutAnswers,
 } from "./acgme/caseModel";
@@ -136,6 +137,9 @@ const ASKS: Record<Unconfirmed, { question: string; options: readonly string[] }
 export function confirmAsks(fields: readonly Unconfirmed[] = []): CaseAsk[] {
   return fields.map((f) => ({ field: f, ...ASKS[f], options: [...ASKS[f].options], board: true }));
 }
+
+/** Asked when two copies of a case differ on Emergency too: the answer is a class, so it says what else to look at. */
+export const CHECK_EMERGENCY = "ASA class? Then check Emergency.";
 
 /** S-601: the case without Gas's own category question: a logged case, or one given a category, is not asked. */
 export function withoutCategoryAsk(c: GasCase): GasCase {
@@ -354,7 +358,7 @@ export function pageMeetsRow(page: GasCase, row: AcgmeCase, rowCounts: boolean):
     ...(ask("asa") || differ("emergency") ? (["asa"] as const) : []),
     ...(ask("ageBand") ? (["ageBand"] as const) : []),
   ]).map((a) =>
-    a.field === "asa" && differ("emergency") ? { ...a, question: "ASA class? Then check Emergency." } : a,
+    a.field === "asa" && differ("emergency") ? { ...a, question: CHECK_EMERGENCY } : a,
   );
   const answers = Object.entries(mine).filter(([f]) => !rowCounts && ["asa", "emergency", "ageBand"].includes(f));
   const met = pageAsRow(page, { ...its, ...Object.fromEntries(answers) } as unknown as AcgmeCase);
@@ -367,19 +371,40 @@ export function pageMeetsRow(page: GasCase, row: AcgmeCase, rowCounts: boolean):
 }
 
 /**
+ * S-439: a row that says of its class or band that it may not have been answered, and a page that has another: the row's can
+ * be the later answer, so for the two to meet it counts as given, and what they say otherwise is asked (pageMeetsRow).
+ */
+export function doubtAsGiven(row: AcgmeCase, page: GasCase): AcgmeCase {
+  const unsure = notedFields(row.reconcile, UNSURE);
+  const differ = saidOtherwise(row, page);
+  const left = unsure.filter((x) => !differ.includes(x));
+  return left.length === unsure.length ? row : withDoubt(row, left);
+}
+/** The class, with its Emergency, and the band that the page was given and the row has otherwise. */
+export function saidOtherwise(row: AcgmeCase, page: GasCase): string[] {
+  const said = (c: AcgmeCase, f: Asked) => (f === "ageBand" ? c.ageBand : c.kind === "procedure" ? `${c.asa} ${!!c.emergency}` : "");
+  const never = neverGiven(page);
+  return (["asa", "ageBand"] as const).filter((f) => !never.includes(ASKED[f]) && said(page.draft, f) !== said(row, f)).map((f) => ASKED[f]);
+}
+/** The row, its note naming these as what may not have been answered. */
+export function withDoubt(c: AcgmeCase, unsure: readonly string[]): AcgmeCase {
+  const notes = [...(c.reconcile ?? []).filter((n) => !n.startsWith(UNSURE)), ...(unsure.length ? [UNSURE + unsure.join(", ")] : [])];
+  return { ...c, reconcile: notes.length ? notes : undefined };
+}
+
+/**
  * S-377: the log to export while the pages cannot be read. Every stored value is kept, for this may be the only copy;
- * ASA 2 and the adult band, the values a placeholder has, are noted as ones that may not have been answered.
+ * ASA 2 and the adult band, the values a placeholder has, are noted as ones that may not have been answered. S-577: not
+ * one that its list's note calls answered.
  */
 export function unsureCases(log: readonly AcgmeCase[]): AcgmeCase[] {
   return log.map((stored) => {
     const c = asGiven(stored);
     const unsure = [
-      ...(c.kind === "procedure" && c.asa === 2 ? ["ASA class"] : []),
-      ...(c.ageBand === "12 to <65 years" ? ["Patient age band"] : []),
+      ...(c.kind === "procedure" && c.asa === 2 && !listAnswered(c, ASKED.asa) ? [ASKED.asa] : []),
+      ...(c.ageBand === "12 to <65 years" && !listAnswered(c, ASKED.ageBand) ? [ASKED.ageBand] : []),
     ];
-    if (!unsure.length) return c;
-    const others = (c.reconcile ?? []).filter((n) => !n.startsWith(UNSURE));
-    return { ...c, reconcile: [...others, UNSURE + unsure.join(", ")] };
+    return unsure.length ? withDoubt(c, unsure) : c;
   });
 }
 

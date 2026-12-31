@@ -136,7 +136,11 @@ test("S-176: the weekly review's bars wait for the case log with its counts", ()
   // C2.7 (T-C2.7), table procedure: the branch was `<> <CardHeading> … </>`; it opens with the instrument panel, which holds
   // the count and the bars.
   // C2 close, table procedure: was `<CardHeading role="cardTitle">`; the role is in weekHead (papercuts-c2p.test.ts).
-  assert.match(review, / logLoaded \? \( <> <InstrumentPanel> <CardHeading \{\.\.\.weekHead\}>[\s\S]*?r\.byDay\.map[\s\S]*?<\/InstrumentPanel> \{short\} <\/> \) : \(/);
+  assert.match(review, / logLoaded \? \( <> <InstrumentPanel> <CardHeading \{\.\.\.weekHead\}>[\s\S]*?r\.byDay\.map[\s\S]*?<\/InstrumentPanel> \{weeks\} <\/> \) : \(/);
+  // S-791, table procedure: was `{short}`, every case that could not be read; the bars leave out only one that can be of
+  // these two weeks. It is said by the same words in the same place, and not in place of the other counts' own `{short}`.
+  assert.match(review, /const weeks = unread\.weeks \? <Txt muted role="secondary">\{unread\.weeks\}<\/Txt> : null;/);
+  assert.match(review, /label="Logged but not filed" n=\{r\.notFiled\.total\} \/> \{short\} <Lines>/);
   // The bars (their spoken label and their map) sit between the loaded branch's start and its end, not after the
   // skeleton.
   const start = review.indexOf(" logLoaded ? ( <> <InstrumentPanel>");
@@ -145,5 +149,5 @@ test("S-176: the weekly review's bars wait for the case log with its counts", ()
   assert.ok(start > 0 && bars > start && bars < end, "the bars are in the loaded branch");
   assert.equal((review.match(/accessibilityLabel=\{r\.byDay/g) ?? []).length, 1);
   assert.equal((review.match(/r\.byDay\.map\(\(d, i\) => \(/g) ?? []).length, 1);
-  assert.match(review.slice(end), /^<\/InstrumentPanel> \{short\} <\/> \) : \( <Section> <Skeleton widths=\{\["60%", "40%"\]\} label="Loading this week" \/> <\/Section> \)\}/);
+  assert.match(review.slice(end), /^<\/InstrumentPanel> \{weeks\} <\/> \) : \( <Section> <Skeleton widths=\{\["60%", "40%"\]\} label="Loading this week" \/> <\/Section> \)\}/);
 });

@@ -57,7 +57,8 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   const held = acgme && available ? heldCases(cases.data, filing.data, reviews) : [];
   // The confirm sheet for a case carried over from the older log (the Log tab's QuickLogProvider), when there is one.
   const quick = useQuickLog();
-  const { data: work } = useStore(workspaceStore);
+  const pages = useStore(workspaceStore);
+  const work = pages.loaded && !pages.error ? pages.data : undefined;
   // S-377: a card shows only what was given (features/log/useGivenLog.ts).
   const asLogged = quick?.asLogged ?? ((c: AcgmeCase) => c);
   // S-393: a refused change is said in the pinned footer with the delete's Undo (LogFooter), not at the top of the list.

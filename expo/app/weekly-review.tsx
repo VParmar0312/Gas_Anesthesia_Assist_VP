@@ -252,6 +252,9 @@ export default function WeeklyReviewScreen() {
   const unread = useUnread();
   /** S-739: under each count while some cases could not be read. */
   const short = unread.short ? <Txt muted role="secondary">{unread.short}</Txt> : null;
+  /** S-791: the same under a count of some days, for a case that can be of those days. */
+  const weeks = unread.weeks ? <Txt muted role="secondary">{unread.weeks}</Txt> : null;
+  const next = unread.next ? <Txt muted role="secondary">{unread.next}</Txt> : null;
   const listsUnread = unread.log || !!workspaceError || !!filingError;
   const { acgme } = logView(prefs.role);
   const today = localDate();
@@ -358,7 +361,7 @@ export default function WeeklyReviewScreen() {
               ))}
             </View>
           </InstrumentPanel>
-          {short}
+          {weeks}
         </>
       ) : (
         <Section>
@@ -547,7 +550,7 @@ export default function WeeklyReviewScreen() {
             ))}
           </InCard>
         ) : workspaceLoaded && !workspaceError ? (
-          short ?? <EmptyState section>No cases planned yet.</EmptyState>
+          next ?? <EmptyState section>No cases planned yet.</EmptyState>
         ) : null}
         <Button
           subtle

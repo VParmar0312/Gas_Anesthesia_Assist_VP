@@ -12,6 +12,7 @@ import {
   usePreference,
   useStore,
   workspaceStore,
+  asRead,
 } from "../../services/data";
 import { progressLog } from "../../content/cases";
 import { logView } from "../../content/onboarding";
@@ -31,7 +32,7 @@ export function useCountLine() {
       if (!acgme) return null;
       // S-343: read at the call, since a save's page is newer than this render.
       const counting = (log: readonly AcgmeCase[]) =>
-        progressLog(log, workspaceStore.snapshot(), filingStore.snapshot());
+        progressLog(log, asRead(workspaceStore), asRead(filingStore));
       const start = { totals: startingTotalsStore.snapshot().data, filings: filingStore.snapshot().data };
       const line = countLine(legacy, counting(before), counting(after), targets, start);
       // S-735: a count that is not whole is not said; that a case counts once it is filed is no count.

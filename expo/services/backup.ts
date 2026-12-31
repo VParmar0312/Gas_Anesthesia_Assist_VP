@@ -3,12 +3,12 @@
  * the two older backups do not hold. Nothing is sent anywhere: services/export.ts hands the file to the share sheet.
  */
 import type { PlannedCase } from "../content/acgme/board";
-import { isHeldWaiting, mayBeOffered } from "../content/acgme/filingStatus";
+import { isHeldWaiting, mayBeOffered, wasPressed } from "../content/acgme/filingStatus";
 import { uniqueCaseId } from "../content/acgme/caseModel";
 import { acgmeCasesJson } from "../content/acgme/exportCases";
 import { type InboxItem, NOTE_LIMIT } from "../content/acgme/siriInbox";
 import { stillInTrash } from "../content/acgme/trash";
-import { givenCases, unsureCases } from "../content/caseWorkspace";
+import { givenCases, unsureCases as doubted } from "../content/caseWorkspace";
 import { withTrainingDepth } from "../content/onboarding";
 import { olderToShare } from "../content/cases";
 import { addRotations, rotationsToShare } from "../content/rotations";
@@ -44,7 +44,7 @@ import {
 import { exportText } from "./export";
 import { feel } from "./haptics";
 import { backupWithFilings, receiveFilings, receiveGone } from "./filingRestore";
-import type { StoreView } from "./store";
+import { asRead, type StoreView } from "./store";
 
 /** Said wherever a full backup is made. */
 export const BACKUP_NOTE =
@@ -72,7 +72,7 @@ const OTHERS = [
   preferencesStore,
 ] as StoreView<unknown>[];
 const unreadable = (stores: StoreView<unknown>[]) =>
-  allStores.filter(({ store }) => stores.includes(store) && store.snapshot().error).map(({ name }) => name);
+  allStores.filter(({ store }) => stores.includes(store) && asRead(store).error).map(({ name }) => name);
 /** Throws the reason when one of these stores cannot be read. */
 function mustRead(...stores: unknown[]) {
   const names = unreadable(stores as StoreView<unknown>[]);
@@ -93,10 +93,10 @@ function waitingOnBoard(board: PlannedCase[]): PlannedCase[] {
   return board.filter((p) => !p.loggedAt && !elsewhere.has(p.draft.caseId));
 }
 
-/** S-488: the receipts of the cases that `labels` does not name, but for a hold on one that waited. */
+/** S-488: the receipts of the cases that `labels` does not name, but for a hold on one that waited. S-666: one pressed and not sent keeps its mark. */
 function receiptsAlone(labels: string[]): BackupRest["gone"] {
   const inFile = new Set(labels);
-  return Object.fromEntries(Object.entries(filingStore.snapshot().data).filter(([id, s]) => !inFile.has(id) && !mayBeOffered(s) && !isHeldWaiting(s)));
+  return Object.fromEntries(Object.entries(filingStore.snapshot().data).filter(([id, s]) => !inFile.has(id) && (!mayBeOffered(s) || wasPressed(s)) && !isHeldWaiting(s)));
 }
 
 /** The backup, and what is not in it ("" when all is). */
@@ -107,6 +107,8 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
   const data = <T>(store: StoreView<T>) => store.snapshot().data;
   const log = data(acgmeCaseStore);
   const pages = data(workspaceStore);
+  // S-797: with sound pages an `error` says only why a recovery was refused, and what was given is known.
+  const unsureCases = (rows: typeof log) => (workspaceStore.sound ? givenCases(rows, pages) : doubted(rows));
   const cases = await backupWithFilings(
     filingStore,
     acgmeCasesJson(log, now, workspaceStore.snapshot().error ? unsureCases(log) : givenCases(log, pages)),
@@ -127,7 +129,7 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
   );
   await acgmeSpellingStore.load();
   // One that cannot be read shows none, but has some.
-  const spelled = !!acgmeSpellingStore.snapshot().error || data(acgmeSpellingStore).length > 0;
+  const spelled = !!asRead(acgmeSpellingStore).error || data(acgmeSpellingStore).length > 0;
   const older = olderToShare(data(caseStore));
   const schedule = rotationsToShare(data(rotationStore));
   const names = unreadable([workspaceStore as StoreView<unknown>, ...OTHERS]);
@@ -158,7 +160,7 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
  * the share sheet, so this is where it is felt (C3.2): once, and never for a sheet that was closed.
  */
 export async function backedUp(at: Date): Promise<void> {
-  if (!preferencesStore.snapshot().error)
+  if (!asRead(preferencesStore).error)
     await preferencesStore.update((p) => ({ ...p, lastExportAt: at.toISOString(), lastBackupAt: at.toISOString() }));
   feel("backupMade");
 }
@@ -256,7 +258,7 @@ export async function restoreRest({ parts, rest, exportedAt }: BackupFile, newPh
     await store.update((v) => more(v).merged);
     said.push(`${name}: added ${added}.`);
   };
-  if (caseStore.notCopied && caseStore.snapshot().error) {
+  if (caseStore.notCopied && asRead(caseStore).error) {
     if (rest.olderCases.length) said.push(OLDER_NOT_ADDED(rest.olderCases.length));
   } else await add("Older log", caseStore, (v) => mergeById(v, rest.olderCases, (c) => c.id));
   await add("Case templates", templateStore, (v) => mergeById(v, rest.templates, (t) => t.id));

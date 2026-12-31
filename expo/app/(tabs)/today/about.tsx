@@ -40,6 +40,7 @@ import {
   phraseStore,
   filingStore,
   homeResidency,
+  asRead,
 } from "../../../services/data";
 import { workspaceJson } from "../../../content/workspaceBackup";
 import { casesCsv, mergeCases, olderToShare } from "../../../content/cases";
@@ -524,7 +525,7 @@ function SettingsForm() {
           action={async () => {
             await Promise.all([caseStore.load(), caseRecords.load()]);
             mustReadCases();
-            if (caseStore.snapshot().error)
+            if (asRead(caseStore).error)
               throw Error(
                 "Use raw recovery export while case storage has an error.",
               );
@@ -569,7 +570,7 @@ function SettingsForm() {
               phraseStore,
               entryNoteStore,
             ])
-              if (st.snapshot().error)
+              if (asRead<unknown>(st).error)
                 throw Error(
                   "Use raw recovery export while storage has an error.",
                 );
@@ -631,7 +632,7 @@ function SettingsForm() {
           action={async () => {
             await Promise.all([caseStore.load(), caseRecords.load()]);
             mustReadCases();
-            if (caseStore.snapshot().error)
+            if (asRead(caseStore).error)
               throw Error("Use raw export while case storage needs recovery.");
             const older = olderToShare(caseStore.snapshot().data);
             const shared = await exportText(

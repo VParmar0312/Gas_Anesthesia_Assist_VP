@@ -310,6 +310,7 @@ function TodayMore() {
   const filingError = useStoreSelect(filingStore, (s) => s.error);
   const unread = useUnread();
   const weekUnread = unread.log || (acgme && !!filingError);
+  const weekShort = acgme ? unread.filed : unread.week;
   // U3.8 (S-084): the stat lines wait for the stores they read, so they never show a false zero or ask for a
   // residency start that is saved but not read yet.
   const prefsLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
@@ -416,7 +417,7 @@ function TodayMore() {
               label="Loading this week"
             />
           )}
-          {!weekUnread && unread.short ? <Txt muted role="secondary">{unread.short}</Txt> : null}
+          {!weekUnread && weekShort ? <Txt muted role="secondary">{weekShort}</Txt> : null}
         </StatCard>
       </View>
     </View>

@@ -24,7 +24,7 @@ import { NBSP, whenWords } from "../../../content/sharedValues";
 import { localDate } from "../../../content/serviceDay";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { Panel, Badge, Progress } from "../../../components/ui/clinical";
-import { pediatricStore, useStore, workspaceStore } from "../../../services/data";
+import { pediatricStore, useStore, workspaceStore, asRead } from "../../../services/data";
 import { Revealed } from "../../../features/Refused";
 import { Private } from "../../../features/AppLock";
 import { StoreUnread } from "../../../features/StoreHealth";
@@ -338,7 +338,7 @@ function PediatricForm({
                 );
               const parsed = parsePediatricContext(age, weight),
                 at = new Date().toISOString(),
-                work = workspaceStore.snapshot();
+                work = asRead(workspaceStore);
               // S-484: kept for each case still on this phone. A road that gives no numbers keeps those the case gave last,
               // so a case corrected later is still seen to have changed.
               const here = ([id]: [string, unknown]) => !work.loaded || !!work.error || work.data.some((c) => c.id === id);

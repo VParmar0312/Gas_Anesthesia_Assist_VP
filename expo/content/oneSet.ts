@@ -9,8 +9,10 @@ import { asUnfinished } from "./acgme/quickLog";
 import {
   ASKED,
   asOwed,
+  CHECK_EMERGENCY,
   confirmAsks,
   deriveStatus,
+  doubtAsGiven,
   FIELD_WORDS,
   neverGiven,
   openRequiredAsks,
@@ -21,7 +23,7 @@ import {
 } from "./caseWorkspace";
 import { applyPlanTemplate, type PlanForm } from "./planForm";
 import { ofBoth } from "./planRead";
-import type { CaseLists } from "./storedCase";
+import type { CaseLists, Records, StoredCase } from "./storedCase";
 import { dateTitle } from "../utils/dayTitle";
 
 type Values = Record<string, unknown>;
@@ -37,6 +39,11 @@ const alike = (a: unknown, b: unknown) => {
   const plain = (v: unknown) => (Array.isArray(v) ? [...v].sort() : typeof v === "string" ? v.trim() : v);
   return same(plain(a), plain(b));
 };
+/** Whether two copies of a case say the same of it. */
+export function sameDetails(a: AcgmeCase, b: AcgmeCase): boolean {
+  const [x, y] = [detailsOf(a), detailsOf(b)];
+  return Object.keys({ ...x, ...y }).every((k) => alike(x[k], y[k]));
+}
 const ASKS = ["asa", "ageBand"] as const;
 
 /** In the log sheet's order. */
@@ -169,11 +176,13 @@ export const KEPT = "kept what this page had; the restored log entry had ";
  * is. `late`: the entry came to a page that was here and is not on ACGME. The page's class, band and year may be newer
  * than the file, so they count (S-239, S-456), and the history names what the entry had. The year goes with its date: when
  * the two dates differ, the entry's date and year both count. `old`: a Gas that noted no open question may have made the
- * entry, so a class or band the page still asks for is not answered by its placeholder (asOwed).
+ * entry, so a class or band the page still asks for is not answered by its placeholder (asOwed). S-439: one that the entry
+ * says may not have been answered, and a page that is not `late` has otherwise, is asked too (doubtAsGiven).
  */
 export function meet(page: GasCase, entry: AcgmeCase, now: Date, how: { sent?: boolean; late?: boolean; old?: boolean }): Required<Pair> {
   const { sent = false, late = false, old = false } = how;
-  const row = old ? asOwed(entry, page) : entry;
+  const owed = old ? asOwed(entry, page) : entry;
+  const row = sent || late ? owed : doubtAsGiven(owed, page);
   const at = now.toISOString();
   const { yearInProgram, yearByHand } = page.draft;
   const { yearByHand: _, ...rest } = row;
@@ -252,12 +261,18 @@ function bothTexts(a = "", b = ""): string | undefined {
 }
 /**
  * S-508: one page of two copies of it. Nothing tells which one the resident wrote on last, so what they wrote on `goes`, its
- * notes, plan and checklist, is added to `stays`. The details of the case are those of `stays`; its history names the others.
+ * notes, plan and checklist, is added to `stays`. The details of the case are those of `stays`; its history names the others,
+ * with those that the history of `goes` names. An ASA class or age band given to both that differs is asked, unless the case
+ * was `sent`. Joined once more, nothing is added.
  */
-export function oneCopy(stays: GasCase, goes: GasCase, now: Date): GasCase {
+export function oneCopy(stays: GasCase, goes: GasCase, now: Date, sent = false): GasCase {
   const [own, other] = [detailsOf(stays.draft), detailsOf(goes.draft)];
   const differs = (k: string) => !alike(own[k], other[k]) || never(stays, k);
   const gone = Object.keys(WORDS).filter((k) => !blank(other[k]) && !never(goes, k) && (differs(k) || (k === "asa" && differs("emergency"))));
+  const again = ASKS.filter((k) => !sent && !stays.filedAt && gone.includes(k) && !blank(own[k]) && !never(stays, k) && !stays.asks?.some((a) => a.field === k));
+  const named = goes.history.filter((h) => [MATCHED, KEPT, DELETED_COPY, TWICE].some((x) => h.added.startsWith(x)));
+  if (gone.length) named.push({ at: now.toISOString(), input: "manual", added: TWICE + gone.map((k) => said(k, other)).join("; ") });
+  const news = named.filter((h) => !stays.history.some((x) => x.added === h.added));
   const [plan, had] = [stays.planForm, goes.planForm];
   const planRead = ofBoth(stays, goes);
   const sections = Object.keys({ ...plan?.notes, ...had?.notes }) as (keyof PlanForm["notes"])[];
@@ -273,7 +288,26 @@ export function oneCopy(stays: GasCase, goes: GasCase, now: Date): GasCase {
       : (plan ?? had),
     setupIds: [...new Set([...stays.setupIds, ...goes.setupIds])],
     checklist: [...stays.checklist, ...goes.checklist.filter((i) => !stays.checklist.some((x) => x.text === i.text))],
-    history: gone.length ? [...stays.history, { at: now.toISOString(), input: "manual", added: TWICE + gone.map((k) => said(k, other)).join("; ") }] : stays.history,
+    history: [...stays.history, ...news],
+    ...(again.length ? { asks: [...(stays.asks ?? []), ...confirmAsks(again).map((a) => (a.field === "asa" && differs("emergency") ? { ...a, question: CHECK_EMERGENCY } : a))] } : {}),
   };
   return { ...next, status: deriveStatus(next) };
+}
+
+/**
+ * S-925: the second records whose page is joined to the one on screen (services/workspaceLog.ts): without the page, which
+ * would be joined again at every launch and bring back what the resident deletes, and without a log or Trash entry that says
+ * no more than that page or the entry on screen. Of a sent case an entry that differs may be the one that was sent, so it
+ * stays set aside and named (D-13). The receipts stay.
+ */
+export function settledCopies(records: Records, twice: readonly number[], { log, trash, filing }: CaseLists): [number, StoredCase][] {
+  return twice.flatMap((n): [number, StoredCase][] => {
+    const { page, ...r } = records.get(n)!;
+    if (!page) return [];
+    const said = (c: AcgmeCase, shown: AcgmeCase | undefined) =>
+      !!shown && (sameDetails(c, shown) || (!isSent(filing[c.caseId]) && sameDetails(c, page.value.draft)));
+    if (r.log && said(r.log.value, log.find((c) => c.caseId === r.log!.value.caseId))) delete r.log;
+    const deleted = r.deleted?.filter(({ value: { case: c } }) => !said(c, trash.find((t) => t.case.caseId === c.caseId)?.case));
+    return [[n, { ...r, deleted: deleted?.length ? deleted : undefined }]];
+  });
 }
