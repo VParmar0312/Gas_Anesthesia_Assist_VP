@@ -117,14 +117,11 @@ test("T-C3.2: every haptic, in one table: what it plays, and who plays it", () =
     caseUndone: "warning", filingMismatch: "warning",
     saveFailed: "error",
     templateSaved: "light", draftSaved: "light", sectionComplete: "light", caseBuilt: "light", backupMade: "light",
-    answerChosen: "selection", swipeArmed: "selection", detentCrossed: "selection", stepChanged: "selection",
+    answerChosen: "selection", swipeArmed: "selection", stepChanged: "selection",
   });
-  // Where each is played. One waits for the gesture it belongs to: detentCrossed for C3.6. C3.5 took swipeArmed off this list.
-  const LATER: Record<string, string> = { detentCrossed: "C3.6" };
+  // Where each is played. None waits for a gesture still to be built: every sheet has one height (C3.6), so there is no detent to pass.
   const played = (e: string) => ours.filter((f) => !f.startsWith("features/dev/") && new RegExp(`\\bfeel\\(\\s*[^)]*"${e}"`).test(code(f)));
-  for (const e of hapticEvents)
-    if (e in LATER) assert.deepEqual(played(e), [], `${e} is wired by ${LATER[e]}, which takes it off this list`);
-    else assert.ok(played(e).length > 0, `${e} is played somewhere`);
+  for (const e of hapticEvents) assert.ok(played(e).length > 0, `${e} is played somewhere`);
   assert.deepEqual(played("backupMade"), ["services/backup.ts"]);
   assert.deepEqual(played("stepChanged"), ["components/ui/AdaptiveSlider.tsx"]);
   assert.deepEqual(played("swipeArmed"), ["components/flow/swipeTurn.ts"]);

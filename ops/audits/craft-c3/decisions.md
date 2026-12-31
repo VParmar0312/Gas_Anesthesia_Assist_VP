@@ -228,15 +228,25 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 
 ## 31 Dec 2026, C3.7a (S-899, S-888 item 71: Crisis while a sheet slides)
 
-- Built: a press on a sheet's Crisis is kept outside the sheet (content/crisisPress.ts, features/CrisisHold.tsx), and while iOS slides the
-  sheet the press is taken at Crisis's place over the window (features/CrisisCatch.ios.tsx). A sheet that waits for the finger was weighed and
-  left out: it would hold up a save's close.
-- Why presses were lost: what slides out is a picture that react-native-screens (RNSScreen.mm) and React Native's Modal
-  (RCTModalHostViewComponentView.mm) lay over the sheet, and a touch on a view React has let go is dropped (UIManagerBinding.cpp).
-- Accepted: the place stands 500 ms after a sheet has gone, the slide ends sooner, so for up to about 190 ms a tap on what the page shows there
-  opens Crisis. The error is towards Crisis and one Back leaves it.
-- Accepted: with VoiceOver on nothing is laid over the window, so a finger's press during the slide is still lost there.
-- Added by the lead: Crisis's own press also drops a page that the closing sheet had asked for (Wrap up, Open case page), which came up over
-  the crisis list when the router was slow. Older than this unit; the test was red without it.
+- What iOS does (simulator r17, SE, touches through UIKit's own queue, agrees with the simulator's real tap): from the moment a sheet begins to
+  slide until it stands or has gone, UIPresentationController has the scene ignore touches: 601 ms coming up, 528 ms going out. No view gets
+  them, one laid over the window neither. Runs r12 to r16 handed touches straight to `sendEvent`, past this gate: their figures for a press DURING
+  a slide are not real. Their results at rest stand.
+- First built at 24e712f4 with an unseen place for Crisis over the window. Tests and browser were green, the simulator showed that it is never
+  touched. Taken out again before any gate. Lesson: what rests on iOS handing over a touch goes to the simulator before it is reviewed twice.
+- What stays: a finger already down on Crisis as the sheet goes opens the list at once; so does one that comes down between React letting the sheet go
+  and iOS beginning its slide (features/deadTouch.ios.ts); a double tap opens the list once; and Crisis's own press drops a page the
+  closing sheet had asked for (Wrap up, Open case page), which came up over the crisis list when the router was slow.
+- What is left of S-899 and item 71 is iOS's own, in every app with sheets. The one cure is a sheet that does not slide. That trades the look of every
+  sheet for half a second, so it is asked at the Build A pause, with the default as it is.
 - features/deadTouch.ios.ts listens on an emitter inside React Native. A React Native update must keep tests/crisis-press-c37a.test.ts green,
   which reads the library's own files.
+
+## 31 Dec 2026, the fresh read of the whole round (b9b9ba1a to 24e712f4)
+
+- Four readers who had built none of it, and a judge who tried to refute them. Kept: two faults of severity 2 made by this round, one older, three small.
+- Fixed at once: the first run's drawn sheet stayed readable over Today while Gas was locked (S-173 came back with C3.6c; Android only, the test's
+  stand-in hid it); Wrap up's held answers were dropped when the Log tab showed Progress in between; Repeat last, a template, a case to correct and
+  Wrap up asked for from Today did nothing while the Log tab stood on Progress (S-902, older); two tests that could not fail (S-059, S-004); the unused haptic
+  event detentCrossed.
+- To C3.7 with its new tap guard: the second tap of a double one on what opens a drawn sheet, where that sheet's Crisis comes to stand.

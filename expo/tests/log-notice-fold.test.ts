@@ -24,6 +24,7 @@ test("S-059: the ACGME minimums notice sits inside one fold, words intact", () =
 
 test("S-059: the progress panel stays above the fold line, the requirements below it", () => {
   const fold = log.indexOf('title="What these counts are, and are not"');
-  assert.ok(log.indexOf("recorded cases`}") < fold);
+  const progress = log.indexOf('recorded cases${');
+  assert.ok(progress > 0 && progress < fold, `${progress} before ${fold}`);
   assert.ok(log.indexOf("<Heading maxScale={wordFitCap([HEADING], width - 40, TITLE_SIZE + 2)}>Experience progress & requirements</Heading>") > fold);
 });

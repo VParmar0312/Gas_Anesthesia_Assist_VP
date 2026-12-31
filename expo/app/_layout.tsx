@@ -20,7 +20,6 @@ import { usePendingBuilds } from "../features/PendingBuilds";
 import { useFeedRefresh } from "../features/schedule/useFeedRefresh";
 import { useAppearance } from "../features/useAppearance";
 import { useBounceGuard } from "../features/useBounceGuard";
-import { CrisisCatch } from "../features/CrisisCatch";
 import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
 import { SafetyNet } from "../features/SafetyNet";
@@ -182,8 +181,6 @@ function Layout() {
           </SafetyNet>
         </View>
         <AppLockCover />
-        {/* T-C3.7a: takes a press on a sheet's Crisis while iOS slides the sheet. iPhone only. */}
-        <CrisisCatch />
       </ThemeProvider>
     </GestureHandlerRootView>
     </MotionProvider>

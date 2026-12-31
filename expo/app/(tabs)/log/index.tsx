@@ -15,6 +15,7 @@ import type { TargetDraft } from "../../../features/log/MinimumCard";
 import { ProgressView } from "../../../features/log/ProgressView";
 import { OlderHistory } from "../../../features/log/OlderHistory";
 import { WrapUp } from "../../../features/log/WrapUp";
+import { useLinkBrought } from "../../../features/log/useLinkBrought";
 import { OlderLog } from "../../../features/log/OlderLog";
 import { BackupNudge } from "../../../features/log/BackupNudge";
 import CaseList from "../../../features/CaseList";
@@ -32,6 +33,7 @@ export default function Cases() {
   // S-007 (04 §6.4): the tab opens on Cases; Progress holds the minimums, deficits first. Board, rotations, the detailed
   // form, import and export sit behind ⋯ so the fold keeps the logging actions.
   const [chosen, setSegment] = useState<"cases" | "progress">("cases");
+  useLinkBrought(() => setSegment("cases"));
   const [more, setMore] = useState(false);
   // B-18a: a student sees a personal log only (IA §6).
   const view = logView(prefs.role);

@@ -39,7 +39,10 @@ const dayOf = (ms: number): string => {
 };
 
 /** `worth`: whether losing this draft would lose something. The sheet asks before it is discarded by the same answer. */
-export function sheetHold<Draft, Said = never>(worth: (draft: Draft) => boolean, { lapses = true } = {}) {
+export function sheetHold<Draft, Said = never>(
+  worth: (draft: Draft) => boolean,
+  { lapses = true, keeps = () => false }: { lapses?: boolean; keeps?: (said: Said) => boolean } = {},
+) {
   let draft: Draft | null = null;
   let said: Said | null = null;
   let next: string | null = null;
@@ -114,9 +117,9 @@ export function sheetHold<Draft, Said = never>(worth: (draft: Draft) => boolean,
       nextAt = now;
       tell();
     },
-    /** The page that showed the message has gone. */
+    /** The page that showed the message has gone. What the sheet handed back for its next opening (`keeps`) is no message: it stays. */
     heard: () => {
-      if (said === null) return;
+      if (said === null || keeps(said)) return;
       said = null;
       tell();
     },

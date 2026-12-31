@@ -215,7 +215,6 @@ export function CaseEditorSheet({
   const [confirm, setConfirm] = useState(false);
   const [left, leave] = useJustLeft();
   const here = useStillThere();
-  const stands = useRef<(() => void) | null>(null);
   const [sheetHeight, setSheetHeight] = useState(0);
   const [barHeight, setBarHeight] = useState(0);
   const [footHeight, setFootHeight] = useState(0);
@@ -501,14 +500,7 @@ export function CaseEditorSheet({
         <View style={{ minWidth: side, alignItems: "flex-end" }}>
           {/* C3.1: static, so it never depends on the motion engine. */}
           <StaticScope>
-            <CrisisHold
-              page={nativeSheet}
-              slides={!reduced}
-              top={nativeSheet ? keyboardOffset : 0}
-              laid={[size.width, size.height, inset, barHeight].join(" ")}
-              here={here}
-              stands={stands}
-            >
+            <CrisisHold laid={[size.width, size.height, inset, barHeight].join(" ")} here={here}>
             <Button
               capText
               title="Crisis"
@@ -643,10 +635,7 @@ export function CaseEditorSheet({
       accessibilityLabel={title}
       animationType={reduced ? "none" : "slide"}
       onRequestClose={escape}
-      onShow={() => {
-        stands.current?.();
-        onShown?.();
-      }}
+      onShow={onShown}
       supportedOrientations={["portrait", "landscape"]}
     >
       <NumberFields scroll={scrollRef}>

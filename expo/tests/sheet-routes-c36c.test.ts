@@ -225,6 +225,14 @@ for (const { sheet } of BOTH)
     assert.equal(p.nav.did.filter((x) => /case/.test(x)).length, 1);
     await p.open();
     assert.deepEqual(p.shows().folded, answered.folded);
+    // The Log tab on Progress and back: its row goes and comes, and the answers are still held.
+    await p.tap("Open case page");
+    await p.step("later", () => p.nav.toHome());
+    await p.step("later", () => p.nav.leave(), 20);
+    assert.equal(p.has("Wrap up"), false);
+    await p.step("later", () => p.nav.toHome(), 20);
+    await p.open();
+    assert.deepEqual(p.shows().folded, answered.folded);
     await p.close();
   });
 
@@ -286,6 +294,17 @@ test("T-C3.6c: a site and an attending typed on the first run are there again af
   await p.settle();
   const { homeSite, homeAttending, trainingAsked } = p.data.preferencesStore.snapshot().data;
   assert.deepEqual([homeSite, homeAttending, trainingAsked, p.nav.now(), p.has("Set up")], ["Synthetic General", "Synthetic Attending", true, [HOME], false]);
+  await p.close();
+});
+
+test("S-173: a first-run sheet drawn over Today, which the lock does not cover, goes with the card, and what was typed comes back", async (t) => {
+  const p = await firstRun(t, { sheet: false });
+  await p.tap("Set up");
+  await p.type("Main site", "Synthetic General");
+  await p.lock({ locked: true, hidden: false });
+  assert.deepEqual([p.has("Set up"), p.field("Main site")], [false, undefined]);
+  await p.lock({ locked: false, hidden: false });
+  assert.equal(p.field("Main site")!.value, "Synthetic General");
   await p.close();
 });
 

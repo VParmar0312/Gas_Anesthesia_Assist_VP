@@ -24,7 +24,6 @@ export type HapticEvent =
   | "filingMismatch"
   | "backupMade"
   | "swipeArmed"
-  | "detentCrossed"
   | "stepChanged";
 
 export type HapticKind = "success" | "warning" | "error" | "light" | "selection";
@@ -52,7 +51,6 @@ const KIND: Record<HapticEvent, HapticKind> = {
   // The finger passed the point where letting go runs the row's action (C3.5); the row's panel is the counterpart.
   swipeArmed: "selection",
   // A sheet went past one of its heights (C3.6); the sheet itself is the counterpart.
-  detentCrossed: "selection",
   // One step of a glove stepper; the value beside it is the counterpart.
   stepChanged: "selection",
 };

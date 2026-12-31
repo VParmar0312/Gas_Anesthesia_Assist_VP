@@ -5,7 +5,8 @@
  * case (defaultsFrom), so it logs without typing them there. Rules: content/onboarding.ts. It is the "About your
  * training" card in a sheet, so the card does not ask again (trainingAsked), and every check script dismisses it with
  * Skip as before.
- * S-173: while Gas is locked neither the card nor the sheet draws (both carry the stored site and attending).
+ * S-173: while Gas is locked neither the card nor the sheet draws (both carry the stored site and attending). Today is a public page,
+ * so the lock puts nothing over it: the drawn sheet asks for itself.
  * U3.7 second pass: the sheet never opens by itself. The card sits in Today's list under the Crisis chip, and the sheet opens
  * only on Set up.
  * T-C3.6c: the one sheet of the app (CaseEditorSheet): Skip leads, Crisis trails, as the sheet covers Today's chip (S-041, D-74),
@@ -89,7 +90,7 @@ const unsaved = ({ changed }: Pick<Draft, "changed">, data: Stored): Partial<Ans
 /** The second is what a drawn sheet that was only put away leaves for the next Set up. */
 const hold = sheetHold<Draft, Draft>(
   (draft) => draft.exact || Object.keys(unsaved(draft, preferencesStore.snapshot().data)).length > 0,
-  { lapses: false },
+  { lapses: false, keeps: () => true },
 );
 /** On the newest draft: a write that the phone refuses says so a moment later. */
 const set = (part: Partial<Draft>) => {
@@ -187,7 +188,7 @@ export function FirstRunSheet() {
           <Button plain title="Skip" onPress={() => void preferencesStore.update(SKIPPED).then(hold.forget, () => {})} />
         </Card>
       ) : null}
-      {drawn ? <TrainingSheet native={false} /> : null}
+      {drawn && !locked ? <TrainingSheet native={false} /> : null}
     </>
   );
 }

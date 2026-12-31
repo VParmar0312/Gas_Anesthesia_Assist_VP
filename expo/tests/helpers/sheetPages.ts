@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import * as React from "react";
 import type { TestContext } from "node:test";
-import { sheetCover } from "../../content/appLock";
+import { coverScreen, sheetCover } from "../../content/appLock";
 import { Disk } from "./iosStorage";
 import { row } from "./cases";
 import { appStores, DRAWN, textIn, textSize } from "./screen";
@@ -52,6 +52,8 @@ export function pages(first: string[], home = LOG) {
     tell: (at: string, event: string, data: object) => heard.get(`${at} ${event}`)?.forEach((f) => f({ data })),
     /** Any other way back to the page that opens it, as a tap on its tab. */
     toHome: () => go([home]),
+    /** The part of the page that opens it is taken away, as the Log tab's cases are while it stands on Progress. */
+    leave: () => go(["elsewhere"]),
     module: {
       useRouter: () => router,
       useIsFocused: () => useStack().at(-1) === React.useContext(Route),
@@ -118,10 +120,11 @@ export async function sheetPhone(
         useLock: () => lock,
         Private: ({ children, fallback = null }: any) => (lock.locked ? fallback : children),
         GuardedSheet: ({ children }: any) => (sheetCover(lock.locked || lock.hidden, lock.hidden) === "content" ? children : null),
-        // A drawn one goes as its page is no longer in front, too, while the component that holds it stays.
+        // A drawn one goes as its page is no longer in front, too, while the component that holds it stays. The lock covers it only
+        // where the page under it is private (coverScreen): over Today what is personal has to go by itself.
         GuardedModal: ({ children }: any) => {
           const focused = nav.module.useIsFocused();
-          return !focused || lock.locked || lock.hidden ? null : children;
+          return !focused || coverScreen(["(tabs)", ...home.split("/").filter(Boolean)], lock.locked, lock.hidden) ? null : children;
         },
       },
       "content/shell": { NATIVE_SHEET: sheet, nativeSheetOn: (os: string, on: boolean) => on && os === "ios" },

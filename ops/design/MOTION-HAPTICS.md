@@ -130,12 +130,11 @@ The reason under a box of the first run fades in as any notice does, and the for
 A refused Save (S-897) scrolls once, to the row it is about, at once under Reduce Motion; its reason fades in there. Nothing moves the form again
 while it is typed in.
 
-Crisis in a sheet's bar (T-C3.7a, S-899) answers a finger while the sheet comes and goes. A finger that is down on it as the sheet closes opens
-the crisis list at once. On the iPhone, while iOS slides the sheet up or out, a press at Crisis's place is taken over the window
-(`features/CrisisCatch.ios.tsx`): at most 800 ms as it comes, 500 ms as it goes. As the sheet comes, the drawn Crisis dims under the finger as
-always. As it goes, iOS shows a picture that cannot dim; the list opens as the finger is lifted. A sheet that was pulled down takes no such press. With VoiceOver nothing is
-laid there. With Reduce Motion nothing slides, so nothing is laid there either. Crisis never waits; it is refused only after itself,
-for 500 ms, so a double tap opens the list once. No engine, no haptic and no end of an animation takes part.
+Crisis in a sheet's bar (T-C3.7a, S-899) answers a finger that is down on it as the sheet closes, and one that comes down before iOS begins its
+slide: the list opens at once. While iOS slides a sheet, up or out, it gives an app no touch at all, for 0.5 to 0.6 s on the simulator (r17), so a
+press in that time is lost, on Crisis as on anything else, and the next one counts. Nothing Gas draws can change that, only a sheet that does not
+slide. Crisis itself never waits; it is refused only after itself, for 500 ms, so a double tap opens the list once. No engine, no haptic and no end of an
+animation takes part.
 
 VoiceOver is moved to what has just been drawn 100 ms after the draw (features/moveReader.ts, S-896): asked for in the draw's own effect,
 iOS had no view for it yet and chose the place itself. The web's focus is not moved.
@@ -161,7 +160,6 @@ Crisis pages play none.
 | `answerChosen` | Selection tick | An answer in the log sheet or Wrap up | The answer leaves the sheet |
 | `stepChanged` | Selection tick | Each step of the glove stepper that changes the value | The value |
 | `swipeArmed` | Selection tick | The swipe passed the point where letting go acts; once a side in one drag | The row's panel turns solid |
-| `detentCrossed` | Selection tick | A sheet passed one of its heights. Not played yet: C3.6 | The sheet |
 
 Not given a haptic, on purpose: a tick on a checklist line or a crisis step (the check mark changes, and a buzz per step is
 noise), filters and tabs (the selection is visible), navigation (the screen changes).

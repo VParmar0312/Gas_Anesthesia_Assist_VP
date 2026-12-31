@@ -234,7 +234,7 @@ test("S-096: with an ACGME number the bar shows it apart, and a majority nobody 
 test("S-095: a minimum not met opens what fills it: a setup opens its page and a starter starts a case on Cases", async (t) => {
   const pushed: unknown[] = [];
   const params: unknown[] = [];
-  const router = { "expo-router": { useRouter: () => ({ push: (to: unknown) => pushed.push(to), setParams: (p: unknown) => params.push(p) }) } };
+  const router = { "expo-router": { useRouter: () => ({ push: (to: unknown) => pushed.push(to), setParams: (p: unknown) => params.push(p) }), useLocalSearchParams: () => ({}) } };
   const { data, progress } = await app(t, mixed(), LAST_YEAR, router);
   const find = (label: string) => progress.folded().find((x) => x.type === "Button" && x.props.label === label);
   assert.equal(find("Find cases: Spinal anesthesia"), undefined, "met");

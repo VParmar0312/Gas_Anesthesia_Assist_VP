@@ -52,58 +52,7 @@ export function fingerOn() {
 }
 
 /**
- * Where a press on Crisis is taken for the sheet while iOS slides it, up or out: all of it is then a picture, or closed to touches
- * (features/CrisisCatch.ios.tsx). One at a time, and each opens Crisis once.
+ * How long after React has let a sheet go a finger on its Crisis is listened for (features/deadTouch.ios.ts). iOS begins to slide the sheet
+ * out up to 150 ms after that, and then gives Gas no touch at all until the slide has ended.
  */
-export type Catch = {
-  /** The same one, also where its place or its state is given anew: a finger that is on it stays on it. */
-  id: string;
-  /** In the window; null where iOS slides nothing (Reduce Motion), and nothing is laid over it. */
-  place: Place | null;
-  /** Where Crisis stood in the sheet's own points, for a finger that came down on the sheet after React had taken it away and
-   * before iOS had. Null while the sheet is there. */
-  gone: Place | null;
-  open: () => void;
-  /** The longest it is there. */
-  ms: number;
-  /** The sheet stands and takes its own touches: its time is over sooner. */
-  over?: boolean;
-  /** A finger is down on the place, or no longer: the sheet draws its Crisis as pressed. */
-  held?: (on: boolean) => void;
-};
-
-/** The latest: longer than iOS takes to slide a sheet up (about 500 ms). It goes as the sheet says that it stands. */
-export const RISE_CATCH_MS = 800;
-/** iOS slides a sheet out in 310 ms (measured on both phones) and begins up to 150 ms after React has let it go. */
-export const GONE_CATCH_MS = 500;
-
-export function catcher() {
-  let now: Catch | null = null;
-  const listeners = new Set<() => void>();
-  const set = (to: Catch | null) => {
-    const was = now;
-    now = to;
-    if (was && was.id !== to?.id) was.held?.(false);
-    listeners.forEach((f) => f());
-  };
-  return {
-    now: () => now,
-    subscribe: (f: () => void) => {
-      listeners.add(f);
-      return () => void listeners.delete(f);
-    },
-    show: (c: Catch) => set(c),
-    /** Only its own: a sheet that goes never takes away what a newer one put there. */
-    drop: (c: { id: string } | null) => {
-      if (c && now?.id === c.id) set(null);
-    },
-    /** Pressed: Crisis opens, once, however many ways the same finger is heard. */
-    take: (c: { id: string }) => {
-      if (!now || now.id !== c.id) return;
-      const { open } = now;
-      set(null);
-      open();
-    },
-  };
-}
-export const crisisCatch = catcher();
+export const GONE_MS = 500;

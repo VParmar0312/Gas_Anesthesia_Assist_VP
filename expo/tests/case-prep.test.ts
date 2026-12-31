@@ -165,21 +165,20 @@ test("S-004: the closed line names what is left in a few words, and says so when
 });
 
 test("S-004: the case page keeps the full prep lines and the add buttons under the summary, none of them a primary button", () => {
-  const src = fileText(whereIs("<CasePrep", "case")[0]) + fileText("features/case/CasePrep.tsx");
-  const prep = src.slice(
-    src.indexOf("<CasePrep"),
-    src.indexOf("<Heading>{`Checklist"),
-  );
+  const prep = fileText("features/case/CasePrep.tsx");
+  const src = fileText(whereIs("<CasePrep", "case")[0]) + prep;
   for (const title of [
     "preferences (",
     "Add the airway plan (Plans A–D)",
     "Add room setup (MS MAIDS)",
   ])
-    assert.ok(prep.includes(title), title);
-  assert.equal(
-    prep.split("<AsyncButton").length - 1,
-    (prep.match(/<AsyncButton\s+subtle\n/g) ?? []).length,
-  );
+    assert.ok(src.includes(title), title);
+  // All that the page hands to CasePrep: up to the end of that element.
+  const page = src.slice(src.indexOf("<CasePrep"));
+  const given = page.slice(0, page.indexOf("\n        />"));
+  const buttons = given.split("<AsyncButton").length - 1;
+  assert.ok(buttons >= 3, `${buttons} add buttons`);
+  assert.equal(buttons, (given.match(/<AsyncButton\s+subtle\n/g) ?? []).length);
   assert.match(src, /\{prepSummary\(lines\)\}/);
   assert.match(src, /`\$\{l\.done \? "✓ Done" : "○ To do"\} · \$\{l\.text\}`/);
 });

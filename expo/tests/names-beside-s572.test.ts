@@ -260,17 +260,10 @@ test("S-573: on a phone the field takes the cursor when its sheet is up, and aga
     "expo-router": router,
     "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
   });
-  let shown = 0;
-  const onShown = () => void shown++;
+  const onShown = () => {};
   const modal = (props: object) => sheet.draw("CaseEditorSheet", { title: "T", dirty: false, onCancel() {}, ...props }).find((n) => n.type === "GuardedModal")!.props;
-  // T-C3.7a: the Modal tells the sheet's Crisis as well (crisis-press-c37a.test.ts), also in a sheet whose owner asks nothing.
-  const up = modal({ onShown }).onShow;
-  assert.equal(shown, 0, "not before it is up");
-  up();
-  up();
-  assert.equal(shown, 2, "each time it is up, once");
-  modal({}).onShow();
-  assert.equal(shown, 2);
+  assert.equal(modal({ onShown }).onShow, onShown);
+  assert.equal(modal({}).onShow, undefined);
 });
 
 test("S-572: a rhythm, blood type, germ or test after \"pt\" is no initial and surname, with no number on the line", () => {
