@@ -75,6 +75,20 @@ The expected numbers live in `ops/HANDOFF.md` ("Starting checks").
   `ops/BATON.md`, runs `python3 scripts/pickup.py`, reviews the commits since the baton's "Last reviewed commit"
   (findings become rows) and only then builds. Only the baton holder builds on the session branch. Plans for 3.0 go to
   `ops/v3/PLAN-INBOX/`, never straight into the ledger. Tool memory is not a record.
+- **Several chats at once (D-158).** One chat, the lead, holds the baton. Only the lead builds on or merges into the
+  session branch, runs `scripts/gate.sh` and the simulators, moves `main`, and writes every shared file in `ops/` (the
+  ledger, handoff, baton, decisions, run log and the owner's review files). At most two other chats are lanes. A lane
+  takes one ledger row, or a short list of rows that change no app code, which the lead has marked as taken. It works
+  on branch `claude/lane-<name of its brief>` from the commit the lead names, and changes only the files in its brief.
+  Two lanes never share a file. A lane hands over by pushing its branch with one file, `ops/lanes/<name>.md`: the
+  commit, the ledger line with its evidence, any Corrections lines, new findings, questions for the owner each with a
+  default, and what was not checked. For a lane, that file takes the place of the ledger, handoff, owner-review and
+  baton updates that this document asks for (the baton line of "Two models in turn", D-19, Part 2 section 1 steps 1, 4
+  and 5, section 2 "Ledger first", section 3 steps 1 to 5). A lane reads only the rows its brief names and runs only
+  the checks its brief names. A message between chats is not a record and never the owner's approval. The lead has the
+  change read by a reviewer who did not build it, merges it, copies the lines into the shared files and runs the full
+  check on the merged commit before `main` moves. On the owner's Mac one full check runs at a time, with at most one
+  builder beside it and none during its unit tests.
 - **Build advice in every final message (D-45):** say whether the run needs a new TestFlight build (native module or
   `app.json` change, or a batch of visible changes worth testing) or whether the dev build or web preview is enough,
   and list the screens to look at.

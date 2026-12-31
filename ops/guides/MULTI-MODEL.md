@@ -77,6 +77,12 @@ For a long, planned run, paste the full run prompt in `ops/NEXT-SESSION-PROMPT.m
 Never paste a key into a tool's chat. Keys stay in the Supabase dashboard and in the cloud environment's secret store
 (AGENTS.md §6).
 
+## Several chats at once
+
+One chat leads and at most two others ("lanes") help, each on its own branch `claude/lane-<name>` with its own files. The
+rule is in `AGENTS.md` Part 1, "Several chats at once" (D-158). A lane hands over one file, `ops/lanes/<name>.md`; the lead
+has it reviewed, merges it and writes the shared files. "Two models in turn" still holds for the lead's baton.
+
 ## Dividing the work
 
 Let the models divide it, within three rules:
