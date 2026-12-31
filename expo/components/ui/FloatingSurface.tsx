@@ -3,18 +3,20 @@ import { View, type ViewStyle } from "react-native";
 import { metrics, type Palette } from "../../constants/theme";
 import { useTheme } from "./theme";
 
-/** 04 §2.5: the one shadow in the app, for floating things; dark schemes use a lighter 1-pt border instead. */
+/** 04 §2.5: the one shadow in the app, for floating things; dark schemes have none. */
 export const FLOATING_SHADOW = "0px 8px 24px rgba(12, 18, 32, 0.12)";
 
 /**
  * C1.2: the top layer. In dark, lighter means nearer (floating), so it needs no line; the line returns with the palette's
- * edge (OR-dim, increased contrast).
+ * edge (OR-dim, and increased contrast in light as in dark: S-928).
  */
 const ground = (t: Palette): ViewStyle => ({
   borderRadius: metrics.radius.control,
   borderCurve: "continuous",
   backgroundColor: t.floating,
-  ...(t.dark ? { borderWidth: t.containerEdge, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),
+  borderWidth: t.containerEdge,
+  borderColor: t.line,
+  ...(t.dark ? null : { boxShadow: FLOATING_SHADOW }),
 });
 
 /**

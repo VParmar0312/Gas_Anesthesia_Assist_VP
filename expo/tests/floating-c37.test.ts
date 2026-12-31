@@ -55,7 +55,7 @@ test("T-C3.7: a message and a receipt stand on one opaque FloatingSurface in eve
         assert.match(look.backgroundColor, /^#[0-9A-Fa-f]{6}$/, `${why}: opaque`);
         assert.equal(look.opacity ?? 1, 1, `${why}: and not seen through as a whole`);
         assert.deepEqual([look.backgroundColor, look.borderRadius, look.borderWidth, look.borderColor, !!look.boxShadow],
-          [p.floating, metrics.radius.control, p.dark ? p.containerEdge : undefined, p.dark ? p.line : undefined, !p.dark], why);
+          [p.floating, metrics.radius.control, p.containerEdge, p.line, !p.dark], why); // S-928: increased contrast has its line in light too
         assert.ok(tree.every((n) => !/Glass/.test(n.type)), why);
         // What arrives is told to a screen reader by the view that moves, over the surface.
         assert.equal(tree[0].props.accessibilityLiveRegion, "polite", why);
