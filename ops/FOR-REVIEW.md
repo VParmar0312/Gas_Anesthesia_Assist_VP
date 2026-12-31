@@ -1,22 +1,36 @@
 # For you to review
 
-**How to answer:** write the number and the letter in any chat, for example `4a 8b`, and add words where you like.
-If you say nothing, the default holds.
+**How to answer:** write the number and the letter in any chat, for example `4a 10b`, and add words where you like.
+If you say nothing, the default holds. Where a question says **Needs your yes**, no session may do it without you.
 **What leaves this page:** answered items move to [FEEDBACK-LOG.md](FEEDBACK-LOG.md) with what was done. The small
-print names our records; you can skip it.
+print names our records; you can skip it. The code after a session's name (C5) is its line in [ROADMAP.md](ROADMAP.md).
 
 Written 31 December 2026. This is the only page you need after a session. What a physician should check is kept
-apart, in [CLINICAL-REVIEW.md](CLINICAL-REVIEW.md), for the end.
+apart, in [CLINICAL-REVIEW.md](CLINICAL-REVIEW.md), for the end. To start the next session, paste the prompt under
+"Running a session" in [MULTI-MODEL.md](guides/MULTI-MODEL.md) and put your answers below it.
+
+**Also decided for you: 84 small choices,** numbered in [part 2 of the feedback log](FEEDBACK-LOG.md#2-decided-for-you-say-if-you-disagree).
+Write the number there, for example `log 1 no`, to change one. The five you are most likely to change:
+- log 1: at its first start Gas may ask for Face ID before there is any case.
+- log 16: in the room a ticked line leaves the list at once.
+- log 33: when two copies of a case differ, the one that was sent to ACGME stays.
+- log 43: you can erase everything only while you delete an account; without one you delete the app.
+- log 67: feature work does not stop after C7 or C10 unless you say so.
 
 ## Part 1. Before the next session
 
-**1. Install Build A and look at it for 15 minutes.** Build A is the next test version for your phone. It is made
-when the present session (typed text and privacy) ends; you then get the exact commands, and a reminder to save a
-backup first.
-- Please also tell me now: **which version was on your phone when you wrote your notes on 31 December?** In Gas:
-  Today, Preferences, "About Gas: version and image credits" (older versions: "About this build"). The last upload
-  on record is from 18 December, so some of your notes may be about screens that have changed since.
-- And: which iPhone do you have, and which iOS version?
+**1. Tell me now, in one line:** which version was on your phone when you wrote your notes on 31 December, which
+iPhone you have, and which iOS version. In Gas: Today, Preferences, "About Gas: version and image credits" (older
+versions: "About this build"). The last upload on record is from 18 December, so some of your notes may be about
+screens that have changed since.
+- **Default:** we take your notes as they stand and check each against the present code. **By:** now, in typed text
+  and privacy (K1).
+
+<sub>OL-2, OL-9, M-09</sub>
+
+**2. When Build A is ready: install it and look for 15 minutes.** Build A is the next test version for your phone.
+It is made when the present session (K1) ends; you then get the exact commands, and a reminder to save a backup
+first.
 - Look at: Crisis pressed just after Save; Face ID (cancel once, then pass); the app switcher; sheets with the
   keyboard up; one case and one crisis page with VoiceOver; the page colors in light and dark; whether the thin bar
   at the foot of the screen shows on Today; and whether the page jumps when you tick the last line of a checklist
@@ -24,11 +38,11 @@ backup first.
 - One choice while you look. While a sheet slides, iOS ignores touches for about half a second, so a press on Crisis
   is lost and you press again. (a) keep the slide, as other iPhone apps do; (b) sheets come and go at once, without
   a slide.
-- **Default:** (a). The rebuilding of Today waits until you have looked.
+- **Default:** (a). The rebuilding of Today waits until you have looked. **By:** the look session (L1).
 
-<sub>OL-2, OL-9, OL-12, P5, GAS2-C1-8, S-899, S-851, S-929, M-09, T-C3.P</sub>
+<sub>OL-2, OL-12, P5, GAS2-C1-8, S-899, S-851, S-929, T-C3.P</sub>
 
-**2. The look of Gas: send examples.** The next design session shows you three complete looks as pictures, plus one
+**3. The look of Gas: send examples.** The next design session shows you three complete looks as pictures, plus one
 page you can click through. You pick one or mix parts. Before it starts:
 - Which 2 to 4 apps, websites or screenshots do you like the look of? They need not be medical. One line on why
   helps.
@@ -37,29 +51,16 @@ page you can click through. You pick one or mix parts. Before it starts:
   Log tab, tab icons, green results, rounded dose digits) will be in the pictures, so you choose by eye. Red stays
   for crisis and delete.
 - **Default:** the session proposes three looks without your examples. Nothing is rebuilt until you pick one.
+  **By:** the look session (L1).
 
 <sub>L1, S-960, D-161, P1, P2, P8, P13, GAS2-C1-8, GAS2-C2-1, GAS2-C2-3, GAS2-S2-3, GAS2-S2-9, GAS2-S2-11, S-141</sub>
 
-**3. What may one case page made by Opus cost?** You asked for the stronger model. Your limit of 5 to 15 dollars a
-resident a month stands. The real price per case is measured before anyone gets the new version. An estimate from
-November is about 14 cents a case, so 4 dollars a month for 30 cases and 9 dollars for 60. The new page will do
-more, so it may cost more.
-- (a) up to 25 cents a case, which keeps 60 cases a month inside 15 dollars; (b) up to 10 cents, with a cheaper
-  model for part of the work; (c) your own figure.
-- Two related limits: all accounts together stop at 10 dollars a day, which is about 70 such cases; and a failed
-  answer is asked again, up to three calls for one case. The session that switches the model tells you if either
-  needs to change.
-- **Default:** (a), and both related limits stay. At a limit only the AI suggestions pause. **By:** the case page
-  session.
-
-<sub>D-21, D-160, S-941, T-C5.8, L-25a, GAS2-C23-2</sub>
-
-**4. Staying signed in to Expo on this Mac.** Expo is the service that builds Gas and sends updates. While you are
-signed in, any program on this Mac could send code to test phones.
+**4. Needs your yes: staying signed in to Expo on this Mac.** Expo is the service that builds Gas and sends updates.
+While you are signed in, any program on this Mac could send code to test phones.
 - (a) you sign out after each build and each update (recommended); (b) you add a rule in Claude Code that blocks the
   update command; (c) we rely on the written rule alone.
 - **Default:** (c). Updates also stay unsigned; signing would let a phone refuse a false one, but it needs a paid
-  Expo plan whose price we have not looked up. **By:** Build A, and before anyone else gets a build.
+  Expo plan whose price we have not looked up. **By:** Build A (K1), and before anyone else gets a build.
 
 <sub>OL-10, P19, P20, GAS2-C0A-1, S-825</sub>
 
@@ -67,103 +68,120 @@ signed in, any program on this Mac could send code to test phones.
 GitHub and Apple accounts was removed.
 - (a) yes, done; (b) not yet: in Rork's project settings disconnect GitHub and the Apple account, and in App Store
   Connect, Users and Access, remove any user or key that Rork made.
-- **Default:** we take it as not done and ask again.
+- **Default:** we take it as not done and ask again. **By:** Build A (K1).
 
 <sub>Build migration, step 10 (in git at 04f099c)</sub>
 
-**6. Links on single textbook files.** You restricted the Google Drive folder. A file inside it can still have its
-own open link.
-- (a) a session checks how each file is shared and sends you only the open ones; (b) no check.
-- **Default:** (b). An open file would stay open to anyone who has its link.
+**6. Needs your yes: links on single textbook files.** You restricted the Google Drive folder. A file inside it can
+still have its own open link.
+- (a) a session reads how each file is shared, changes nothing, and sends you only the open ones (recommended); (b)
+  no check.
+- **Default:** (b). An open file would stay open to anyone who has its link. **By:** any time.
 
 <sub>OL-1, D-149, S-103</sub>
 
-**7. May sessions update the test server and run small paid tests?** New rules for hiding names, and the new AI
-model, must be put on the test server and measured. The real server is not touched.
-- (a) yes, always, with the cost named before each paid test; (b) ask me each time; (c) not now. For (a) or (b) you
-  save the test key where the session runs; it tells you how.
+**7. Needs your yes: updating the test server and running small paid tests.** New rules for hiding names, and the new
+AI model, must be put on the test server and measured. The real server is not touched.
+- (a) yes, always, with the cost named before each paid test (recommended); (b) ask me each time; (c) not now. For
+  (a) or (b) you save the test key where the session runs; it tells you how.
 - **Default:** (c). The new model then cannot ship, because we do not ship one unmeasured. **By:** the end of the
-  present session.
+  present session (K1).
 
 <sub>OL-23, GAS2-S6-5, D-09, E-23a, E-31, P-09d, L-15</sub>
 
-**8. Two copies of a case you already sent to ACGME.** Rarely, after damage or a restore, Gas holds two copies that
-differ, for example ASA 2 in the log and ASA 3 in what was sent.
-- (a) keep the log's copy and note the other value in its history; (b) keep the copy that was sent (recommended,
-  ready to build).
-- **Default:** (a). **By:** the filing and storage session, which is next.
-
-<sub>OL-29, GAS2-S9-12, S-747, S-687</sub>
-
 ## Part 2. Soon, small
 
-**9. The card that asks before a plan goes to the AI is wrong.** It says you saw the text on a review screen. The
-plan form has no such screen.
-- (a) correct the words and ask everyone once more (recommended); (b) correct them without asking again; (c) add the
-  review screen.
-- **Default:** the card stays wrong, and Gas cannot go to the App Store like that. **By:** the case page session.
-
-<sub>OL-15, P17, GAS2-S8-1, S-549</sub>
-
-**10. Time two versions of the animation code on your phone.** A session prepares two updates; you publish each and
-note ten launch times and the memory use. The newer one ships only if it is nearly as fast.
-- (a) yes; (b) not now. **Default:** (b). Gas ships with today's animations, which are complete. **By:** any time
-  after Build A.
+**8. Time two versions of the animation code on your phone.** After Build A a session prepares two updates; you
+publish each and note ten launch times and the memory use. About 10 minutes with the phone for each, by
+[these steps](guides/MEASURE-ENGINES.md). The newer one ships only if it is nearly as fast.
+- (a) yes; (b) not now. **Default:** (b). Gas ships with today's animations, which are complete. **By:** Capture and
+  Today (C4); later is possible.
 
 <sub>OL-13, P21, D-133</sub>
 
-**11. Long lines: what must stay whole?** You asked for short lines that open for detail. Two kinds are risky to
-shorten: emergency steps in "Watch for" lists, and the summaries in Library search results. Every way we tried to
-shorten the summaries dropped a caution somewhere.
-- (a) both stay whole; (b) emergency steps stay whole, search results are cut at the end of a sentence; (c) both are
-  shortened, with one tap to open.
-- **Default:** (a). Doses always stay visible. **By:** the case page session.
+**9. What may one case page made by Opus cost?** You asked for the stronger model. Your limit of 5 to 15 dollars a
+resident a month stands. The real price per case is measured before anyone gets the new version. An estimate from
+November is about 14 cents a case, so 4 dollars a month for 30 cases and 9 dollars for 60. The new page will do
+more, so it may cost more.
+- (a) up to 25 cents a case, which keeps 60 cases a month inside 15 dollars; (b) up to 10 cents, with a cheaper
+  model for part of the work; (c) your own figure. The figure is for all calls of one case together: a failed answer
+  is asked again, up to three calls.
+- All accounts together stop at 10 dollars a day: about 70 cases at 14 cents, 40 at 25 cents. The session that
+  switches the model tells you if that needs to change.
+- **Default:** (a), and the daily limit stays. At a limit only the AI suggestions pause. **By:** the case page session
+  (C5).
+
+<sub>D-21, D-160, S-941, T-C5.8, L-25a, GAS2-C23-2</sub>
+
+**10. What should a Library search result show?** You asked for short lines that open for detail. Emergency steps,
+doses and cautions stay whole; that is not in question. But every way we tried to shorten the summary under a search
+result dropped a caution somewhere.
+- (a) title and icon only, no summary, like the new Library lists you asked for (recommended); (b) the whole summary,
+  as now; (c) each summary written anew, short, with its source, which is slow work.
+- **Default:** (b) until the Library is rebuilt, then (a). **By:** the case page session (C5), which sets the rule
+  for short lines.
 
 <sub>GAS2-Y05B-1, GAS2-S4-3, S-943, S-953</sub>
 
-**12. Long lists.** The plan promised one endless list for the logbook and the Library. Neither tool we tried passed
-the test. Keep today's way, 40 or 50 rows and then "Show more"?
-- (a) yes; (b) try again, which needs another trial first. **Default:** (a). **By:** the logbook session.
+**11. One email to a program coordinator.** Without the answers Gas keeps its own rules; Progress could then read
+high, and Gas asks you for the category of the operations named below. Ready to send:
 
-<sub>GAS2-C0B-1, S-831</sub>
-
-**13. How many digits should a calculator show?** BMI shows as 24.2215 today.
-- (a) keep all digits; (b) round what is shown, not the calculation; (c) a rule for each tool, set with an
-  attending. **Default:** (a). **By:** the calculators session.
-
-<sub>OL-22, P7, GAS2-S4-2, S-194, T-C9.7</sub>
-
-**14. One email to a program coordinator.** Ask: how do residents log a caudal, and a combined spinal-epidural? Does
-a nerve block also count as acute pain? Which category do TAVR, MitraClip, PDA closure, coarctation repair, a
-pericardial window, CABG with TAVR, a lung transplant on bypass, and a labor epidural followed by a repair or
-bleeding take? Can they share ACGME's Case Log guidelines and its national case log report?
-- (a) I will ask; (b) keep Gas's own rules. **Default:** (b). Progress could then read high, and Gas asks you for
-  the category of those operations. **By:** the logbook session.
+> Hello, I am checking how our cases should be entered in the ACGME Case Log. Could you tell me:
+> 1. How do our residents log a caudal, and a combined spinal-epidural: as one block or as two?
+> 2. Does a nerve block for surgery also count as an acute pain entry?
+> 3. Which category do these take: TAVR, MitraClip, PDA closure, coarctation repair, pericardial window, CABG with
+>    TAVR, lung transplant on bypass?
+> 4. Which category is a labor epidural followed by a repair or by treatment of bleeding?
+> 5. Could you share ACGME's Case Log guidelines and its latest national case log report?
+>
+> Thank you.
+- (a) I will send it; (b) keep Gas's own rules. **Default:** (b). **By:** the logbook session (C6).
 
 <sub>OL-24, OL-29, OL-35, GAS2-ACGME-1, GAS2-S7-5, GAS2-13, V-D52i, D-02a, row D-17, R-2026-12b</sub>
 
-**15. Two installs on this Mac.** An iOS 18 simulator (Xcode, Settings, Components; several GB) and Maestro, a phone
+**12. Two installs on this Mac.** An iOS 18 simulator (Xcode, Settings, Components; several GB) and Maestro, a phone
 test tool: `curl -fsSL "https://get.maestro.mobile.dev" | bash`.
 - (a) both; (b) iOS 18 only; (c) neither. **Default:** (c). Gas stays untested on iOS 18. **By:** the filing test
-  session.
+  session (C7).
 
 <sub>OL-18, GAS2-C2-5, S-840, S-014</sub>
 
-**16. The other phone checks, in parts.** The list is [PHONE-PACK.md](guides/PHONE-PACK.md), about 80 minutes in
-all. First: get a sign-in code by email and sign in, make a case from an invented plan, and delete a throwaway
+**13. Nerve block pictures: when could you send the first ones,** and may we use a picture with only written
+permission from its owner? The list of what to find is at the foot of this page.
+- Name a date. For the second part: (a) no, open licence or own work only; (b) yes, with the letter on file.
+- **Default:** (a), and the pages show what they have, without the switch between plain and labeled. **By:** the
+  Library session (C8).
+
+<sub>GAS2-27, OL-35, H-39, S-956, S-957, D-10, D-40, D-41, D-162</sub>
+
+**14. How many digits should a calculator show?** BMI shows as 24.2215 today.
+- (a) keep all digits; (b) round what is shown, not the calculation; (c) a rule for each tool, set with an
+  attending. **Default:** (a). **By:** the calculators session (C9).
+
+<sub>OL-22, P7, GAS2-S4-2, S-194, T-C9.7</sub>
+
+**15. The other phone checks, in parts.** The list is [PHONE-PACK.md](guides/PHONE-PACK.md), about 80 minutes in
+all. For Build A only its steps 1a to 5 matter; question 2 covers the rest. Next, steps 10 to 12: get a sign-in code
+by email (expect 8 digits; the sender is set up) and sign in, make a case from an invented plan, delete a throwaway
 account. Nobody has recorded doing this from start to end, and Apple requires deletion to work.
 - **Default:** features that wait for a check stay off (menus on private rows; widgets, sharing and the voice phrase
-  on a locked phone, which need an iPhone 14 Pro or later).
+  on a locked phone, which need an iPhone 14 Pro or later). **By:** the last test round (C14).
 
 <sub>OL-11, OL-20, OL-26, GAS2-34, GAS2-C06A-1, GAS-02, C-22c, S-924</sub>
+
+**16. Two minutes in Supabase, test server only.** Open the project gas-dev, Authentication, Audit Logs, and turn off
+"write audit logs to the database". Otherwise email addresses may stay after an account is deleted.
+- **Default:** it stays on, and we do not know what is kept. **By:** any time.
+
+<sub>GAS2-S8-2, S-550</sub>
 
 ## Part 3. Sometime
 
 **17. An attending, and three to five residents.** Who can look at the crisis pages while they are rebuilt, and
 later do one final read of doses, crisis steps and children's values? Who could try Gas near the end? Tell me
 "found" or "still looking"; names stay out of the repository until launch.
-- **Default:** every clinical line stays as written. **By:** the crisis session for the attending; the last test
-  build for the residents.
+- **Default:** every clinical line stays as written. **By:** the crisis session (C9) for the attending; the last test
+  build (C14) for the residents.
 
 <sub>OL-25, OL-31, GAS2-14, GAS-01, L-08, E-08, D-25, D-93, Y-14, Y-21</sub>
 
@@ -172,58 +190,45 @@ filing, may they only sign in and let Gas fill the form, stopping before Submit?
 names, how their case list looks: what an empty one says, whether it shows a total or a filter, and the address
 where they sign in.
 - (a) yes, an early look; (b) wait for the supervised filing. **Default:** (b). Until then filing is proved on a
-  mock site only. **By:** the filing test session.
+  mock site only. **By:** the filing test session (C7).
 
 <sub>OL-16, GAS2-K2-1, GAS2-S9-15, row D-31, D-145, S-657, S-666</sub>
 
 **19. The app icon.** Make 8 to 12 pictures with the text in [PROMPTS.md](design/icon/PROMPTS.md), pick one, and
 keep the tool's licence terms. Best done after you pick the look.
 - **Default:** the icon and the launch picture wait. Version 2.0 is meant to ship with the new icon. **By:** the
-  settings session.
+  settings session (C10).
 
 <sub>OL-17, D-64, D-65, GAS2-C2-2, T-C10.4</sub>
 
-**20. The older airway page can say LOW RISK beside a high STOP-BANG.** The card may be about the airway exam only.
-- (a) keep it and add that it covers the exam only; (b) change the headline, with a source and an attending's yes.
-  **Default:** it stays as it is. **By:** the calculators session.
-
-<sub>OL-19, GAS2-S2-10, S-142</sub>
-
-**21. The real server.** The App Store version needs its own server, which is still empty. May a session install it
-just before launch? You then add the Anthropic key and read out the settings for sign-up limits and backups. On both
-servers, turn off "write audit logs to the database" (Authentication, Audit Logs), or email addresses may stay after
-an account is deleted.
-- (a) yes; (b) I do it by hand. **Default:** nothing is done, and sign-in would fail in the store version. **By:**
-  launch.
+**20. Needs your yes: the real server.** The App Store version needs its own server, which is still empty. May a
+session install it just before launch? You then add the Anthropic key, read out the settings for sign-up limits and
+backups, and turn off its audit log as in question 16.
+- (a) yes (recommended); (b) I do it by hand. **Default:** nothing is done, and sign-in would fail in the store
+  version. **By:** launch (C15).
 
 <sub>OL-27, GAS2-PROD-2, GAS2-20, GAS2-S8-2, S-550, L-25b, L-27, C-21, C-24</sub>
 
-**22. Anthropic's promise in writing.** They told you by phone on 14 December that they keep no data. Please get it
+**21. Anthropic's promise in writing.** They told you by phone on 14 December that they keep no data. Please get it
 as an email. Until then, should Apple's privacy label list the cleaned plan text as collected?
-- (a) yes, safe either way; (b) leave it out, only once the email is here. **Default:** (a). **By:** launch.
+- (a) yes, safe either way; (b) leave it out, only once the email is here. **Default:** (a). **By:** launch (C15).
 
 <sub>OL-21, GAS2-37, D-67, C-24</sub>
 
-**23. One sitting in App Store Connect at launch.** With a checklist: the new privacy label (it says "Data Not
+**22. One sitting in App Store Connect at launch.** With a checklist: the new privacy label (it says "Data Not
 Collected" today), privacy page, support address, a mailbox for Apple's reviewer, the build, and whether "© Medical
 Design Collective Inc." is the right owner.
-- **Default:** without it, 2.0 cannot be submitted. **By:** launch.
+- **Default:** without it, 2.0 cannot be submitted. **By:** launch (C15).
 
 <sub>OL-28, GAS2-37, L-13, L-14, B-23, L-34</sub>
 
-**24. Tell a session when you have them:** the answers from ASRA and MHAUS; and the American Heart Association's
+**23. Tell a session when you have them:** the answers from ASRA and MHAUS; and the American Heart Association's
 2025 guideline Part 10 as the publisher's PDF, which would settle the line on calcium in cardiac arrest.
-- **Default:** the pages stay with their citations, and the calcium line stays. **By:** launch.
+- **Default:** the pages stay with their citations, and the calcium line stays. **By:** launch (C15).
 
 <sub>OL-6, OL-35, S-362, D-156, V-D52y</sub>
 
-**25. A regulatory lawyer?** A session re-reads the FDA's policy on medical apps before the stronger AI ships. Do
-you also want paid counsel to read our memo?
-- (a) no; (b) yes, you choose who. **Default:** (a). **By:** launch.
-
-<sub>GAS2-08, REGULATORY.md</sub>
-
-**26. The old studio-hq repository.** Five early decisions, a guide and a search script exist only there. A session
+**24. The old studio-hq repository.** Five early decisions, a guide and a search script exist only there. A session
 copies them, then you may delete it. Before that, in claude.ai, Customize, Plugins, replace the
 `VParmar0312/studio-hq` marketplace with `VParmar0312/Gas_Anesthesia_Assist_VP`.
 - (a) copy, then I delete it; (b) keep it, unused. **Default:** (b). Please do not delete it before the copy.
@@ -235,7 +240,7 @@ copies them, then you may delete it. Before that, in claude.ai, Customize, Plugi
 
 The list you asked for. A full set is five pictures: (1) plain scan, (2) the same scan labeled, (3) probe on the
 skin, (4) how the whole patient lies, (5) a simple anatomy drawing. No page has (4) or (5) today, so every row needs
-both unless it says otherwise. **By:** the Library session. **Default:** each page shows what it has.
+both unless it says otherwise. This list belongs to question 13. A labeled scan alone is fine for 2.0 (D-41).
 
 **Try these two shortcuts first**
 1. Ask the authors of The POCUS Atlas (emails on thepocusatlas.com/about) for the unlabeled originals of adductor
@@ -278,14 +283,6 @@ both unless it says otherwise. **By:** the Library session. **Default:** each pa
 - **Licence:** your own work, public domain, CC0, CC BY or CC BY-SA. **NYSORA and textbook pictures cannot be
   used,** nor anything marked "no derivatives" or "free for education". The POCUS Atlas is the one noncommercial
   source allowed, while Gas is free.
-- **Name:** `axillary-scan-plain.png`, `-scan-labelled`, `-probe`, `-position`, `-anatomy`. Beside each, a text file
+- **Name:** `axillary-scan-plain.png`, `-scan-labeled`, `-probe`, `-position`, `-anatomy`. Beside each, a text file
   of the same name: what it shows, body side, which way is medial or toward the head, needle direction, who made it,
   web page, licence and the date you checked it.
-
-**27. Is written permission from a copyright holder enough to use a picture?** (a) no, open licence or own work
-only; (b) yes, with the letter on file. **Default:** (a).
-
-**28. When could you send the first ones?** (a) name a date; (b) labeled scans alone are fine for 2.0. **Default:**
-the pages show what they have, without the switch between plain and labeled.
-
-<sub>GAS2-27, OL-35, H-39, S-956, S-957, D-10, D-40, D-41, D-162</sub>

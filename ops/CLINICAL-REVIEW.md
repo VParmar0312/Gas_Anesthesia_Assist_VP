@@ -285,6 +285,9 @@ over 8 h, on the crisis step (CRASH-2 2010).
   anemic. Term: 44–48 weeks, as now.
 - **Why:** Caffeine label; Welborn 1989 (32 infants); Birmingham 2001 (16 children); Coté 1995. M&M 7e uses 50 weeks
   for apnea. **Sure:** medium.
+- **Also asked:** Caudal volume 1 mL/kg, at most 10 mL (Jaffe) or 0.5–1.25 mL/kg by level (M&M): Gas follows 1 mL/kg for
+  a groin hernia. One side: ilioinguinal block (Jaffe) or TAP (M&M): Gas says either. Is an awake spinal for a former
+  preterm infant fit to be offered?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 92, 93, 96, 102, 145]</sub>
@@ -489,6 +492,8 @@ over 8 h, on the crisis step (CRASH-2 2010).
   pacemaker, iodine allergy; caution: thyroid disease". Keep clevidipine 32 mg/h (M&M 16) and nicardipine 15 mg/h.
 - **Why:** US labels; M&M 7e ch 15. Is any caution on nitroglycerin (severe aortic stenosis), dobutamine or milrinone
   one that should read as a contraindication? **Sure:** high.
+- **Also asked:** Esmolol infusion: the drug page allows up to 300 mcg/kg/min, M&M 7e ch 14–15 stops at 200. Which
+  maximum should Gas show?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 112, 372, 373, 374]</sub>
@@ -520,6 +525,9 @@ over 8 h, on the crisis step (CRASH-2 2010).
   for ropivacaine, chloroprocaine and tumescent lidocaine?
 - **Why:** M&M 7e Table 16-3: ropivacaine 3, chloroprocaine 12 mg/kg. Barash 9e Table 22-9: 250 and 1,000 mg with
   epinephrine. Jaffe 6e 11.2 and 6.3 for tumescent doses. **Sure:** not researched, so please answer in words.
+- **Also asked:** Is it right that the ropivacaine limit changes with the use, 200 or 250 mg (Barash 9e Table 22-9)? v1
+  is below M&M 7e Table 16-3 for four plain or short drugs: bupivacaine 2.5 against 3 mg/kg, prilocaine 6 against 8,
+  chloroprocaine 11 against 12, tetracaine 1.5–2 against 3. Keep the lower figures?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 14, 88, 120, 338]</sub>
@@ -534,6 +542,9 @@ over 8 h, on the crisis step (CRASH-2 2010).
   albuterol, ipratropium and gabapentin as they are?
 - **Why:** Putzu 2020: 0.5 mg/kg of succinylcholine intubates worse than 1. Epinephrine doses span 100-fold.
   Tranexamic acid's boxed warning: not spinal or epidural. **Sure:** medium.
+- **Also asked:** The card cuts 38 drug pages into 84 rows, one per use. Is any row parted from its limit, warning or
+  route? Magnesium's Eclampsia row names no route either. 23 pages keep one sentence, dantrolene and epinephrine among
+  them: right?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 418] GAS2-S2-14, GAS2-C1-3, rows S-152, S-123, S-361</sub>
@@ -561,6 +572,10 @@ over 8 h, on the crisis step (CRASH-2 2010).
   second drug early. Spinal dose, tranexamic acid 1 g and vasopressin dilution: no research answer; please give yours.
 - **Why:** 2019 uterotonic consensus, rates read in a hospital protocol (2021); the shown rate is the in-labor one.
   WOMAN 2017. **Sure:** medium.
+- **Also asked:** Five differences on the cesarean checklist. Cefazolin 2 g (Jaffe) or 1 g (Chestnut): Gas follows 2 g.
+  Tranexamic acid 10 mg/kg over 1,000 mL lost (Jaffe) or 1 g over 10 min, once more after 30 min (Chestnut): Gas follows
+  Chestnut. Phenylephrine bolus 50–100 mcg (Jaffe) or 40–120 (M&M): Gas follows Jaffe. Propofol 2–3 mg/kg (Jaffe) or
+  2–2.8 (Chestnut): Gas follows Chestnut. Oxytocin: above. Should your unit's own protocol be the default instead?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 78, 79, 123, 159] row M-18</sub>
@@ -577,6 +592,11 @@ over 8 h, on the crisis step (CRASH-2 2010).
   speed.
 - **Why:** EACTS/EACTAIC/EBCP 2024. The protamine label allows 50 mg per 10 min, so 210 mg takes about 40 min; many
   teams go faster (no source opened). **Sure:** medium.
+- **Also asked:** The CABG checklist, Jaffe 6e 6.1 against M&M 7e ch 22. Flow 1.2–3 or 2–2.5 L/min/m²: Gas follows M&M.
+  Hematocrit on bypass 25% or not much below 20%: Gas aims for 24–25% but transfuses only below Hb 7.5 g/dL. Weaning at
+  36 or 37 °C: 36. Systolic after bypass 120 or under 140 mm Hg: 120. PA catheter pulled back 4–5 or 2–3 cm: 4–5.
+  Protamine over 10–20 or 5–10 min: 10 min or more. Heparin 3 mg/kg with ACT 400–500 s, or 300–400 U/kg with ACT over
+  400–480 s: the first.
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 71, 106, 135, 161]</sub>
@@ -593,7 +613,7 @@ over 8 h, on the crisis step (CRASH-2 2010).
   more hypotension; the label still warns. **Sure:** medium.
 - **Answer:** Yes / No / Correct to: ____
 
-<sub>[TF 59, 347]</sub>
+<sub>[TF 59]</sub>
 
 ### CR-40. Lowered pressure in spine surgery; esmolol at intubation
 
@@ -607,9 +627,14 @@ over 8 h, on the crisis step (CRASH-2 2010).
   keep; "off label; skip if hypotensive, bleeding, bradycardic or in block".
 - **Why:** Pediatric orthopedic society 2023 and pediatric anesthesia society 2025, both opinion. ASA 2019 on visual
   loss covers high-risk spine patients. **Sure:** medium.
+- **Also asked:** Lumbar fusion checklist, Jaffe 6e 1.3 against M&M 7e ch 27 and 45. Visual loss: Jaffe names male sex,
+  obesity, diabetes, long surgery, blood loss and the Wilson frame; M&M head-down position, low pressure and smoking
+  too. Gas lists male sex, obesity, Wilson frame, long anesthesia, blood loss and little colloid. Cord: SSEP and MEP
+  (Jaffe), or a wake-up test (M&M): Gas keeps the test as a backup. Spinal anesthesia for one to three lumbar levels
+  (M&M) or seldom (Jaffe): Gas calls it reasonable.
 - **Answer:** Yes / No / Correct to: ____
 
-<sub>[TF 61, 83, 98, 143, 194]</sub>
+<sub>[TF 61, 83, 98, 143, 194, 347]</sub>
 
 ### CR-41. Obesity tidal volume, dysreflexia level, trauma ratio
 
@@ -623,6 +648,8 @@ over 8 h, on the crisis step (CRASH-2 2010).
   start at 1:1:1, meaning 6 plasma, 1 adult platelet dose, 6 red cells; then tests guide.
 - **Why:** PROBESE 2019 and a 2015 review; Gaba 3e; PROPPR 2015 (no difference in deaths, fewer bled to death). The
   2023 European guideline asks for at least 1:2. **Sure:** high.
+- **Also asked:** Bariatric induction: rapid sequence for most (Jaffe 6e 7.7) or case by case (Barash 9e ch 45). Gas
+  follows Barash: only with reflux, diabetes or a full stomach. Agree?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 46, 55, 80, 53, 150]</sub>
@@ -651,6 +678,9 @@ over 8 h, on the crisis step (CRASH-2 2010).
   defined".
 - **Why:** No source sets a beach-chair target: 65 is a 2026 trial's threshold. Succinylcholine label. Please also
   confirm rocuronium 1.5 mg/kg in burns (2 for RSI). **Sure:** medium.
+- **Also asked:** Shoulder block: interscalene with field blocks (Jaffe 6e 10.2), or superior trunk, supraclavicular or
+  suprascapular with axillary (M&M 7e ch 38). Gas follows interscalene, and supraclavicular when a phrenic block cannot
+  be afforded. Agree?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 82, 91, 151]</sub>
@@ -667,7 +697,7 @@ over 8 h, on the crisis step (CRASH-2 2010).
   24 chest. **Sure:** not researched, so please answer in words.
 - **Answer:** Yes / No / Correct to: ____
 
-<sub>[TF 16, 121, 237] GAS2-S2-10, row S-142; question 20 of ops/FOR-REVIEW.md </sub>
+<sub>[TF 16, 121, 237] GAS2-S2-10, row S-142; asked here only, not of the owner</sub>
 
 ### CR-45. Opioid conversion
 
@@ -693,6 +723,8 @@ over 8 h, on the crisis step (CRASH-2 2010).
   pump." Vasopressin 0.02 units/min is 15 mL/h now, 6 in the new mix.
 - **Why:** ASHP adult infusion standards; US labels. The present vasopressin mix is weaker than its label's weakest;
   the wrong bag gives 2.5 times the dose. Do your pumps match? **Sure:** high.
+- **Also asked:** Norepinephrine runs 0.01–0.5 mcg/kg/min in v1, about 0.03–0.3 in M&M: keep the wider range? No
+  textbook we read gives a range for a phenylephrine infusion: which one should the slider use?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 20, 21, 357]</sub>
@@ -739,6 +771,8 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   Lorazepam: the 2 mg or 0.044 mg/kg limit is firm over 50. Dexmedetomidine: "great caution, or another drug, in heart
   block, marked bradycardia, severe ventricular dysfunction or hypovolemia; never a rapid bolus".
 - **Why:** US labels. "Or another drug" is our wording. **Sure:** high.
+- **Also asked:** Midazolam's boxed warning stands under Clinical pearls. Should it stand higher on the page, and does
+  the 2.5 mg ceiling read clearly?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 368, 369, 370]</sub>
@@ -811,6 +845,9 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   a lower limit and says most adults can be managed at 0.5 L/min." Beside the steal line: "seen in animals; still
   watch for ischemia".
 - **Why:** Three current US labels; ASA statement of October 2023, which covers adults mainly. **Sure:** high.
+- **Also asked:** Isoflurane shows the label's whole table by age (highest 1.87% at 1–6 months): are those bands right
+  for a page opened in the middle of a case? Desflurane's contraindications open with "Induction of anesthesia in
+  pediatric patients": does that read strongly enough?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 114, 346, 365, 366, 367]</sub>
@@ -826,6 +863,8 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   unreliable. Print the maximum dose beside 30 mL or more.
 - **Why:** ASRA 5th edition for deep blocks (it does not name this one); volume studies 2007–2026. Hadzic gives
   femoral 10–15, fascia iliaca 20–40, adductor 20–30 mL. **Sure:** medium.
+- **Also asked:** Supraclavicular 20–30 mL (M&M) or 20–25 mL (Hadzic). Adductor canal 15–20 mL (M&M) or up to 20–30 mL
+  (Hadzic). Does a suprainguinal fascia iliaca block reach the obturator nerve (M&M: it may; Hadzic: no)?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 31, 32, 33, 34, 40]</sub>
@@ -842,6 +881,8 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   PENG first for hip is reasonable. Keep the others.
 - **Why:** Meta-analyses 2021–2026, mostly low certainty; benefits are small. The iPACK range is our choice, not a
   source's. **Sure:** medium.
+- **Also asked:** Does your department use ultrasound for caudals, and which view? The page has none, because Barash 9e
+  ch 36 has no caudal section.
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 36, 37, 65, 107]</sub>
@@ -855,6 +896,9 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   elbow. Supraclavicular: the ulnar side can be missed, the shoulder is less reliable. The median and radial forearm
   pages seem to share one probe photo: is that right?
 - **Why:** M&M 7e ch 46; Hadzic. Only four pictures were viewed. **Sure:** medium.
+- **Also asked:** The atlas's area drawings for interscalene and supraclavicular shade more of the arm than the text
+  says: keep them with the caption, or crop? Is the Plain / Labeled slider on the three brachial plexus blocks useful?
+  Should the shared drug panel give ropivacaine ranges? Barash gives them by block only.
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 63, 64]</sub>
@@ -883,6 +927,10 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   treat a high block."
 - **Why:** Norris 1988 and 1990; Harten 2005 and a 2026 trial found less hypotension, a 2020 trial did not. Chestnut's
   settings were not opened. **Sure:** medium.
+- **Also asked:** Test dose just after a contraction (Chestnut 6e ch 23) or between contractions (M&M 7e ch 41): the
+  page says just after. Hypotension: a fall over 20% or under 100 mm Hg (M&M, shown) or 20–30% (Chestnut). Fever: the
+  page gives Chestnut's 20–30% with an epidural against 5–7% without; M&M finds no clear proof that the epidural causes
+  it.
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 23, 138] GAS2-S9-9</sub>
@@ -896,7 +944,7 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   for glands under 80 g". 18 views rest on one book.
 - **We propose:** Cesarean: 3 g from 120 kg, noting trials found no added benefit. TURP: "type and screen; crossmatch
   if anemic or anticoagulated". Oxytocin, protamine and tidal volume are in Part 1. Then read the views for your own
-  specialty.
+  specialty; each is listed in Part 3, "Checklists: the differences to rule on".
 - **Why:** US surgical prophylaxis guideline 2013. The TURP wording is judgement. The 18 one-book views were not
   checked. **Sure:** medium.
 - **Answer:** Yes / No / Correct to: ____
@@ -913,6 +961,11 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   in stenosis: cardiovert if unstable, else phenylephrine, then small esmolol doses.
 - **Why:** Registry review 2024; a 2010 trial; Chestnut Table 41.4; M&M 7e ch 21, 27. ACC/AHA 2020 not opened.
   **Sure:** medium.
+- **Also asked:** Hip fracture: a fascia iliaca block before positioning is on the default checklist, though neither
+  book says so: keep it? Fascia iliaca catheter: M&M offers it, Hadzic 2e knows no data; Gas calls it reasonable. Spinal
+  morphine 0.2 or 0.2–0.3 mg (Jaffe): Gas gives about 0.1. TURP, Jaffe 6e 9.0 against M&M 7e ch 32: spinal level T9 or
+  T10 (Gas T9); a continuous epidural no help or as good (Gas: spinal); TURP syndrome 2–5% or under 1% (Gas: about 2%
+  with monopolar). Regional or general in both: Gas leaves it to the patient.
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 131, 144] row M-18</sub>
@@ -956,6 +1009,8 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   hospital's list." Should it say stop at skin closure?
 - **Why:** Stoelting 6e Table 41.1 confirms every dose. The 2022 infection-control advice on stopping was seen only in
   a search summary. **Sure:** high.
+- **Also asked:** The extra dose of cefazolin at the start of bypass (De Cock 2017) stands on the antibiotic page only.
+  Should the 14 heart set-ups carry it?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 254, 255, 256]</sub>
@@ -972,6 +1027,9 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
   overestimates".
 - **Why:** Bauer (preterm 88 ± 15 mL/kg, 14 infants); Lemmens 2006 (70 for normal-weight adults). The other values are
   not confirmed. **Sure:** medium.
+- **Also asked:** v1 replaces the fasting deficit half in the first hour and a quarter in the second. No book we read
+  gives that schedule, and M&M 7e ch 51 says the real deficit is smaller. Keep the rows, or drop them for the card
+  beside them?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 11, 13, 119, 258, 339]</sub>
@@ -1032,7 +1090,7 @@ own 0.35 mg/kg note (ASRA/AAPM/ASA 2018).
 - **Why:** The source is named on each tool. **Sure:** not researched, so please answer in words.
 - **Answer:** Yes / No / Correct to: ____
 
-<sub>[TF 9, 12, 15, 19, 22, 26, 28, 29] question 13 of ops/FOR-REVIEW.md </sub>
+<sub>[TF 9, 12, 15, 19, 22, 26, 28, 29] question 14 of ops/FOR-REVIEW.md </sub>
 
 ### CR-70. Reference pages and cheat sheets against drug pages
 
@@ -1060,6 +1118,9 @@ drug pages (Putzu 2020; labels), and meperidine (Kranke 2002).
   insufflation and every tilt: the carina moves up". The other shortened lines stay. The lines on capnothorax and CO₂
   embolism are kept whole; may they be shortened later?
 - **Why:** Jaffe 6e 7.7. The carina rests on Barash ch 44, not opened. **Sure:** high.
+- **Also asked:** Insufflation under 12 mm Hg (Jaffe) or 12–15, never above 15 (Barash 9e ch 44): the checklist shows
+  12–15. CO₂ embolism: stop gas, 100% oxygen, hyperventilate, fluid, head down and left side down; and the capnothorax
+  steps: right? Should glycopyrrolate be drawn up every time? The list says "at hand".
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 124, 391] GAS2-Y05B-1</sub>
@@ -1073,6 +1134,8 @@ drug pages (Putzu 2020; labels), and meperidine (Kranke 2002).
   tool for lap splenectomy or for a child. No STOP-Bang once sleep apnea is diagnosed; show CPAP use instead.
 - **Why:** Chung 2016 (built to find undiagnosed apnea); ESRA/ASRA 2018 doses children by weight. Splenectomy is
   judgement. **Sure:** medium.
+- **Also asked:** 92 set-up lines carry a button to a tool, for example fire risk beside oxygen under the drapes; 31
+  were left without one on purpose (`expo/tests/fixtures/item-tool-labels.json`). Does each link make clinical sense?
 - **Answer:** Yes / No / Correct to: ____
 
 <sub>[TF 384] row S-030c</sub>
@@ -1129,6 +1192,55 @@ for example `TF 74: keep both pages`. Items already in Part 1 or 2 are listed ag
 | [TF 127, 128, 133] | Long text split into bullets, library-wide | No value changed. Does any split line now say something else? Samples: Femoral, Apixaban, Gastric antrum, TIPS, iPACK, CABG step by step. | same sources as before |
 | [TF 140] | Doses in bold on library pages | Does the bold help, or does it pull the eye to the wrong number? | none needed |
 | [TF 126, 129, 132] | Plan form and tools filled from a case | Drug chips by group; weight and height read from the plan text: safe enough? For a child, pediatric preparation comes first. | none needed |
+
+### Checklists: the differences to rule on
+
+Where the books differ. The view Gas follows stands after the arrow; the page shows the reason and the papers under
+"Where the books differ". Not listed again: cesarean (CR-37), CABG (CR-38), lumbar fusion (CR-40), shoulder (CR-43),
+hip fracture and TURP (CR-61), lap chole (CR-71). J: Jaffe 6e. M: M&M 7e. B: Barash 9e. H: Hadzic 2e.
+
+| Item | Checklist | The books, and the view Gas follows |
+|---|---|---|
+| [TF 125] | Knee replacement | Adductor canal: H ch 33E 5–10 mL for a saphenous block, more for this operation; J 10.5 30 mL of 0.5% ropivacaine, then 0.2% at 10 mL/h → about 30 mL, check the quadriceps. Do iPACK or genicular blocks belong on the default list? Tranexamic acid 10–15 mg/kg at incision and closure: your protocol? |
+| [TF 130, 162, 193] | Hip replacement | J 10.4 differs within itself: gabapentin 600 or 300 mg → not routine, else 300; spinal morphine 100–200 or 200–300 mcg → about 100. Fascia iliaca 20–40 or 30–40 mL (H ch 33B) → 30–40. Lumbar plexus (J) or fascia iliaca (H) → fascia iliaca or local infiltration. Epidural 0.0125% (J) or 0.0625–0.125% (M ch 48) → M. |
+| [TF 134, 195] | Craniotomy | J 1.1, M ch 27. PaCO₂ 25–30 or normal, lower only for herniation → about 35–40, briefly 25–30 if the brain is tight. Mannitol 0.5–1 or 0.25–1 g/kg → 0.5–1. Head up 20–30° or 15–30° → about 15°, more while CPP is 60 or above. N₂O in the mix (J) or rarely (M): no view yet, see CR-61. |
+| [TF 136] | VATS | J 5.0, M ch 25. One-lung FiO₂ 60–100% or 50–80% → 50–80%, 1.0 briefly. One 16–18 g IV, or 14–16 g for open cases → 16–18 g. Regional: intercostal, paravertebral or epidural (J), also erector spinae (M) → paravertebral or erector spinae first, then serratus. |
+| [TF 137, 162, 193] | Tonsillectomy | J 3.0 and 12.3, M ch 42. Severe apnea: IV propofol (J) or breathing induction without relaxant (M) → IV for a reactive airway, spontaneous breathing for known obstruction. Awake or deep removal → either. Overnight under 2 (J) or 3 years (M) → 3. After a cold: wait 7–14 days (J), risk for 2–4 weeks (M) → about 2 weeks. Tube or flexible mask → tube. |
+| [TF 142, 162, 193] | Carotid | J 1.4, M ch 22. Heparin 100 U/kg to twice the ACT, or 5,000–7,500 U → J. Shunt below 40 or 50 mm Hg → 40. Plexus block superficial and deep (J) or superficial (M) → superficial. Bradycardia: lidocaine at the bulb (J) or atropine (M) → atropine. No symptoms: operate from 60% (J) or stent (M) → stent from 70%. Deaths 0.3–1.1% or 1–4%. |
+| [TF 145] | Pediatric hernia | J 12.5, M ch 42. Apnea watch 12–18 h up to 60 weeks (term to 44), or defer to 50 weeks, 12–24 h below 50 and 2 h at 50–60 → J. The blocks are in CR-18. |
+| [TF 146] | Colectomy | J 7.4, M ch 48. Thoracic epidural with or without (J), for open cases (M) → open cases, optional after laparoscopy. NSAID and the anastomosis: in the plan (J), debated (M) → keep, celecoxib or ketorolac. Chewing gum may help (J) or not (M) → not needed. Fluid 5–10 mL/kg/h (J), neither excess nor restriction (M) → goal-directed, moderately liberal. |
+| [TF 147] | Lap hysterectomy | J 8.4, B ch 44. Insufflation 14–22 mm Hg, or trouble from 15 → 15 or less. Bradycardia: treat (J) or prevent with glycopyrrolate (B) → treat. PONV history: volatile with three antiemetics (J) or TIVA (B) → TIVA with antiemetics. |
+| [TF 148] | Cystoscopy | J 9.0, M ch 32. Block level by site, or T10 for all → by site. Spinal or continuous epidural (J), spinal for most (M) → either. Jelly for simple cases (J); children, biopsy, cautery and stents need more (M) → both. |
+| [TF 149] | Hysterectomy | J 8.2, M ch 48. Lumbar block to T4–T6, or thoracic epidural → J for Pfannenstiel and vaginal cases. Gabapentin 600 mg, or a debated dose with falls in the old → not routine. |
+| [TF 152] | Ureteroscopy | J 9.0, M ch 32. Block to T8 or T10 → T8. Spinal or continuous epidural (J), spinal for most (M) → either. |
+| [TF 153, 193] | Cataract | J 2.0, M ch 36. Retrobulbar 3–5 mL with a 4–8 mL facial block, or 2–5 mL → J. Peribulbar 6–8 mL above the lower rim, or 5 + 5 mL → J. Drops: tetracaine 0.5% or lidocaine 2–4% (J); proparacaine five times, then gel (M) → J, with intracameral lidocaine 0.5–1%. |
+| [TF 154] | Retina | No N₂O after gas: 14, 30 and 90 days for air, SF₆ and C₃F₈ (J 2.0), or 5 days after air and 10 after SF₆ (M ch 36) → J. |
+| [TF 155] | Lap appendectomy | J 7.7, B ch 44. N₂O avoided, or acceptable → optional. Truncal block considered (J) or of unclear use (B) → offer a TAP. |
+| [TF 156, 193] | Inguinal hernia | Ilioinguinal and field block (J 7.9), or TAP of about 30 mL or paravertebral T10–L2 (M ch 46) → ilioinguinal with infiltration. |
+| [TF 157, 193] | Thyroidectomy | J 7.11, M ch 35. Storm: propylthiouracil 200–250 mg every 4 h or 250–500 every 6 h; iodide 1–2.5 g at least 1 h later or 1 g over 12 h; hydrocortisone 100 mg or 100–200 every 8 h → J. Look at the cords after the tube is out (M: rarely needed) → listen to the voice first. |
+| [TF 164] | Knee arthroscopy, ACL | Arthroscopy: bupivacaine 12.5–15 mg (J 10.5) or a short drug (B ch 51) → chloroprocaine 1%, about 28–40 mg. ACL: femoral or adductor canal (J), adductor canal (B) → adductor canal. |
+| [TF 165] | GI endoscopy, ERCP | Propofol by anesthesia only, or by others for the healthy (B ch 32, 33; M ch 44) → anesthesia for ASA III–IV, complex cases or a past poor response; others only by local policy. ERCP: ciprofloxacin for most (J 13.1) or for valve disease (B) → only if drainage may be incomplete or with cholangitis. Tube for complex cases (J) → also STOP-Bang 3 or more, BMI 35 or more. |
+| [TF 166] | Mastectomy, tracheostomy, lap inguinal hernia | Paravertebral (J 7.10) or Pecs (M ch 46) → by skill. Opening the trachea: FiO₂ 1.0 (J 3.0) or under 30% (M ch 37) → the lowest that is safe, cuff up, cold knife. Lap hernia: general with a tube (J 7.7), regional for brief cases (B ch 44) → general; cefazolin 2 g (J) or none (HerniaSurge 2018) → none at average risk. |
+| [TF 167] | Aortic and mitral valve | J 6.1, M ch 21. Acute aortic regurgitation: wedge pressure reads below (J) or above LVEDP (M) → below. Mitral stenosis, fast rate: opioid, then esmolol. New atrial fibrillation: cardiovert (J) or control the rate (M) → cardiovert if unstable, else rate and TEE first. Stenosis grade and beta-blockers in aortic stenosis: no view yet, see CR-61. |
+| [TF 158, 160, 196] | All of these | 18 views rest on one book because no trial settles them; the page says "Gas follows (book-based)". Is that label clear enough? |
+
+### Calculators and general pages: the choice made
+
+| Item | Page | Look at | Source |
+|---|---|---|---|
+| [TF 15, 338, 357] | Sodium, calcium, MAC, cylinder | Sodium + 1.6 mEq/L per 100 mg/dL of glucose. Calcium 0.8–1.0 mg/dL per g/dL of albumin. MAC falls 6% per decade. Sevoflurane at 40 years 2.0% (M&M, v1), 2.1% (label) or 1.8% (Barash, Mapleson 1996): v1 keeps 2.0. Isoflurane 1.15% (v1) or 1.2% (M&M). Nitroglycerin range 0.5–5 mcg/kg/min. | M&M 7e ch 2, 8, 35, 49 |
+| [TF 18] | RCRI | Event rates of both published cohorts stand side by side: which would you quote? | Lee 1999; M&M 7e ch 17, 21; Barash 9e ch 23 |
+| [TF 19] | Creatinine clearance; maintenance; block volumes | Cockcroft-Gault on lean body weight. Fasting deficit = maintenance × hours. Two local anesthetics add as shares of their maximums. | M&M 7e ch 16, 31, 51; Barash 9e Table 22-9 |
+| [TF 22] | Tidal volume; driving pressure | 6 and 8 mL/kg predicted weight side by side; no limit is given for driving pressure, because Amato set none. | ARDS Network 2000; Amato 2015 |
+| [TF 26] | DASI; PERISCOPE | "Above 34 = lower cardiac risk"; about 4 METs for stairs or heavy housework, over 10 for hard sport. PERISCOPE 1.1, 4.6 and 18.8%. | Miller's Basics 8e Tables 13.4, 13.10; Barash 9e Table 23-8 |
+| [TF 27] | Massive transfusion tally | Plasma to red cells against 1:2, while CR-41 proposes 1:1:1: which target? Citrate from 1 unit per 5 min; fibrinogen 150 mg/dL or more; the TEG and ROTEM map. | Barash 9e ch 17; M&M 7e ch 51 |
+| [TF 28] | Fresh gas flow, carbon | Oxygen need 5 mL/kg/min + 100 mL, + 200 if the sample gas is not returned. Sevoflurane below 1 L/min is scaled from 1 L/min. 400 g CO₂ a mile. | Miller's Basics 8e ch 49 |
+| [TF 29] | QTc | Fridericia and Framingham first of five formulas; limits 450 ms for men, 470 for women. CR-29 uses the droperidol label's 440 and 450. | Vandenberk 2016 |
+| [TF 120, 338] | Body weight | Overweight from BMI 25 (v1, WHO) or 24 (M&M): v1 keeps 25. | WHO fact sheet; M&M 7e |
+| [TF 251] | Temperature; electrolytes | The lines on burns from warming devices. Elective surgery: sodium over 130, potassium 3 mEq/L or more. | as named there |
+| [TF 105] | Cheat sheets | Short enough for the operating room? Which topics are missing? | the pages they are built from |
+| [TF 109, 111, 115, 116, 118] | Drug pages, "not verified" lists | Statements of v1 that no book we read addresses, for example: remifentanil's glycine vehicle, hydromorphone's potency, the vasopressin arrest note, epinephrine IM, scopolamine's age limit, naloxone's 30–90 min (M&M 30–45), idarucizumab 5 g. Confirm or correct. | none found; M&M 7e ch 9–17, 22; Barash 9e ch 13, 19, 20 |
+| [TF 379] | Scopolamine patch | "1 mg over 3 days, behind one ear the evening before surgery, off 24 h after; not for cesarean" (v1: a 1.5 mg patch 2–4 h before). Read Calcium chloride as if in an arrest: is its warning clear? | US label; Fifth PONV consensus |
 
 ### Case set-ups: general surgery, trauma, transplant
 

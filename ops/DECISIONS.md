@@ -10,7 +10,7 @@ Shortened on 31 Dec 2026 (D-163); no decision changed. The owner's full words: `
 - **Source.** "Chat": the owner in chat on that date. "S1 prompt": his UltraCode session 1 prompt, which approved that
   program (D-100). "Plan §1", "Plan §9": the craft program, approved with D-123.
 - **Paper names since D-163.** TESTFLIGHT-REVIEW.md became `ops/CLINICAL-REVIEW.md`; OWNER-REVIEW.md and
-  OWNER-LIST.md became `ops/FOR-REVIEW.md`. The rows use the new names.
+  OWNER-LIST.md became `ops/FOR-REVIEW.md`; FINISH-LINE-MAP.md became `ops/ROADMAP.md`; RUNLOG.md is in git only. The rows use the new names.
 - **Studio decisions S-01 to S-05** bind here too. Their text is only in `studio-hq/ops/DECISIONS.md` until row S-104
   closes. Studio proposals D1 (shared simulator engine) and D2 (shared clinical content) are **not decided**; Gas does
   not depend on them.

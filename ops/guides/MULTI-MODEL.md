@@ -32,10 +32,29 @@ You are picking up Gas (repo VParmar0312/Gas_Anesthesia_Assist_VP) from another 
 3. Continue the baton's "Next step", or the next row in the order of ops/ROADMAP.md. Commit per unit of work, update
    ops/BATON.md in the same commit, push after each.
 4. When you stop, or when I say "hand over": commit, update the baton, push.
-At the end of a full run, do AGENTS.md Part 2 §3 (checks, rows, the owner's page, handoff, baton; fast-forward main).
+At the end of a full run, do AGENTS.md Part 2 §3 (checks, rows, the owner's page, handoff, baton; fast-forward main
+unless the baton says the branch is not to go into main).
 ```
 
-For a planned craft session use the prompt in `ops/prompts/CRAFT-PROGRAM.md` section 13 instead.
+## Running a session
+
+For the next planned session, in a new chat. This replaces the prompts in section 13 of `ops/prompts/CRAFT-PROGRAM.md`, which is frozen (D-123)
+and still names old papers:
+
+```text
+ultracode
+
+Run the one session ops/BATON.md names, in this repository. Start as AGENTS.md Part 2 section 1 says, then as
+ops/prompts/ULTRACODE-PROGRAM.md section 4.2 says. If the session is part-done, finish only that session from the
+round it names, then stop. My answers and notes follow this line; anything I do not mention takes its written
+default. Turn each note into a row before building.
+```
+
+**What is not in the craft program:**
+- **L1 (the look)** is specified by its rows (`python3 scripts/ledger.py show L1`) and decision D-161. It changes no product code. C4 waits for the owner's pick.
+- **C4.5 (Arrange Today)** is specified by rows T-C4.5 and S-937 and decision D-162. The program's "Rounds" line of C4 stops at C4.4: C4.5 is a round of its own
+  after it, because it edits the same file as C4.2 and C4.3 (`today/index.tsx`).
+- **C5.8 (a better plan from a stronger model):** rows T-C5.8, S-941, S-942 and S-947, decisions D-160 and D-162.
 
 ## Set-up and who can do what
 

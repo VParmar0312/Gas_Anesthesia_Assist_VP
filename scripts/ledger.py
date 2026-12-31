@@ -5,19 +5,23 @@ Read
   python3 scripts/ledger.py summary                 one screen: sessions, open rows, the next row
   python3 scripts/ledger.py show <id>               one row, wherever it is, with its old text
   python3 scripts/ledger.py show <place>            every open row of a session, stage or person (K1, C5, 2.x, owner)
+  python3 scripts/ledger.py show <id or place> --at <ref>     the same as it stands in a commit or branch (origin/main)
   python3 scripts/ledger.py check                   exit 1 if something is wrong (CI runs it)
 Write (each one also makes ops/ROADMAP.md again)
   python3 scripts/ledger.py done <id> "<evidence>" ["<note>"]     moves the row to the archive
   python3 scripts/ledger.py start|todo|blocked <id> ["<what is left and why>"]
-                                                    sets the status; a text replaces the old one (kept in the archive)
+                                                    sets the status; a text replaces the old one (kept in the archive);
+                                                    blocked needs a text that names the question or the error
   python3 scripts/ledger.py move <id> <place>       C5.2, "C5.2; also C6.1", owner, phone list, attending, resident,
                                                     2.1, 2.x, 3.0-1 ... later, or cut
   python3 scripts/ledger.py add "<title>" --where <place> --left "<what and why>" --close "<close test>"
                                                     [--sev 1-4] [--phase S] [--id T-C5.9]; gives the next free id
+  python3 scripts/ledger.py apply <file.json>       rewrites many open rows, all or none: {"S-821": {"left": "..."}};
+                                                    keys: status, sev, where, left, close
   python3 scripts/ledger.py roadmap                 only makes ops/ROADMAP.md again
   python3 scripts/ledger.py                         puts rows moved by hand under their heading, makes the roadmap
 
-Files: ops/LEDGER.md (open rows of 2.0, and the Sessions table, kept by hand), ops/LATER.md (open rows of later stages),
+Files: ops/LEDGER.md (open rows of 2.0; the Sessions and Builds tables, kept by hand), ops/LATER.md (open rows of later stages),
 ops/archive/LEDGER-DONE.md (done and cut rows, old texts), ops/ROADMAP.md (made by this script, never by hand).
 An <id> is the first word of a row ("S-821"); the start of its title also works when exactly one open row matches.
 --root PATH uses another checkout. Standard library only; Python 3.8+.
@@ -26,16 +30,17 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
 
 STATUSES = ("todo", "in progress", "done", "blocked")
 ALIASES = {"start": "in progress", "in-progress": "in progress", "wip": "in progress", "doing": "in progress"}
-EMPTY_EVIDENCE = {"", "-", "—", "tbd", "todo", "n/a", "none"}
+EMPTY_EVIDENCE = {"", "-", "—", "tbd", "todo", "n/a", "none", "pending", "later", "wip", "in progress"}
 STATES = ("finished", "in hand", "built, not in main", "not started")
 SEVERITIES = ("1", "2", "3", "4", "-")
 
 LEDGER, LATER, ARCHIVE = "ops/LEDGER.md", "ops/LATER.md", "ops/archive/LEDGER-DONE.md"
-ROADMAP = "ops/ROADMAP.md"
+ROADMAP, QUESTIONS = "ops/ROADMAP.md", "ops/FOR-REVIEW.md"
 OPEN_HEAD = ["Item", "Status", "Sev", "Where", "What is left and why", "Close test"]
 DONE_HEAD = ["Item", "Status", "Evidence", "Notes"]
 CUT, OLD_TEXT = "Cut rows", "Old text of open rows"
@@ -52,7 +57,6 @@ PEOPLE = {
 KNOWN_TWICE = {"D-35a", "Y-03g"}
 # Papers that are named and not there yet. Take a name out as soon as its paper exists.
 KNOWN_MISSING = {
-    "ops/CLINICAL-REVIEW.md",  # written in session K1 (row S-964)
     "ops/design/CALENDAR.md",  # row K-31 writes it
     "ops/design/icon/board",  # row K-38 fills it
     "ops/lanes",  # the first lane makes it (D-158)
@@ -60,13 +64,16 @@ KNOWN_MISSING = {
 }
 # The last commit that holds every paper deleted on 31 Dec 2026 (decision D-163).
 OLD_PAPERS = "04f099c"
-# Papers left as they were written, so the paths in them may be old. TESTFLIGHT-REVIEW.md goes when CLINICAL-REVIEW.md is
-# there; the ADR-007 papers and the two craft folders stay as they are until K2 is in main.
+# Papers left as they were written, so the paths in them may be old. The ADR-007 papers and the two craft folders stay as
+# they are until K2 is in main.
 AS_WRITTEN = ("ops/prompts/CRAFT-PROGRAM.md", "ops/archive/", "ops/audits/2026-12-24-craft-review/",
-              "ops/TESTFLIGHT-REVIEW.md", "ops/adr/ADR-007", "ops/audits/craft-k1/", "ops/audits/craft-k2/")
+              "ops/adr/ADR-007", "ops/audits/craft-k1/", "ops/audits/craft-k2/")
 # The most words a paper may hold (as `wc -w` counts), so that what a session reads at its start stays short (D-163).
 MOST_WORDS = {"AGENTS.md": 2720, "ops/BATON.md": 900, "ops/HANDOFF.md": 3600, "ops/FOR-REVIEW.md": 4500, ROADMAP: 1500}
 MOST_WORDS_ROW = 130
+AN_ID = re.compile(r"[A-Z]{1,2}-[\w.-]+")
+# A unit of a session: C5, C5.2, C5.R, C9.pins; words may follow a comma ("K1, session end").
+A_UNIT = re.compile(r"[A-Z]\d+[ab]?(\.(\d+[a-z]?|[A-Z]|pins))?(,.*)?")
 # A path of this repository in running text. `git show <commit>:<path>` does not match: it names a paper that is in git.
 PATH = re.compile(r"(?<![\w/.:-])(?:ops|scripts|supabase/(?:functions|migrations)|expo/(?:app|components|constants|content"
                   r"|docs|features|modules|scripts|services|tests|utils))/[\w./*()\[\]-]*")
@@ -135,7 +142,7 @@ class Row:
     def id(self):
         """The first word of the Item cell when it is an id ("S-821", "T-C9.pins"), else the whole cell."""
         word = self.item.split()[0] if self.item else ""
-        named = re.match(r"^[A-Z]{1,2}-[\w.-]+$", word) and word not in ("V-drug", "V-calc", "V-crisis")
+        named = AN_ID.fullmatch(word) and word not in ("V-drug", "V-calc", "V-crisis")
         return word if named else self.item
 
     @property
@@ -240,6 +247,7 @@ class Ledger:
         read = read or self.read_file
         self.docs = {p: Doc(p, read(p) or "") for p in (LEDGER, LATER, ARCHIVE)}
         self.sessions = self.docs[LEDGER].table("Order")
+        self.builds = self.docs[LEDGER].table("Build")
         self.stages = self.docs[LATER].table("Stage")
 
     def read_file(self, path):
@@ -303,6 +311,8 @@ class Ledger:
                 out.append(f"{r.at()}: {r.id} is placed at {group}, which belongs in another file; run ledger.py")
             elif r.block != self.block_title(group):
                 out.append(f"{r.at()}: {r.id} is placed at {group} but stands under {r.block!r}; run ledger.py")
+            elif session_of(group) and not A_UNIT.fullmatch(first_place(r.where)):
+                out.append(f"{r.at()}: {first_place(r.where)!r} is not a unit such as C5.2 or C5.R: {r.id}")
         for r in self.closed_rows:
             if r.status == "done" and r.get("evidence").lower() in EMPTY_EVIDENCE:
                 out.append(f"{r.at()}: done without evidence: {r.id}")
@@ -317,6 +327,36 @@ class Ledger:
         for path, ids in self.missing_paths().items():
             if path not in KNOWN_MISSING:
                 out.append(f"open rows name {path}, which does not exist: {', '.join(ids)}")
+        return out
+
+    def questions(self):
+        """[(number, the sessions that need the answer)] of ops/FOR-REVIEW.md: '**3. …' to '**By:** … (C5).'; '**By:** any time'
+        gives an empty list, no By line gives None."""
+        out = []
+        for part in re.split(r"(?m)^(?=\*\*\d+\. )", self.read_file(QUESTIONS) or "")[1:]:
+            by = re.search(r"\*\*By:\*\*(.*?)(?=\n\n|\Z)", part, re.S)
+            due = re.findall(r"\(([A-Z]\d+[ab]?)\)", by.group(1)) if by else []
+            any_time = by and re.match(r"\s*any\s+time\b", by.group(1))
+            out.append((int(re.match(r"\*\*(\d+)", part).group(1)), due if due or any_time else None))
+        return out
+
+    def question_problems(self):
+        """Every question that a session needs stands in that session's row of the Sessions table, and no other number."""
+        out = []
+        asked = self.questions()
+        for i, (k, _) in enumerate(asked, 1):
+            if k != i:
+                out.append(f"{QUESTIONS}: question {k} stands where {i} should")
+        out += [f"{QUESTIONS}: question {k} has no session in its By line, for example '**By:** the case page session (C5).' or '**By:** any time.'"
+                for k, by in asked if by is None]
+        names = {s["Id"] for s in self.sessions}
+        out += [f"{QUESTIONS}: question {k} is due by {x}, which is no session" for k, by in asked for x in by or [] if x not in names]
+        for s in self.sessions:
+            m = re.search(r"FOR-REVIEW ((?:\d+(?:, | and )?)+)", s["The owner"])
+            said, due = {int(x) for x in re.findall(r"\d+", m.group(1))} if m else set(), {k for k, by in asked if s["Id"] in (by or [])}
+            if said != due:
+                out.append(f"{LEDGER}: Sessions table, {s['Id']}, The owner: it says FOR-REVIEW {sorted(said) or 'nothing'}, the"
+                           f" questions due by {s['Id']} are {sorted(due) or 'none'}")
         return out
 
     def not_there(self, text, folder=""):
@@ -380,8 +420,15 @@ class Ledger:
         if at is None or line not in arc.lines[at:]:
             arc.append(OLD_TEXT, OPEN_HEAD, line)
 
+    @staticmethod
+    def must_be_whole(row):
+        """A bar inside a cell shifts the columns: writing the row then would put texts under the wrong heads or lose them."""
+        if not row.whole:
+            sys.exit(f"refused: {row.at()}: a bar character inside a cell; mend the line first")
+
     def change(self, row, **new):
         """Set cells of an open row: status, sev, where, left, close. Saves the old line first if a text changes."""
+        self.must_be_whole(row)
         for name, value in new.items():
             if "|" in value or "\n" in value:
                 sys.exit(f"refused: {row.id}: a bar character or a new line in {name!r} breaks the table; use other words")
@@ -395,14 +442,20 @@ class Ledger:
         doc.lines[row.line] = join_row(cells)
         doc.parse()
 
-    def check_place(self, where):
+    def is_place(self, where):
         group = group_of(where)
         if group is None or not (group == "cut" or self.block_title(group)):
-            sys.exit(f"refused: {where!r} is not a place: a unit of a session in the Sessions table (C5.2), "
+            return False
+        return group in STAGES or group in PEOPLE or group == "cut" or bool(A_UNIT.fullmatch(first_place(where)))
+
+    def check_place(self, where):
+        if not self.is_place(where):
+            sys.exit(f"refused: {where!r} is not a place: a unit of a session in the Sessions table (C5.2, C5.R), "
                      f"{', '.join(PEOPLE)}, {', '.join(STAGES)} or cut")
 
     def close(self, row, status, evidence, note=""):
         """Move an open row to the archive: done under its phase letter, or cut."""
+        self.must_be_whole(row)
         if "|" in evidence + note or "\n" in evidence + note:
             sys.exit("refused: a bar character or a new line in the text breaks the table; use other words")
         sev = f"Severity {row.get('sev')}." if row.get("sev") not in ("", "-") else ""
@@ -439,6 +492,8 @@ class Ledger:
             if not nums:
                 sys.exit(f"refused: no rows with the letter {phase!r}")
             rid = f"{phase}-{max(nums) + 1:0{3 if phase == 'S' else 2}d}"
+        elif not AN_ID.fullmatch(rid):
+            sys.exit(f"refused: {rid!r} is not an id such as S-821 or T-C5.9")
         elif rid in used:
             sys.exit(f"refused: {rid} is taken")
         self.insert(join_row([f"{rid} {title}", status, sev, where, left, close]), group_of(where))
@@ -509,63 +564,74 @@ class Ledger:
         mine = [r for r in self.rows if rx.match(r.id) or (sid == "C0b" and re.match(r"T-S\d+$", r.id))]
         return [r for r in mine if r.status == "done"], [r for r in mine if r.status not in ("done", "cut")]
 
-    @staticmethod
-    def name(row):
-        """A unit's title in a few words, without its plan number: 'Case page II (F5)' -> 'Case page II'."""
-        title = re.sub(r"\s*\([^)]*\)", "", row.title).split(":")[0].strip()
-        if words(title) > 5:
-            title = re.split(r"[,;]", title)[0].strip()
-        return title
-
-    @staticmethod
-    def short(row, most=7):
-        """A row in words, with its id: 'A press on Crisis is lost while a … (S-899)'."""
-        w = row.title.split()
-        return " ".join(w[:most]) + (" …" if len(w) > most else "") + f" ({row.id})"
+    def headlines(self):
+        """What is in hand, what comes next, what holds it up and what the owner can do now."""
+        going = [s for s in self.sessions if s["State"] != "finished"]
+        now = [s for s in going if s["State"] == "in hand"]
+        coming = [s for s in going if s not in now][:2]
+        full = lambda s: f"{s['Id']} {s['Name']}" + (" (built, not in the main version)" if s["State"].startswith("built") else "")
+        out = [f"**Now:** {'; '.join(map(full, now)) or 'no session is in hand'}. **Next:** {', then '.join(map(full, coming))}."]
+        held = [f"{s['Id']} waits for: {s['Waits for']}" for s in coming if s["Waits for"] not in ("", "-")]
+        if held:
+            out.append(f"**Held up by:** {'. '.join(held)}.")
+        soon = {s["Id"] for s in now + coming}
+        mine = [str(k) for k, by in self.questions() if soon & set(by or [])]
+        free = [str(k) for k, by in self.questions() if by == []]
+        if mine:
+            out.append(f"**Yours now:** `{QUESTIONS}`, {'question' if len(mine) == 1 else 'questions'} {', '.join(mine)}"
+                       + (f"; any time: {', '.join(free)}." if free else "."))
+        return [line + "\\" for line in out[:-1]] + out[-1:]
 
     def roadmap(self):
         n = lambda k, one, many=None: f"{k} {one if k == 1 else many or one + 's'}"
-        out = ["# Roadmap of Gas", "",
+        out = ["# Roadmap of Gas", "", *self.headlines(), "",
                "Made by `python3 scripts/ledger.py`; never edited by hand. Sessions run from top to bottom. A unit is one part of the",
-               "app, done once it is in the main version. A row is one fault or wish in `ops/LEDGER.md`; a serious one can give a",
-               "wrong number, lose a case, show something private, block a task or mislead (severity 3 or 4).",
+               "app, done once it has passed its readers and is in the main version. A row is one fault or wish in `ops/LEDGER.md`; a",
+               "serious one can give a wrong number, lose a case, show something private, block a task or mislead (severity 3 or 4).",
                f"Papers deleted on 31 December 2026 are in git: `git show {OLD_PAPERS}:<path>`.", "",
-               "## Gas 2.0", "",
-               "| Session | What it gives | Status | Units done | What is left | What it waits for | What you do |",
-               "|---|---|---|---|---|---|---|"]
+               "## Gas 2.0", ""]
+        if self.builds:
+            out += ["The test versions for your phone stand in **bold** under the session they come after.", ""]
+        out += ["| Session | What it gives | Status | Units done | What is left | What it waits for | What you do |",
+                "|---|---|---|---|---|---|---|"]
         for s in self.sessions:
             done, left = self.units(s["Id"])
-            rows = [r for r in self.docs[LEDGER].rows if r.group == s["Id"] and r not in left]
+            here = [r for r in left if r.group == s["Id"]]
+            rows = [r for r in self.docs[LEDGER].rows if r.group == s["Id"] and not r.id.startswith("T-")]
             serious = sum(r.get("sev") in ("3", "4") for r in rows)
-            named = [self.name(r) for r in left if not r.id.endswith(".R")]
-            parts = []
-            if named:
-                parts.append("; ".join(named[:3]) + (f"; {n(len(named) - 3, 'more unit')}" if len(named) > 3 else ""))
+            begun = sum(r.status == "in progress" for r in here)
+            parts = [n(len(here), "unit")] if here else []
+            for group in dict.fromkeys(r.group for r in left if r not in here):
+                parts.append(n(sum(r.group == group for r in left), "unit") + f" moved to {group}")
             if rows:
-                kind = "older row" if s["State"] == "finished" else "row"
-                parts.append(n(len(rows), kind) + (f", {serious} serious" if serious else "")
-                             + (", to be placed" if s["State"] == "finished" else ""))
+                parts.append(n(len(rows), "row") + (f", {serious} serious" if serious else ""))
             waits = [s["Waits for"]] if s["Waits for"] not in ("", "-") else []
-            stuck = [r for r in left + rows if r.status == "blocked"]
+            stuck = [r.id for r in rows if r.status == "blocked"]
             if stuck:
-                waits.append("blocked: " + "; ".join(self.name(r) if r in left else self.short(r) for r in stuck[:3])
-                             + (f"; {len(stuck) - 3} more" if len(stuck) > 3 else ""))
-            total = len(done) + len(left)
-            out.append(join_row([f"{s['Id']} {s['Name']}", s["What it gives"], s["State"], f"{len(done)} of {total}",
+                waits.append(f"{n(len(stuck), 'row')} blocked ({', '.join(stuck[:3])}{', …' if len(stuck) > 3 else ''})")
+            out.append(join_row([f"{s['Id']} {s['Name']}", s["What it gives"], s["State"], f"{len(done)} of {len(done) + len(left)}"
+                                 + (f"; {begun} more partly built, not passed" if begun else ""),
                                  "; ".join(parts) or "-", "; ".join(waits) or "-", s["The owner"] or "-"]))
+            out += [join_row([f"**{b['Build']}**", b["What it is"], "-", "-", "-", f"{s['Id']}", b["The owner"]])
+                    for b in self.builds if b["After"] == s["Id"]]
+        rows = self.docs[LEDGER].rows
         out += ["", "## Rows that wait for a person", "", "| Who, and for what | Rows | Where to read them |", "|---|---|---|"]
         for key, (_, text, paper) in PEOPLE.items():
-            k = sum(r.group == key for r in self.docs[LEDGER].rows)
+            k = sum(r.group == key for r in rows)
             if k:
                 out.append(join_row([text, str(k), paper]))
-        out += ["", "## After Gas 2.0", "", "Nothing here is approved to build yet. The rows are in `ops/LATER.md`.", "",
+        out += ["", "Several rows can share one question, so the first number is larger than the number of questions.", "",
+                "## After Gas 2.0", "", "Nothing here is approved to build yet. The rows are in `ops/LATER.md`.", "",
                 "| Stage | What it gives | Waits for | Rows |", "|---|---|---|---|"]
         for s in self.stages:
             k = sum(r.group == s["Stage"] for r in self.docs[LATER].rows)
             out.append(join_row([s["Stage"], s["What it gives"], s["Waits for"], str(k)]))
         c = self.totals()
-        out += ["", f"**In all:** {c['all']:,} rows since the start: {c['done']:,} done, {c['two']} open for 2.0"
-                    f" ({c['serious']} serious, {c['blocked']} blocked), {c['later']} for later, {c['cut']} cut."]
+        people = sum(r.group in PEOPLE for r in rows)
+        units = sum(r.id.startswith("T-") and r.group not in PEOPLE for r in rows)
+        out += ["", f"**Open for 2.0:** {c['two']}: {c['two'] - people - units} faults and wishes, {units} units, {people} waiting for a"
+                    f" person ({c['serious']} serious, {c['blocked']} blocked). Since the start: {c['all']:,} rows, {c['done']:,} done,"
+                    f" {c['cut']} cut, {c['later']} for later."]
         return "\n".join(out) + "\n"
 
     def totals(self):
@@ -651,8 +717,12 @@ def apply(led, path):
                 bad.append(f"{i}: status {v['status']!r}; use todo, in progress or blocked (done goes by ledger.py done)")
             if v.get("sev", "-") not in SEVERITIES:
                 bad.append(f"{i}: severity {v['sev']!r}")
-            if "where" in v and (group_of(v["where"]) in (None, "cut") or not led.block_title(group_of(v["where"]))):
+            if not known[i].whole:
+                bad.append(f"{i}: {known[i].at()}: a bar character inside a cell; mend the line first")
+            if "where" in v and (group_of(v["where"]) == "cut" or not led.is_place(v["where"])):
                 bad.append(f"{i}: {v['where']!r} is not a place")
+            if v.get("status") == "blocked" and known[i].status != "blocked" and "left" not in v:
+                bad.append(f"{i}: blocked needs a 'left' that names the question or the error")
             if v.get("left", "x").strip() == "":
                 bad.append(f"{i}: 'left' is empty")
             bad += [f"{i}: a bar character or a new line in {k!r}" for k, x in v.items() if "|" in x or "\n" in x]
@@ -664,6 +734,32 @@ def apply(led, path):
         led.change(row, **{k: str(x) for k, x in v.items()})
     after = sum(words(" ".join(r.cells)) for r in led.open_rows if r.id in new)
     return f"{len(new)} rows rewritten: {before:,} words before, {after:,} after"
+
+
+def show_at(root, what, ref):
+    """`show`, as it stands in another commit or branch. Before 31 Dec 2026 one file held every row: there a row has no
+    Where cell, and its place stands in its notes as '[Place: C5.2]'."""
+    git = lambda *a: subprocess.run(["git", "-C", root, *a], capture_output=True, text=True)
+    commit = git("rev-parse", "--verify", "--quiet", ref + "^{commit}").stdout.strip()
+    if not commit:
+        sys.exit(f"{ref!r} is not a commit or branch here; run git fetch first")
+
+    def read(path):
+        r = git("show", f"{commit}:{path}")
+        return r.stdout if r.returncode == 0 else None
+    old = read(LATER) is None
+    led = Ledger(root, read)
+    if not led.rows:
+        sys.exit(f"{ref} ({commit[:8]}) holds no ledger")
+    head = f"As of {ref} ({commit[:8]})" + (", from the single ledger file used until 31 December 2026:" if old else ":")
+    known = any(what in (r.id, r.item) or r.item.startswith(what) for r in led.rows)
+    if not old or known:
+        return head + "\n\n" + led.show(what)
+    rx = re.compile(rf"\[Place: {re.escape(what)}(?![\w])")
+    mine = [r for r in led.rows if r.status != "done" and (rx.search(" ".join(r.cells)) or r.id.startswith(f"T-{what}."))]
+    if not mine:
+        sys.exit(f"{head}\nno open row there is placed at {what!r}")
+    return "\n\n".join([head, f"{what}: {len(mine)} open rows"] + [led.card(r) for r in mine])
 
 
 def options(argv, names):
@@ -697,9 +793,14 @@ def main(argv):
     if argv[:1] in (["--help"], ["-h"], ["help"]):
         print(__doc__.strip())
         return 0
-    args, opts = options(argv, ("--root", "--where", "--left", "--close", "--sev", "--phase", "--id"))
+    args, opts = options(argv, ("--root", "--where", "--left", "--close", "--sev", "--phase", "--id", "--at"))
     root = opts.get("root") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     word = args[0].lower() if args else ""
+    if "at" in opts:
+        if word != "show" or len(args) != 2:
+            sys.exit("--at goes with show: ledger.py show <id or place> --at <commit or branch>")
+        print(show_at(root, args[1], opts["at"]))
+        return 0
     lock = hold_lock() if word not in ("summary", "show") else None  # noqa: F841 (the open file is the lock)
     led = Ledger(root)
     if word == "summary" and len(args) == 1:
@@ -709,7 +810,7 @@ def main(argv):
         print(led.show(args[1]))
         return 0
     if word == "check" and len(args) == 1:
-        bad = led.problems() + led.paper_problems()
+        bad = led.problems() + led.question_problems() + led.paper_problems()
         if led.read_file(ROADMAP) != led.roadmap():
             bad.append(f"{ROADMAP} is stale; run python3 scripts/ledger.py")
         gone = {p: ids for p, ids in led.missing_paths().items() if p in KNOWN_MISSING}
@@ -720,6 +821,10 @@ def main(argv):
         long = [r for r in led.docs[LEDGER].rows if words(r.get("what is left and why")) > 45 or words(r.get("close test")) > 60]
         if long:
             print(f"Note: {len(long)} open rows of 2.0 are well over the word limits of LEDGER-SPEC.md (30 and 40 words)")
+        for s in led.sessions:
+            k = sum(r.group == s["Id"] for r in led.docs[LEDGER].rows)
+            if s["State"] == "finished" and k:
+                print(f"Note: session {s['Id']} is finished and still has {k} open rows; move each to the session that takes it")
         print("Words: " + ", ".join(f"{p} {words(led.read_file(p) or ''):,} of {most:,}" for p, most in MOST_WORDS.items()))
         for b in bad:
             print("CHECK FAILED: " + b)
@@ -738,6 +843,8 @@ def main(argv):
         sys.exit("refused: ledger.py done <id> \"<evidence>\" [\"<note>\"]; a row is done only when its evidence exists")
     elif status in STATUSES and len(args) in (2, 3):
         row = led.find_open(args[1])
+        if status == "blocked" and row.status != "blocked" and len(args) == 2:
+            sys.exit("refused: ledger.py blocked <id> \"<what is left and why>\": the text names the question or the error")
         said = f"{row.id} is {status}"
         led.change(row, status=status, **({"left": args[2]} if len(args) == 3 else {}))
     elif word == "move" and len(args) == 3:

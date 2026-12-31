@@ -53,11 +53,12 @@ chats at once". A lane runs no gate, no simulator and no round of its own.
   three **design-variant** agents and a judge (§4.3).
 
 ### 4.2 Session start (lead)
-1. **Read:** `AGENTS.md`, `ops/BATON.md` and `ops/ROADMAP.md` whole; `ops/DECISIONS.md`; `ops/HANDOFF.md` sections 3 and 6; this program's §4 and §5; the craft
-   program's §1 to §5, §8, §9 and the section for the session BATON names. The session's rows: `python3 scripts/ledger.py show <session>`. Never open
-   `ops/LEDGER.md` or `ops/archive/LEDGER-DONE.md` whole. This is how AGENTS.md Part 2 §1 step 1 is met here.
-2. **Recover** (§4.7) if the last session was cut off. Otherwise fetch and branch `claude/craft-<key>` from `main`
-   (craft).
+1. **Read,** in this order: what `AGENTS.md` Part 2 §1 step 1 names; then §4.2, §4.5, §4.7 and §4.8 here; then, of the craft program
+   (`ops/prompts/CRAFT-PROGRAM.md`), only the table of the session in hand with its "Rounds" line, and its §3.5 if a unit draws a clinical screen. Open §4.3, §4.4, §4.6
+   and §5 here when a round starts. The craft program's §5 needs no reading: it is folded in here as "(craft)". Decisions by search, never whole. Never open
+   `ops/LEDGER.md` or `ops/archive/LEDGER-DONE.md` whole. L1 and C4.5 are not in the craft program: `ops/guides/MULTI-MODEL.md`, "Running a session".
+2. **Recover** (§4.7) if the last session was cut off. Otherwise fetch, read your rows as `main` has them
+   (`python3 scripts/ledger.py show <session> --at origin/main`), and branch `claude/craft-<key>` from `main` (craft).
 3. **START checks:** the table in `ops/HANDOFF.md` §3; compare with its numbers. Skipped on this Mac and recorded as skipped: `pg-migration-check.py` (no
    PostgreSQL) and `eval:ai` (a live call). A failing test stops the session.
 4. **Owner input first:** list open `feedback` issues (R-04, every session); notes and answers since the last session
@@ -128,7 +129,8 @@ const review = (u, b) => agent(RO +
   `counting unfileable cases (D-88); any identifier path (D-07); a clinical string changed without a source; a ` +
   `folded tool row or dose line; a weakened or deleted assertion (the builder's pinned table: ${b.pinned || 'none'}); ` +
   `a native modal or sheet the lock cover does not hide (B-14b); an accessibility or budget regression; a ` +
-  `native-only API with no web fallback; a react-native-reanimated import; review-status or model names in copy; ` +
+  `native-only API with no web fallback; an import of Reanimated, Worklets, ` +
+  `gesture-handler or keyboard-controller outside expo/components/motion/; review-status or model names in copy; ` +
   `a private value stored or shown outside its guard; a crisis pin that is green while its sentence is not on ` +
   `screen; raw text at rest before de-identification; ` +
   `a claim the evidence does not show. Close test: ${u.close}. pass only if nothing must change.`,
@@ -290,11 +292,11 @@ it. The Where cell names a row's unit first and other units after "also".
   wave.
 - **BATON wording (craft).** Held by: "UltraCode craft program, Claude on the Mac, session <key>". Row in hand: the
   unit being applied, or None. Next step: "Craft session <key>, resume at round <R> (<units>). Pushed: rounds 1 to
-  <R-1>. Blocked: <units or none>", or "Craft session <next key>", or, at the end of C3, "Craft session k2 (runs during
-  the pause; the pause list stays open). Then paused for the owner, then c4". Uncommitted
-  intentions: patch files not yet applied, with their paths.
+  <R-1>. Blocked: <units or none>", or "Craft session <next key>". The order now: k1, k2, l1, c4 (D-123, D-161). Branch: every branch and
+  worktree that still holds work, and whether it is in `main`. Uncommitted intentions: patch files not yet applied, with their paths.
 - **Recovery, before branching.** If `git status --porcelain` is not empty, or a `claude/craft-*` branch is ahead of `origin/main` (craft), or `git worktree list` shows more
-  than one tree, the last session was cut off. Check out that branch. If BATON names an applied patch and
+  than one tree, first compare with BATON. **A branch or worktree that BATON names is not a cut-off session:** leave it, and never fast-forward `main`
+  to a branch that BATON calls not in main. Only what BATON does not name was cut off. Check out that branch. If BATON names an applied patch and
   `npm run check` is green, commit it as that unit; otherwise `git stash push -u -m 'ultracode recovery'` and name it
   in BATON. Gate the tip: green, push and fast-forward; red, revert the newest commits until green and set their rows
   back to in progress. Then clean the worktrees (§4.8).
@@ -306,14 +308,14 @@ AGENTS.md Part 2 §3 in full, plus:
   session's round 1 from that matrix (craft).
 - A stranger review of the session's commits (findings become rows), then BATON's "Last reviewed commit" set to the
   hash it read; a completeness critic.
-- Worktrees: `git worktree remove --force` each folder under `<SCRATCH>/wt`, `git worktree prune`,
-  `git branch -D` each `wt/*`; `git worktree list` shows one line.
+- Worktrees under `<SCRATCH>/wt`: remove one (`git worktree remove`, without `--force`; `git branch -d`) only when its `git status --porcelain` is empty
+  and its work is merged. List every other one in BATON, with what it holds. Then `git worktree prune`.
 - Checkout `main`; `python3 scripts/testflight.py check` exits 0.
 - **Phone looks (craft; C4 to C10, which make no native change).** After each END gate the lead prepares, and the
   owner publishes, one update to Build A (`python3 scripts/testflight.py update`); the final message names three
   screens for a ten-minute look. A new surface outside the app never ships over the air. An update that adds a stored
   field is never rolled back, only fixed forward.
-- Final message per AGENTS.md §3 step 7, with the before and after design numbers and build advice (D-45).
+- Final message per AGENTS.md Part 2 §3 step 6, with the before and after design numbers and build advice (D-45).
 
 ## 5. The rules block (pass it verbatim to every agent)
 
@@ -331,10 +333,8 @@ Gas 2.0, app in expo/. You are a subagent of the lead with one brief, not a sess
 4. Never change the bundle ID. Never edit expo/content/appstore/*.v1.ts.
 5. No new dependency and no app.json change except by the lead in C0a step 3, C1.0 and C11.0 from the craft
    program's §4 (C0b installs only in throwaway worktrees). Otherwise return a question with a safe default.
-6. Never import react-native-reanimated (metro.config.js stubs it; the screen goes blank). Use RN Animated,
-   LayoutAnimation with useReducedMotion, and components/flow/SwipeRow.tsx. (This rule holds until the commit of
-   craft unit C3.1, which replaces it with: import Reanimated, Worklets, gesture-handler hooks and
-   keyboard-controller only inside expo/components/motion/.)
+6. Import Reanimated, Worklets, gesture-handler hooks and keyboard-controller only inside expo/components/motion/
+   (in force since craft unit C3.1). Everywhere else use the named motions of expo/components/ui/Motion.tsx.
 7. Native shell, native sheets and SF Symbols switch on only when Platform.OS === "ios", each with a web fallback:
    the automated gate runs on the web export.
 8. Never raise a surface budget or change its counting (D-61). ENFORCED only grows (D-77).
@@ -395,7 +395,8 @@ Gas 2.0, app in expo/. You are a subagent of the lead with one brief, not a sess
     agent at a time. Never drop, sample or shorten an existing check to save time.
 28. Every heavy command (the full test suite, tsc or eslint over the project, a web export, any browser or e2e
     script) goes through the queue: zsh scratch/ultracode/heavy.sh '<command line>' (two run at a time on this Mac).
-    Give it a long timeout or run it in the background. Single test files need no queue.
+    Give it a long timeout or run it in the background. Single test files need no queue. Where that file is missing
+    (it is not in git), run one heavy command at a time.
 29. Stop only the processes you started, by their id. Never pkill by a pattern another agent's process could match.
 30. Disk is short. Make at most two copies of the packages, delete each copy's node_modules as soon as you are done
     with it, and end every process and browser you started. Under 8 GiB free (df -h /System/Volumes/Data): make no

@@ -1,13 +1,17 @@
 # Handoff: Gas 2.0
 
 Rewritten 31 December 2026 (row S-964). What a new session or another model needs and cannot see in the code. Overwrite it, never append:
-only the newest numbers stand here, and a lesson stays only while it can still bite. At most about 3,000 words. Older text is in git.
+only the newest numbers stand here, and a lesson stays only while it can still bite. At most 3,600 words (`ledger.py check`). Older text is in git.
 
 ## 1. Where to start
 
 Read `AGENTS.md`, `ops/BATON.md` (what is in hand, the next step), `ops/ROADMAP.md`, sections 3 and 6 here, and your own rows: `python3 scripts/ledger.py show K1`.
-The run plan is `ops/prompts/CRAFT-PROGRAM.md` (its section 13 has the prompt for every session). It runs on sections 4 and 5 of
-`ops/prompts/ULTRACODE-PROGRAM.md`. After a switch of model: `ops/guides/MULTI-MODEL.md`.
+The run plan is `ops/prompts/CRAFT-PROGRAM.md`; it runs on sections 4 and 5 of `ops/prompts/ULTRACODE-PROGRAM.md`. The prompt for a session, and the one after a
+switch of model: `ops/guides/MULTI-MODEL.md`.
+
+**The craft program is frozen, so it names old papers.** Read: OWNER-REVIEW and OWNER-LIST as `ops/FOR-REVIEW.md` (answers in `ops/FEEDBACK-LOG.md`); FINISH-LINE-MAP as
+`ops/ROADMAP.md`; TESTFLIGHT-REVIEW as `ops/CLINICAL-REVIEW.md` and `ops/guides/PHONE-PACK.md` (the item numbers are kept). RUNLOG is in git only:
+`git show 04f099c:ops/RUNLOG.md`, as is every paper deleted that day. `ops/v3/PLAN-INBOX` is made by the first plan put into it.
 
 ## 2. Where things stand
 
@@ -225,7 +229,7 @@ For the owner: `ops/FOR-REVIEW.md`. For a physician, before launch: `ops/CLINICA
 | `ops/LEDGER.md`, `ops/LATER.md`, `ops/archive/LEDGER-DONE.md` | Open rows of 2.0; later rows; done rows. Rules: `ops/standards/LEDGER-SPEC.md` |
 | `ops/DECISIONS.md`, `ops/FEEDBACK-LOG.md` | The owner's decisions, never asked again; his notes and what was done |
 | `ops/CORRECTIONS.md` | Every change to clinical wording, with its source |
-| `ops/prompts/CRAFT-PROGRAM.md` | The run plan. Never edited (D-123) |
+| `ops/prompts/CRAFT-PROGRAM.md` | The run plan. Never edited (D-123); old names in section 1 here |
 | `ops/design/FLOWLINE-2.md` section 13, `ops/audits/craft-k1/decisions.md`, `ops/audits/craft-k2/` | The lead's rulings by unit: read the unit's part before you change its files |
 | `ops/ACGME-RULES.md`, `ops/adr/ADR-001-acgme-filing.md` | ACGME terms, minimums, form fields; how filing works |
 | `ops/adr/ADR-002-privacy-phi.md`, `ops/THREAT-MODEL.md` | Privacy, de-identification, threats |

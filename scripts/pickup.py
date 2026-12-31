@@ -65,7 +65,11 @@ def baton_fields():
 def main():
     since = None
     if "--since" in sys.argv:
-        since = sys.argv[sys.argv.index("--since") + 1]
+        after = sys.argv[sys.argv.index("--since") + 1:]
+        if not after or after[0].startswith("-"):
+            print("usage: python3 scripts/pickup.py [--since <commit>]", file=sys.stderr)
+            sys.exit(2)
+        since = after[0]
     fields = baton_fields()
     print("== 1. Baton (ops/BATON.md)")
     if not fields:

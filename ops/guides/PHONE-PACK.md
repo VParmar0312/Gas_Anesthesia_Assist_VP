@@ -26,7 +26,7 @@ down what failed, and carry on.
 | 7 | Start a case, press Home with half a note typed, come back within a minute | The text is still there | Item 404; S-159 |
 | 8 | Log a case, then kill Gas from the app switcher straight away and reopen | The case is in the log once | L-06 |
 | 9 | Preferences: turn the weekly filing reminder on; look for any question about the local network | The reminder arrives; Gas never asks about the local network | Item 382; L-07a |
-| 10 | Preferences → Account: ask for the email code and sign in (after GAS2-34) | A six-digit code arrives and signs you in | Item 174; C-06a |
+| 10 | Preferences → Account: ask for the email code and sign in. The sender is set up | An 8-digit code arrives and signs you in | Item 174; rows C-06b, C-32 |
 | 11 | Signed in, Airplane Mode on, paste a synthetic plan and start the case; Airplane Mode off, leave Gas, come back | The phone fills the case at once and asks for suggestions when it is online again | Item 210; E-25, E-27 |
 | 12 | With a throwaway email only: Account → Delete account, leave "Also erase" off | The phone is signed out and the cases stay | Item 334; C-08 |
 | 13 | Log → Rotations → Connect your schedule with a published calendar link | It loads. The simulator already shows Gas checking each redirect (K-53) | Item 328 |
@@ -113,6 +113,8 @@ Not needed for any one build. Each line stands until someone has done it on a ph
 **Keyboard and small phone**
 - 277: Start a case and Quick Log on a small iPhone: rotate with the keyboard up, Cancel, Keep editing, Discard: no character lost.
 - 401: at the largest text, type a long note: the line you type stays above the keyboard, and Cancel and Crisis are in reach.
+- 219: with your own site and attending saved, repeat your last case and save it, with a stopwatch: two taps, under 10 s.
+- 284: Start a case, Paste, the first time: iOS asks once whether Gas may paste; after Allow the text is there, after Don't Allow Gas goes on.
 - 455: Log, Import a case list: paste a long list, type more: the last line stays above the keyboard. "Anything … prefers?" opens with
   the cursor in it.
 - 440: every number field has one Done; the In room bar covers neither Crisis nor a first step.

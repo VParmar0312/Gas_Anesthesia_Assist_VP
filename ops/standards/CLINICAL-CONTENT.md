@@ -114,5 +114,5 @@ Before any feature that uses a language model on clinical content ships:
   lag-anesthesia-subi drug cards: `status: 'draft' | 'review' | 'approved'`). Nothing moves to approved without a
   named reviewer the owner has confirmed. Agents never fill in a reviewer or an approval date.
 - No new caution, warning, "needs review" or "under review" banners or labels are added to a product to stand in for
-  review. If something needs review, it goes to `ops/CLINICAL-REVIEW.md`. (In Gas, D-51: no review-status text
-  on everyday screens.)
+  review. If something needs review, it goes to `ops/CLINICAL-REVIEW.md`. (In Gas, D-35 and D-52: a value that
+  could not be verified and an open question stand on that list only, never in the app.)

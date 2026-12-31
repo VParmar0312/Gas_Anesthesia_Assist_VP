@@ -7,13 +7,13 @@ The ledger is the list of all work on Gas, so that another model can go on with 
 
 | File | What it holds | Who writes it |
 |---|---|---|
-| `ops/LEDGER.md` | Open rows of 2.0 by session, and the Sessions table | the script; the Sessions table by hand |
+| `ops/LEDGER.md` | Open rows of 2.0 by session, and the Sessions and Builds tables | the script; the two tables by hand |
 | `ops/LATER.md` | Open rows of later stages | the script; its Stage table by hand |
 | `ops/archive/LEDGER-DONE.md` | Done rows with their evidence, cut rows, old texts | the script only; read it with `show` |
 | `ops/CORRECTIONS.md` | Every change to existing clinical wording | by hand; never shortened |
 | `ops/ROADMAP.md` | The owner's one table | the script only |
 
-`git fetch` and read the remote ledger before you start a row: another session may have it.
+`git fetch` and `ledger.py show <session> --at origin/main` before you start a row: another session may have it.
 
 ## A row
 
@@ -29,7 +29,10 @@ The ledger is the list of all work on Gas, so that another model can go on with 
 - **What is left and why:** at most 30 words, no history; the script keeps the old text. `check` refuses a row over 130 words in all.
 - **Close test:** at most 40 words, something a reader can check. `none written` until there is one. Never invent a
   clinical criterion.
-- No bar character in a cell.
+- No bar character in a cell: the script refuses to write such a row until the line is mended.
+
+Many rows at once: `python3 scripts/ledger.py apply rows.json`, with `{"S-821": {"left": "...", "where": "C5.2"}}`. Keys: `status`, `sev`, `where`, `left`,
+`close`. One bad row and nothing is written; the old lines go to the archive.
 
 ## Rules
 
@@ -48,6 +51,9 @@ The ledger is the list of all work on Gas, so that another model can go on with 
    there, and on a paper that has outgrown its limit (`MOST_WORDS` in the script).
 9. Run `python3 scripts/ledger.py` after an edit by hand and `python3 scripts/ledger.py check` before a push; GitHub runs it too.
    Push the ledger before you stop.
+
+10. A question in `ops/FOR-REVIEW.md` ends with **By:** and the session's id in brackets, or "any time". The Sessions table names the same
+    numbers under "The owner"; `check` compares them.
 
 No textbook text, patient data, Drive ID, address or secret in a row. A question that blocks no row goes to
 `ops/FOR-REVIEW.md`.
