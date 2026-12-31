@@ -65,7 +65,7 @@ async function tapped(t: TestContext, h: number) {
   for (const n of tree) if (n.type === "View" && n.props.children?.props?.fold !== undefined) n.props.ref(at(300, h));
   const set = tree.find((n: any) => n.type === "ToolChoice" || n.type === "Choice");
   // The trial's name for it: the box of one option.
-  for (const [i, o] of set.props.options.entries()) set.props.optionRef?.(o, at(330 + 56 * i, 48));
+  for (const [i, o] of set.props.options.entries()) set.props.optionBox?.(o, at(330 + 56 * i, 48));
   const o = set.props.options.at(-1);
   set.props.onChange(o);
   let box: number[] | null = null;
