@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { nativeBinary } from "./helpers/nativeBinary";
 import { Box, pressable, touchPhone } from "./helpers/touchPhone";
 
-const RUNS = 400;
+const RUNS = 4000;
 const PLACES = {
   row: [100, 400], "row/label": [140, 410], second: [100, 220], "second/label": [150, 230], Crisis: [310, 40], "Crisis/label": [325, 40], page: [100, 700],
 } as const;
@@ -53,13 +53,13 @@ function run(t: TestContext, { did, spot, boxes }: Awaited<ReturnType<typeof scr
   const down = new Map<number, Finger>();
   const log: string[] = [];
   /** What Crisis had come to as each row's own press began. */
-  const begun: Record<string, number> = {};
+  const begun: Record<string, number[]> = {};
   let crisis = 0, acts = 0;
   const fail = (what: string) => assert.fail(`${what}\n  seed ${seed}, up to ${most} finger(s): ${log.join("; ")}`);
   const look = (lifted: Finger[] = []) => {
     for (const name of did.splice(0)) {
       if (name !== "Crisis") {
-        if (begun[name] !== crisis) fail(`${name} acted, though a finger came down on Crisis after its own`);
+        if (!begun[name]?.includes(crisis)) fail(`${name} acted, though a finger came down on Crisis after its own`);
       } else {
         crisis++;
         acts++;
@@ -73,11 +73,12 @@ function run(t: TestContext, { did, spot, boxes }: Awaited<ReturnType<typeof scr
     const list = free.map((i) => ({ i, on: pick(Object.keys(PLACES) as Place[]), dx: Math.floor(roll() * 12), dy: Math.floor(roll() * 6) }));
     log.push(`down ${list.map((l) => `${l.i} on ${l.on}`).join(" and ")}`);
     const before = new Set([...down.values()].map((f) => control(f.on)));
-    // Of a row and Crisis touched in one frame, either may be told first: the row counts as begun before.
-    for (const l of list) if (!before.has(control(l.on))) begun[control(l.on)] = crisis;
     phone.down(list.map((l) => [l.i, PLACES[l.on][0] + l.dx, PLACES[l.on][1] + l.dy, boxes[l.on]]));
     const refused = spot.refused();
+    const was = crisis;
     if (!refused && list.some((l) => control(l.on) === "Crisis")) crisis++;
+    // Of a row and Crisis touched in one frame, either may be told first. Once Crisis has opened, neither is newer than it.
+    for (const l of list) if (!before.has(control(l.on))) begun[control(l.on)] = [was, crisis];
     for (const l of list) {
       const from = [PLACES[l.on][0] + l.dx, PLACES[l.on][1] + l.dy];
       down.set(l.i, { on: l.on, from, at: [...from], still: true, refused, acts });
