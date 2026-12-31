@@ -701,7 +701,7 @@ hardly does, most of all in increased contrast and OR-dim. The number is always 
 |---|---|---|
 | Bar at the top | `components/ui/index.tsx`, `BarSystem.tsx` | Solid `chrome` with Gas's own controls; a 1 pt `line` under it once the page is scrolled, but not on a crisis page. The system's own bar items are built and off (`NATIVE_BAR_ITEMS`, `content/native.ts`; S-878) |
 | Crisis in a bar | `components/ui/Button.tsx` `bar` | A rose capsule in a 44 pt target; its text stops at 1.3x |
-| Tab bar | `components/shell/NativeShellTabs.ios.tsx` | The system's own, SF Symbols, filled when chosen; it never shrinks and is told Gas's own light or dark (S-882). Glove mode and the web draw Gas's own |
+| Tab bar | `components/shell/NativeShellTabs.ios.tsx` | The system's own, SF Symbols, filled when chosen; it never shrinks. It is told Gas's own light or dark, which reaches the keyboard on OR in OR-dim; with Reduce Transparency on, iOS 26.2 still keeps the bar's old ground after a change until another tab is chosen (S-882, open). Glove mode and the web draw Gas's own |
 | In room line | the same file | The system's accessory over the tab bar, iOS 26 and later |
 | Row menu | `components/shell/RowMenu.ios.tsx`, `features/library/useRowMenu.ts` | A Library search result held down: Save or Remove favorite, no preview. No row that says something of the resident has one, and there is none while Gas is locked or covered |
 
