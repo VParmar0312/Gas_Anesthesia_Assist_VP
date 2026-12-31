@@ -497,8 +497,11 @@ async function slides(page, how, name, tab, also = async () => {}, act = () => p
     check(`${how}: ${name}: the thumb is seen on its way`, xs.filter((x) => Math.abs(x - was.x) > 1 && Math.abs(x - to.x) > 1).length > 2, said);
     // The chosen label turns bold, which widens its segment by a few points: read a frame or two after the tap.
     check(`${how}: ${name}: at the new width from its first frames, on the line of the tabs, and nothing else filled`, way.every((f, i) => f.thumbs.length === 1 && Math.abs(f.thumbs[0].w - to.w) < (i < 3 ? 8 : 1) && Math.abs(f.thumbs[0].y - to.y) < 1 && Math.abs(f.thumbs[0].h - to.h) < 1 && filled(f).length === 0), `${[...new Set(way.map((f) => f.thumbs[0].w.toFixed(1)))].join(", ")} wide, not ${to.w.toFixed(1)}`);
+    // Out of the last segment those points stand outside, unseen, until it has gone as far: on a new page that may take a fourth frame
+    // (30 Dec 2026: 5 of 54 fresh pages), so it is told by the way it has gone, 4 pt, and within 12 frames.
+    const away = xs.findIndex((x) => Math.abs(x - xs[0]) >= 4), off = (i) => (i < Math.max(3, Math.min(away, 12)) ? 8 : 1);
     const [drawn, own] = [outside(way, (t) => t.seen), outside(way, (t) => [t.x, t.x + t.w])];
-    check(`${how}: ${name}: to ${tab}, the thumb never comes out of its track`, Math.max(...drawn) <= 1 && own.every((o, i) => o <= (i < 3 ? 8 : 1)), `${Math.max(...own).toFixed(1)} pt outside at frame ${own.indexOf(Math.max(...own))}, ${Math.max(...drawn).toFixed(1)} of it drawn`);
+    check(`${how}: ${name}: to ${tab}, the thumb never comes out of its track`, Math.max(...drawn) <= 1 && own.every((o, i) => o <= off(i)), `${Math.max(...own).toFixed(1)} pt outside at frame ${own.indexOf(Math.max(...own))}, ${Math.max(...drawn).toFixed(1)} of it drawn`);
     check(`${how}: ${name}: it is there before it goes`, Math.abs(xs.at(-1) - to.x) < 1.5, `${xs.at(-1)?.toFixed(1)}, not ${to.x.toFixed(1)}`);
   }
   return more;
