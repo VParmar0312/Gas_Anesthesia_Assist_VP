@@ -39,7 +39,10 @@ const drawnWith = (make: typeof runtime.jsx) => (type: any, props: Props, key?: 
   make(typeof type === "string" ? byName(type) : type, type === React.Fragment ? { children: React.Children.toArray(only(props.children)) } : props, key);
 
 /** What useLocalSearchParams gives; `link` changes it. */
-const Address = React.createContext<Props>({});
+export const Address = React.createContext<Props>({});
+
+/** A page whose address stays as it is, unless the test gives it a navigation of its own. */
+const STAYS = { setParams() {} };
 
 /** `page`: what is drawn, given the file's exports. `modules`: as for `screen`; the stores are the real ones. */
 export async function underReact(t: TestContext, file: string, data: Data, page: (module: any) => React.ComponentType, modules: Record<string, object> = {}, address: Props = {}) {
@@ -56,7 +59,7 @@ export async function underReact(t: TestContext, file: string, data: Data, page:
     "react/jsx-runtime": { jsx: drawnWith(runtime.jsx), jsxs: drawnWith(runtime.jsxs), Fragment: React.Fragment },
     "services/data": data,
     ...modules,
-    "expo-router": { useRouter: () => ({ push() {}, setParams() {} }), useIsFocused: () => true, ...modules["expo-router"], useLocalSearchParams: () => React.useContext(Address) },
+    "expo-router": { useRouter: () => ({ push() {}, setParams() {} }), useNavigation: () => STAYS, useIsFocused: () => true, ...modules["expo-router"], useLocalSearchParams: () => React.useContext(Address) },
   });
   const Drawn = page(module);
   let setAddress!: (to: Props) => void, again!: (f: (n: number) => number) => void;

@@ -184,7 +184,7 @@ test("C2.1: every row of a list starts its text at one edge, a crisis protocol's
   const modules = {
     "features/today/todayView": todayView,
     "features/AppLock": { useLock: () => ({ locked: false }), Private: "Private" },
-    "expo-router": { useRouter: () => ({ push() {}, setParams() {} }), useLocalSearchParams: () => ({}) },
+    "expo-router": { useRouter: () => ({ push() {}, setParams() {} }), useNavigation: () => ({ setParams() {} }), useLocalSearchParams: () => ({}) },
   };
   const library = screen("features/Discovery.tsx", data, modules);
   type Tree = ReturnType<typeof library.draw>;

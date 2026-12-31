@@ -10,7 +10,7 @@ import { usePagedCount } from "../components/ui/usePagedCount";
 import { View, TextInput, useWindowDimensions } from "react-native";
 import { ScrollView } from "../components/ui/ScrollView";
 import { PressableScale } from "../components/ui/PressableScale";
-import { useRouter, useLocalSearchParams, Href } from "expo-router";
+import { useNavigation, useRouter, useLocalSearchParams, Href } from "expo-router";
 import { Icon } from "../components/ui/Icon";
 import { caret, placeholderProps, useSearchWell } from "../components/ui/useSearchWell";
 import { OnSurface } from "../components/ui/Card";
@@ -396,13 +396,15 @@ function SearchPage() {
   ];
   // U4.4 (S-088): Today's search bar opens Library with ?focus=1. The field takes focus, also when Library is already
   // open, and the param is cleared so going back to Library later does not raise the keyboard again.
+  // S-901: by this page's own setParams; the router's misses it as the search bar first shows the tab.
   const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const navigation = useNavigation();
   const inputRef = useRef<SearchInput | null>(null);
   useEffect(() => {
     if (focus !== "1") return;
     inputRef.current?.focus();
-    router.setParams({ focus: undefined });
-  }, [focus, router]);
+    navigation.setParams({ focus: undefined } as never);
+  }, [focus, navigation]);
   // U4.4 (S-088): the keyboard's Search key opens the top row the list shows, as tapping it would: the best reference,
   // else (no reference matches) the first of the resident's cases. Both are recomputed from the typed text, never the
   // deferred copy, which can lag a keystroke behind. A case row with no page of its own (it only unfolds) and an empty

@@ -106,7 +106,7 @@ export function useQuickLogState(acgme: boolean) {
   useQuickLogArrival(
     { repeat, template, edit },
     { cases, given, loaded, pagesLoaded, error, own, filing },
-    { draft, writing, begin, setEditing, setSaved, router },
+    { draft, writing, begin, setEditing, setSaved },
   );
   const set = (patch: Partial<AcgmeCase>) => {
     if (writing.current) return;

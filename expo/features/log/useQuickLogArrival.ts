@@ -3,7 +3,7 @@
  * a logged case to correct (S-302). Each opens the confirm sheet once, and the link's values are then taken away.
  */
 import { useCallback, useRef, type RefObject } from "react";
-import { useFocusEffect, type useRouter } from "expo-router";
+import { useFocusEffect, useNavigation } from "expo-router";
 import { calendarSite, homeAttending, homeResidency, homeSite, type filingStore, type templateStore } from "../../services/data";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { yearByDate } from "../../content/acgme/graduation";
@@ -27,17 +27,19 @@ type Sheet = {
   begin: (next: AcgmeCase) => void;
   setEditing: (c: AcgmeCase | null) => void;
   setSaved: (c: AcgmeCase | null) => void;
-  router: ReturnType<typeof useRouter>;
 };
 
 export function useQuickLogArrival(
   { repeat, template, edit }: Asked,
   { cases, given, loaded, pagesLoaded, error, own, filing }: Stored,
-  { draft, writing, begin, setEditing, setSaved, router }: Sheet,
+  { draft, writing, begin, setEditing, setSaved }: Sheet,
 ) {
   // The tab survives a switch to Today. Consume one incoming action, not
   // one action per template over the lifetime of this mounted screen.
   const consuming = useRef(false);
+  // S-901: this page's own setParams. The router's goes to the page in front, which is still the one before as Today's button
+  // first shows the tab: the value stayed, and the same button did nothing for as long as Gas ran.
+  const navigation = useNavigation();
   useFocusEffect(
     useCallback(() => {
       if (!repeat && !template && !edit) {
@@ -47,7 +49,7 @@ export function useQuickLogArrival(
       if (!loaded || !pagesLoaded || (template && !own.loaded) || consuming.current) return;
       if (edit && !filing.loaded && !filing.error) return;
       consuming.current = true;
-      router.setParams({ repeat: undefined, template: undefined, edit: undefined });
+      navigation.setParams({ repeat: undefined, template: undefined, edit: undefined } as never);
       // A crisis round trip or a second shortcut must never replace edits.
       if (draft || writing.current || error) return;
       const wrong = cases.find((c) => c.caseId === edit && !c.sample);
@@ -82,11 +84,11 @@ export function useQuickLogArrival(
       filing.loaded,
       given,
       loaded,
+      navigation,
       own.data,
       own.loaded,
       pagesLoaded,
       repeat,
-      router,
       setEditing,
       setSaved,
       template,

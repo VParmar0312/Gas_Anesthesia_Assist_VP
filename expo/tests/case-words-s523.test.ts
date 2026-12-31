@@ -153,7 +153,7 @@ test("S-523: the Log tab's sheet: Change details ticks the words and Save writes
     const { data } = appStores(t, await oldPhone({ ...lists(), filing: state ? { [ID]: state } : {} }));
     await Promise.all(data.allStores.map(({ store }) => store.load()));
     const tab = screen("features/log/QuickLog.tsx", data, {
-      "expo-router": { useRouter: () => ({ setParams() {} }), useLocalSearchParams: () => ({ edit: ID }), useFocusEffect: (f: () => unknown) => void f() },
+      "expo-router": { useRouter: () => ({ setParams() {} }), useNavigation: () => ({ setParams() {} }), useLocalSearchParams: () => ({ edit: ID }), useFocusEffect: (f: () => unknown) => void f() },
       "features/log/quickLogState": DRAWN,
       "features/log/QuickLogSheet": DRAWN,
       "features/log/logListsModel": logListsModel,

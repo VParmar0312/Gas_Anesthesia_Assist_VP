@@ -125,7 +125,7 @@ test("U4.4: Today's search bar opens Library with the cursor in the field", () =
   assert.match(bar, /router\.push\(\{ pathname: "\/\(tabs\)\/library", params: \{ focus: "1" \} \}\)/);
   assert.match(
     discovery,
-    /if \(focus !== "1"\) return;\s+inputRef\.current\?\.focus\(\);\s+router\.setParams\(\{ focus: undefined \}\);/,
+    /if \(focus !== "1"\) return;\s+inputRef\.current\?\.focus\(\);\s+navigation\.setParams\(\{ focus: undefined \} as never\);/, // S-901, table procedure: was router.setParams
     "focused, and the param cleared so a later visit does not raise the keyboard",
   );
 });

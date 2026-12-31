@@ -26,7 +26,7 @@ test("S-570: a Library search for them opens their page, from the row or the Sea
   const library = screen("features/Discovery.tsx", data, {
     "features/today/todayView": createRequire(__filename)("../features/today/todayView"),
     "features/AppLock": { useLock: () => ({ locked: false }), Private: "Private" },
-    "expo-router": { useRouter: () => ({ push: (to: unknown) => void went.push(to), setParams: () => {} }), useLocalSearchParams: () => ({}) },
+    "expo-router": { useRouter: () => ({ push: (to: unknown) => void went.push(to), setParams: () => {} }), useNavigation: () => ({ setParams() {} }), useLocalSearchParams: () => ({}) },
   });
   const field = () => library.draw().find((n) => n.type === "TextInput")!.props;
   const type = (q: string) => field().onChangeText(q);

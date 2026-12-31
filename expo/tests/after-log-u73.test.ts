@@ -34,6 +34,7 @@ async function app(t: TestContext, cases: GasCase[] = []) {
     "features/log/logBatch": real("../features/log/logBatch"),
     "expo-router": {
       useRouter: () => ({ push: (to: string) => went.push(to), setParams: () => {} }),
+      useNavigation: () => ({ setParams() {} }),
       useLocalSearchParams: () => ({}),
       useFocusEffect: (f: () => void | (() => void)) => void (leave = f() ?? leave),
     },

@@ -180,7 +180,8 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 ## 30 Dec 2026, S-900: a line of expo-router is patched
 
 - A tab first shown by a link or a button with parameters got them back after its page had taken them away. The fault is the router's
-  (58.1.2, build/useScreens.js) and it is in main too: Wrap up opened by itself at each return to Log, the keyboard at each return to Library.
+  (58.1.2, build/useScreens.js) and it is in main too: Wrap up opened by itself at each return to Log. (Library's keyboard,
+  first put down to it, is iOS giving a field its focus back: S-888 item 105.)
 - Patched in the library (expo/scripts/patch-router.js, "postinstall"), not in the three pages: every page that takes a parameter is open to
   it, also from outside links, and each would need a rule of its own. It is the first patch of a package in this repository; it stops the
   install when the router's code is another, and a test fails where it is missing. It goes when the library puts it right.

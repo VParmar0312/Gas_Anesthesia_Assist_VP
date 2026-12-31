@@ -120,7 +120,7 @@ test("K-29a: the Log tab's receipt carries it in the toast, with no new button",
     ...kept,
     "services/milestones": said,
     "services/useServiceDay": { useLocalDay: () => "2026-12-22" },
-    "expo-router": { useRouter: () => ({ push() {}, setParams() {} }), useLocalSearchParams: () => ({}), useFocusEffect: () => {} },
+    "expo-router": { useRouter: () => ({ push() {}, setParams() {} }), useNavigation: () => ({ setParams() {} }), useLocalSearchParams: () => ({}), useFocusEffect: () => {} },
   };
   const quick = screen("features/log/quickLogState.ts", p.data, modules);
   let api!: ReturnType<typeof import("../features/log/quickLogState")["useQuickLogState"]>;

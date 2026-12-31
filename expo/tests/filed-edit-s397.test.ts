@@ -24,7 +24,7 @@ test("S-397: a filed case with no case page is corrected on the Log tab's sheet,
     const { data } = appStores(t, await oldPhone({ pages: [], log: [c], filing: state ? { [ID]: state as FilingState } : {} }));
     await Promise.all(data.allStores.map(({ store }) => store.load()));
     const tab = screen("features/log/QuickLog.tsx", data, {
-      "expo-router": { useRouter: () => ({ setParams() {} }), useLocalSearchParams: () => ({ edit: ID }), useFocusEffect: (f: () => unknown) => void f() },
+      "expo-router": { useRouter: () => ({ setParams() {} }), useNavigation: () => ({ setParams() {} }), useLocalSearchParams: () => ({ edit: ID }), useFocusEffect: (f: () => unknown) => void f() },
       "features/log/quickLogState": DRAWN,
       "features/log/QuickLogSheet": DRAWN,
       "features/log/logListsModel": logListsModel,
