@@ -2,14 +2,15 @@
 
 The design layer the craft program adds to Flowline (`ops/prompts/CRAFT-PROGRAM.md` §3, D-123, D-127, D-135).
 `ops/v3/fable/04-DESIGN-SYSTEM.md` stays the specification. The lead writes this file from the tables the craft units
-return; builders do not edit it. **State on 25 Dec 2026 (craft session C1, commit 6cb5dc20):** section 1 is the colour
-derivation from session C0b, kept as written except the suite (1.3 and 1.4) and the dark `line` and `chrome` values in
-1.5 and in 1.6 item 7, which are computed from `expo/constants/theme.ts` at commit b5299271. The token values are in
-that file since unit C1.2 (commit 805e65ee). Sections 2 to 7 say what units C1.2, C1.3 (604b52bf) and C1.4 (6cb5dc20)
-built, with the file each value lives in (paths under `expo/`). Nothing here has been judged on a phone: the owner
-judges it in Build A (D-135). Chrome and motion follow in C2 and C3.
+return; builders do not edit it. **State on 31 Dec 2026 (craft session C3, after unit C3.7).** Section 1 is the
+color derivation from session C0b, kept as written except the suite (1.3 and 1.4) and the dark `line` and `chrome`
+values in 1.5 and in 1.6 item 7, which are computed from `expo/constants/theme.ts` at commit b5299271. Sections 2 to 7
+say what C1 built, with what C2 and C3 changed; section 8 the signatures; section 9 the kit; section 10 bars, sheets and
+menus; section 11 motion, haptics and the floating surface; section 12 the pieces of the program's §3 that are not
+built. Times and curves are in `ops/design/MOTION-HAPTICS.md`. Paths are under `expo/`. The owner judges all of it on a
+phone in Build A (D-135); section 7 says what has been checked so far.
 
-## 1. Colour tokens and the contrast suite (ledger T-C0b.hex)
+## 1. Color tokens and the contrast suite (ledger T-C0b.hex)
 
 **Result.** The dark elevation ramp of §3.2 (page L 0.18, surface 0.25, raised 0.30, floating 0.35, hue 262,
 chroma 0.02) is `#0D121B`, `#1C222B`, `#282E38`, `#353B45`. The two light changes (`#F3F5FA` to `#EEF1F6`,
@@ -17,7 +18,7 @@ chroma 0.02) is `#0D121B`, `#1C222B`, `#282E38`, `#353B45`. The two light change
 `controlLine` (3.09:1 at its lowest, on light raised and on dark floating) and `accentFill` with `onAccentFill`
 (dark `#3CC4AE` with `#04211E`, 7.81:1). **Suite: 642 counted pairs over six palettes (light, dark, OR-dim, and
 increased contrast of each), 0 under 4.5:1 for text and 0 under 3:1 for control lines, hero numerals and marks.**
-Glove mode is a size setting, not a colour scheme, so the four schemes are light, dark, OR-dim and increased
+Glove mode is a size setting, not a color scheme, so the four schemes are light, dark, OR-dim and increased
 contrast.
 
 **How it was made and checked.** `ops/design/tools/flowline2-palette.mjs` (Node, standard library; run from the
@@ -49,7 +50,7 @@ fills without a hairline on the new grounds; whether `separator` reuses today's 
 | OR-dim and increased-contrast tokens | As the "other schemes" table in 1.1, hex for hex (asserted in the test) |
 | `floating` as a ground of `increasedContrast()` | It is one. Increased dark inks moved: danger `#FFBAC6`, blue `#B3CDFF`, purple `#DDC0FF`, rose `#FFBAC7` (1.4) |
 | `heroMuted` in increased contrast | Raised to 7:1 on `hero`. Only OR-dim moves: `#9A8F7E` to `#ACA395`, 7.08:1 |
-| Dark `hero` | Unchanged (`#183B4B`). The placement guard for the instrument panel lands in unit C2.7 |
+| Dark `hero` | Unchanged (`#183B4B`). The instrument panel stands on the page, on an empty Plan and the weekly review only, never in a card (`tests/signatures-c27.test.ts`) |
 | Dark `chrome` and `line` (C2.5, S-853; `tests/surface-model.test.ts`) | On the ramp's hue and chroma: `chrome` `#152034` to `#161B24` (page 1.09, surface 1.08), `line` `#435570` to `#4F5661` (page 2.53, surface 2.16, raised 1.84, floating 1.52, chrome 2.33) |
 | Tone fills | Not re-tuned. A container's ground is `surface` or `raised`, never a tone fill alone (section 2) |
 | `separator` | Its own token (`#CAD1DF` light, `#424853` dark). Drawn between rows since unit C2.2 |
@@ -65,9 +66,9 @@ and the seven tone inks) on that ground; the rule is 4.5:1.
 | `bg` (page) | `#EEF1F6` | `#0D121B` | light 0.957 0.007 261; dark 0.182 0.020 262 | The screen behind every container | Lowest text ratio: light 5.49, dark 9.68 | pass |
 | `surface` | `#FFFFFF` | `#1C222B` | light 1.000 0.000 -; dark 0.250 0.019 258 | Card, CaseCard, Tile, grouped rows (a fill, no border) | Lowest text ratio: light 6.21, dark 8.25 | pass |
 | `raised` | `#E2E8F1` | `#282E38` | light 0.929 0.014 258; dark 0.300 0.020 261 | Nested fill inside a surface, the flow tube's track, note notices | Lowest text ratio: light 5.04, dark 7.05 | pass |
-| `floating` (new) | `#FFFFFF` | `#353B45` | light 1.000 0.000 -; dark 0.351 0.019 261 | Sheets, menus, toasts, the docked bar: the top layer | Lowest text ratio: light 6.21, dark 5.82 | pass |
-| `separator` (new) | `#CAD1DF` | `#424853` | light 0.860 0.021 264; dark 0.400 0.020 263 | Hairline between rows inside one filled surface | Decorative, no minimum. Light 1.24 to 1.53; dark 1.23 to 2.04 | n/a (decorative) |
-| `controlLine` (new) | `#7D8390` | `#808693` | light 0.609 0.021 266; dark 0.619 0.021 266 | Outline of a control: field, unchecked box, unselected chip, segmented track | Lowest on any surface or tone fill: light 3.09, dark 3.09 (rule 3:1, WCAG 1.4.11) | pass |
+| `floating` (new) | `#FFFFFF` | `#353B45` | light 1.000 0.000 -; dark 0.351 0.019 261 | What floats over a page: a message and the receipt of a logged case (`FloatingSurface`); the paper in the empty-page drawings. A sheet, its bar and its footer stand on `bg`; a page's pinned footer on `surface`; a row's menu is the system's own | Lowest text ratio: light 6.21, dark 5.82 | pass |
+| `separator` (new) | `#CAD1DF` | `#424853` | light 0.860 0.021 264; dark 0.400 0.020 263 | Hairline between rows inside one filled surface, under a sheet's bar and over its footer | Decorative, no minimum. Light 1.24 to 1.53; dark 1.23 to 2.04 | n/a (decorative) |
+| `controlLine` (new) | `#7D8390` | `#808693` | light 0.609 0.021 266; dark 0.619 0.021 266 | Outline of a control: field, search field, unchecked box, unselected chip or option, two-answer control; the track of a switch that is off; the thumb of a segmented control in OR-dim and increased contrast | Lowest on any surface or tone fill: light 3.09, dark 3.09 (rule 3:1, WCAG 1.4.11) | pass |
 | `accentFill` (new) | `#006D66` (= `accent`) | `#3CC4AE` | light 0.482 0.084 187; dark 0.743 0.119 180 | Fill of the filled primary button and a checked control | As a shape on the surfaces: light 5.04 lowest, dark 5.21 lowest (rule 3:1) | pass |
 | `onAccentFill` (new) | `#FFFFFF` (= `onAccent`) | `#04211E` | light 1.000 0.000 -; dark 0.225 0.035 185 | Label on `accentFill` | On accentFill: light 6.21, dark 7.81 (rule 4.5:1) | pass |
 
@@ -117,7 +118,7 @@ text ink is 4.5:1 or better on both new values when the last column says pass.
 
 Schemes, by their names in `expo/constants/theme.ts`: `palettes.light`, `palettes.dark`, `orDim` (the OR tab's
 darkened-room scheme) and `increasedContrast(p)` (computed by that function from each of the other three). Glove mode
-is not a colour scheme: it is a size setting (`metrics.gloveTarget`, 64 pt), so it has no palette to measure. Every
+is not a color scheme: it is a size setting (`metrics.gloveTarget`, 64 pt), so it has no palette to measure. Every
 value is the one in the file at commit b5299271.
 
 Counted: text inks on page, surface, raised, floating and chrome, and each tone ink on its own fill (4.5:1); `onHero`
@@ -378,7 +379,7 @@ the chosen segment's word on `thumb`, and `tests/signatures-c27.test.ts` the ins
 label. Text pairs under 7:1 in the three increased-contrast tables above: 0. The lowest is text on the OR-dim `thumb`,
 7.01:1.
 
-Values that `increasedContrast()` moves until they reach 7:1 (it computes them from the grounds). The other colours
+Values that `increasedContrast()` moves until they reach 7:1 (it computes them from the grounds). The other colors
 it changes take another token's value: `line`, `separator` and `controlLine` the standard `muted`, `muted` the `text`,
 `secondaryFill` the teal fill, and light `accentFill` the moved `accent`.
 
@@ -442,7 +443,7 @@ raised 1.15, floating 1.05.
 Asked in C0b. C1.2 answered 1 to 3, 5, 6 and 9 (table under "Settled by C1.2" above); 7: `line` is
 still under 3:1, and Field, Check and Chip draw `controlLine` since unit C2.2; 8: `separator` stayed its own token.
 
-1. Light `floating`: the plan gives the dark value only. Used `#FFFFFF` (the surface colour; a light sheet is lifted by its shadow). Default: keep.
+1. Light `floating`: the plan gives the dark value only. Used `#FFFFFF` (the surface color; a light sheet is lifted by its shadow). Default: keep.
 2. Tokens in the other schemes are derived, not planned: OR-dim `floating` = its `raised` `#16191C`, `separator` = its `line` `#3A3A36`, `controlLine` `#6F6454` (the lowest L at its muted ink's hue and chroma that gives 3:1 on every OR-dim ground, lowest 3.05); increased contrast takes its `line` (the standard muted ink) for both, which is what 3.2 means by "the 1-pt line returns". Default: as listed.
 3. `increasedContrast()` does not know `floating`. As coded, 4 dark inks are 6.46 to 6.52:1 on dark floating `#353B45`: above 4.5:1, under the 7:1 the repository's own tests ask of that scheme on the grounds they list. Proposed: add `p.floating` to the function's grounds; four dark inks change (1.4 has the new hexes, and the ones before are in the 1.4 of this file at commit b5299271). The two existing test files keep passing either way; a new assertion for floating would be a new pin.
 4. Light increased-contrast inks all get slightly darker because `raised` is darker (ten values; 1.4 has the new hexes, and the ones before are in the 1.4 of this file at commit b5299271). They are computed, not stored, so this needs no edit, but any screenshot baseline of that scheme moves.
@@ -450,20 +451,20 @@ still under 3:1, and Field, Check and Chip draw `controlLine` since unit C2.2; 8
 6. Tone fills were not re-tuned. With no hairline, dark rose, purple and slate fills are 1.00 to 1.02:1 on dark raised, and every light fill is 1.01 to 1.03:1 on the light page (table in 1.5). Default: no change here; a filled chip keeps its tone `line` or sits on `surface` only.
 7. Today's `line` is under 3:1 as a control outline in every scheme (light 1.25 to 1.54, dark 1.52 to 2.53, OR-dim 1.54 to 1.78; dark was 1.49 to 2.48 in C0b, when `line` was `#435570`). It was under 3:1 before this work too, so it is not a regression; Field, Check and Chip reach 3:1 because they draw `controlLine` since unit C2.2.
 8. Separator lightness (light L 0.86, dark L 0.40) is this unit's choice at the ramp's hue and chroma; the plan fixes no value. Light `#CAD1DF` is one step from today's `line` `#C8D1DF`; reusing `line` there would save a token.
-9. In increased-contrast OR-dim, `heroMuted` `#9A8F7E` on `hero` is 5.55:1: above 4.5:1, under 7:1. `increasedContrast()` does not raise `heroMuted` or `onHero`; this is today's behaviour and no test covers it. Default: left; worth a ledger row.
+9. In increased-contrast OR-dim, `heroMuted` `#9A8F7E` on `hero` is 5.55:1: above 4.5:1, under 7:1. `increasedContrast()` does not raise `heroMuted` or `onHero`; this is today's behavior and no test covers it. Default: left; worth a ledger row.
 10. 8-bit rounding: the ramp's hexes read back as L 0.182, 0.250, 0.300, 0.351 and hue 258 to 262. No nearer hex exists; the table gives the hexes as the values of record.
 
 ## 2. Surface model as built (C1.2, C1.4; ledger T-C1.2, S-829, S-854)
 
-A container is a fill. A control may have a line. No element has both outside increased contrast and OR-dim.
-Guard: `tests/surface-model.test.ts` (bordered containers outside those two schemes: 0; allow-list empty).
+A container is a fill. A control may have a fill and a line. No container has both outside increased contrast and
+OR-dim. Guard: `tests/surface-model.test.ts` (bordered containers outside those two schemes: 0; allow-list empty).
 
 | Layer | Token | Drawn by |
 |---|---|---|
 | Page | `bg` | The screen |
-| Container | `surface` | Card (`components/ui/Card.tsx`), CaseCard (`components/flow/CaseCard.tsx`), Tile and Panel body (`components/ui/clinical.tsx`), Accordion header (`components/ui/Appear.tsx`), boxed row `EntryRow` (`features/Discovery.tsx`), Today's shortcut pill (`app/(tabs)/today/index.tsx`), filing strip (`features/FilingReminder.tsx`) |
-| Nested fill | `raised` | Panel head; an Accordion header or boxed row inside a Card or Panel |
-| Top layer | `floating` | Toast (`components/ui/Toast.tsx`) |
+| Container | `surface` | Card (`components/ui/Card.tsx`), CaseCard (`components/flow/CaseCard.tsx`), a checklist section (`components/flow/ChecklistSection.tsx`), the entry of the log sheet (`components/flow/LogConfirmCard.tsx`), Tile and Panel, title and body on one surface (`components/ui/clinical.tsx`), RowGroup (`components/ui/Row.tsx`), Accordion header (`components/ui/Appear.tsx`), the boxed row `EntryRow` and the grouped lists of the Library (`features/Discovery.tsx`), a drug page's sections (`features/DrugDetail.tsx`), the lists and steps of the crisis pages (`app/(tabs)/or/`), Today's shortcut pill (`app/(tabs)/today/index.tsx`), filing strip (`features/FilingReminder.tsx`), the loading card (`components/ui/ScreenSkeleton.tsx`) |
+| Nested fill | `raised` | An Accordion header or boxed row inside a Card or Panel; a note (`Notice`); the track of a segmented control, of the two-answer control, of a card's tube and of a count bar; the search field; a loading shape; the Earlier button of the Log a case form while its months are open (`app/(tabs)/log/new-case.tsx`); the ground of a pressed row (not in OR-dim) |
+| Top layer | `floating` | `FloatingSurface` (`components/ui/FloatingSurface.tsx`), under every message and the receipt (`components/ui/Toast.tsx`) |
 
 In dark, lighter means nearer: each layer is at least 1.15:1 above the one below (test "lighter means nearer").
 
@@ -472,44 +473,49 @@ In dark, lighter means nearer: each layer is at least 1.15:1 above the one below
 | Case | What is drawn | Source |
 |---|---|---|
 | Light, dark | No container line: `containerEdge` is 0 | `constants/theme.ts` `palettes` |
-| Increased contrast (light, dark, OR-dim) | 1 pt line on every container, `containerEdge` 1. Colour is the palette's `line`, which there is the base muted ink; never a tone's line | `increasedContrast()`; test "no container edge reads a tone line" |
-| OR-dim (OR tab only, `orPalette`) | 1 pt line, `containerEdge` 1, colour `line` `#3A3A36` | `orDim` |
-| Light toast | No line; the one shadow, `0px 8px 24px rgba(12, 18, 32, 0.12)` | `components/ui/Toast.tsx` `FLOATING_SHADOW` |
-| Rows inside one Panel | Hairline in `separator` | `components/ui/clinical.tsx` `PanelRows` |
+| Increased contrast (light, dark, OR-dim) | 1 pt line, `containerEdge` 1, on Card, Panel, Tile, InstrumentPanel, a CaseCard that stands alone, a checklist section, the Accordion header, the boxed row, the Library's grouped lists, a notice, Today's pill and the filing strip. None on RowGroup, a CaseCard in a group, the log sheet's entry, a drug page's sections, the crisis lists and steps, and the loading card. Color is the palette's `line`, which there is the base muted ink; never a tone's line | `increasedContrast()`; test "no container edge reads a tone line" |
+| OR-dim (OR tab only, `orPalette`) | The same line on the same containers, color `line` `#3A3A36` | `orDim` |
+| Light message or receipt | No line; the one shadow, `0px 8px 24px rgba(12, 18, 32, 0.12)` | `components/ui/FloatingSurface.tsx` `FLOATING_SHADOW` |
+| Rows inside one container; under a Panel's title over rows from AX1 | Hairline in `separator`; in `line` on a crisis page (`app/(tabs)/or/crisis/[protocolId].tsx`) | `components/ui/clinical.tsx` `PanelRows`, `Hairline`; `components/ui/Row.tsx` `RowGroup`; `components/ui/SwitchRow.tsx`; `components/flow/LogConfirmCard.tsx` |
 | A status token on a tone fill (capsule, radius 999) | Its tone's 1 pt line: not a container | `features/CaseChecklist.tsx` |
 
 **Nested boxed row or Accordion header (S-854).** Card and Panel provide the `OnSurface` context
 (`components/ui/Card.tsx`). Inside it, `EntryRow` (unless `flat`) and the Accordion header take `raised` and
-the nested radius, 8 pt (`radius.badge`), instead of `surface` and 22 pt. Pressed, the row is still its tone's
-fill. `raised` against `surface`: 1.23:1 light, 1.17:1 dark, 1.08:1 OR-dim (where the 1 pt edge is also drawn).
+the nested radius, 8 pt (`radius.badge`), instead of `surface` and 22 pt. Pressed, the boxed row dims and shrinks 3% as
+a card does, and the Accordion header dims; neither changes its ground (C3.2). `raised` against `surface`: 1.23:1 light,
+1.17:1 dark, 1.08:1 OR-dim (where the 1 pt edge is also drawn).
 
 **Toned Card bar (C1.4).** A straight strip, not a left border (a 4 pt border on a 22 pt corner tapered to a
 crescent). `ToneBar` in `components/ui/Card.tsx`: an absolutely placed box with the card's inner corner
-(22 pt less `containerEdge`, continuous curve, `overflow: hidden`) clips a strip in the tone's `line` colour. The
+(22 pt less `containerEdge`, continuous curve, `overflow: hidden`) clips a strip in the tone's `line` color. The
 strip ends 4 pt from the card's outer edge: 4 pt wide, or 3 pt inside the 1 pt line where the edge is drawn. The
-card itself does not clip. Content starts 20 pt from the leading edge (12 pt from AX1), as before. Whether the
-bar stays is decided with Notice in unit C2.3.
+card itself does not clip. Content starts 20 pt from the leading edge (12 pt from AX1), as before. Since C2.3
+a slate card has no bar, as slate says nothing; the other tones keep it, and a crisis page keeps every bar.
 
-**Other C1.2 results.** Panel head: `raised`, its icon with no square of its own (`IconBox bare`), tone on the icon
-ink. Tile: `surface`, tone fill only while pressed. Fold markers drawn as glyphs in `components/ui`: 0; the
-Accordion shows its title and a chevron that turns 180° over `metrics.motion.expandMs` (200 ms), drawn already
-turned with Reduce Motion.
+**Panel, Tile and folds.** A Panel's title stands on the surface with no band (C2.3); its icon has no box and takes the
+text's ink for slate, else its tone's. A Tile is `surface`, pressed or not; a press dims it and shrinks it 3% (C3.2). Fold
+markers drawn as glyphs in `components/ui`: 0; the Accordion shows its title and a chevron that turns 180° over
+`metrics.motion.expandMs` (200 ms), drawn already turned with Reduce Motion and on a crisis page. Its quiet form
+(`disclosure`) changes the glyph at once.
 
 ## 3. Shape as built
 
 | Token (`constants/theme.ts` `radius`) | Value (pt) | Used for |
 |---|---|---|
-| `badge` | 8 | Badges; the nested radius (a fill inside a Card or Panel) |
-| `control` | 12 | Buttons, fields, notices |
+| `badge` | 8 | Badges; the nested radius (a fill inside a Card or Panel); a segment of a stacked segmented control |
+| `control` | 12 | Fields, check boxes, notices, messages (`FloatingSurface`), a stacked segmented control's track, a button or chip whose label wraps, the filled Crisis on a native sheet |
 | `card` | 22 | Containers |
-| `pill` | 999 | Capsules |
+| `pill` | 999 | Buttons and chips on one line, the search field, a segmented control in a row and its thumb, the two-answer control, a bar button's face, a switch drawn off iOS |
 
-- No new radius token: "nested" is `nested ? radius.badge : radius.card`, written at two sites
-  (`components/ui/Appear.tsx` Accordion header, `features/Discovery.tsx` `EntryRow`). The rule in the code comment:
-  22 less the container's 16 pt inset, snapped to 8.
-- `borderCurve: "continuous"` is set on the 22 pt containers:
-  the kit card style (`components/ui/styles.ts`), Card's ToneBar, Panel, Tile, CaseCard, Accordion header, EntryRow,
-  Today's pill, and two samples in `app/catalogue.tsx`.
+- The nested corner is `nestedRadius(inset)` in `constants/theme.ts`: 22 less the inset, snapped to the nearer of 12 and
+  8. Used with 16 pt, which gives 8, by the Accordion header (`components/ui/Appear.tsx`), `EntryRow`
+  (`features/Discovery.tsx`) and RowGroup (`components/ui/Row.tsx`).
+- `borderCurve: "continuous"` is set on the kit card style (`components/ui/styles.ts`), Card's ToneBar, Panel, Tile,
+  InstrumentPanel, RowGroup (12 pt and without it on a crisis page), CaseCard, the Accordion header, `EntryRow`, Today's
+  pill, `features/log/MinimumCard.tsx` and `FloatingSurface`. The other 22 pt corners are drawn without it: a checklist
+  section, the log sheet's entry, a drug page's sections, the Library's grouped lists, the crisis lists and steps, Start a
+  case and the ground round each of Plan's cards that can be removed (`app/(tabs)/plan/index.tsx`), the filing strip, the loading card, a drawn
+  sheet's top corners, and the ground and panel behind a swiped case card.
 
 ## 4. Type as built (C1.3, C1.4; ledger T-C1.3, T-C1.4)
 
@@ -529,8 +535,8 @@ Cap = the largest Dynamic Type multiple the role reaches (`maxFontSizeMultiplier
 | `numeral` | 17 / 25 | 600 | none | Tabular figures |
 | `numeralLarge` | 22 / 28 | 600 | none | Tabular figures |
 | `numeralHero` | 34 / 41 | 700 | 1.3 | Tabular figures; cap kept at every size |
-| `groupLabel` (C1.3) | 13 / 19 | 600 | none | The muted label above a Section; colour is the caller's |
-| `unit` (C1.3) | 16 / 23 | 400 | none | A unit beside its numeral ("/19", "min"); colour is the caller's |
+| `groupLabel` (C1.3) | 13 / 19 | 600 | none | The muted label above a Section; color is the caller's |
+| `unit` (C1.3) | 16 / 23 | 400 | none | A unit beside its numeral ("/19", "min"); color is the caller's |
 
 AX1 is font scale 1.786 (`AX1`). `roleStyle` does the title drop, `roleCap` lifts the title caps (default (a) of
 open owner question GAS2-U16-1). A line's own `maxScale` wins over the role's cap (C1.4).
@@ -542,7 +548,7 @@ open owner question GAS2-U16-1). A line's own `maxScale` wins over the role's ca
 | Reading leading (`line`) | 11/16, 12/17, 13/19, 15/22, 16/23, 17/25, 20/26, 22/28, 28/34, 34/41 | `typeScale`; every role and every `<Txt>` |
 | Row leading (`lineTight`, the iOS leading of the size) | 11/16, 12/17, 13/18, 15/20, 16/21, 17/22, 20/25, 22/28, 28/34, 34/41 | `typeScale`; read only through `leading()` |
 | `leading(size, fontScale, loose)` | `lineTight` below AX1; `line` from AX1 up, or when `loose` (inside a StaticScope) | `constants/theme.ts`, `components/ui/useLeading.ts` |
-| Who takes the row leading | A Row's title and value, a Chip's label, a CaseCard's glance line | `components/ui/Row.tsx`, `Chip.tsx`, `components/flow/CaseCard.tsx` |
+| Who takes the row leading | A Row's title and value, a Chip's label, a CaseCard's glance line, an inline Field's title and note, the title in a sheet's bar | `components/ui/Row.tsx`, `Chip.tsx`, `Field.tsx`, `components/flow/CaseCard.tsx`, `features/CaseEditorSheet.tsx` |
 
 Running text never takes the row leading. No crisis page draws a Row, Chip or CaseCard (`tests/type-rhythm.test.ts`).
 
@@ -566,17 +572,17 @@ It is never part of a role. A screen opts in by wrapping its Screen in `NumeralF
 | | Files |
 |---|---|
 | Screens that mount it (5) | `app/(tabs)/today/index.tsx`, `app/(tabs)/plan/index.tsx`, `app/(tabs)/log/index.tsx` (with Progress), `app/case/[id].tsx`, `app/weekly-review.tsx`; `app/catalogue.tsx` shows a sample |
-| What reads it | `<Txt role="numeral…">`, `components/ui/Row.tsx`, `components/flow/CaseCard.tsx`, `ChecklistSection.tsx`, `QuestionCard.tsx`, `features/today/TodayCharts.tsx` |
+| What reads it | `<Txt role="numeral…">`, `components/ui/Row.tsx`, `components/flow/Fraction.tsx`, `ChecklistSection.tsx`, `QuestionCard.tsx`, `features/today/TodayCharts.tsx`, `app/weekly-review.tsx` |
 | Never | Library, every tool, every crisis page, the v1.0.0 screens, and every dose line (`features/DoseLine.tsx`, `CaseChecklist.tsx`, `NumberChip`, `utils/highlight.ts`) |
 
 ### 4.5 Large Content Viewer
 
 A text with a fixed cap is shown large on a long press at accessibility text sizes: `largeContent(title)` in
 `components/ui/Txt.tsx` sets the two iOS props; nothing on the web or Android. `<Txt>` adds it for a role with a
-cap and for a line with `maxScale`. 16 files write it (counts pinned in `tests/type-rhythm.test.ts`). Capped
+cap and for a line with `maxScale`. 20 files write it (counts pinned in `tests/type-rhythm.test.ts`). Capped
 without it, by design: the two crisis pages (`app/(tabs)/or/crisis/[protocolId].tsx`,
-`app/appstore/crisis/[protocolId].tsx`, not edited in C1), `features/DrugDetail.tsx` (a title's word-fit cap) and a
-tool tray's selectable value (its long press is Copy).
+`app/appstore/crisis/[protocolId].tsx`), a title or row whose cap is the size at which its longest word fits (the test
+names the files), and a tool tray's selectable value (its long press is Copy).
 
 ### 4.6 Number and unit
 
@@ -598,8 +604,10 @@ ratio or range takes the path, no width is read, and the widths are the estimate
 | Above a section, tight | `stack.sectionTight` | 20 | Where 24 would push a budgeted control off the first screen |
 
 The kit screen's own gap is still 16 pt (`components/ui/styles.ts`), so a Section adds 8 pt (4 pt tight, 0 with
-`first`) as its top margin. Its label is a header in the `groupLabel` role, muted. Section is mounted in two
-files: `app/weekly-review.tsx` and `app/catalogue.tsx`. The other screens have not moved to it.
+`first`) as its top margin. Its label is a header in the `groupLabel` role, muted. `within` names
+another gap where what holds it has one (a sheet's 12 pt). Section is mounted in two sheets
+(`features/ResultDetails.tsx`, `features/attending/MessageAttending.tsx`) and in `app/catalogue.tsx`. No other page uses
+it yet; the weekly review has a function of its own with the same name.
 
 ## 6. Guard: screens do not choose sizes (C1.4)
 
@@ -610,42 +618,44 @@ files: `app/weekly-review.tsx` and `app/catalogue.tsx`. The other screens have n
 |---|---|---|
 | `app/(tabs)/or/crisis/[protocolId].tsx` | `<Txt size={13} muted>` | No C1 unit edits a crisis page; C9 |
 | `app/(tabs)/or/crisis/[protocolId].tsx` | `<Txt size={12} muted>` | Same |
-| `components/ui/clinical.tsx` | `<Txt bold size={tileTitleSize(title)}>` | Computed: a Tile's title is 17 pt, or 16 pt when its longest word would not fit; no role is two sizes |
+| `components/ui/clinical.tsx` | `<Txt bold size={tileTitleSize(title)} maxScale={fit}>` | Computed: a Tile's title is 17 pt, or 16 pt when its longest word would not fit; no role is two sizes |
 | `features/AcidBase.tsx` | `<Txt size={22} bold>` | A calculator's result line, words as often as numbers; `numeralLarge` would set tabular figures; decided in the tools unit |
 | `features/BlockImages.tsx` (2 sites, one tag) | `<Txt size={11} muted>` | An image credit: at 13 pt it wraps to a second line under three of four pictures at 375 pt; no role is 11 pt |
-| `features/Discovery.tsx` | `<Txt size={17}>` | 17 pt regular has no role (`cardTitle` and `numeral` are 600); the row unit decides it (C2) |
+| `features/Discovery.tsx` | `<Txt size={17}>` | 17 pt regular has no role (`cardTitle` and `numeral` are 600); no unit has decided it yet |
 
 A site that leaves the list fails the test too. `<Txt role>` keeps what `<Txt size>` had: `numberOfLines`,
 `maxScale`, and the number-and-unit path (`tests/txt-role-path.test.ts`). `WholeTxt` takes a role and no size.
 
 ## 7. Not built or not verified
 
-- **Nothing in sections 2 to 6 has been checked on a phone.** The evidence is unit tests and the web gate. The
-  rounded numerals and the Large Content Viewer are switched on for iOS only (`Platform.OS === "ios"`), so the web
-  gate does not draw them at all.
+- **Nothing here has been checked on a phone.** The evidence is unit tests, the web gate and, for the bars of C2 and the
+  swipe, menu and sheets of C3, simulator runs on iPhone SE and iPhone 17 Pro (iOS 26.2). The iOS 18 steps have not run
+  (S-840). The rounded numerals and the Large Content Viewer are switched on for iOS only (`Platform.OS === "ios"`), so
+  the web gate does not draw them at all.
 - **`dynamicTypeRamp` is set on no role** (`constants/theme.ts`, comment on `roleCaps`; no file in `app`,
   `components`, `features` writes the prop). Reason given there: a Text with a ramp is scaled by UIFontMetrics
   (body reaches 53/17 = 3.118x at the largest size), a Text without one by React Native's table (3.571x), so a role
   with a ramp would draw smaller than plain text beside it, and the gate's emulation would be wrong for footnote,
   subheadline and caption. It can be set only for every text at once, with the emulation taught the UIKit curves.
-- **Concentric nested radius at two sites only** (Accordion header, `EntryRow`). No general rule or token; other
-  fills inside a container keep their own radius.
+- **Concentric nested radius at three sites** (Accordion header, `EntryRow`, RowGroup). Other fills inside a container
+  keep their own radius.
 - **`groupLabel` has no Dynamic Type cap**: the specification (04 §2.4) gives none.
-- **Section is on one product screen** (`app/weekly-review.tsx`). The 8 / 12 / 24 tiers are not yet the rhythm of
-  the other screens.
+- **Section is in two sheets and on no page but `/catalogue`** (section 5). The 8 / 12 / 24 tiers are not yet the rhythm
+  of the screens.
 - **Crisis pages are outside C1**: their two raw sizes, their 700 step headers and bold, and their dose break
   points are as before; they move in C9.
 - **OR-dim's warm text in a real operating room** is untested (Y-14, `constants/theme.ts`).
 
 ## 8. Signatures as built (C2.7; ledger T-C2.7)
 
-One geometry for everything that shows how far along something is: `tube` in `constants/theme.ts` (track 6, radius 3,
-float 10 with a 2-pt ring, 10 to the words beside it). `components/flow/model.ts` `tubeState` decides what a tube shows.
+One geometry for the progress of a case and its checklist: `tube` in `constants/theme.ts` (track 6, radius 3, float 10 with
+a 2-pt ring, 10 to the words beside it). The kit's count bar (`Progress` in `components/ui/clinical.tsx`) is still its own
+shape, 8 pt high. `components/flow/model.ts` `tubeState` decides what a tube shows.
 
 | Piece | File | What it is |
 |---|---|---|
-| Tube | `components/flow/Rail.tsx` | The level rises in slate ink; the teal float rides on it wherever there is something to count, 0 of n included. A whole count with nothing owed is success ink. A filed case is a whole green tube with no float on its card; on its own page the levels stay where they were left, with no float there or on the FlowBar. It is never amber: the "Needs:" line and its caution icon say what is owed |
-| FlowBar | `components/flow/FlowBar.tsx` | The case's whole checklist, lying on the page under its heading: a piece per section, as wide as its share of the lines, one float in the first piece not finished |
+| Tube | `components/flow/Rail.tsx` | The level rises in slate ink; the teal float rides on it wherever there is something to count, 0 of n included. A whole count with nothing owed is success ink. A filed case is a whole green tube with no float on its card; on its own page the levels stay where they were left, with no float there or on the FlowBar. It is never amber: the "Needs:" line and its caution icon say what is owed. The level and its float are one value told where to go over a box that never changes size (`MotionLevel`), so nothing is measured. At large text no tube is drawn, on a card from font scale 1.6 and on a section from AX1: the count says it in words |
+| FlowBar | `components/flow/FlowBar.tsx` | The case's whole checklist, lying on the page under its heading: a piece per section, as wide as its share of the lines, one float in the first piece not finished, or in the last once all are. Not drawn from AX1 |
 | Fraction | `components/flow/Fraction.tsx` | "5/17": the count done as the numeral, the total as its lighter unit |
 | InstrumentPanel | `components/ui/InstrumentPanel.tsx` | The one dark surface a screen may have. On an empty Plan and on the weekly review's count; at most one to a screen, never inside a card (`tests/signatures-c27.test.ts`) |
 
@@ -664,3 +674,103 @@ Four departures from the letter of the craft program's §3.1, each decided by th
 
 Known and left: a card's empty track (`raised` on a card) is 1.08 to 1.23:1, so the float shows but the length it travels
 hardly does, most of all in increased contrast and OR-dim. The number is always in words beside it.
+
+## 9. The kit as built (C2.1 to C2.5, with C3's changes)
+
+| Piece | File | What it is |
+|---|---|---|
+| Icon | `components/ui/Icon.tsx` | One map by meaning: an SF Symbol on the iPhone, a Lucide icon on the web. 16 pt beside small text, 20 in rows, 24 in headers, 28 for the stepper's signs. Always one flat color. A caution is a circle, an error an octagon |
+| GasMark | `components/ui/GasMark.tsx` | Gas's mark, a float in a tube, drawn from `tube` and apart from the app icon. On an empty page with no drawing of its own and on the crash screen (`features/SafetyNet.tsx`); hidden from VoiceOver |
+| Spot | `components/ui/spots.tsx` | Six original drawings, 96 pt: clipboard, logbook, star, person, magnifier, tray |
+| EmptyState | `components/ui/EmptyState.tsx` | A page: a drawing, words, at most one action, centered; from 1.35x text no drawing, and the words at the leading edge. A section: words alone |
+| ScreenSkeleton | `components/ui/ScreenSkeleton.tsx` | Rows, a card or a form. Still; drawn after 150 ms and kept at least 400 ms |
+| Button | `components/ui/Button.tsx` | The filled primary is 52 pt high (48 on a crisis page), every other 48, one in a bar 44; in glove mode all are 64 but the one in a bar. Secondary is `secondaryFill` with no line; where containers take a line it has a `controlLine`. An option is an outline until it is chosen. Plain is words alone. Subtle danger (rose) is the way to Crisis |
+| Capsule | `components/ui/useCapsule.ts` | Round ends while the label is one line, a 12 pt corner once it wraps |
+| Docked button | `components/ui/Button.tsx` `DockedTextScale`, `FooterTextScale` | Its label stops growing at 1.35x on a page and at 2x in a native sheet, and is shown in the Large Content Viewer |
+| Row, RowGroup | `components/ui/Row.tsx` | A row is at least 48 pt (64 in glove mode). Icon 20 pt, 12 pt before the text; from 1.35x text the icon stands over the title and the value under it |
+| Chip | `components/ui/Chip.tsx` | With a press, a capsule 48 pt high (64 in glove mode); without, a slate token with no line, 29 pt high at the default text size |
+| Field | `components/ui/Field.tsx` | A box at least 50 pt high (64 in glove mode; 110 for several lines), corner 12, 1 pt `controlLine`, 2 pt accent while it is typed in; nothing moves. `wrong` gives it a rose edge and VoiceOver the reason (C3.7). `inline` is one row of a list with a 48 pt box at the end, stacked from 1.35x text |
+| Search field | `components/ui/useSearchWell.ts` | 56 pt (64 in glove mode), `raised`, round ends, 1 pt `controlLine`, 2 pt accent on focus; Today's search button has the same look |
+| Segmented | `components/ui/Segmented.tsx` | Track `raised`, the chosen one on `thumb` in 600. Capsules in a row; stacked from 1.35x text or where a word would wrap, corners 12 and 8 |
+| SwitchRow, Answers | `components/ui/SwitchRow.tsx`, `Answers.tsx` | On or off as one row; two short answers beside their label, which can be unanswered |
+| Notice | `components/ui/Appear.tsx` | Corner 12, no leading bar. A note on `raised` with the info mark, a caution on amber with its mark, an error on rose with the octagon. A pinned footer may leave out a note's or an error's mark (`glyph={false}`). Crisis pages keep the 3 pt bar, and a note its slate fill, until C9 |
+
+## 10. Bars, sheets and menus (C2.5, C3.5 to C3.7)
+
+| Piece | File | What it is |
+|---|---|---|
+| Bar at the top | `components/ui/index.tsx`, `BarSystem.tsx` | Solid `chrome` with Gas's own controls; a 1 pt `line` under it once the page is scrolled, but not on a crisis page. The system's own bar items are built and off (`NATIVE_BAR_ITEMS`, `content/native.ts`; S-878) |
+| Crisis in a bar | `components/ui/Button.tsx` `bar` | A rose capsule in a 44 pt target; its text stops at 1.3x |
+| Tab bar | `components/shell/NativeShellTabs.ios.tsx` | The system's own, SF Symbols, filled when chosen; it never shrinks and is told Gas's own light or dark (S-882). Glove mode and the web draw Gas's own |
+| In room line | the same file | The system's accessory over the tab bar, iOS 26 and later |
+| Row menu | `components/shell/RowMenu.ios.tsx`, `features/library/useRowMenu.ts` | A Library search result held down: Save or Remove favorite, no preview. No row that says something of the resident has one, and there is none while Gas is locked or covered |
+
+**Sheets.** One frame, `features/CaseEditorSheet.tsx`. Start a case, Starting totals, Wrap up and About your training are
+pages of their own: on the iPhone the system's form sheet at full height with its grabber (`app/_layout.tsx`), drawn on the
+web and Android. The others are drawn everywhere.
+
+- The bar stands on `bg` and never scrolls: Close or Cancel, the title, Crisis. A title too long for the bar stands in the
+  page.
+- Crisis is filled on a system sheet and a tinted capsule on a drawn one. It never waits and never asks.
+- Leaving with something typed asks: Keep editing, Discard, Crisis.
+- The footer is pinned where it fits, else it stands after the last row. The log sheet then says "Log case is below" while
+  its button is out of sight ("More below" where the button says something else, or two stand one over the other).
+- The footer takes no press for 500 ms after it appears, nor for 800 ms from when a drawn sheet starts to rise (with
+  Reduce Motion the 500 ms alone). Start a case on the iPhone has neither wait.
+- What is typed is held in memory as typed and given back after Crisis or the lock, for 30 minutes of the same day
+  (`content/sheetHold.ts`, `content/answerHold.ts`, `content/captureHold.ts`). Start a case also keeps a cleaned copy of its
+  note on the phone for the rest of that day, written when Gas goes to the background (`services/captureNote.ts`). Answers that belong to one case or one
+  setting stay for as long as Gas runs. "Erase everything" forgets all of it.
+- Crisis pressed as a sheet closes still opens the list (`features/CrisisHold.tsx`, `features/deadTouch.ios.ts`). While iOS
+  slides a sheet, 0.5 to 0.6 s on the simulator, no touch reaches Gas.
+
+The native sheets, tab bar, In room line and row menu are seen only in the app, not on `/catalogue`.
+
+## 11. Motion, haptics and the floating surface (C3.1 to C3.7)
+
+The rules: `ops/design/MOTION-HAPTICS.md`. The named motions are in `components/ui/Motion.tsx`; the engine that draws them
+is chosen when the app is built (`components/motion/`).
+
+| Motion | Where |
+|---|---|
+| Appear, Leave | Messages; notices and opened folds, which only appear |
+| Press, Highlight | Every control; the rows of a list |
+| Tick | A checklist line |
+| Fold, Complete | A checklist section and an Accordion; the last tick of a section |
+| Advance | The log sheet's questions; a case in Wrap up |
+| Slide, Swap | The segmented thumb; the body on the Log tab |
+| Level | A tube's level and float |
+| Swipe | Case and checklist rows |
+| Receipt | A case logged on Quick Log |
+| Fill, Ink, Roll, Hold, Seal | `/catalogue` only, so far |
+
+- **Static scope** (`components/ui/StaticScope.tsx`): on crisis pages and on every way to Crisis (`features/CrisisWay.tsx`)
+  no engine is mounted.
+- **Haptics:** one table, `utils/hapticRules.ts`. Success is felt only for a change to the case log.
+- **FloatingSurface:** opaque `floating`, corner 12; the one shadow in light, a 1 pt line in OR-dim and in dark increased
+  contrast. No message stands on glass (`NATIVE_GLASS` is off and no screen mounts it).
+
+## 12. Pieces of the program's §3 that are not built
+
+| Unit | What it brings |
+|---|---|
+| C4.0 | BulletBar (with `tube.tick`), Ring, Bars, Sparkline, YearGrid, Roll in use |
+| C4.2, C4.3 | The stage track on Today; Hold on Repeat last; GasMark on the lock cover |
+| C5.4 | The In-room header as the instrument panel |
+| C6.3, C6.5 | Up to two minimums moving in the receipt; the panel at the head of Progress |
+| C7.2 | Seal. Its mark, `checkmark.seal.fill`, is not in the icon map yet |
+| C8.3, C8.6 | DoseTable; the format lint |
+| C9.1 | ScoreScale, LimitBar |
+| C10.3, C10.6 | GasMark on About; the recap |
+| C11.1, C11.4 | Widgets; Core Haptics patterns |
+
+- **Dropped:** Zoom (spike S4); Assemble (T-C3.6c: a case built from a note stands whole at once, its haptic stays); the
+  haptic for a sheet's height, as no sheet has two; hierarchical rendering of status glyphs (it drew the caution's ring at
+  half strength, 2.23:1 on its notice, where a mark needs 3:1; `components/ui/Icon.tsx`).
+- **Built and off:** the system's own bar items (section 10) and the soft scroll edge that goes with them
+  (`components/ui/useBarEdge.ts`, S-878); glass (GAS2-C0B-3).
+- **Built and used by no screen:** symbol effects; the preview of a held row (`components/native/PreviewLink.ios.tsx`).
+- **Not built, with no unit yet:** menus that repeat the swipe actions. The rows that swipe are cases and checklist lines,
+  and iOS draws an open menu over the lock cover (spike S4b), so they wait for a check on the owner's phone.
+- **Not built as written, with no unit yet:** the bottom inset of the bar's height plus 12 pt. In the iPhone's own tabs
+  iOS adds the bar's height, and every kit page ends in 60 pt of empty space of its own (`components/ui/index.tsx`).

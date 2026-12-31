@@ -13,13 +13,13 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode craft program, Claude on the Mac, session c3 (resumed on 29 Dec 2026 on the owner's word) |
-| Updated | 2026-12-31 UTC, before gate r16 |
+| Updated | 2026-12-31, 02:30 EST, before simulator r18 and gate r18 |
 | Branch | claude/craft-c3 (from main at b9b9ba1a) |
 | Last pushed commit | the commit this file is in, on the branch; `main` is at 219a302a |
 | Last reviewed commit | b9b9ba1a. 6159e7f2 (C3.R) was read by its own reviewer except its last fix (account.tsx, screenshots.js, text-match.js); the read of the whole round is still owed |
-| Starting checks | `npm run check` 4,528 of 4,528 with C3.R and the papercuts, in New York time and in UTC (scratch/ultracode/c3/logs/apply-p2.log, test-utc.log). The gate of round 1 is the next step |
-| Row in hand | main is at 219a302a: all of C3.6, S-896 to S-898, S-900 (expo-router carries one patch, expo/scripts/patch-router.js, by postinstall) and S-901, both gates r17 green, simulator r12 to r16 passed. Being built: c3-7a (S-899, a press on Crisis lost while a sheet slides) and c3-7 (T-C3.7); rulings in scratch/ultracode/c3/rulings-c3-7a.md and rulings-c3-7.md |
-| Next step | (1) c3-7a, c3-7: each two gates and a simulator run, then main. (2) T-C3.D, T-C3.P, the session end, and for the owner the ranked list with the part on sessions side by side (S-890; first collection in scratch/ultracode/c3/refresh.json; add S-895, S-899). K1 must close before Build A |
+| Starting checks | `npm run check` 4,894 of 4,894 and `npm run test:e2e` 208 of 208 with C3.7 (scratch/ultracode/c3/logs/lead-c37e-*.log) |
+| Row in hand | main is at 219a302a: all of C3.6. On the branch: C3.7a (S-899, S-902; simulator r17b passed) and C3.7 (T-C3.7, T-C3.D, S-895, S-882). K1 is being built in scratch/ultracode/wt/k1-n (names), k1-w (ages and weights) and k1-r (S-821, S-841), patches in scratch/ultracode/k1/patch, rules in scratch/ultracode/k1/rules.md |
+| Next step | (1) Simulator r18 (scratch/ultracode/c3/native/r18/BRIEF.md), two gates on the same commit, then main. (2) K1 unit by unit, each read by two who did not build it. (3) T-C3.P, the session end, and for the owner the ranked list with the part on sessions side by side (S-890; draft scratch/ultracode/c3/owner/OWNER-LIST.md). S-834 and S-891 wait for the owner. K1 must close before Build A |
 | Uncommitted intentions | none. The seven worktrees of C2 and the Release apps in scratch/ultracode/c2/release: the owner was asked on 27 Dec whether to delete them at the end of C3 and has not answered. A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off, and let no simulator driver tap by a loose name: on 30 Dec `Log` matched `Log and file now` and opened the filing screen (off mode, copy list only) |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |

@@ -251,3 +251,16 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   Wrap up asked for from Today did nothing while the Log tab stood on Progress (S-902, older); two tests that could not fail (S-059, S-004); the unused haptic
   event detentCrossed.
 - To C3.7 with its new tap guard: the second tap of a double one on what opens a drawn sheet, where that sheet's Crisis comes to stand.
+
+## 31 Dec 2026, C3.7 (T-C3.7, S-895, T-C3.D)
+
+- The message and the receipt stand on one component, FloatingSurface, opaque in every theme. Glass is a switch that stays off (GAS2-C0B-3 a, S-878).
+- The bounce wait stays at 500 ms. At 250 ms seven taps of the checks act a second time at gaps of 300 to 450 ms, one of them starting a crisis event.
+- A swipe acts at about 90 pt of finger travel (72 of the row): left, as it is harder to do by accident.
+- In Starting totals a reason that has gone keeps its room until the box is left, so nothing moves under the finger.
+- The read of C3.7 failed it once: a double tap on Undo brought back two cases (the message kept its button from one case to the next). Each message now has
+  new buttons, and the cure of the empty frames between two questions has a guard that fails on the real old lines.
+- S-895: a control that opens the crisis list hears the touches themselves (AnyFinger), so it answers while another finger holds the screen. Only these controls: a row
+  that acted under a resting hand would act by accident.
+- The design documents were read against the code by four readers and a judge: 85 corrections, all in, read again by one who did not write them.
+  FLOWLINE-2.md section 12 names what of the plan's section 3 is not built. No unit has the menus that repeat the swipe actions, nor the 12 pt bottom inset.
