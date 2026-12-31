@@ -1,13 +1,13 @@
 # RECAP.md: Gas Wrapped (K-29)
 
-Status: design memo for the owner's pause after session 2. U7.5 builds only if this memo is approved (program §2,
-"Asked at the pause"). Written 17 Dec 2026; read-only survey of the code at commit 1584f3b.
+Built in unit C10.6. Where they differ, plan line 634 (`ops/prompts/CRAFT-PROGRAM.md`) wins over this memo of 17 Dec 2026: one month card and
+one share image, a category under 5 folds into "Other", no first and no streak on the image, the exact image previewed before sharing.
 
 ## 1. What it is
 
 A recap of the resident's own logged work, shown as a card in Gas, for this week and for this month. The card can be
-shared as an image, and the image carries counts only. The point is to reward logging (owner, 9 Dec 2026, `ops/PLAN.md`
-item 15; F19 in `ops/v3/fable/06-FEATURES.md`). It is not a leaderboard and has no feed (06-FEATURES "not doing").
+shared as an image, and the image carries counts only. The point is to reward logging (owner, 9 Dec 2026, row K-29). It is
+not a leaderboard and has no feed.
 
 ## 2. Privacy
 
@@ -58,7 +58,7 @@ item 15; F19 in `ops/v3/fable/06-FEATURES.md`). It is not a leaderboard and has 
 - **Two image sizes:** 1080 × 1920 px (portrait, for stories) and 1080 × 1080 px (square). The resident picks one in
   the preview, and the default is portrait. These are common sharing sizes chosen for convenience; no platform
   specification was read for this memo.
-- **Dark and light** follow the resident's theme, using the light and dark palettes of 04-DESIGN-SYSTEM.md §2.2. The
+- **Dark and light** follow the resident's theme, using the light and dark palettes of `ops/v3/fable/04-DESIGN-SYSTEM.md` §2.2. The
   preview has a "Light / Dark" switch.
 - **Numerals** follow 04-DESIGN-SYSTEM.md §2 (lines 114 to 121):
   - The total cases logged use `numeralHero` (largeTitle 34/41, weight 700, tabular), scaled to the image.
@@ -90,10 +90,9 @@ item 15; F19 in `ops/v3/fable/06-FEATURES.md`). It is not a leaderboard and has 
 - **Web (the automated gate's target).** `react-native-svg` web has no `toDataURL`. The web build serializes the SVG,
   draws it on a canvas and downloads a PNG, the same pattern as `exportText`. If that fails, it offers the counts as
   text.
-- **Not verified.** Nobody has run `toDataURL` on SDK 58 / RN 0.88.2 (new architecture) in this repository, and it is
-  not known whether the iOS share sheet shows "Save Image" for the file URL. The first step of U7.5 is a simulator
-  spike. If it fails, U7.5 ships the card and a text share of the same image fields, and `react-native-view-shot` is
-  asked at the next owner gate.
+- **Tried on two simulators (spike S10, 24 Dec 2026):** `toDataURL` gives a 1080 × 1350 px picture in 38 to 71 ms, without a new module. The
+  four conditions are in `ops/spikes/NATIVE.md`, "The recap picture". Not known: whether the iOS share sheet shows "Save Image" for the file.
+  If the route fails on a phone, the card ships with a text share of the same fields.
 
 ## 7. Tests that prove it
 
@@ -117,17 +116,3 @@ All tests run on synthetic fixtures only, in `expo/tests/recap.test.ts` unless n
 
 Owner's phone list (never marked done by an agent): the shared image opens correctly in Messages and Photos, "Save
 Image" appears, and dark and light look right on a real screen.
-
-## 8. Decision at the pause: build U7.5 or not
-
-- **(a) Build U7.5 as written here.** The card, the preview and the image, with no new module, after the SVG spike.
-  This is recommended: it is the owner's own request, it adds no dependency, and the fold rule and the preview cover
-  the sharing risk.
-- **(b) Card only, no sharing.** The in-app recap only. This has the least risk and leaves the "shareable" half of
-  K-29 open.
-- **(c) Not in 2.0.** K-29 moves to 2.x, and its D-59 2.0 tag is corrected.
-
-**Default if nothing is decided:** the program says U7.5 builds only if this memo is approved, so silence means it is
-not built. K-29 stays open, tagged 2.0, and the question is asked again at the next owner gate. If the owner answers
-"(a)" but the spike fails, choice (a) falls back to (a) with a text share and the view-shot question, as described in
-§6.

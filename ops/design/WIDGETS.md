@@ -1,35 +1,20 @@
-# Next-case widget and case Live Activity (P-06 memo)
+# Widgets and the case Live Activity
 
-**Answer:** no-go for 2.0. This agrees with the program's recommendation: 2.1, unless the owner opts in at the pause
-(`ops/prompts/ULTRACODE-PROGRAM.md` §2, §7). Both features can be built on SDK 58 with `expo-widgets` 58.0.34. Two
-things in the program's spec do not hold as written:
-1. The snapshot cannot be a file with complete protection. `expo-widgets` keeps widget data in App Group UserDefaults.
-2. Complete protection would leave a Lock Screen widget unable to read its data while the phone is locked.
-Written 17 Dec 2026, read-only. Nothing was built or run.
+For units C11.0 to C11.2. **Decided:** built in 2.0 (D-124); the snapshot holds counts, times and stage words and can be read while the
+phone is locked, a case title only under the conditions of D-141. The program's §4 and §6 (C11) win over this note. More detail:
+`ops/audits/2026-12-24-craft-review/native-widgets.md` and, from the trial on a simulator, `ops/spikes/NATIVE.md`. Read from the package's
+source and Expo's and Apple's pages on 17 December 2026; section numbers are kept because other papers name them.
 
-## 1. What the package is (read 17 Dec 2026)
-- Docs: https://docs.expo.dev/versions/latest/sdk/widgets/ (SDK 58 reference; recommended `~58.0.34`; not in Expo Go,
-  so it needs a development build). Source read from the `sdk-58` branch of https://github.com/expo/expo
-  (`packages/expo-widgets`).
-- **Not installed** in `expo/node_modules`. It depends on `@expo/ui` 58.2.0 (`packages/expo-widgets/package.json`),
-  so it brings in two modules. D-97 names only `expo-widgets`.
-- **Layouts:** JSX from `@expo/ui/swift-ui` inside a function marked with the `'widget'` directive. That function runs
-  in a separate JS runtime: no hooks, no async work, no imports, no outer-scope constants. It cannot read a file, so
-  all data arrives as props.
-- **Widget data:** `updateSnapshot(props)`, `updateTimeline([{date, props}])` (iOS only), `reload()`.
-- **Live Activity:** `createLiveActivity(name, fn)`; `Factory.start(props, url?, staleDate?)`; `instance.update`;
-  `instance.end('default' | 'immediate' | after(date))`; `getInstances()` after a relaunch.
-- **Elapsed time with no push:** `@expo/ui` `Text` has `timerInterval` and `dateStyle: 'timer'`
-  (`packages/expo-ui/src/swift-ui/Text/index.tsx`). The system updates it, so Gas sends no update per second.
-- **Privacy modifiers:** `privacySensitive()` and `redacted('privacy')` exist
-  (`packages/expo-ui/src/swift-ui/modifiers/index.ts:643`, `:614`).
-- **Builds its own bundle:** the widget code is bundled with the package's own Metro config
-  (`packages/expo-widgets/metro.config.js`), not `expo/metro.config.js`. The reanimated stub does not apply to it; the
-  widget code imports nothing anyway. Read from source; not built.
+## 1. The package
+
+`expo-widgets` (needs `@expo/ui` and a development build). A layout is JSX in a function marked `'widget'`; it runs in a JavaScript runtime of
+its own: no hooks, async work, imports or file reading, so all data come as props. Its bundle is made with the package's own Metro
+config. `updateTimeline([{date, props}])`, `createLiveActivity(name, fn)`, `Factory.start(props, url?, staleDate?)`, `update`, `end`,
+`getInstances()` after a relaunch. The system draws elapsed time (`Text timerInterval`), so nothing is sent each second.
 
 ## 2. Config plugin and App Group
-- **Plugin entry:** `["expo-widgets", { widgets: [...], enablePushNotifications: false, frequentUpdates: false }]` in
-  `expo/app.json`. This is an app.json change; D-97 asks for it at the pause.
+- **Plugin entry** (the lead's, in unit C11.0): `["expo-widgets", { widgets: [...], enablePushNotifications: false, frequentUpdates: false }]` in
+  `expo/app.json`.
 - **Leave `bundleIdentifier` and `groupIdentifier` unset.** The plugin then derives both from the final
   `ios.bundleIdentifier` (`plugin/src/ios/withIosWidgets.ts:34-60`):
   - extension: `app.rork.anesthassist-medical-suite.ExpoWidgetsTarget`
@@ -67,42 +52,22 @@ Written 17 Dec 2026, read-only. Nothing was built or run.
     without an interactive Apple sign-in. Plan for the owner to run that first build by hand.
   - whether the dev variant's `.dev` group is registered the same way.
 
-## 4. Data path without SQLite
-- **Where `expo-widgets` stores data:** `WidgetsStorage.swift` writes every snapshot, timeline and layout to
-  `UserDefaults(suiteName: <App Group>)`. Nothing goes to a file Gas controls.
-- **Protection class:** a file created without a class gets "complete until first user authentication" (Apple,
-  "Encrypting your app's files", read 17 Dec 2026). That is the class this data gets.
-  - Not confirmed: whether a `com.apple.developer.default-data-protection` entitlement on the extension changes this.
-- **A Gas-written file is no way round it:**
-  - `expo-file-system` 58.0.18 cannot set a protection class. `File.write` calls `content.write(to:atomically:false)`
-    and `data.write(to:)` with no options (`ios/FileSystemFile.swift:117`, `:127`).
-  - It can find the group folder (`Paths.appleSharedContainers`, `ios/FileSystemModule.swift:627`), but the widget
-    runtime cannot read files (§1).
-- **Complete protection would defeat the widget:** a complete-protection file cannot be read while the phone is
-  locked, which is when a Lock Screen widget is seen. The program's line ("a snapshot in an App Group with complete
-  file protection") needs the owner's choice (§8).
-- **Proposed path:**
-  - `content/widgetSnapshot.ts` (pure, unit-tested) turns store data into
-    `{ nextAt?: ISO, nextCount, toFinish, readyToFile, updatedAt, titles?: string[] }`.
-  - `services/widgetSnapshot.ts` (iOS only, loaded behind `Platform.OS === "ios"`, a no-op on web) subscribes to
-    `acgmeCaseStore`, `filingStore`, `boardStore`/`scheduleStore`, `preferencesStore` and `appLockStore`
-    (`services/data.ts`, through `Store.subscribe` in `services/store.ts`).
-  - It waits 1 s after the last change, then calls `updateTimeline`, with one entry per planned case start so that
-    "next case" moves on without Gas running.
-- **What counts:**
-  - progress counts only cases that can be filed (D-88)
-  - a filed case that was later edited ("changed since filing", ADR-001) is never counted as ready to file
-  - the counts must come from the same functions the Log tab uses (not found in this read; the builder names them)
-- **Titles (opt-in only):**
-  - a title goes in only if `findIdentifiers` (`utils/deidentify`) finds nothing in it
-  - no age, attending or note text ever goes in (K-01)
-  - title text is marked `privacySensitive()`
-- **Delete account and erase data:** write a zero snapshot and end every Live Activity (`getInstances()`, then
-  `end('immediate')`).
+## 4. Data path
+
+- Snapshots, timelines and layouts lie in `UserDefaults(suiteName: <App Group>)`, readable after the first unlock. Complete protection is no
+  way out: a Lock Screen widget is seen while the phone is locked. The Data Protection capability on the extension would blank them all.
+- `content/widgetSnapshot.ts` (pure, tested) makes `{ nextAt?, nextCount, toFinish, readyToFile, updatedAt }`;
+  `services/widgetSnapshot.ts` (iOS only) listens to the case, filing, board, preference and lock stores, waits 1 s after the last change,
+  and writes one timeline entry for each planned start, so "next case" moves on without Gas.
+- The counts come from the functions the Log tab uses. Progress counts only what can be filed (D-88); a case changed since filing is
+  never "ready to file".
+- If titles are ever opted in: only when the identifier check finds nothing, marked `privacySensitive()` (which hides nothing by default on a
+  locked phone); never an age, an attending or note text.
+- Delete account and Erase write a zero snapshot, clear the group and end every Live Activity.
 
 ## 5. Live Activity (K-03)
 - **Shows:** "Case in room", elapsed time (`Text timerInterval` from the in-room start), and checklist progress as
-  "n of m". The title appears only under the same opt-in.
+  "n of m". Never a title (D-141).
 - **Never shows:** a drug, dose, prompt or clinical number (D-05). No red: red is for crisis only (D-60).
 - **Updates:** progress updates only while Gas is running (`instance.update`), which is where the boxes are ticked
   anyway. No push.
@@ -125,72 +90,18 @@ Written 17 Dec 2026, read-only. Nothing was built or run.
 - **Threat model:** add a row before building, modelled on T17 (`ops/THREAT-MODEL.md`): asset, Lock Screen exposure,
   protection class, mitigations above, test names.
 
-## 7. Privacy and App Review surface
-- **App Privacy label:** no new data leaves the phone, so the label should be unchanged. Reasoning, not checked
-  against App Store Connect.
-- **Privacy policy:** `docs/privacy-policy.html` needs a sentence that the widget and Live Activity show counts on the
-  Lock Screen, and titles only if the resident turns them on.
-- **Privacy manifest:** the extension reads UserDefaults, an API that needs a declared reason. The App Group reason
-  code was not confirmed (Apple's page gave no table text). Check it with Xcode's privacy report after prebuild.
-- **App Review:** add a line to the review notes saying what the widget and Live Activity show. The App Review
-  Guidelines' extension section was not re-read this session (**not confirmed**).
+## 7. Before it ships
 
-## 8. Go or no-go, and the owner's steps
-**No-go for 2.0; keep 2.1** (program §2 default), for these reasons:
-- two new modules (`expo-widgets` plus `@expo/ui`) and an app.json change, all after the last proof session
-- a second signed target that needs the owner's Apple ID sign-in
-- extension code the web-export gate cannot run
-- a storage decision the program did not anticipate (§4)
-- its own phone sitting
+- Privacy policy: one sentence on what the Lock Screen shows. Review notes: one line. Privacy label: should not change, as nothing new
+  leaves the phone (reasoned, not checked).
+- Privacy manifest of the extension: the reason code for UserDefaults in an App Group is not confirmed; read it from Xcode's privacy report.
 
-**If the owner opts in at the pause:**
-- work on `claude/ultracode-extras`, threat-model row first
-- the counts-only widget before the Live Activity
-- not merged to `main` until one EAS build from that branch with the extension succeeds
+## 8. The owner
 
-**Owner steps:**
-1. **Decide at the pause** (D-97): `expo-widgets` (which brings `@expo/ui`) now or in 2.1. Default: 2.1.
-2. **Decide storage:**
-   - (a) counts only on the Lock Screen, stored at the default protection class (recommended)
-   - (b) also allow opted-in titles at that class, marked `privacySensitive`
-   - (c) a custom Swift extension that reads a complete-protection file and shows nothing while locked (more native
-     code)
-   - Default if nothing is decided: (a).
-3. **Run the first build by hand:** one interactive `eas build -p ios --profile testflight` from the extras branch,
-   signed in with the Apple ID, so EAS registers the App Group and the extension's App ID and profile. Repeat once for
-   the development profile.
-4. **Phone sitting.** These go on the owner's phone list and are never marked done from a simulator:
-   - Lock Screen with the phone locked and unlocked
-   - redaction of a title
-   - Dynamic Island
-   - Live Activity at 8 h
-   - VoiceOver on the widget
-   - lock-on behavior
+- One `eas build -p ios` by hand for each profile, signed in with the Apple ID: EAS cannot register an App Group with an API key.
+- One sitting with the phone: Lock Screen locked, unlocked and after a restart; Dynamic Island; a Live Activity at 8 hours;
+  VoiceOver on a widget; the app lock on. A simulator never closes these.
 
 ## Not confirmed
-- The Lock Screen accessory iOS floor.
-- Whether the extension's protection entitlement affects the UserDefaults store.
-- Whether EAS can register the App Group with an API key only.
-- The UserDefaults required-reason code.
-- The extension section of the App Review Guidelines.
-- How the system redacts `privacySensitive` text on a locked Lock Screen.
-- Nothing here was built, prebuilt or run on a simulator.
 
-## Sources (read 17 Dec 2026)
-- https://docs.expo.dev/versions/latest/sdk/widgets/
-- https://docs.expo.dev/build-reference/app-extensions/
-- https://docs.expo.dev/build-reference/ios-capabilities/
-- github.com/expo/expo, branch `sdk-58`:
-  - `packages/expo-widgets/`: `ios/WidgetsStorage.swift`, `ios/ExpoWidgets.podspec`, `package.json`
-  - `packages/expo-widgets/plugin/src/ios/`: `withIosWidgets.ts`, `withAppInfoPlist.ts`, `withEasConfig.ts`,
-    `withAppGroupEntitlements.ts`
-  - `packages/expo-ui/src/swift-ui/`: `Text/index.tsx`, `modifiers/index.ts`
-- Apple Developer Documentation: "Encrypting your app's files"; "Displaying live data with Live Activities";
-  ActivityKit; SwiftUI `privacySensitive(_:)`
-- Local:
-  - `expo/package.json`, `expo/app.json`, `expo/app.config.ts`
-  - `expo/node_modules/expo-file-system` (58.0.18)
-  - `expo/node_modules/expo-modules-core/ExpoModulesCore.podspec`
-  - `expo/services/store.ts`, `expo/services/data.ts`
-  - `expo/features/AppLock.tsx`, `expo/content/appLock.ts`
-  - `ops/THREAT-MODEL.md` (T17), `ops/design/SIRI.md`, `scripts/testflight.py`
+The oldest iOS for Lock Screen widgets (16, from memory). The reason code of §7. What App Review's guidelines say of extensions.
