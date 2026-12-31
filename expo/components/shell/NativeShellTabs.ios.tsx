@@ -100,8 +100,8 @@ export default function NativeShellTabs() {
       backgroundColor={TAKES_GROUND ? t.chrome : undefined}
       // C2.5 (S-853): the bar never shrinks, so iOS never puts the accessory inside it: it has one form, the line above.
       minimizeBehavior="never"
-      // S-882: the bar's own scheme, said with its inks. Left to take it from the window, iOS 26.2 with Reduce Transparency on kept
-      // the ground from before a change of light and dark, and the chosen label stood on it at 1.4 to 1.
+      // The scheme of the bar and all that stands in it, said with its inks: the number keyboard on OR in OR-dim is dark with it, not light.
+      // It does not cure S-882: with Reduce Transparency on, iOS 26.2 keeps the bar's old ground until another tab is chosen.
       unstable_nativeProps={t.dark ? DARK_BAR : LIGHT_BAR}
     >
       {room ? (

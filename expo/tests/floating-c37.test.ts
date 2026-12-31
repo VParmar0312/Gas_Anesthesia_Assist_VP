@@ -318,7 +318,7 @@ test("S-888 (53): at the largest text the Library's star message is one short li
   plain.close();
 });
 
-test("S-882: the native tab bar is told its own scheme with its inks, so its ground follows a change of light and dark", () => {
+test("the native tab bar is told its own scheme with its inks, so the keyboard on OR is dark in OR-dim (S-882 is not cured by it)", () => {
   const src = code("components/shell/NativeShellTabs.ios.tsx");
   assert.match(src, /const DARK_BAR = \{ colorScheme: "dark" \} as const;\s*const LIGHT_BAR = \{ colorScheme: "light" \} as const;/);
   assert.match(src, /<NativeTabs\s[^>]*?labelStyle=\{\{ default: \{ color: t\.muted \}, selected: \{ color: t\.accent \} \}\}[^>]*?unstable_nativeProps=\{t\.dark \? DARK_BAR : LIGHT_BAR\}/);
