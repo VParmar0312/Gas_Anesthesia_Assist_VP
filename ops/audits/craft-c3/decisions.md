@@ -235,7 +235,8 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - First built at 24e712f4 with an unseen place for Crisis over the window. Tests and browser were green, the simulator showed that it is never
   touched. Taken out again before any gate. Lesson: what rests on iOS handing over a touch goes to the simulator before it is reviewed twice.
 - What stays: a finger already down on Crisis as the sheet goes opens the list at once; so does one that comes down between React letting the sheet go
-  and iOS beginning its slide (features/deadTouch.ios.ts); a double tap opens the list once; and Crisis's own press drops a page the
+  and iOS beginning its slide, or just before while JavaScript is busy with the save (features/deadTouch.ios.ts; r17: such a touch still names the
+  sheet's own Crisis, 7 of 7, so it is matched by tag, and the page under the sheet keeps its own Crisis); a double tap opens the list once; and Crisis's own press drops a page the
   closing sheet had asked for (Wrap up, Open case page), which came up over the crisis list when the router was slow.
 - What is left of S-899 and item 71 is iOS's own, in every app with sheets. The one cure is a sheet that does not slide. That trades the look of every
   sheet for half a second, so it is asked at the Build A pause, with the default as it is.

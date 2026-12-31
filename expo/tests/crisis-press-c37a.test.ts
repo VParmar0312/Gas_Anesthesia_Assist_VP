@@ -27,12 +27,16 @@ const AT = { x: 283, y: 16, width: 76, height: 48 };
 const ON = { pageX: 320, pageY: 40 };
 const touch = (at = ON) => ({ nativeEvent: at });
 /** What listens for a finger on a sheet that React has let go. */
-type Dead = { heard: (x: number, y: number) => boolean; ms: number };
+const CRISIS_TAG = 3672;
+type Dead = { heard: (x: number, y: number) => boolean; tags: ReadonlySet<number>; ms: number };
 let dead: Dead[] = [];
 const REAL = {
   "features/CrisisHold": DRAWN,
   "features/CrisisChip": { CRISIS_LIST: LIST },
-  "features/deadTouch": { onDeadTouch: (heard: Dead["heard"], ms: number) => void dead.push({ heard, ms }) },
+  "features/deadTouch": {
+    tagsIn: (view: object | null) => new Set(view ? [CRISIS_TAG] : []),
+    onDeadTouch: (heard: Dead["heard"], tags: ReadonlySet<number>, ms: number) => void dead.push({ heard, tags, ms }),
+  },
 };
 
 type Phone = Awaited<ReturnType<typeof sheetPhone>>;
@@ -260,7 +264,7 @@ test("S-899: a finger that comes down on Crisis after React let the sheet go ope
   for (const sheet of [true, false]) {
     const p = await totals(t, { sheet });
     await p.save();
-    assert.deepEqual([dead.length, dead[0].ms, p.nav.now()], [1, GONE_MS, [LOG]]);
+    assert.deepEqual([dead.length, [...dead[0].tags], dead[0].ms, p.nav.now()], [1, [CRISIS_TAG], GONE_MS, [LOG]]);
     await p.step("tap", () => assert.equal(dead[0].heard(320, 300), false, "anywhere else is not for it"));
     assert.deepEqual(p.nav.now(), [LOG]);
     await p.step("tap", () => assert.equal(dead[0].heard(ON.pageX, ON.pageY), true));
@@ -294,7 +298,7 @@ test("S-899: Crisis is looked for where it stood last: with the keyboard up a dr
 });
 
 type Heard = (e: object) => void;
-test("S-899: a touch with no target is the dead one; a live touch is not, and the listening ends with its time or its finger", async (t) => {
+test("S-899: a touch that names the Crisis that went, or no view, is taken; one on any other view is not, and the listening ends with its time or its finger", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const raw = new Set<Heard>();
   const bin = nativeBinary({
@@ -302,18 +306,27 @@ test("S-899: a touch with no target is the dead one; a live touch is not, and th
     given: { "react-native/Libraries/Core/RawEventEmitter": { __esModule: true, default: { addListener: (on: string, f: Heard) => (assert.equal(on, "topTouchStart"), raw.add(f), { remove: () => raw.delete(f) }) } } },
   });
   t.after(() => bin.close());
-  const { onDeadTouch } = bin.load("features/deadTouch");
+  const { onDeadTouch, tagsIn } = bin.load("features/deadTouch");
+  // React Native's elements: a view, the button in it, the words in that.
+  const tags = tagsIn({ __nativeTag: 10, children: [{ __nativeTag: 11, children: { length: 1, 0: { __nativeTag: 12, children: [] } } }] });
+  assert.deepEqual([[...tags], [...tagsIn(null)]], [[10, 11, 12], []]);
   const at: number[][] = [];
   const down = (nativeEvent: object) => [...raw].forEach((f) => f({ eventName: "topTouchStart", nativeEvent }));
-  onDeadTouch((x: number, y: number) => (at.push([x, y]), y < 100), GONE_MS);
-  down({ target: 12, changedTouches: [ON] });
+  onDeadTouch((x: number, y: number) => (at.push([x, y]), y < 100), tags, GONE_MS);
+  // The Crisis of the page under the sheet, at the same place.
+  down({ target: 13, changedTouches: [ON] });
   down({});
   assert.deepEqual(at, []);
   down({ changedTouches: [{ pageX: 320, pageY: 300 }] });
   assert.equal(raw.size, 1, "not for it: it goes on");
   down({ changedTouches: [ON] });
   assert.deepEqual([at, raw.size], [[[320, 300], [320, 40]], 0]);
-  onDeadTouch(() => assert.fail("nobody pressed"), GONE_MS);
+  for (const target of [10, 11, 12]) {
+    onDeadTouch(() => true, tags, GONE_MS);
+    down({ target, changedTouches: [ON] });
+    assert.equal(raw.size, 0, `a touch that names ${target}`);
+  }
+  onDeadTouch(() => assert.fail("nobody pressed"), tags, GONE_MS);
   t.mock.timers.tick(GONE_MS - 1);
   assert.equal(raw.size, 1);
   t.mock.timers.tick(1);
@@ -331,5 +344,8 @@ test("S-899: what the libraries do that this rests on", () => {
   }
   const binding = lib("react-native", "ReactCommon", "react", "renderer", "uimanager", "UIManagerBinding.cpp");
   assert.match(binding, /if \(instanceHandle\.isUndefined\(\)\) \{\s*return jsi::Value::null\(\);\s*\}[\s\S]{0,400}"target", eventTarget->getTag\(\)/);
+  const element = lib("react-native", "src", "private", "webapis", "dom", "nodes", "ReactNativeElement.js");
+  assert.match(element, /this\.__nativeTag = tag;/);
+  assert.match(lib("react-native", "src", "private", "webapis", "dom", "nodes", "ReadOnlyElement.js"), /get children\(\): HTMLCollection/);
   assert.doesNotMatch(fileText("features/deadTouch.ts"), /import|require/);
 });

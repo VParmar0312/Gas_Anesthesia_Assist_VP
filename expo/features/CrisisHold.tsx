@@ -6,7 +6,7 @@ import { fingerOn, GONE_MS, inside } from "../content/crisisPress";
 import { forgetNextPages } from "../content/sheetHold";
 import { spot, tapGuard } from "../utils/tapGuard";
 import { CRISIS_LIST } from "./CrisisChip";
-import { onDeadTouch } from "./deadTouch";
+import { onDeadTouch, tagsIn } from "./deadTouch";
 
 type CrisisButton = ReactElement<{ onPress: () => void }, ComponentType<{ onPress: () => void }>>;
 /** The button as it was given, with its press told to what is round it. */
@@ -16,7 +16,7 @@ const PressedBy = ({ children: { type: Button, props }, onPress }: { children: C
  * T-C3.7a (S-899): round the Crisis of a sheet's bar (features/CaseEditorSheet.tsx). It draws nothing and takes no touch: the button does
  * its own press whenever it can. It answers for it when the button cannot:
  *  - the sheet goes while a finger is on Crisis: the list opens at once, as nothing hears that finger lifted any more;
- *  - on the iPhone, a finger comes down on it after React has let the sheet go and before iOS has begun to slide it out.
+ *  - on the iPhone, a finger comes down on it before iOS has begun to slide the sheet out, and is heard only after React let the sheet go.
  * While iOS slides a sheet, up or out, it gives Gas no touch at all (UIPresentationController, about half a second; measured on 31 Dec
  * 2026): a press in that time is lost whatever stands there, and the next one counts.
  * A press that Crisis has done is the only one: a second finger that is down as the sheet goes opens nothing more.
@@ -31,6 +31,7 @@ export function CrisisHold({ children, laid, here }: { children: CrisisButton; l
   const router = useRouter();
   const box = useRef<ComponentRef<typeof View>>(null);
   const [finger] = useState(fingerOn);
+  const tags = useRef<ReadonlySet<number>>(new Set());
   const latest = useRef({ press: children.props.onPress, router });
   useLayoutEffect(() => {
     latest.current = { press: children.props.onPress, router };
@@ -47,7 +48,9 @@ export function CrisisHold({ children, laid, here }: { children: CrisisButton; l
   };
   const measured = () =>
     box.current?.measure((_x, _y, width, height, x, y) => {
-      if (width && height) finger.placed({ x, y, width, height });
+      if (!width || !height) return;
+      finger.placed({ x, y, width, height });
+      tags.current = tagsIn(box.current);
     });
   // iOS lays a page sheet out at the window's height first and at its own a moment later; the strip over a drawn one goes as the
   // keyboard comes, and Crisis goes up with the bar.
@@ -76,7 +79,7 @@ export function CrisisHold({ children, laid, here }: { children: CrisisButton; l
         if (!inside(at, x, y)) return false;
         open();
         return true;
-      }, GONE_MS);
+      }, tags.current, GONE_MS);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it goes
     [],
