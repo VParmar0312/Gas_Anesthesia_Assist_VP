@@ -30,7 +30,7 @@ Codes in brackets are search words. GAS2-… is an older question in this file, 
 **Reply to paste** (the letters are the defaults; change what you want. P17 has no default that can ship: P17a is what I recommend):
 
 ```text
-P1a P2a P3a P4a P5a P6a P7a P8a P9a P10a P11a P12a (credit) P12a (small pictures) P13a P14a P15a P16a P17a P18a P19a P20c
+P1a P2a P3a P4a P5a P6a P7a P8a P9a P10a P11a P12a (credit) P12a (small pictures) P13a P14a P15a P16a P17a P18a P19a P20c P22a P23a
 P21 engine: (numbers, or "not measured")
 ```
 
@@ -123,6 +123,14 @@ review screen". A pasted plan has that screen; the plan form does not.
 **P18. Erase without an account.** Where: the Account page, the only place that offers it (`expo/app/account.tsx:130`; GAS2-S8-3, S-551).
 - Choices: (a) as now: erase is offered only while you delete an account, so without one you delete the app; (b) add Erase to Preferences, Data, for everyone.
 - If you say nothing: (a). Needed by: C10.
+
+**P22. A ticked checklist line in the room.** Where: the case page while the case is in the room (S-924, item 26 of the old S-888).
+- Today a ticked line leaves the list at once, so you never see its tick there. Choices: (a) as now; (b) it stays a moment, ticked, then leaves.
+- If you say nothing: (a). Needed by: C5.
+
+**P23. The keyboard in Library.** Where: Library, search (S-924, item 105 of the old S-888).
+- Leave Library with the keyboard up and it is up again each time you come back. Choices: (a) as now; (b) Gas puts it away as you leave the tab.
+- If you say nothing: (a). Needed by: C8.
 
 ### Updates sent to tester phones
 
@@ -509,6 +517,9 @@ nothing, a gloved one too. Choices: keep both, or a longer wait and a wider limi
 **GAS2-S9-12: a damaged case that reads again and is both in the log and in Trash** (services/workspaceLog.ts, onePlace).
 Built: the log entry counts and the deleted copy goes, its different details named in the page's history. Other choice: the
 delete wins. If nothing is decided: the case stays in the log, where it can be deleted again.
+Added 31 Dec 2026 (S-747): when the case was already sent and the two copies differ, Gas shows the log's copy, not the one that was sent
+(for example ASA 2 in the log where ASA 3 went to ACGME). Choices: (a) keep the log's copy and name the other value in the history;
+(b) the copy that was sent takes its place in the log (recommended; ready to build, it changes one test on purpose). If nothing is decided: (a).
 
 **GAS2-S9-13: the ASA class in the name of a case from the board** (content/acgme/board.ts). "Start a case" takes it out of
 the name; the board keeps it, because its "Confirm ASA 3" question reads it there. Choices: (a) keep it; (b) give the board's
@@ -579,6 +590,10 @@ Progress too, because D-88 lets older cases count and D-119 says an unfinished c
 ASA 2 and the adult band. Choices: (a) as built; (b) it stays under To finish and adds 0. Default: (b), built 23 Dec 2026
 (S-518); a date after today adds 0 too until you confirm it. (3) A case that is on ACGME but incomplete has no right answer: after No, Gas offers to file it once you confirm it.
 Choices: (a) the approved words; (b) add a line that says so. Default: (a).
+
+**GAS2-K2-1: what ACGME shows when the case list is empty (S-666 part 3).** Where: the filing screen, reading the list back. Gas knows no
+sure words for an empty list, so it reads such a page as "could not be read" and does not offer "Not on ACGME". Needed: the words on the
+page of a resident with no cases in the chosen dates, typed out, without names. If nothing is decided: it stays careful, as now.
 
 **GAS2-S6-8: opening the ACGME totals again (S-355).** Where: Log, Progress, ACGME totals. The sheet opens with your saved numbers and
 today's date, and says to check them all. Saved without a change, cases finished since the old date add 0 until Gas files
