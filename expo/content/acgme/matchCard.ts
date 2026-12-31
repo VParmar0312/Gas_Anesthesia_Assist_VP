@@ -123,6 +123,12 @@ const shutOff = (f: Intended, onPage: MatchRow["onPage"]) =>
         next: "If another field there has to be set first, set it, then tap Read the page again.",
       };
 
+/** S-762: the form would be sent without this value. Gas cannot mend that, so it says the resident's own way. */
+const leftBehind = (onPage: MatchRow["onPage"]) => ({
+  why: `ACGME's form does not send this field, so ACGME would not get ${asList(onPage).length > 1 ? "all of " : ""}${show(onPage)}.`,
+  next: "Gas does not press Submit without it. Tap Submit on ACGME's page yourself, then open your case list there: Gas looks for the case on it. Check that the entry has this field.",
+});
+
 const show = (v: string | string[] | null) =>
   v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
 
@@ -243,6 +249,10 @@ export function matchCard(
       row.why = `ACGME's page does not take ${show(row.onPage)}`;
     }
   }
+  // S-762: last, as nothing the resident sets there settles it.
+  for (const row of rows)
+    if (row.status === "match" && filled.unsent?.includes(row.id))
+      Object.assign(row, { status: "check", by: undefined, offer: undefined, ...leftBehind(row.onPage) });
   const count = (s: MatchStatus) => rows.filter((r) => r.status === s).length;
   const matched = count("match");
   const toSet = count("set");

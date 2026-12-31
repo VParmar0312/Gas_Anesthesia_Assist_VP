@@ -5,7 +5,7 @@
  */
 import { dateTitleIn } from "../../utils/dayTitle";
 import { validCaseDate } from "./caseDate";
-import { type FilingState, isRead, isSent, mayBeOffered, sentAt } from "./filingStatus";
+import { type FilingState, isRead, isSent, leftAt, mayBeOffered, sentAt } from "./filingStatus";
 import { rules } from "./rules";
 
 export type StartingTotals = {
@@ -45,10 +45,14 @@ const afterCutoff = (at: string, { cutoff }: StartingTotals) => Date.parse(at) >
  * the cutoff and then read it on the list. One that Gas knows was on ACGME by the cutoff never adds, whatever its date says
  * now: sent by then, or, for one Gas did not send ("imported"), read on the list by then. `filedAt` is when Gas read the
  * list, not when the case got there, so it only ever leaves a case out. A receipt from before S-354 has no submit time and
- * is taken to be in the number, whatever its date. Not caught: a case typed on ACGME by hand by the cutoff, which Gas learns
- * of later or never, and whose date in Gas is then moved past the as-of day.
+ * is taken to be in the number, whatever its date. S-520: so is a case whose filled form was left on ACGME's page by the
+ * cutoff, still looked for, found since or on ACGME by the resident's word: it may have been sent then. Not caught: a case
+ * typed on ACGME by hand by the cutoff, which Gas learns of later or never, and whose date in Gas is then moved past the
+ * as-of day.
  */
 export function addsToTotals(totals: StartingTotals, date: string, filing?: FilingState): boolean {
+  const left = leftAt(filing);
+  if (left && !afterCutoff(left, totals)) return false;
   const at = filing && sentAt(filing);
   const there = at ?? (isRead(filing) ? (filing.fingerprint === "imported" ? filing.filedAt : totals.cutoff) : undefined);
   if (there !== undefined && !afterCutoff(there, totals)) return false;

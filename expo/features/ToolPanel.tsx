@@ -166,16 +166,20 @@ export function ToolPanel({
     reveal(inputs.current[focusedId] ?? null);
     return () => reveal(null);
   }, [focusedId, pin, reveal]);
-  // S-251: the choice just answered too, as the answer can make the tray grow over it. A set of options taller than 40% of
-  // the window stays put: moving it could take the tapped one out of view.
+  // S-251: the choice just answered too, as the answer can make the tray grow over it. Of a set of options taller than 40%
+  // of the window only the tapped one is (S-742): moving the set could take it out of view.
   const choices = useRef<Record<string, ComponentRef<typeof View> | null>>({});
+  const chips = useRef<Record<string, ComponentRef<typeof View> | null>>({});
   const { height } = useWindowDimensions();
-  const keepInView = (key: string) => {
+  const keepInView = (key: string, value: string) => {
     if (!pin || !choices.current[key]) return;
     clearTimeout(letGo.current);
     letGo.current = setTimeout(() => reveal(null), 500);
     reveal({
-      measureInWindow: (at) => choices.current[key]?.measureInWindow((x, y, w, h) => h <= height * 0.4 && at(x, y, w, h)),
+      measureInWindow: (at) =>
+        choices.current[key]?.measureInWindow((x, y, w, h) =>
+          h <= height * 0.4 ? at(x, y, w, h) : chips.current[`${key}: ${value}`]?.measureInWindow(at),
+        ),
     });
   };
   const live = useMemo(
@@ -203,7 +207,7 @@ export function ToolPanel({
   const change = (key: string, value: string) => {
     setEditing(null);
     setValues((v) => ({ ...(v ?? start), [key]: value }));
-    keepInView(key);
+    keepInView(key, value);
     setResults([]);
     setError("");
     setConfirmed(false);
@@ -282,6 +286,9 @@ export function ToolPanel({
                 if (shareOn) share(tool, c.id, v);
               }}
               options={c.values}
+              optionBox={(option, box) => {
+                chips.current[`${c.id}: ${option}`] = box;
+              }}
               list={c.values.length > 6}
               // U4.6 fix 7 (typography): the label grows only while its longest word still fits the chip, so it wraps
               // between words, never inside one.

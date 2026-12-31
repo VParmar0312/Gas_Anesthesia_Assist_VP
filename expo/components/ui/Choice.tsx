@@ -1,4 +1,4 @@
-import React, { useState, type ReactNode } from "react";
+import React, { useState, type ComponentProps, type ComponentRef, type ReactNode } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { AX1, lineFor, typeScale } from "../../constants/theme";
 import { CHIP_INSET, titleFitCap } from "../../content/toolLive";
@@ -25,6 +25,7 @@ export function Choice({
   list = false,
   onOpen,
   answers = false,
+  optionBox,
 }: {
   label: string;
   options: readonly string[];
@@ -59,6 +60,8 @@ export function Choice({
   onOpen?: () => void;
   /** C2.2: two short answers as one two-segment control beside the label, with an unanswered state. */
   answers?: boolean;
+  /** S-742: gives the box of each chip, for a page that brings the one tapped into view. Not for a list. */
+  optionBox?: (option: string, box: ComponentRef<typeof View> | null) => void;
 }) {
   const glove = useGlove();
   const { width, fontScale } = useWindowDimensions();
@@ -129,8 +132,9 @@ export function Choice({
         onLayout={labelCap || titleCap || large ? (e) => setRow(e.nativeEvent.layout.width) : undefined}
       >
         {options.map((option) => (
-          <Button
+          <Option
             key={option}
+            box={optionBox && ((node) => optionBox(option, node))}
             title={display(option)}
             label={`${label}: ${display(option)}`}
             subtle
@@ -144,6 +148,16 @@ export function Choice({
         {trailing}
       </View>
       )}
+    </View>
+  );
+}
+
+/** A chip, in a box of its own only where the page asks for it. */
+function Option({ box, ...chip }: ComponentProps<typeof Button> & { box?: (node: ComponentRef<typeof View> | null) => void }) {
+  if (!box) return <Button {...chip} />;
+  return (
+    <View ref={box} style={{ maxWidth: "100%" }}>
+      <Button {...chip} />
     </View>
   );
 }

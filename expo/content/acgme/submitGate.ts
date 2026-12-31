@@ -57,6 +57,8 @@ const SUBMIT =
     var node = Array.isArray(el) ? el[0] : el;
     if (!form && node && node.form) form = node.form;
   });
+  // S-762: the page can draw a field anew after the card was read. The form is known only now.
+  expected.forEach(function (f) { if (f.value !== null && differs.indexOf(f.id) < 0 && unsent(locate(f), form)) differs.push(f.id); });
   if (differs.length) return post({ type: "submitStopped", differs: differs, reason: "changed" });
   var buttons = form ? form.querySelectorAll('button[type="submit"], input[type="submit"]') : [];
   // S-494: a press the form refuses sends nothing, and would read as submitted. A button that is off can also mean that the

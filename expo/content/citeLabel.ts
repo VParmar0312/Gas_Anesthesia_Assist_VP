@@ -30,8 +30,8 @@ export function shortCite(id: string): string {
 }
 
 /**
- * S-149: every name on a drug page's line, none hidden behind a count; the chapters of one book after its one name
- * ("M&M 7e ch 11, 12").
+ * S-149: every name on a drug page's line, and on a tool's (S-676), none hidden behind a count; the chapters of one book
+ * after its one name ("M&M 7e ch 11, 12").
  */
 export function citeNames(ids: string[]): string {
   const names = new Map<string, number[]>();
@@ -50,8 +50,8 @@ export const CITE_KEY =
   "“Source” is where a dose comes from. “Checked against” is what a dose was compared with, or corrected to.";
 
 /**
- * At most three names, joined by " · ". The tools' lines (content/toolLive.ts): Gas knows its own saved tool notes by
- * these exact words (gasToolLines), so they stay as they are.
+ * At most three names, joined by " · ": the tools' lines up to S-676. Nothing shows it now, but notes saved before then
+ * hold these exact words, and Gas knows its own lines by them (gasToolLines), so they stay as they are.
  */
 export function citeList(ids: string[], max = 3): string {
   const names = [...new Set(ids.map(shortCite))];

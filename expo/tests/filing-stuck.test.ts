@@ -1,5 +1,5 @@
 /**
- * S-329, S-644, S-646, S-658: the pure parts of a case that could not be sent, or could be sent short. The walk on the mock
+ * S-329, S-644, S-646, S-658, S-762: the pure parts of a case that could not be sent, or could be sent short. The walk on the mock
  * host is tests/e2e/filing-stuck.e2e.ts. Synthetic cases only.
  */
 import { test } from "node:test";
@@ -85,6 +85,29 @@ test("S-658 (7): a value in a field Gas left blank is let stand only while it is
 const noTable = JSON.stringify({ type: "list", mapVersion: 1, tableFound: false, rows: [] });
 const reads = (flow: Flow, ...pages: string[]) => pages.reduce((f, data, i) => onTabMessage({ ...ctx, now: new Date(ctx.now.getTime() + i * LIST_DRAWN_MS) }, f, data).flow, flow);
 const row1 = (id: string) => JSON.stringify({ type: "list", mapVersion: 1, tableFound: true, rows: [{ caseNumber: "M-1", cells: { "Case ID": id, "Case Date": "2026-11-02" } }] });
+
+test("S-762 (D-13): a value the form would be sent without is To check with the reason and the resident's way out; one that did not match keeps its own reason", () => {
+  const card = (more: object, page: object = {}) => {
+    const x = matchCard(ctx.intended, read(more, page));
+    return { x, row: (id: string) => x.rows.find((r) => r.id === id)!, shut: script(x) === null };
+  };
+  const site = card({ unsent: ["site"] });
+  assert.deepEqual([site.row("site").status, site.x.ready, site.x.toCheck, site.shut], ["check", false, 1, true]);
+  assert.equal(site.row("site").why, "ACGME's form does not send this field, so ACGME would not get Main OR.");
+  assert.match(site.row("site").next!, /^Gas does not press Submit without it\. Tap Submit on ACGME's page yourself, then open your case list there: Gas looks for the case on it\./);
+  // Also what the resident set or ticked there.
+  assert.match(card({ ...lacks, ...listed, unsent: [LINES] }, { [LINES]: ["Access A", "Access B"] }).row(LINES).why!, /would not get all of Access A, Access B\.$/);
+  assert.equal(card({ theirs: ["blockSite"], unsent: ["blockSite"] }, { blockSite: "Block A" }).row("blockSite").status, "check");
+  for (const [id, more, page, why] of [
+    ["site", { unsent: ["site"] }, { site: "North OR" }, "Gas: Main OR · page: North OR"],
+    ["blockSite", { unsent: ["blockSite"] }, { blockSite: "Block A" }, "Gas left it blank · page: Block A"],
+  ] as const)
+    assert.equal(card(more, page).row(id).why, why);
+  // An answer without the list, and one with something else in its place.
+  assert.equal(card({}).x.ready, true);
+  assert.ok(parseFillMessage(JSON.stringify(read({ unsent: ["site"] }))));
+  assert.equal(parseFillMessage(JSON.stringify(read({ unsent: "site" }))), null);
+});
 
 test("S-644: a list page with no table says from its second read that a submitted case was missed; never for a held one, one whose label was seen, or a refused page", () => {
   const start = startFlow(submitted);

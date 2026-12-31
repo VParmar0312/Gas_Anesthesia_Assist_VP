@@ -1,6 +1,6 @@
 /**
- * S-329, S-324, S-644, S-645, S-658, S-646, S-697, S-698: a case that could not be sent, or could be sent short, on the
- * filing screen's own code and the mock host. Each shows what opens Submit, and that nothing else does. Synthetic cases only.
+ * S-329, S-324, S-644, S-645, S-658, S-646, S-697, S-698, S-762: a case that could not be sent, or could be sent short, on
+ * the filing screen's own code and the mock host. Each shows what opens Submit, and that nothing else does. Synthetic cases only.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -803,4 +803,81 @@ test("S-698, S-658: ACGME's own value in a switched-off list is not lost: the sa
   await until("a card", () => f.card());
   assert.deepEqual(says(f, "Site"), ["check", "Gas: Ambulatory · page: Main OR. ACGME's page does not let this be changed.", false]);
   await shut(p, f);
+});
+
+/* S-762 */
+
+const BEHIND = (words: string) => `ACGME's form does not send this field, so ACGME would not get ${words}.`;
+const YOURSELF = /Tap Submit on ACGME's page yourself, then open your case list there/;
+const NAMELESS = `${SITE}.setAttribute("data-was", ${SITE}.name); ${SITE}.removeAttribute("name");`;
+const NAME_BACK = `${SITE}.name = ${SITE}.getAttribute("data-was");`;
+
+test("S-762 (D-13): a list with no name on ACGME's form is To check with the reason and Submit stays shut; one that loses its name after the card was read stops the press; with it the case is sent whole", async (t) => {
+  // A box with no name that is off sends nothing anyway, so it stops nothing.
+  const p = await phone(t, [ID], { form: then(`${NAMELESS} ${BOX("Access B")}.removeAttribute("name");`) });
+  await edit(p, { vascularAccess: ["Access A"] });
+  const f = await open(p);
+  assert.deepEqual(says(f, "Site"), ["check", BEHIND("Main OR"), false]);
+  assert.match(row(f, "Site")!.next!, YOURSELF);
+  assert.equal(f.card().card.toCheck, 1);
+  await shut(p, f);
+  await js(f, NAME_BACK);
+  await readCard(f);
+  await f.ready();
+  await js(f, NAMELESS);
+  await f.card().onSubmit();
+  await until("stopped", () => /Gas pressed nothing: these fields changed after you checked them: site\./.test(f.said()));
+  assert.deepEqual([p.mock.submits, p.status()], [0, undefined]);
+  await f.press("Check the form again");
+  await until("a card", () => f.card());
+  assert.deepEqual(says(f, "Site"), ["check", BEHIND("Main OR"), false], "and then the way out is said");
+  await js(f, NAME_BACK);
+  await readCard(f);
+  await f.ready();
+  void f.card().onSubmit();
+  await until("sent", () => p.mock.submits === 1);
+  assert.equal(p.mock.entries[0].values.Site, "Main OR");
+});
+
+for (const [name, form, label, more, words] of [
+  ["date with no name", then(`named("label", "Case Date").control.removeAttribute("name");`), "Case Date", {}, DAY],
+  ["tick box with no name beside one that has it", then(`${BOX("Access B")}.removeAttribute("name");`), LINES, { vascularAccess: ["Access A", "Access B"] }, "all of Access A, Access B"],
+  ["list that stands outside the form", then(`document.body.appendChild(${SITE}.parentElement);`), "Site", {}, "Main OR"],
+] as const)
+  test(`S-762 (D-13): a ${name} is To check, and Submit stays shut`, async (t) => {
+    const p = await phone(t, [ID], { form });
+    await edit(p, more);
+    const f = await open(p);
+    assert.deepEqual(says(f, label), ["check", BEHIND(words), false]);
+    await shut(p, f);
+  });
+
+test("S-762 (D-13): so is one the resident sets there; their own Submit on ACGME's page is the way out, and the case is filed only once the list shows it", async (t) => {
+  const p = await phone(t, [ID], { direct: true, form: then(`named("label", "Attending").control.removeAttribute("name");`) });
+  await edit(p, { attending: "" });
+  const f = await open(p);
+  await f.pick("Attending", 2);
+  await until("read", () => row(f, "Attending")?.status === "check");
+  assert.deepEqual(says(f, "Attending"), ["check", BEHIND("Attending B"), false]);
+  await shut(p, f);
+  await f.page().click("button[type=submit]");
+  await f.page().waitForSelector("text=Saved.");
+  f.loaded();
+  await until("held", () => p.status()?.status === "held");
+  assert.deepEqual([p.mock.submits, p.mock.entries[0].values.Attending], [1, undefined], "the browser leaves it out");
+  await f.go(PATHS.list);
+  await until("filed", () => p.status()?.status === "filed");
+  assert.equal(p.mock.submits, 1);
+});
+
+test("S-762: where no field on screen has a name the page sends the form by itself: Gas says nothing, and the names of fields nobody sees do not count", async (t) => {
+  const p = await phone(t, [ID], {
+    // The mock names its own fields f1, f2 and so on.
+    form: (h) =>
+      then(`document.querySelectorAll('form [name^="f"]').forEach(function (x) { x.removeAttribute("name"); });`)(
+        also('<input type="hidden" name="token" value="x"><input name="unseen" style="display:none">')(h).replace('<button type="submit">', '<button type="submit" name="go">'),
+      ),
+  });
+  const f = await open(p);
+  assert.equal(f.card().card.ready, true, f.card().card.summary);
 });

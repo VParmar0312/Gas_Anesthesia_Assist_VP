@@ -318,3 +318,40 @@ test("S-251: a calculator page keeps the choice just answered in view as its tra
   draw({ pin: false }).find((n) => n.type === "Choice")!.props.onChange("Yes");
   assert.deepEqual(told, []);
 });
+
+test("S-742: of a set of options taller than 40% of the window the tapped one is brought into view; the chips give their boxes", async (t) => {
+  const data = await stores(t);
+  const told: any[] = [];
+  const colours: any = new Proxy({}, { get: () => colours });
+  const kit = { useRevealInScreen: () => (node: unknown) => told.push(node), useScreenPlace: () => ({ toTop: () => {} }), useTheme: () => colours, useRoleStyle: () => ({}) };
+  const s = screen("features/ToolPanel.tsx", data, {
+    "components/ui": new Proxy(kit, { get: (o: any, k) => o[k] ?? k }),
+    "features/KeyboardDone": { useKeyboardHeight: () => 0 },
+  });
+  const at = (y: number, h: number) => ({ measureInWindow: (say: (...box: number[]) => void) => say(20, y, 280, h) });
+  let tall = 400;
+  const tree = s.draw("ToolPanel", { id: "infusion", prefill: {}, answered: {}, pin: true });
+  const box = tree.find((n) => n.type === "View" && n.props.children?.props?.fold !== undefined)!;
+  box.props.ref({ measureInWindow: (say: (...b: number[]) => void) => say(20, 100, 280, tall) });
+  const choice = box.props.children.props;
+  choice.options.forEach((o: string, i: number) => choice.optionBox(o, at(300 + 56 * i, 48)));
+  const shown = () => {
+    let where: number[] = [];
+    told.at(-1)?.measureInWindow((...b: number[]) => (where = b));
+    return where;
+  };
+  for (const i of [choice.options.length - 1, 0]) {
+    choice.onChange(choice.options[i]);
+    assert.deepEqual(shown(), [20, 300 + 56 * i, 280, 48], choice.options[i]);
+  }
+  tall = 200;
+  assert.deepEqual(shown(), [20, 100, 280, 200], "a set that fits is brought in whole");
+
+  const boxes: Record<string, unknown> = {};
+  const kitChoice = screen("components/ui/Choice.tsx", data);
+  const draw = (more: object) => kitChoice.draw("Choice", { label: "Mix", options: ["Standard mix", "Double"], value: "Double", onChange() {}, ...more });
+  const chips = draw({ optionBox: (o: string, b: unknown) => (boxes[o] = b) }).filter((n) => n.type === "View" && n.props.ref);
+  chips.forEach((n, i) => n.props.ref(`box ${i}`));
+  assert.deepEqual(boxes, { "Standard mix": "box 0", Double: "box 1" });
+  assert.equal(draw({}).filter((n) => n.type === "View" && n.props.ref).length, 0, "no box where no page asks for one");
+});

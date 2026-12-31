@@ -98,6 +98,8 @@ export type FillMessage =
       off?: string[];
       /** S-698: the fields whose value the form would leave out, or that cannot take Gas's, because they are switched off. */
       shut?: string[];
+      /** S-762: the fields whose value the form would leave out because they have no name, or stand outside it. */
+      unsent?: string[];
     };
 
 const isLabels = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
@@ -126,7 +128,7 @@ export function parseFillMessage(data: string): FillMessage | null {
         (!!m.answered && typeof m.answered === "object" && Object.values(m.answered).every(isLabels))) &&
       (m.unseen === undefined ||
         (!!m.unseen && typeof m.unseen === "object" && Object.values(m.unseen).every((v) => typeof v === "string" || isLabels(v)))) &&
-      [m.theirs, m.refused, m.off, m.shut].every((v) => v === undefined || isLabels(v))
+      [m.theirs, m.refused, m.off, m.shut, m.unsent].every((v) => v === undefined || isLabels(v))
     )
       return m;
   } catch {
@@ -275,6 +277,14 @@ export const HELPERS = NAME + String.raw`
     if (!isOff(el)) return !!option && isOff(option);
     var pick = option && ((window.__gasPicks || {})[f.label] || (window.__gasHandPicks || {})[f.label]);
     return put === now || (!!pick && pick.value === option.value);
+  };
+  // S-762: a form is sent by the names of its fields: what stands in one with no name, or in one outside the form, stays behind.
+  // Where no field on screen has a name the page's own script sends the form, and Gas cannot tell what goes.
+  var byName = function (form) {
+    return !!form && Array.prototype.some.call(form.elements, function (x) { return !!x.name && !/^(submit|button|reset|image|fieldset|output)$/.test(x.type) && shown(x); });
+  };
+  var unsent = function (el, form) {
+    return byName(form) && [].concat(el || []).some(function (x) { return !isOff(x) && (!isBox(x) || x.checked) && (!x.name || x.form !== form); });
   };
   // S-492: the list does not hold what the resident last picked in it. The page may have drawn it anew: a name listed
   // once is then known by its text and value; one listed twice counts only on the very option that was picked.
@@ -505,7 +515,8 @@ const SCRIPT =
     return lost(f, el) || (isOff(el) && moved(f, el)) || (read(f, el) !== String(want[0]) && (isOff(el) || (its.length > 0 && its.every(isOff))));
   }).map(function (f) { return f.id; });
   var part = payload.fields.map(function (f) { return [].concat(found[f.id] || [])[0]; }).filter(function (x) { return x && x.form; })[0];
-  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, off: off, shut: shut, refused: refusals(part && part.form) });
+  var behind = payload.fields.filter(function (f) { return read(f, found[f.id]) !== null && unsent(found[f.id], part && part.form); }).map(function (f) { return f.id; });
+  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, off: off, shut: shut, unsent: behind, refused: refusals(part && part.form) });
 })`;
 
 /**

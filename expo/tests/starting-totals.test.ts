@@ -5,7 +5,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { minimumsCountedBy, type AcgmeCase } from "../content/acgme/caseModel";
-import { nextFiling, type FilingState } from "../content/acgme/filingStatus";
+import { currentFilings } from "../content/acgme/currentFilings";
+import { intendedValues } from "../content/acgme/fieldmap";
+import { fingerprint, nextFiling, type FilingEvent, type FilingState } from "../content/acgme/filingStatus";
 import { fromCaseRecord } from "../content/acgme/migrate";
 import { paceRows, paceStart, type Residency } from "../content/acgme/pace";
 import { rules } from "../content/acgme/rules";
@@ -147,6 +149,52 @@ test("S-354: only the submit time goes on a filed receipt, and it stays while th
   assert.deepEqual(nextFiling(edited, { type: "saved", complete: true, fingerprint: "aaaaaaaa" }), f);
   assert.equal("submittedAt" in read(heldBy, at(24)), false);
   assert.equal(read(byWord, at(24)), byWord);
+});
+
+const saved = (print: string): FilingEvent => ({ type: "saved", complete: true, fingerprint: print });
+test("S-520 (1): a case found on the list after the cutoff and dated after the as-of day adds 1 once it is saved too", () => {
+  const totals = from({ spinal: 31 });
+  const c = spinal("G-LLLLL", day(22));
+  const found = read(heldBy, at(23));
+  const kept = nextFiling(found, saved(fingerprint(intendedValues(c))));
+  for (const s of [found, kept]) assert.equal(completed([c], totals, { [c.caseId]: s }), 32);
+  // Its values are recorded all the same: a later edit shows as changed, and set back it is as filed.
+  const now = (row: AcgmeCase) => currentFilings([row], { [c.caseId]: kept })[c.caseId];
+  assert.deepEqual([now(c).status, now({ ...c, site: "Ambulatory" }).status], ["filed", "changed"]);
+  assert.equal(addsToTotals(totals, day(22), now({ ...c, site: "Ambulatory" })), true);
+  assert.deepEqual(nextFiling(nextFiling(kept, saved("bbbbbbbb")), saved(fingerprint(intendedValues(c)))), kept);
+  // A receipt an older Gas saved over the mark is read as it was.
+  const before = { ...filed(), filedAt: at(23), fingerprint: fingerprint(intendedValues(c)) } as FilingState;
+  assert.equal(currentFilings([c], { [c.caseId]: before })[c.caseId], before);
+  assert.equal(addsToTotals(totals, day(22), before), false);
+});
+
+test("S-520 (2): a case whose filled form was left by the cutoff never adds, whatever its date says since, found, on ACGME by word or still looked for", () => {
+  const totals = from({ spinal: 31 });
+  const after = new Set<string>();
+  for (let done = 1; done <= 24; done++)
+    for (let put = done; put <= 24; put++)
+      for (let known = put; known <= 28; known++) {
+        const looked = nextFiling({ status: "ready" }, { type: "leftForm", at: at(put, 9) });
+        const word = nextFiling(looked, { type: "saidOnAcgme", at: at(known, 10) });
+        const ways = { looked, word, found: read(looked, at(known, 10)), "found and saved": nextFiling(read(looked, at(known, 10)), saved("aaaaaaaa")) };
+        for (const [name, s] of Object.entries(ways))
+          for (const now of [done, 21, 22, 30]) {
+            const adds = addsToTotals(totals, day(now), s);
+            assert.equal(adds, put > 21 && now > 21, `${name}: done ${done}, left ${put}, known ${known}, moved to ${now}`);
+            if (adds) after.add(name);
+          }
+        assert.deepEqual(nextFiling(word, { type: "saidNotOnAcgme", complete: true }), { status: "ready" }, "Not on ACGME takes the time away");
+      }
+  assert.equal(after.size, 4, "one left after the cutoff adds in each way");
+  const c = spinal("G-MMMMM", day(23));
+  assert.equal(completed([c], totals, { [c.caseId]: read({ status: "held", heldAt: at(20), from: "form" }, at(23)) }), 31);
+  // Held for another reason says nothing of when the case went to ACGME.
+  for (const why of ["restore", "reset", "older", "waiting"] as const)
+    for (const s of [read({ status: "held", heldAt: at(20), from: why }, at(23)), nextFiling({ status: "held", heldAt: at(20), from: why }, { type: "saidOnAcgme", at: at(23) })]) {
+      assert.equal("leftAt" in s, false, why);
+      assert.equal(addsToTotals(totals, day(23), s), true, why);
+    }
 });
 
 const older = (id: string, month: string, v1?: string): CaseRecord => ({

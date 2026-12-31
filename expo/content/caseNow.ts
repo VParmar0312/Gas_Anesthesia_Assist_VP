@@ -299,8 +299,13 @@ export function addDoseToNotes(
   return addLineToNotes(c, doseNoteLine(drug), now, keepNames);
 }
 
+/** S-676: a tool's line without its sources, which Gas wrote in another way before. */
+const unsourced = (line: string) => line.slice(0, line.lastIndexOf("; Source: "));
+
 export function lineOnNotes(c: GasCase, line: string): boolean {
-  return (c.notes ?? "").includes(line);
+  const notes = c.notes ?? "";
+  if (notes.includes(line)) return true;
+  return gasToolLines(line).length > 0 && gasToolLines(notes).some(([start, end]) => unsourced(notes.slice(start, end)) === unsourced(line));
 }
 
 /**

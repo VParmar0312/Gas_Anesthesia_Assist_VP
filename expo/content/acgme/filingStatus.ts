@@ -15,11 +15,12 @@ import { ListRow } from "./fillScript";
 
 export type FilingState =
   /** `pressed` (S-494): Gas pressed Submit for it once, and the resident says it never arrived. Submit all stops at it.
-   * The mark stays while the case is held or on ACGME by the resident's word, and after. */
+   * The mark stays while the case is held or on ACGME by the resident's word, and after. `leftAt` below (S-520): when the
+   * filled form was left on ACGME's page, so that the case may be there since. While it is held for that, `heldAt` says it. */
   | { status: "draft" | "ready"; pressed?: true }
   | { status: "held"; heldAt: string; from: "restore" | "reset" | "form" | "older" | "waiting"; pressed?: true }
   /** S-351: the resident says it is on ACGME; Gas has not read it there. Never offered for filing, never `filed`. */
-  | { status: "byWord"; saidAt: string; pressed?: true }
+  | { status: "byWord"; saidAt: string; leftAt?: string; pressed?: true }
   | {
       status: "submitted";
       submittedAt: string;
@@ -37,6 +38,7 @@ export type FilingState =
       filedAt: string;
       /** S-354: when the resident tapped Submit. Not known for a case Gas did not send, or sent before S-354. */
       submittedAt?: string;
+      leftAt?: string;
       mapVersion: number;
       /** The form values as filed; a different fingerprint later means the Gas case changed since filing. */
       fingerprint: string;
@@ -102,6 +104,13 @@ export const isByWord = (s: Has): boolean => s?.status === "byWord";
 export const sentAt = (s: FilingState): string | undefined =>
   "submittedAt" in s ? s.submittedAt : "saidAt" in s ? s.saidAt : undefined;
 
+/** S-520: when the case's filled form was left on ACGME's page, until the resident says that the case is not there. */
+export const leftAt = (s: FilingState | undefined): string | undefined =>
+  s?.status === "held" ? (s.from === "form" ? s.heldAt : undefined) : s && "leftAt" in s ? s.leftAt : undefined;
+
+/** The same, for the state that follows. */
+const leftMark = (s: FilingState): { leftAt?: string } => (leftAt(s) ? { leftAt: leftAt(s) } : {});
+
 /** S-494: ready again after a press that never arrived, as far as the resident can see: only their own tap sends it. */
 export const wasPressed = (s: FilingState | undefined): boolean => !!s && "pressed" in s && s.pressed === true;
 
@@ -122,9 +131,10 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
     case "saved":
       if (s.status === "draft" || s.status === "ready")
         return { ...s, status: e.complete ? "ready" : "draft" };
-      // A case imported from the ACGME list (D-28) records its values at the first complete save.
+      // A case imported from the ACGME list (D-28) records its values at the first complete save. S-520: beside the mark, not
+      // over it: the mark says that Gas did not send the case.
       if (s.status === "filed" && s.fingerprint === "imported" && !s.asFound)
-        return e.complete ? { ...s, fingerprint: e.fingerprint } : s;
+        return e.complete ? { ...s, asFound: e.fingerprint } : s;
       if (s.status === "filed" || s.status === "changed")
         return {
           ...s,
@@ -158,6 +168,7 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
           status: "filed",
           acgmeCaseNumber: e.found,
           filedAt: e.at,
+          ...leftMark(s),
           mapVersion: e.mapVersion,
           fingerprint: "imported",
           ...(e.asFound ? { asFound: e.asFound } : {}),
@@ -168,7 +179,7 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
     case "saidNeverArrived":
       return s.status === "submitted" ? { status: e.complete ? "ready" : "draft", pressed: true } : s;
     case "saidOnAcgme":
-      return isHeld(s) || mayBeOffered(s) ? { status: "byWord", saidAt: e.at, ...pressedMark(s) } : s;
+      return isHeld(s) || mayBeOffered(s) ? { status: "byWord", saidAt: e.at, ...leftMark(s), ...pressedMark(s) } : s;
     case "leftForm":
       return mayBeOffered(s) ? { status: "held", heldAt: e.at, from: "form", ...pressedMark(s) } : s;
   }
@@ -266,6 +277,7 @@ export function isFilingStates(
     const s = raw as Record<string, unknown>;
     if (!s || typeof s !== "object") return false;
     if (s.pressed !== undefined && s.pressed !== true) return false;
+    if (s.leftAt !== undefined && typeof s.leftAt !== "string") return false;
     if (s.status === "draft" || s.status === "ready") return true;
     if (s.status === "held")
       return typeof s.heldAt === "string" && ["restore", "reset", "form", "older", "waiting"].includes(s.from as string);

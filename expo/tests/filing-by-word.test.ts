@@ -228,6 +228,29 @@ async function oldStores(have: Parameters<typeof oldPhone>[0]): Promise<{ cases:
   return { cases, filing: () => s.filing.snapshot().data, log: () => s.log.snapshot().data };
 }
 
+test("S-520: a receipt with the time its form was left and one from before are kept as they are, through backup, restore, delete and restart, on both back ends", async () => {
+  const said = nextFiling({ status: "held", heldAt: "2026-12-20T09:00:00.000Z", from: "form" }, { type: "saidOnAcgme", at: NOW.toISOString() });
+  const found = nextFiling({ status: "held", heldAt: "2026-12-20T09:00:00.000Z", from: "form" }, { type: "listRead", at: NOW.toISOString(), found: "M-2", mapVersion: 1, asFound: "aaaaaaaa" });
+  assert.deepEqual([said, found].map(filingStatus.leftAt), ["2026-12-20T09:00:00.000Z", "2026-12-20T09:00:00.000Z"]);
+  for (const kinds of [[said, found, byWord], [byWord, imported, filed()]] as FilingState[][]) {
+    const states: States = Object.fromEntries(LABELS.map((l, i) => [l, kinds[i]]));
+    const pages = LABELS.map((l, i) => page(`p${i}`, l));
+    const log = pages.map((p) => p.draft as AcgmeCase);
+    const b = readBackup(withReceipts(acgmeCasesJson(log, NOW), states));
+    assert.deepEqual(b.filings, states);
+    const a = await launch(new Disk());
+    await receiveFilings(storesOf(a), b, NOW);
+    if (b.kind === "acgme") await addRows(a.cases, b.cases);
+    assert.deepEqual(a.lists().filing, states);
+    await deleteLogged(a.cases, a.lists().log.find((c) => c.caseId === LABELS[0])!, NOW, () => false);
+    await restoreLogged(a.cases, a.lists().trash[0], NOW);
+    assert.deepEqual((await launch(a.disk)).lists().filing, states);
+    assert.deepEqual((await oldStores({ pages, log, trash: [], filing: states })).filing(), states);
+  }
+  assert.equal(filingStatus.isFilingStates({ a: { ...said, leftAt: 5 } }), false);
+  assert.equal(filingStatus.isFilingStates({ a: { ...found, leftAt: 5 } }), false);
+});
+
 test("S-351: a new Gas label takes the word with it, on the case records and on the old stores", async () => {
   const p = page("p1", "case7");
   const have = { pages: [p], log: [p.draft as AcgmeCase], filing: { case7: byWord } };

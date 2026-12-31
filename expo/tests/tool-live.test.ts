@@ -56,7 +56,9 @@ import {
   lineKeptAsIs,
   lineOnNotes,
   MAX_NOTES,
+  setCaseNotes,
 } from "../content/caseNow";
+import { shortCite } from "../content/citeLabel";
 import { CASE_TOOL_ORDER } from "../content/caseSizing";
 import {
   addLibraryRef,
@@ -1510,6 +1512,49 @@ test("S-212: a result line from Gas's own tool goes into the notes byte for byte
   const at = notes.indexOf(lines.crcl);
   assert.deepEqual(gasToolLines(notes), [[at, at + lines.crcl.length]]);
   assert.deepEqual(gasToolLines(`${lines.crcl} more typed`), [], "text typed onto the end of the line");
+});
+
+/** A tool's source names as Gas wrote them up to S-676: at most three, then "+N". Written out here, so no change in the app moves them. */
+const oldNames = (t: { sources: string[] }) => {
+  const names = [...new Set(t.sources.map(shortCite))];
+  return names.length > 3 ? `${names.slice(0, 3).join(" · ")} +${names.length - 3}` : names.join(" · ");
+};
+
+test("S-676: a tool's line names every source, no book twice; a note saved with the old line is still Gas's own", () => {
+  const later = new Date("2027-01-10T13:00:00Z");
+  for (const t of toolDefinitions.filter((x) => x.sources.length)) {
+    const names = toolSourceLine(t).replace(/^Source: /, "").split(" · ");
+    const books = names.map((n) => n.replace(/ ch [\d, ]+$/, ""));
+    assert.equal(new Set(books).size, books.length, `${t.id}: ${names}`);
+    assert.doesNotMatch(names.at(-1)!, /\+\d+$/, t.id);
+    for (const cite of t.sources.map(shortCite)) {
+      const [, book, chapter] = /^(.+) ch (\d+)$/.exec(cite) ?? [];
+      assert.ok(names.includes(cite) || (book && names.some((n) => n.startsWith(`${book} ch `) && n.slice(book.length + 4).split(", ").includes(chapter))), `${t.id}: ${cite}`);
+    }
+  }
+  const inputs: Record<string, Record<string, string>> = {
+    body: { sex: "female", weight: "68", height: "165" },
+    hemodynamics: { sbp: "120", dbp: "70", cvp: "8", co: "5", bsa: "1.9", mpap: "18", pawp: "12" },
+  };
+  for (const [id, v] of Object.entries(inputs)) {
+    const t = tool(id), rows = liveResults(t, v)!;
+    const line = toolNoteLine(t, v, rows);
+    const old = line.slice(0, line.lastIndexOf("Source: ")) + `Source: ${oldNames(t)}`;
+    assert.notEqual(old, line, id);
+    assert.ok(line.endsWith(toolSourceLine(t)), id);
+    for (const text of [old, line]) {
+      assert.deepEqual(gasToolLines(`${text}\nTyped.`), [[0, text.length]], text);
+      const kept = setCaseNotes(synthetic(`case-${id}`), `Synthetic note.\n${text}`, [], later);
+      assert.deepEqual([kept.case.notes, kept.removed], [`Synthetic note.\n${text}`, []], id);
+      const r = addLineToNotes(kept.case, line, later);
+      assert.deepEqual([r.added, r.reason, lineOnNotes(kept.case, line)], [false, "already", true], `${id}: the same result is not added twice`);
+    }
+    // Another result is another line, and a word typed into an old line makes it the resident's.
+    const more = { ...v, [t.fields[0].id]: "130" };
+    const other = toolNoteLine(t, more, liveResults(t, more)!);
+    assert.equal(lineOnNotes({ ...synthetic("case-o"), notes: old }, other), false, id);
+    assert.deepEqual(gasToolLines(old.replace("Source: ", "Source: Kestrel · ")), [], id);
+  }
 });
 
 test("S-213: a suggested tool opened on a case page writes to and links that case", () => {
