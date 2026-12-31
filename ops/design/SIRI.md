@@ -58,7 +58,7 @@ The mitigations above limit what Gas keeps; they cannot stop what a resident say
 - **Later, optional:** once the proxy exists (Phase C) the de-identified text may go to Claude for harder cases (E-10),
   under the same golden set; the rules parser stays the offline default.
 
-## 5. How it is built, and when (roadmap, `ops/PLAN.md` §5)
+## 5. How it is built, and when (`ops/ROADMAP.md`)
 
 **Now (no Apple build needed), in this order:** E-06 parser → B-29k inbox (import, de-identify, parse, delete; a test
 hook feeds sample text) → B-29l review queue (Yes / Edit / Discard, Yes = Submit in Gas) → B-29m golden set. These are

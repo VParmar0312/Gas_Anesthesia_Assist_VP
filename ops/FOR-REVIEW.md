@@ -69,7 +69,7 @@ GitHub and Apple accounts was removed.
   Connect, Users and Access, remove any user or key that Rork made.
 - **Default:** we take it as not done and ask again.
 
-<sub>BUILD-MIGRATION step 10</sub>
+<sub>Build migration, step 10 (in git at 04f099c)</sub>
 
 **6. Links on single textbook files.** You restricted the Google Drive folder. A file inside it can still have its
 own open link.

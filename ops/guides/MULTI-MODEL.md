@@ -32,7 +32,7 @@ You are picking up Gas (repo VParmar0312/Gas_Anesthesia_Assist_VP) from another 
 3. Continue the baton's "Next step", or the next row in the order of ops/ROADMAP.md. Commit per unit of work, update
    ops/BATON.md in the same commit, push after each.
 4. When you stop, or when I say "hand over": commit, update the baton, push.
-At the end of a full run, do AGENTS.md Part 2 §3 (checks, handoff, owner review, fast-forward main).
+At the end of a full run, do AGENTS.md Part 2 §3 (checks, rows, the owner's page, handoff, baton; fast-forward main).
 ```
 
 For a planned craft session use the prompt in `ops/prompts/CRAFT-PROGRAM.md` section 13 instead.

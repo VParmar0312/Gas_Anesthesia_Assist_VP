@@ -13,7 +13,7 @@ After a switch of model run `python3 scripts/pickup.py` (`ops/guides/MULTI-MODEL
 | Updated | 2026-12-31, afternoon, during K1's work on the papers (S-964) |
 | Branch | claude/craft-k1-lead: papers only so far. Not in it: origin/claude/craft-k1 (4b750f4b: K1 units 1 and 2 joined, not passed, two tests red by the join) and origin/claude/craft-k2 (522560f6: K2, mostly built; `ops/audits/craft-k2/README.md`) |
 | Last pushed commit | 04f099c6 on claude/craft-k1-lead. origin/main is at e7eed67e; every commit after it is papers only |
-| Last reviewed commit | c05be962. Each unit of C3 was read by one or two who did not build it (`ops/audits/craft-c3/decisions.md`) |
+| Last reviewed commit | c05be962. Each unit of C3 was read by one or two who did not build it (the rulings: `ops/design/FLOWLINE-2.md` section 13) |
 | Starting checks | `ops/HANDOFF.md` section 3: 4,925 of 4,925 unit tests, 208 of 208 browser tests, gate GREEN 13 of 13 at e7eed67e |
 | Row in hand | S-964 (the papers); the owner's notes placed in K1 (S-934, S-940, S-948, S-951, S-962, S-963); T-K1.1 (ages and weights), T-K1.2 to T-K1.5 (names). What stops the T-K1 units: `numbers-open.md` and `names-open.md` in `ops/audits/craft-k1`; the measuring kit is in `kit/` there |
 | Next step | (1) Mend the two lists, one unit at a time; somebody who did not build it reads each, with lines of their own. (2) The native cover in the app switcher (S-834, S-891; D-151, D-153), the update rule (D-150), cases in phone backups (S-962, D-152). (3) S-903, a long paste that freezes. (4) S-821 on a Release build. (5) Simulator, gates, `main`. (6) The tag `build-a` (T-C3.P); the owner makes Build A. K2 goes to `main` after K1 (D-123) |

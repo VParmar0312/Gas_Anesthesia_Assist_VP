@@ -96,7 +96,7 @@ not a leaderboard and has no feed.
 
 ## 7. Tests that prove it
 
-All tests run on synthetic fixtures only, in `expo/tests/recap.test.ts` unless noted:
+All tests run on synthetic fixtures only, in `tests/recap.test.ts` (to be written with the feature) unless noted:
 
 1. A synthetic week with one infant under 3 months and three spinals produces an image model that does not contain
    "Infants under 3 months", and "Other categories" is 1. This is the program's U7.5 close test.

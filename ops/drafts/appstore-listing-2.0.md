@@ -1,7 +1,7 @@
 # App Store listing for Gas 2.0 (draft, L-17a)
 
 Drafted 16 December 2026 (run 144) from the code and the ledger; not yet entered in App Store Connect. Replaces the
-v1.0.0 copy recorded in `ops/APPSTORE-LISTING.md`. Character counts are checked against App Store Connect's limits
+v1.0.0 copy recorded in `ops/release/APP-REVIEW-NOTES.md` section 4. Character counts are checked against App Store Connect's limits
 (name and subtitle 30, promotional text 170, keywords 100, description 4,000). Each claim has its evidence below; a
 claim that a phone check could still overturn is marked.
 

@@ -22,7 +22,7 @@ row.
 | 31 Dec 2026 | "cover in the iPhone part: a" | D-151, S-891 (OL-3b) | Planned, K1 |
 | 31 Dec 2026 | "phone backups: b" (cases are in them) | D-152, S-962 (OL-3c, GAS2-S8-4) | Planned, K1 |
 | 31 Dec 2026 | "hide typed sheets in the switcher: a" | D-153, S-834 (OL-4, OL-4a, GAS2-C0B-4) | Planned, K1 |
-| 31 Dec 2026 | "board line ending in a full name: b" (Gas asks) | D-154 (OL-4b, GAS2-S9-8) | Planned, K1. No row names it yet |
+| 31 Dec 2026 | "board line ending in a full name: b" (Gas asks) | D-154 (OL-4b, GAS2-S9-8) | Planned, K1 (row S-966) |
 | 31 Dec 2026 | "a word that may be a name: b" (hidden in all that leaves the phone, marked on your own screens) | D-155, S-963 (OL-4c, GAS2-K1-1) | Planned, K1 and C4 |
 | 31 Dec 2026 | Let K1 go on (OL-5) | D-123 | In hand |
 | 31 Dec 2026 | "Keep pages with citations, I have emailed and will update prior to launch of the application." | D-156, S-362 (OL-6) | Letters sent; answers open, FOR-REVIEW 24 |
@@ -169,7 +169,7 @@ Small, safe and easy to change back. Each kept the default written beside the qu
 | The bar at the top stays solid, and so does the Undo message | GAS2-C2-6, C0B-3, S-878 |
 | "1 Jan", 16 pt sentences, seven hand-set sizes | GAS2-C1-4, C1-6, C1-7 |
 | Contrast follows the iPhone's setting, as approved with the short list (our reading) | GAS2-C1-8 item 7, D-125 |
-| Session C3: on an iPhone SE "Log case" can stand after the last row; Quick Log's count stays over the keyboard; a swipe acts at about 90 pt | OL-14, `ops/audits/craft-c3/decisions.md` |
+| Session C3: on an iPhone SE "Log case" can stand after the last row; Quick Log's count stays over the keyboard; a swipe acts at about 90 pt | OL-14, `ops/design/FLOWLINE-2.md` section 13 |
 
 **Building, store and later**
 

@@ -50,22 +50,26 @@ PEOPLE = {
 
 # Two different rows were given one id, long ago; both rows of each pair are done. No new one is allowed.
 KNOWN_TWICE = {"D-35a", "Y-03g"}
-# Papers that open rows name and that are not there: written later by the row itself, or on their way out in session K1
-# (row S-964). Empty the second group when the papers are joined; every name in it must first leave the open rows.
+# Papers that are named and not there yet. Take a name out as soon as its paper exists.
 KNOWN_MISSING = {
-    "ops/design/CALENDAR.md",  # K-31 writes it
-    "ops/FOR-REVIEW.md", "ops/CLINICAL-REVIEW.md",
-    "ops/OWNER-REVIEW.md", "ops/TESTFLIGHT-REVIEW.md", "ops/CONSIDERATIONS.md", "ops/APPSTORE-LISTING.md",
-    "ops/audits/2026-12-07-plugin-audit.md", "ops/audits/2026-12-11-privacy-inventory.md",
-    "ops/audits/2026-12-11-supabase-review.md", "ops/audits/2026-12-16-app-review-dry-run.md",
-    "ops/audits/papercuts-c2r.md", "ops/audits/run-134.md", "ops/audits/ultracode-s1-baseline-critique.md",
-    "ops/audits/ultracode-s3-held.md", "ops/audits/craft-c2/c2-7.md", "ops/design/tools/flowline2-palette.mjs",
-    "ops/guides/ACGME-FILING-WALKTHROUGH.md", "ops/guides/RELEASE-RECOVERY.md", "ops/prompts/PLUGIN-AUDIT.md",
-    "ops/release/FINISH-LINE-MAP.md", "ops/spikes/c0b/PAPERCUTS.md", "ops/spikes/c0b/S2.md", "ops/spikes/c0b/S3.md",
-    "ops/spikes/c0b/S13.md", "ops/spikes/c0b/protocols", "ops/spikes/c0b/code/scroll-check.js",
-    "ops/v3/fable/BUILD-PACKETS/028-app-icon-3d.md",
-    "ops/v3/PLAN-INBOX/2026-12-13-claude-calendar-and-icon.md",
+    "ops/CLINICAL-REVIEW.md",  # written in session K1 (row S-964)
+    "ops/design/CALENDAR.md",  # row K-31 writes it
+    "ops/design/icon/board",  # row K-38 fills it
+    "ops/lanes",  # the first lane makes it (D-158)
+    "ops/v3/PLAN-INBOX",  # the first plan for 3.0 makes it
 }
+# The last commit that holds every paper deleted on 31 Dec 2026 (decision D-163).
+OLD_PAPERS = "04f099c"
+# Papers left as they were written, so the paths in them may be old. TESTFLIGHT-REVIEW.md goes when CLINICAL-REVIEW.md is
+# there; the ADR-007 papers and the two craft folders stay as they are until K2 is in main.
+AS_WRITTEN = ("ops/prompts/CRAFT-PROGRAM.md", "ops/archive/", "ops/audits/2026-12-24-craft-review/",
+              "ops/TESTFLIGHT-REVIEW.md", "ops/adr/ADR-007", "ops/audits/craft-k1/", "ops/audits/craft-k2/")
+# The most words a paper may hold (as `wc -w` counts), so that what a session reads at its start stays short (D-163).
+MOST_WORDS = {"AGENTS.md": 2720, "ops/BATON.md": 900, "ops/HANDOFF.md": 3600, "ops/FOR-REVIEW.md": 4500, ROADMAP: 1500}
+MOST_WORDS_ROW = 130
+# A path of this repository in running text. `git show <commit>:<path>` does not match: it names a paper that is in git.
+PATH = re.compile(r"(?<![\w/.:-])(?:ops|scripts|supabase/(?:functions|migrations)|expo/(?:app|components|constants|content"
+                  r"|docs|features|modules|scripts|services|tests|utils))/[\w./*()\[\]-]*")
 
 
 def split_row(line):
@@ -315,14 +319,49 @@ class Ledger:
                 out.append(f"open rows name {path}, which does not exist: {', '.join(ids)}")
         return out
 
+    def not_there(self, text, folder=""):
+        """The paths in a text that do not exist, seen from the root, from expo/ or from the text's own folder."""
+        out = set()
+        for path in PATH.findall(text):
+            path = path.rstrip("./-*(") if path.count("(") == path.count(")") else path.rstrip("./-*()")
+            literal = path.replace("[", "[[]")
+            if not any(glob.glob(os.path.join(self.root, base, literal + end)) for base in ("", "expo", folder)
+                       for end in ("", "*")):
+                out.add(path)
+        return out
+
     def missing_paths(self):
-        """{path under ops/ that is not there: [ids of the open rows that name it]}"""
+        """{path that is not there: [ids of the open rows that name it]}"""
         out = {}
         for r in self.open_rows:
-            for path in sorted(set(re.findall(r"(?<![\w/])ops/[\w./*-]*", " ".join(r.cells)))):
-                path = path.rstrip("./-")
-                if not glob.glob(os.path.join(self.root, path)):
-                    out.setdefault(path, []).append(r.id)
+            for path in sorted(self.not_there(" ".join(r.cells))):
+                out.setdefault(path, []).append(r.id)
+        return out
+
+    def paper_problems(self):
+        """Dead paths in the papers and scripts, and papers or rows that have grown too long."""
+        out = []
+        papers = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "README.md", "expo/README.md"]
+        for top, ends in (("ops", (".md",)), ("scripts", (".py", ".js", ".sh"))):
+            for folder, _, names in os.walk(os.path.join(self.root, top)):
+                papers += [os.path.relpath(os.path.join(folder, n), self.root) for n in sorted(names) if n.endswith(ends)]
+        # The row files are read row by row; this script and the test of testflight.py name files that need not be there.
+        skip = AS_WRITTEN + (LEDGER, LATER, "ops/CORRECTIONS.md", "scripts/ledger.py", "scripts/test_testflight.py")
+        for paper in papers:
+            text = self.read_file(paper)
+            if text is None or paper.startswith(skip):
+                continue
+            for n, line in enumerate(text.split("\n"), 1):
+                out += [f"{paper}:{n} names {path}, which does not exist" for path in
+                        sorted(self.not_there(line, os.path.dirname(paper))) if path not in KNOWN_MISSING]
+        for paper, most in MOST_WORDS.items():
+            k = words(self.read_file(paper) or "")
+            if k > most:
+                out.append(f"{paper} has {k:,} words; the most is {most:,}. Shorten it, git keeps the old text")
+        for r in self.open_rows:
+            k = words(" ".join(r.cells))
+            if k > MOST_WORDS_ROW:
+                out.append(f"{r.at()}: {r.id} has {k} words; the most for an open row is {MOST_WORDS_ROW}")
         return out
 
     # ---------- writing ----------
@@ -489,7 +528,8 @@ class Ledger:
         out = ["# Roadmap of Gas", "",
                "Made by `python3 scripts/ledger.py`; never edited by hand. Sessions run from top to bottom. A unit is one part of the",
                "app, done once it is in the main version. A row is one fault or wish in `ops/LEDGER.md`; a serious one can give a",
-               "wrong number, lose a case, show something private, block a task or mislead (severity 3 or 4).", "",
+               "wrong number, lose a case, show something private, block a task or mislead (severity 3 or 4).",
+               f"Papers deleted on 31 December 2026 are in git: `git show {OLD_PAPERS}:<path>`.", "",
                "## Gas 2.0", "",
                "| Session | What it gives | Status | Units done | What is left | What it waits for | What you do |",
                "|---|---|---|---|---|---|---|"]
@@ -669,17 +709,18 @@ def main(argv):
         print(led.show(args[1]))
         return 0
     if word == "check" and len(args) == 1:
-        bad = led.problems()
+        bad = led.problems() + led.paper_problems()
         if led.read_file(ROADMAP) != led.roadmap():
             bad.append(f"{ROADMAP} is stale; run python3 scripts/ledger.py")
         gone = {p: ids for p, ids in led.missing_paths().items() if p in KNOWN_MISSING}
         print(led.summary())
         if gone:
-            print(f"Note: open rows name {len(gone)} papers that are not there and are known (KNOWN_MISSING): "
+            print(f"Note: open rows name {len(gone)} papers that are not there yet (KNOWN_MISSING): "
                   + "; ".join(f"{p} ({', '.join(ids)})" for p, ids in gone.items()))
         long = [r for r in led.docs[LEDGER].rows if words(r.get("what is left and why")) > 45 or words(r.get("close test")) > 60]
         if long:
             print(f"Note: {len(long)} open rows of 2.0 are well over the word limits of LEDGER-SPEC.md (30 and 40 words)")
+        print("Words: " + ", ".join(f"{p} {words(led.read_file(p) or ''):,} of {most:,}" for p, most in MOST_WORDS.items()))
         for b in bad:
             print("CHECK FAILED: " + b)
         if not bad:

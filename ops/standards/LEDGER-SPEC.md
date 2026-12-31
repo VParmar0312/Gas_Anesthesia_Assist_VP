@@ -26,7 +26,7 @@ The ledger is the list of all work on Gas, so that another model can go on with 
   task or misleads; 2 = confusing or slow; 1 = polish; `-` = a unit, or not rated.
 - **Where:** the unit that closes it, then others that do part: `C5.2; also C6.1`. Or a person: `owner`, `phone list` (built,
   a look on an iPhone is left), `attending`, `resident`. Or a stage: `2.1`, `2.x`, `3.0-1` to `3.0-4`, `later`.
-- **What is left and why:** at most 30 words, no history; the script keeps the old text.
+- **What is left and why:** at most 30 words, no history; the script keeps the old text. `check` refuses a row over 130 words in all.
 - **Close test:** at most 40 words, something a reader can check. `none written` until there is one. Never invent a
   clinical criterion.
 - No bar character in a cell.
@@ -44,7 +44,8 @@ The ledger is the list of all work on Gas, so that another model can go on with 
    is never marked done by a session.
 7. A change to existing clinical wording gets a line in `ops/CORRECTIONS.md`: old, new, source, commit
    (`ops/standards/CLINICAL-CONTENT.md`, section 2). An addition does not.
-8. Before a paper under `ops/` is deleted, change the open rows that name it; `check` fails on a path that is not there.
+8. Before a paper is deleted or moved, change the rows, papers and scripts that name it: `check` fails on a path that is not
+   there, and on a paper that has outgrown its limit (`MOST_WORDS` in the script).
 9. Run `python3 scripts/ledger.py` after an edit by hand and `python3 scripts/ledger.py check` before a push; GitHub runs it too.
    Push the ledger before you stop.
 

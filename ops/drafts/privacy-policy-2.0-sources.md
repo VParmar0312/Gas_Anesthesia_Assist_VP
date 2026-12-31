@@ -150,4 +150,4 @@ true for App Store users until gas-prod has them and `cron.job` there holds `gas
   written, and it does not name the setup names that are sent.
 - The privacy text in the app says "Device backups and shared exports may retain data"
   (`expo/app/(tabs)/today/about.tsx:502`); the storage folder is marked to stay out of backups (§1).
-- `ops/APPSTORE-LISTING.md` and `ops/release/APP-REVIEW-NOTES.md` were not checked against this draft.
+- The store listing and `ops/release/APP-REVIEW-NOTES.md` were not checked against this draft.

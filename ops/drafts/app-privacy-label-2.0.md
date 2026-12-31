@@ -5,7 +5,7 @@ commit cc94f33c, 23 December 2026. Apple's definitions as noted on 11 December 2
 (collected = sent off the device and kept longer than needed to answer the request in real time; linked = tied to an
 account; tracking = linking with other companies' data for ads, or sharing with data brokers). They were not re-read
 against Apple's page in this run; check the wording when filling the form. The live v1.0.0 listing says "Data Not
-Collected" (`ops/APPSTORE-LISTING.md:22,32`). The 2.0 build needs the answers below instead (GAS2-37, L-13).
+Collected" (`ops/release/APP-REVIEW-NOTES.md` section 4). The 2.0 build needs the answers below instead (GAS2-37, L-13).
 
 ## Top-level answers
 

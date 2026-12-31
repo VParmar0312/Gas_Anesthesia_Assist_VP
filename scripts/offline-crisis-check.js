@@ -16,7 +16,7 @@
  *      own rules and the screens' source: a locked Today still draws the Crisis chip outside the lock, the crisis list
  *      and pages are never covered, and no update check can hold the launch.
  * What it cannot show: a drawn locked screen, the native tab bar, a network that accepts and never answers, or a real
- * iPhone in airplane mode. Those are phone checks: ops/TESTFLIGHT-REVIEW.md items 461 and 462.
+ * iPhone in airplane mode. Those are phone checks: ops/guides/PHONE-PACK.md items 461 and 462.
  *
  * Run from the repository root after `cd expo && npx expo export --platform web`:
  *   NODE_PATH="$PWD/expo/node_modules" node scripts/offline-crisis-check.js expo/dist [--skip-lock-test] [--max-ms 6000]

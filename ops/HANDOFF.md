@@ -113,6 +113,7 @@ on
   with `-p com.apple.BiometricKit_Sim.pearl.match` (SE: `fingerTouch.match`). Before a switcher check, make sure the lock is on.
 - Pro Max (27.2): enrol again just before, start the match in a loop, then tap Unlock. If the passcode sheet comes, close it and repeat; a picture of that sheet proves
   nothing.
+- A headless simulator hides the software keyboard until `AutomaticMinimizationEnabled` is false and Gas is started again.
 - Launch the development client before `simctl openurl`, or it times out. It leaves "Page not found" under the first page. Only a Release build shows how a link or a
   share opens a killed app.
 - Look at every picture of a matrix; one run shot a stuck sheet 51 times. States a unit adds (an answered score, an open sheet) are on no route: open them by hand.
@@ -225,7 +226,7 @@ For the owner: `ops/FOR-REVIEW.md`. For a physician, before launch: `ops/CLINICA
 | `ops/DECISIONS.md`, `ops/FEEDBACK-LOG.md` | The owner's decisions, never asked again; his notes and what was done |
 | `ops/CORRECTIONS.md` | Every change to clinical wording, with its source |
 | `ops/prompts/CRAFT-PROGRAM.md` | The run plan. Never edited (D-123) |
-| `ops/audits/craft-c3/decisions.md` and its neighbours | The lead's rulings by unit: read the unit's part before you change its files |
+| `ops/design/FLOWLINE-2.md` section 13, `ops/audits/craft-k1/decisions.md`, `ops/audits/craft-k2/` | The lead's rulings by unit: read the unit's part before you change its files |
 | `ops/ACGME-RULES.md`, `ops/adr/ADR-001-acgme-filing.md` | ACGME terms, minimums, form fields; how filing works |
 | `ops/adr/ADR-002-privacy-phi.md`, `ops/THREAT-MODEL.md` | Privacy, de-identification, threats |
 | `ops/adr/ADR-005-ai-features-budget.md`, `ops/adr/ADR-007-one-record-per-case.md` | AI routes and budgets; the case store |
