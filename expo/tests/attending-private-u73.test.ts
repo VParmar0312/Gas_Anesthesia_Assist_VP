@@ -171,7 +171,7 @@ test("U7.3 (B-14b): locked, the pages are covered whole and the OR tab draws nei
   const real = createRequire(__filename);
   const tab = screen("app/(tabs)/or/index.tsx", data, {
     "features/AppLock": { useLock: () => lock, UnlockCard: "UnlockCard" },
-    "expo-router": { useRouter: () => ({ push: () => {} }), useNavigation: () => ({ addListener: () => () => {} }), useFocusEffect: () => {}, useIsFocused: () => true },
+    "expo-router": { useRouter: () => ({ push: () => {} }), useLocalSearchParams: () => ({}), useNavigation: () => ({ addListener: () => () => {} }), useFocusEffect: () => {}, useIsFocused: () => true },
     "features/dev/crashProbe": { crashProbe: () => {} },
     "features/case/orCaseCards": real("../features/case/orCaseCards"),
     "features/case/caseStatus": real("../features/case/caseStatus"),

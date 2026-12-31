@@ -35,6 +35,7 @@ import { lastWordsTogether } from "../../../utils/lastWords";
 import { caseDeletes } from "../../../features/case/CaseHistory";
 import { unsavedNotes } from "../../../features/case/CaseNotes";
 import { DELETED_MESSAGE, refusedText } from "../../../features/case/undoDelete";
+import { useRoomPage } from "../../../features/case/useRoomPage";
 import {
   cardWhen,
   hasRemovable,
@@ -137,6 +138,7 @@ const CARD_TEXT_INSET = 12 + tube.track + tube.gap;
  */
 function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCard) => void }) {
   const router = useRouter();
+  const openInRoom = useRoomPage("/plan");
   const t = useTheme();
   const today = useLocalDay();
   const editing = useContext(EditingContext);
@@ -160,7 +162,7 @@ function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCa
             next={c.next}
             wrap
             grouped
-            onPress={() => router.push(c.href as never)}
+            onPress={() => (c.inRoom ? openInRoom(c.id) : router.push(c.href as never))}
           />
         );
         if (!c.removable) return <View key={c.id}>{card}</View>;

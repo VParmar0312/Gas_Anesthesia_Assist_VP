@@ -67,7 +67,8 @@ test("U2.6: the hero opens a case in the room on the room stage, and every other
   const src = flat(today());
   assert.match(
     src,
-    /onPress=\{\(\) => router\.push\( \(c\.stage === "room" \? `\$\{c\.href\}\?stage=room` : c\.href\) as never, \)\s?\}/,
+    // S-948, table procedure: was every case. The case in the room opens on the OR tab; the rule stays for each other one.
+    /onPress=\{\(\) => c\.inRoom \? openInRoom\(c\.inRoom\) : router\.push\( \(c\.stage === "room" \? `\$\{c\.href\}\?stage=room` : c\.href\) as never, \)\s?\}/,
   );
   // case/[id].tsx reads the same word.
   assert.match(fileText("app/case/[id].tsx"), /stage === "room" \? "room" : "prep"/);

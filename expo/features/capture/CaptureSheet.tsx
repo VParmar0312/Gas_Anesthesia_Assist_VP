@@ -781,7 +781,8 @@ function CapturePage() {
       title={into ? "Add a pasted plan" : logMode ? "Log a case" : "Start a case"}
       banner={<CaseDateBanner date={date} />}
       busy={busy}
-      dirty={draftDirty}
+      // S-940: a day chosen with nothing typed closes without a question; Crisis still keeps it for the way back (holdDraft).
+      dirty={!!text.trim()}
       onCancel={cancel}
       nativeSheet={sheet}
       atOnce={sheet}

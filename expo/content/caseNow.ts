@@ -46,6 +46,15 @@ export function currentCase(
 }
 
 /**
+ * S-948: the case in the room, or none: the current case, unless it is only tomorrow's. The bar over the tabs names it, and the OR
+ * tab is its page, so its card on Today and on Plan opens that tab: one case has one page while it is worked.
+ */
+export function roomCase(cases: GasCase[], today: string): GasCase | undefined {
+  const { current } = currentCase(cases, today);
+  return current && current.draft.date <= today ? current : undefined;
+}
+
+/**
  * S-241: the resident worked on this case in In room, so it is the current case (openNow). Only an open case dated today
  * or yesterday: preparing tomorrow's case the evening before does not hold it. It takes the mark from the case before,
  * so that one does not come back when this one is logged or removed. The case's date, updatedAt and history stay as they were. The welcome sample is never held: it

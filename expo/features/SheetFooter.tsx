@@ -119,3 +119,23 @@ export function SheetEdge() {
     />
   );
 }
+
+/** S-951: the bar at the top of a sheet that a finger pulls down, where and as large as iOS draws its own: 36 by 5, 5 pt from the top. */
+export function SheetGrabber() {
+  const theme = useTheme();
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      style={{
+        position: "absolute",
+        top: 5,
+        alignSelf: "center",
+        width: 36,
+        height: 5,
+        borderRadius: radius.pill,
+        backgroundColor: theme.controlLine,
+      }}
+    />
+  );
+}

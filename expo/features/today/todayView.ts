@@ -9,6 +9,7 @@ import type { CaseStage } from "../../components/flow/model";
 import { checklistProgress, nextAction, plannedAnesthesia } from "../../content/caseSections";
 import { caseDiff, caseMarks, dayWord, sameName } from "../../content/caseName";
 import { knownFacts, type CaseAsk, type GasCase } from "../../content/caseWorkspace";
+import { roomCase } from "../../content/caseNow";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import type { FilingState } from "../../content/acgme/filingStatus";
 import { byStanding, type PaceRow } from "../../content/acgme/pace";
@@ -36,6 +37,8 @@ export interface TodayCase {
   /** The first unticked checklist line, markup removed. */
   next?: string;
   href: string;
+  /** S-948: the id of the case in the room, whose page is the OR tab (features/case/useRoomPage.ts). */
+  inRoom?: string;
 }
 
 export interface WeekDay {
@@ -95,6 +98,7 @@ export function todayView({
   acgme: boolean;
 }): TodayView {
   const byId = new Map(work.map((c) => [c.id, c]));
+  const room = roomCase(work, today)?.id;
   const next: TodayCase[] = upcoming(work, today).map((u, i, all) => {
     const c = byId.get(u.id)!;
     const twin = i > 0 && all.some((x) => x !== u && sameName(byId.get(x.id)!, c));
@@ -112,6 +116,7 @@ export function todayView({
       owed: [],
       next: action ? plainLine(action.text) : undefined,
       href: `/case/${u.id}`,
+      ...(u.id === room ? { inRoom: u.id } : {}),
     };
   });
   const finish: TodayCase[] = (acgme ? toFinish(work, log, filing) : []).map(

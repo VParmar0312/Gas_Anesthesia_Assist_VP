@@ -552,7 +552,7 @@ export default function WeeklyReviewScreen() {
         <Button
           subtle
           title="Start a case"
-          onPress={() => router.push("/case/new")}
+          onPress={() => router.push("/capture")}
         />
       </Section>
       <WeeklyReminderOptIn />

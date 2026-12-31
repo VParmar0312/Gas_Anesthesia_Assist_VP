@@ -103,8 +103,8 @@ async function entry(t: TestContext, suggested: boolean, modules: Record<string,
     const tree = draw();
     const laid = tree.filter((n) => n.props.onLayout && n.type !== "ScrollView");
     const tell = (n: Drawn[number], height: number) => n.props.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: SE, height } } });
-    // The sheet, then its bar in it: the two that hold Crisis.
-    const [all, bar] = laid.filter((n) => inside(n.props.children).some((c) => c.props.title === "Crisis"));
+    // The sheet, then its bar in it: the last two that hold Crisis (S-951: the page sheet round them tells its height too).
+    const [all, bar] = laid.filter((n) => inside(n.props.children).some((c) => c.props.title === "Crisis")).slice(-2);
     tell(all, sheet);
     tell(bar, 65);
     tree.find((n) => n.type === "SheetFooter")!.props.height(77);
@@ -118,21 +118,23 @@ async function entry(t: TestContext, suggested: boolean, modules: Record<string,
   return { draw, lay, pinned };
 }
 
+// S-951, table procedure: the SE's sheet was 647 (667 less the clock's 20), of which 24 was the page seen over it. It is a page sheet
+// now, whose top iOS puts 38 pt down (keyboard-reveal-s138.test.ts), so all of its 629 is the sheet's own: 6 pt more than before.
 test("S-887: on an iPhone SE a suggested attending puts Log case after the last row; on a tall phone, or with none, it is pinned", async (t) => {
   const p = await entry(t, true);
   assert.equal(p.pinned(), false, "before anything is measured");
   const seen: boolean[] = [];
   for (let i = 0; i < 6; i++) {
-    p.lay(647);
+    p.lay(629);
     seen.push(p.pinned());
   }
   assert.deepEqual(seen.slice(2), [false, false, false, false], "and it does not turn itself round");
   for (let i = 0; i < 4; i++) p.lay(1100);
   assert.equal(p.pinned(), true, "every row to be seen is whole");
-  for (let i = 0; i < 4; i++) p.lay(647);
+  for (let i = 0; i < 4; i++) p.lay(629);
   assert.equal(p.pinned(), false, "decided again as the room changes");
   const plain = await entry(t, false);
-  for (let i = 0; i < 4; i++) plain.lay(647);
+  for (let i = 0; i < 4; i++) plain.lay(629);
   assert.equal(plain.pinned(), true, "all that must be seen is whole over it");
   textSize.scale = 1.35;
   t.after(() => void (textSize.scale = 1));
@@ -150,7 +152,7 @@ test("S-887: while Log case stands under the end of the screen the sheet says so
     area().onScroll({ nativeEvent: { contentOffset: { x: 0, y } } });
   };
   assert.equal(cue(), undefined, "nothing is measured yet");
-  for (let i = 0; i < 4; i++) p.lay(647);
+  for (let i = 0; i < 4; i++) p.lay(629);
   assert.equal(p.pinned(), false);
   // The iPhone 17 Pro's own numbers: the card ended whole, and the button began 28 pt under the screen.
   told(753, 857);

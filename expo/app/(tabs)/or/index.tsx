@@ -41,6 +41,7 @@ import { crisisFirst } from "../../../content/crisisOrder";
 import { crashProbe } from "../../../features/dev/crashProbe";
 import { useSeenAt } from "../../../features/useSeenAt";
 import { CasePage } from "../../../features/case/CasePage";
+import { useRoomBack } from "../../../features/case/useRoomPage";
 import { caseDeletes } from "../../../features/case/CaseHistory";
 import { caseSubtitle, statusWord } from "../../../features/case/caseStatus";
 import { refusedText } from "../../../features/case/undoDelete";
@@ -87,6 +88,8 @@ export default function OperatingRoom() {
   const today = useLocalDay();
   // B-14: while locked the OR tab shows crisis-first, with no case details; protocols and tools stay open.
   const { locked } = useLock();
+  // S-948: Back to the card on Today or Plan that opened this page.
+  const roomBack = useRoomBack();
   const { fontScale } = useWindowDimensions();
   const cc = currentCase(cases, today);
   const current = locked ? undefined : cc.current;
@@ -242,6 +245,7 @@ export default function OperatingRoom() {
         key={current.id}
         title={current.draft.procedure ?? "Your case"}
         subtitle={early ? undefined : meta}
+        onBack={roomBack}
       >
         {early ? null : facts}
         <RoomRow>
@@ -287,7 +291,7 @@ export default function OperatingRoom() {
         </FilledButtons.Provider>
         {loggedList}
         <FilledButtons.Provider value={false}>
-          <Button subtle title="Start another case" onPress={() => router.push("/case/new")} />
+          <Button subtle title="Start another case" onPress={() => router.push("/capture")} />
         </FilledButtons.Provider>
         {tools}
       </Screen>
@@ -297,7 +301,7 @@ export default function OperatingRoom() {
   const meta =
     "Crisis references first. Call for help. Use the locally adopted emergency pathway.";
   return (
-    <Screen title="In the OR" subtitle={early ? undefined : meta}>
+    <Screen title="In the OR" subtitle={early ? undefined : meta} onBack={roomBack}>
       {/* Y-03a, D-74: the Crisis chip opens the tab, as in the case view, so the crisis list is one tap from the top on
           an iPhone SE. U4.2: the room control sits beside it. S-108 (lead decision, Q1 option b): Start a case is the
           kit's unfilled Button, the control the case view uses for Start another case; no filled button on the tab. */}
@@ -317,7 +321,7 @@ export default function OperatingRoom() {
           subtle
           title="Start a case (plan, checklist, log)"
           hint="Your case opens here: checklist, drugs, calculators, notes and logging."
-          onPress={() => router.push("/case/new")}
+          onPress={() => router.push("/capture")}
         />
       </FilledButtons.Provider>
       {locked ? (

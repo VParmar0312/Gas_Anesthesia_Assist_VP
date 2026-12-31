@@ -53,10 +53,11 @@ import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
 import { useSheetGuard } from "./useSheetGuard";
+import { sheetIsPage } from "./useSheetRoute";
 import { useStillThere } from "./useStillThere";
 import { useJustLeft } from "./useJustLeft";
 import { moveReader } from "./moveReader";
-import { MoreBelow, Rising, SheetEdge, SheetFooter, SheetShown } from "./SheetFooter";
+import { MoreBelow, Rising, SheetEdge, SheetFooter, SheetGrabber, SheetShown } from "./SheetFooter";
 import { useMoreBelow } from "./useMoreBelow";
 
 /**
@@ -135,11 +136,17 @@ function SheetFirstFocus({
   return null;
 }
 
+/** The drawn sheet on an iPhone while it asks: a second pull down leaves the question where it is. */
+const stay = () => {};
+
 /** B-15b. Never dismiss a draft on a backdrop tap. Keep the actual draft with its owner across lock and return.
  * U2.2 (Y-11b): with `nativeSheet` the route itself is an iOS form sheet (app/_layout.tsx), so this draws the page
  * only: no backdrop or banner. A swipe down while `guard` holds is blocked and asks first (`onBlocked`).
  * T-C3.6a: one bar, one footer and one discard question for both. The bar is one row and never scrolls: Close or Cancel, the
- * title, Crisis; while it asks, Keep editing, Discard, Crisis, with the question under it and the form and footer put away. */
+ * title, Crisis; while it asks, Keep editing, Discard, Crisis, with the question under it and the form and footer put away.
+ * S-951: the drawn sheet of an iPhone is a page sheet of iOS's own over the page (`pulls`), so a finger pulls it down from its bar
+ * or from its top; it closes as Close does. While `dirty` holds iOS gives the sheet back and the question is asked; a save in
+ * progress keeps it. It is no route: Crisis is pushed, and the page under it stays, as before. */
 export function CaseEditorSheet({
   title,
   children,
@@ -207,6 +214,7 @@ export function CaseEditorSheet({
   const glove = useGlove();
   const reduced = useReducedMotion();
   const router = useRouter();
+  const pulls = !nativeSheet && sheetIsPage();
   const { fontScale, width, height } = useWindowDimensions();
   // S-337: opened cold from a link, the native sheet is the app's first page and iOS draws it over the whole screen.
   // Its bar then sat under the clock, where iOS takes the taps, so Cancel did nothing: it starts below the status bar.
@@ -281,7 +289,9 @@ export function CaseEditorSheet({
     glove,
     !!banner,
   );
-  const { inset, scrollHeader } = layout;
+  const { scrollHeader } = layout;
+  // iOS leaves its own strip of the page above a sheet that it draws.
+  const inset = pulls ? 0 : layout.inset;
   // A drawn sheet comes over the page with no change of path, so features/useBounceGuard.ts does not see it: where its opener stood
   // there can now be Crisis or a row, and the second tap of a double one would press it.
   useLayoutEffect(() => {
@@ -430,8 +440,8 @@ export function CaseEditorSheet({
         paddingHorizontal: space.lg,
         // S-138 (7) native check, last pass: iOS draws the native sheet's grabber 5 pt below the sheet's top, 5 pt tall
         // (Gas SE capture: rows 70-79 px of 2x, sheet top at 60 px), over the middle of this row. The row starts 16 pt
-        // down, 6 pt clear of it. The drawn sheet has no grabber and keeps 8 pt.
-        paddingTop: nativeSheet ? space.lg : space.sm,
+        // down, 6 pt clear of it. S-951: so does the drawn sheet's where a finger pulls it; elsewhere it has none and keeps 8 pt.
+        paddingTop: nativeSheet || pulls ? space.lg : space.sm,
         paddingBottom: space.sm,
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderColor: theme.separator,
@@ -636,11 +646,15 @@ export function CaseEditorSheet({
   }
   return (
     <GuardedModal
-      transparent
+      transparent={!pulls}
       visible
       accessibilityLabel={title}
       animationType={reduced ? "none" : "slide"}
-      onRequestClose={escape}
+      presentationStyle={pulls ? "pageSheet" : undefined}
+      backdropColor={pulls ? theme.bg : undefined}
+      // S-951: while it is off a pull is given back, and iOS then asks to close (onRequestClose); while it is on, iOS has closed.
+      allowSwipeDismissal={pulls && !dirty && !busy && !confirm}
+      onRequestClose={pulls && confirm ? stay : escape}
       onShow={onShown}
       supportedOrientations={["portrait", "landscape"]}
     >
@@ -650,8 +664,16 @@ export function CaseEditorSheet({
       <SafeAreaView
         style={{
           flex: 1,
-          backgroundColor: banner ? theme.hero : "rgba(12,18,32,0.55)",
+          backgroundColor: pulls ? theme.bg : banner ? theme.hero : "rgba(12,18,32,0.55)",
         }}
+        onLayout={
+          pulls
+            ? ({ nativeEvent: { layout: own } }) => {
+                const h = Math.round(own.height);
+                setSheetHeight((prev) => (prev === h ? prev : h));
+              }
+            : undefined
+        }
       >
         {/* S-248: the sheet ends above the home bar, so the strip under it takes the sheet's colour, its footer's too,
             instead of showing the page behind. Nothing on the web (no inset). */}
@@ -679,7 +701,9 @@ export function CaseEditorSheet({
         )}
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={{ flex: 1 }}
+          // As on the native sheet above (S-328): the keyboard's place is the window's, and a page sheet starts further down.
+          keyboardVerticalOffset={keyboardOffset}
+          style={{ flex: 1, marginBottom: pulls && !keyboardOffset ? 1 : 0 }}
         >
           <View
             style={{ flex: 1, justifyContent: "flex-end" }}
@@ -763,6 +787,7 @@ export function CaseEditorSheet({
               ) : null}
               {/* In the dark its ground is close to that of the page behind it. */}
               {theme.dark && inset ? <SheetEdge /> : null}
+              {pulls ? <SheetGrabber /> : null}
               {/* S-138 (6): the web's way to speak "Saving…": a polite live region, off screen, empty until a save. */}
               {Platform.OS === "web" ? (
                 <Text

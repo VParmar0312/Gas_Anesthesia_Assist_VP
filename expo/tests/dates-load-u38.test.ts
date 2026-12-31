@@ -276,7 +276,8 @@ test("U3.8 fix (rule 2): To finish and Next seven days are grouped list rows, no
   // What is owed is the row's second line, not more words on a centred button title.
   assert.match(review, /detail=\{\[ t\.owed\.join\(", "\),/);
   // The two actions stay buttons; no list item is one.
-  assert.match(review, /<Button subtle title="Start a case" onPress=\{\(\) => router\.push\("\/case\/new"\)\} \/>/);
+  // S-940, table procedure: was /case/new, a page that the sheet took the place of while it was still coming in.
+  assert.match(review, /<Button subtle title="Start a case" onPress=\{\(\) => router\.push\("\/capture"\)\} \/>/);
   assert.doesNotMatch(review, /<Button key=\{u\.id\}/);
   assert.doesNotMatch(review, /<Button subtle title=\{\[ day\(date\)/);
   // A to-finish draft's chips sit under its row, inset to the row's text.

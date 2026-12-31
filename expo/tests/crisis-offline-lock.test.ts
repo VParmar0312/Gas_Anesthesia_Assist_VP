@@ -59,7 +59,8 @@ test("locked: Today draws its one Crisis chip in a row of its own, at every text
   // Nor inside a condition on the lock: only white space lies between the Private block before it and the row.
   assert.match(before, /<\/Private>\s*$/, "the row directly follows a closed Private block");
   // The row is the chip and nothing else, and neither it nor the chip asks about the lock.
-  const tools = /function TodayTools\(\) \{\s*return \(\s*<View style=\{\{ flexDirection: "row" \}\}>\s*<CrisisChip \/>\s*<\/View>\s*\);\s*\}/.exec(today);
+  // S-934, table procedure: was a View with `flexDirection: "row"`, which left the chip as wide as its word, at the left of the page.
+  const tools = /function TodayTools\(\) \{\s*return \(\s*<View>\s*<CrisisChip \/>\s*<\/View>\s*\);\s*\}/.exec(today);
   assert.ok(tools, "TodayTools draws the chip alone");
   const chip = read("features/CrisisChip.tsx");
   for (const word of ["useLock", "lockedNow", "locked", "Private"]) {

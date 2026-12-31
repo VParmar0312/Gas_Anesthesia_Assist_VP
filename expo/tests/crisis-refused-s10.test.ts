@@ -109,7 +109,7 @@ test("S-728: a page whose saved data cannot be read says so in words, with the w
     const hurt = data.allStores.find((s) => s.name === name)!.store;
     assert.match(hurt.snapshot().error ?? "", RAW, `${key}: the store keeps the phone's own words`);
     const page = screen(file, data, {
-      "expo-router": { useLocalSearchParams: () => params, useRouter: () => ({ push() {}, setParams() {} }), useFocusEffect: () => {}, Redirect: "Redirect", Link: "Link" },
+      "expo-router": { useLocalSearchParams: () => params, useRouter: () => ({ push() {}, setParams() {} }), useNavigation: () => ({}), useFocusEffect: () => {}, Redirect: "Redirect", Link: "Link" },
       "features/useSeenAt": { useSeenAt: () => Date.now() },
       "features/AppLock": { useLock: () => ({ locked: false }), Private: "Private", UnlockCard: "UnlockCard", AppLockSettings: "AppLockSettings" },
       "features/StoreHealth": DRAWN,
@@ -148,7 +148,7 @@ test("S-728: a restore refused on data that reads well is not called unreadable;
     await assert.rejects(store.recoverPrevious(), refused);
     assert.match(store.snapshot().error ?? "", refused, "the store keeps why");
     const page = screen(file, data, {
-      "expo-router": { useLocalSearchParams: () => params, useRouter: () => ({ push() {}, setParams() {} }), useFocusEffect: () => {}, Redirect: "Redirect", Link: "Link" },
+      "expo-router": { useLocalSearchParams: () => params, useRouter: () => ({ push() {}, setParams() {} }), useNavigation: () => ({}), useFocusEffect: () => {}, Redirect: "Redirect", Link: "Link" },
       "features/useSeenAt": { useSeenAt: () => Date.now() },
       "features/AppLock": { useLock: () => ({ locked: false }), Private: "Private", UnlockCard: "UnlockCard", AppLockSettings: "AppLockSettings" },
       "features/StoreHealth": DRAWN,

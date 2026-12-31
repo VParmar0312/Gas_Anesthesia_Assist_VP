@@ -66,6 +66,7 @@ import {
 import { showWelcomeDemo } from "../../../content/welcomeDemo";
 import { Private, useLock } from "../../../features/AppLock";
 import { CrisisChip } from "../../../features/CrisisChip";
+import { useRoomPage } from "../../../features/case/useRoomPage";
 import { crisisFirst, todayCrisisSlot } from "../../../content/crisisOrder";
 import {
   chooseUse,
@@ -236,6 +237,7 @@ function useTodayCases() {
   const acgme = logView(role).acgme;
   // U3.7 (S-083): the welcome sample is not in this week's count or bars.
   const view = todayView({ work, log: withoutSamples(log), filing, today, acgme });
+  const openInRoom = useRoomPage("/today");
   const card = (c: TodayCase, size: "hero" | "compact") => (
     <CaseCard
       key={c.key}
@@ -250,11 +252,14 @@ function useTodayCases() {
       stage={c.stage}
       owed={c.owed}
       next={c.next}
-      // U2.6: a case in the room opens on its room stage (case/[id].tsx reads ?stage=room).
+      // S-948: the case in the room opens where it is worked, on the OR tab. U2.6: another of today's opens on its room stage
+      // (case/[id].tsx reads ?stage=room).
       onPress={() =>
-        router.push(
-          (c.stage === "room" ? `${c.href}?stage=room` : c.href) as never,
-        )
+        c.inRoom
+          ? openInRoom(c.inRoom)
+          : router.push(
+              (c.stage === "room" ? `${c.href}?stage=room` : c.href) as never,
+            )
       }
     />
   );
@@ -527,10 +532,12 @@ function RepeatLast() {
 /**
  * S-041, D-74: Today's one Crisis chip (the list of crisis scenarios), on the first screen under Repeat last. It sits
  * outside the lock, so it shows while locked too (crisis is never behind the lock, B-14).
+ * S-934: as wide as the capture bar, Repeat last and the cards it stands between, so its two sides are theirs and its word is in
+ * the middle of the page. In a row of its own it was as wide as its word, at the left.
  */
 function TodayTools() {
   return (
-    <View style={{ flexDirection: "row" }}>
+    <View>
       <CrisisChip />
     </View>
   );

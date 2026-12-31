@@ -47,7 +47,11 @@ export function useBounceGuard(): Pick<ViewProps, "onStartShouldSetResponderCapt
     ? {}
     : {
         onStartShouldSetResponderCapture: (e) => {
-          spot.down(e.nativeEvent.pageX, e.nativeEvent.pageY, e.nativeEvent.touches?.length);
+          // S-951: iOS counts pageX and pageY from the top of the sheet that is touched, so the second tap of a double one was
+          // some 60 pt from the first once a page sheet had come under it. The place on the screen is the same for both.
+          const at = e.nativeEvent as typeof e.nativeEvent & { screenX?: number; screenY?: number };
+          const ios = Platform.OS === "ios";
+          spot.down((ios && at.screenX) || at.pageX, (ios && at.screenY) || at.pageY, at.touches?.length);
           return false;
         },
       };

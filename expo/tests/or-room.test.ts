@@ -60,7 +60,8 @@ test("S-108: no filled action button on the OR tab without a case; Start a case 
   // Lead decision (Q1, option b): the same control as the case view's Start another case, with its title, hint and route.
   assert.match(
     noCase,
-    /<Button\s+subtle\s+title="Start a case \(plan, checklist, log\)"\s+hint="Your case opens here: checklist, drugs, calculators, notes and logging\."\s+onPress=\{\(\) => router\.push\("\/case\/new"\)\}\s*\/>/,
+    // S-940, table procedure: was /case/new, a page that the sheet took the place of while it was still coming in.
+    /<Button\s+subtle\s+title="Start a case \(plan, checklist, log\)"\s+hint="Your case opens here: checklist, drugs, calculators, notes and logging\."\s+onPress=\{\(\) => router\.push\("\/capture"\)\}\s*\/>/,
   );
   assert.match(withCase, /<Button\s+subtle\s+title="Start another case"/);
   assert.doesNotMatch(noCase, /<RowGroup>|<Row\b/);
@@ -176,8 +177,10 @@ test("U4.2: the native tab bar's accessory names the case in the room, never whi
   const ios = fileText("components/shell/NativeShellTabs.ios.tsx");
   const hook = ios.slice(ios.indexOf("function useRoomCaseTitle"), ios.indexOf("export default function NativeShellTabs"));
   assert.match(hook, /const \{ locked, hidden \} = useLock\(\);\s*if \(locked \|\| hidden\) return undefined;/);
-  assert.ok(hook.indexOf("if (locked || hidden)") < hook.indexOf("currentCase("), "the lock check comes first");
-  assert.match(hook, /current && current\.draft\.date <= today\s*\?/);
+  assert.ok(hook.indexOf("if (locked || hidden)") < hook.indexOf("roomCase("), "the lock check comes first");
+  // S-948, table procedure: was currentCase and `current.draft.date <= today` here. The rule is roomCase's now (content/caseNow.ts;
+  // tests/room-page-s948.test.ts: tomorrow's case is none), which Today's and Plan's cards ask too.
+  assert.match(hook, /const current = roomCase\(cases, today\);\s*return current\s*\?/);
   assert.match(ios, /\{room \? \(\s*<NativeTabs\.BottomAccessory>/);
   // S-527: never over the steps of a crisis page or over Today's Crisis chip.
   assert.match(ios, /const shown = roomBarShown\(usePathname\(\)\);/);

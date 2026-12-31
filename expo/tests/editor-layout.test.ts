@@ -114,7 +114,8 @@ test("U2.2 (Y-11b): a dirty native sheet asks before it goes; Discard lets it go
   );
   // C3.6a (T-C3.6), table procedure: was "no Expand on the native sheet"; there is none on either.
   assert.doesNotMatch(src, /"Expand"|"Shrink"|\bresizable\b|\bexpanded\b/, "no Expand on any sheet");
-  assert.match(src, /return \(\s*<GuardedModal\s+transparent\s+visible/);
+  // S-951, table procedure: was `transparent` always. On an iPhone it is a page sheet, which a finger can pull down.
+  assert.match(src, /return \(\s*<GuardedModal\s+transparent=\{!pulls\}\s+visible/);
 });
 
 test("U2.2 (Y-11b): Start a case passes the sheet to all three of its pages and keeps the draft behind Suggestions", () => {
@@ -137,7 +138,8 @@ test("U2.2 (Y-11b): Start a case passes the sheet to all three of its pages and 
   );
   assert.match(
     src,
-    /dirty=\{draftDirty\}\s*onCancel=\{cancel\}\s*nativeSheet=\{sheet\}/,
+    // S-940, table procedure: was `draftDirty`, which a day chosen with nothing typed is too. Only typed words are asked about.
+    /dirty=\{!!text\.trim\(\)\}\s*onCancel=\{cancel\}\s*nativeSheet=\{sheet\}/,
   );
   // On the native sheet the save buttons move to the pinned footer; the web keeps them in the body, as before.
   assert.match(src, /actions=\{sheet \? primary : undefined\}/);
@@ -395,7 +397,7 @@ test("U2.2b: More options is a disclosure row in its own set; Just log it is the
 
 test("S-248: the drawn sheet paints the strip under the home bar in its own colour, so the page behind never shows", () => {
   const src = read("features", "CaseEditorSheet.tsx").replace(/\s+/g, " ");
-  const drawn = src.slice(src.indexOf("<GuardedModal transparent"));
+  const drawn = src.slice(src.indexOf("<GuardedModal transparent={!pulls}"));
   assert.ok(drawn.length > 1000, "the drawn sheet was found");
   assert.match(src, /const safe = useSafeAreaInsets\(\);/);
   assert.match(

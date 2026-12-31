@@ -13,7 +13,7 @@
 import type { CaseStage } from "../../components/flow/model";
 import { caseDiff } from "../../content/caseName";
 import { checklistProgress, nextAction, plannedAnesthesia } from "../../content/caseSections";
-import { displayStatus } from "../../content/caseNow";
+import { displayStatus, roomCase } from "../../content/caseNow";
 import type { GasCase } from "../../content/caseWorkspace";
 import type { FilingState } from "../../content/acgme/filingStatus";
 import { isNotMine, removedFromLog } from "../../content/logFlow";
@@ -41,6 +41,8 @@ export interface PlanCard {
   /** S-387: `next` says how the case stands ("Removed from your log"), so the card writes it without "Next:". */
   standing?: boolean;
   href: string;
+  /** S-948: the case in the room, whose page is the OR tab (features/case/useRoomPage.ts). */
+  inRoom?: boolean;
   /** Whether Plan offers Remove (swipe and Edit): a plan only, never a logged or filed case (`isPlan`). */
   removable: boolean;
 }
@@ -69,7 +71,7 @@ function stageOf(c: GasCase, day: PlanDay, done: number, filing: Filings): CaseS
 /** A case still being planned: not logged, not filed. Only these can be removed from Plan (U4.1 fix). */
 export const isPlan = (c: GasCase) => !c.loggedAt && !c.filedAt;
 
-export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase[] = [c], filing: Filings = {}): PlanCard {
+export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase[] = [c], filing: Filings = {}, room = roomCase(cases, today)?.id): PlanCard {
   const { done, total } = checklistProgress(c.checklist, plannedAnesthesia(c));
   const action = nextAction(c.checklist, plannedAnesthesia(c));
   // S-387: Today no longer lists a case deleted from the log; here its card says so in place of a preparation step.
@@ -88,6 +90,7 @@ export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase
     next: stands ?? (action ? plainLine(action.text) : undefined),
     ...(stands ? { standing: true } : {}),
     href: `/case/${c.id}`,
+    ...(room === c.id ? { inRoom: true } : {}),
     removable: day !== "Logged" && isPlan(c),
   };
 }
@@ -106,10 +109,11 @@ export function planSections(
     cases.filter((c) => !isSample(c.draft)),
     today,
   );
+  const room = roomCase(cases, today)?.id;
   return (Object.keys(groups) as PlanDay[])
     .map((day) => ({
       day,
-      cards: groups[day].filter((c) => !pending(c.id)).map((c) => planCard(c, day, today, cases, filing)),
+      cards: groups[day].filter((c) => !pending(c.id)).map((c) => planCard(c, day, today, cases, filing, room)),
       waiting: groups[day]
         .filter((c) => pending(c.id))
         .map((c) => {

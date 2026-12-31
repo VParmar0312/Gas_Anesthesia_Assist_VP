@@ -14,7 +14,7 @@ import { NativeTabBar } from "../ui/NativeTabBar";
 import { textRoles, type Palette } from "../../constants/theme";
 import { readyToFile } from "../../content/acgme/batch";
 import { caseMarks } from "../../content/caseName";
-import { currentCase } from "../../content/caseNow";
+import { roomCase } from "../../content/caseNow";
 import { logView } from "../../content/onboarding";
 import { iosMajor } from "../../content/native";
 import { roomBarShown } from "../../content/shell";
@@ -49,7 +49,7 @@ function useReadyCount(): number {
 
 /**
  * U4.2 (S-086): the case in the room, for the tab bar's bottom accessory (iOS 26 and later): today's case the OR tab
- * opens (currentCase), or the one still in the room after midnight (S-241), by its private label only. The line is cut at
+ * opens (roomCase), or the one still in the room after midnight (S-241), by its private label only. The line is cut at
  * its end, so the day and what separates two cases come before the name (S-242). Undefined while Gas is locked or covered (B-14, B-14b: the tab bar
  * stays above the lock cover), and when today has no open case. It is never the only way to the case: the OR tab is.
  * S-877: undefined until a tab has appeared too (`drawn`, useFirstLayout). A line that arrives after the bar is in the
@@ -61,8 +61,8 @@ function useRoomCaseTitle(drawn: boolean): string | undefined {
   const { locked, hidden } = useLock();
   if (locked || hidden) return undefined;
   if (!drawn) return undefined;
-  const { current } = currentCase(cases, today);
-  return current && current.draft.date <= today
+  const current = roomCase(cases, today);
+  return current
     ? [...caseMarks(current, cases, today), current.draft.procedure ?? "Your case"].join(" · ")
     : undefined;
 }

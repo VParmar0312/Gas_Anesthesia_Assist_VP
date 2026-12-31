@@ -30,6 +30,13 @@ export function prefsBackTarget(from: string | undefined): string | undefined {
   return root && root !== "/today" ? from : undefined;
 }
 
+/** S-948: the OR tab as the page of the case in the room, opened from its card; Back there leads to the tab the card is on. */
+export const roomHref = (from: "/today" | "/plan") => ({ pathname: "/(tabs)/or" as const, params: { from } });
+
+/** S-948: the tab that a card opened OR from. Nothing for a tap on the OR tab itself, whose page has no Back. */
+export const roomBackTarget = (from: unknown): "/today" | "/plan" | undefined =>
+  from === "/today" || from === "/plan" ? from : undefined;
+
 /**
  * S-041 (D-74): screens without Back that carry the header Crisis button. Today and the OR tab show the Crisis chip
  * itself; the Library root lists the protocols in its first screen. Every other tab root, and the plain paths inside

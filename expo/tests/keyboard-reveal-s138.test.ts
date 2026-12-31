@@ -171,7 +171,8 @@ function barHeights() {
   assert.equal(buttonMin, metrics.target, "the kit button's floor is the 48 pt target");
   const editor = read("features", "CaseEditorSheet.tsx");
   const bar = editor.slice(editor.indexOf("const bar = ("), editor.indexOf("const pinned = "));
-  const top = /paddingTop: nativeSheet \? space\.(\w+) : space\.sm,/.exec(bar)?.[1] as keyof typeof space | undefined;
+  // S-951, table procedure: was `nativeSheet ?`. The drawn sheet of an iPhone has the grabber too now, and the same room under it.
+  const top = /paddingTop: nativeSheet \|\| pulls \? space\.(\w+) : space\.sm,/.exec(bar)?.[1] as keyof typeof space | undefined;
   assert.ok(top && top in space, "the native bar's top padding is a step of the space scale");
   assert.match(bar, /paddingBottom: space\.sm,/);
   assert.doesNotMatch(bar, /paddingVertical:/);
