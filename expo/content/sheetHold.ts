@@ -28,6 +28,10 @@ const holders = new Set<() => void>();
 /** Erase everything: no draft and no message of any sheet is given back. */
 export const forgetSheets = (): void => holders.forEach((forget) => forget());
 
+const asking = new Set<() => void>();
+/** T-C3.7a: Crisis opened as a sheet closed. The page that sheet asked for is not opened over it. */
+export const forgetNextPages = (): void => asking.forEach((forget) => forget());
+
 /** The local calendar day of a moment (kept here: this file imports nothing). */
 const dayOf = (ms: number): string => {
   const d = new Date(ms);
@@ -52,6 +56,11 @@ export function sheetHold<Draft, Said = never>(worth: (draft: Draft) => boolean,
     tell();
   };
   holders.add(forget);
+  asking.add(() => {
+    if (next === null) return;
+    next = null;
+    tell();
+  });
   return {
     worth,
     subscribe: (f: () => void) => {

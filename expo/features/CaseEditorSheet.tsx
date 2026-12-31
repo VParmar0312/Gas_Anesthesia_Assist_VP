@@ -43,6 +43,7 @@ import {
 } from "../content/editorLayout";
 import { registerSheetLeave } from "../content/sheetOpener";
 import { GuardedModal, GuardedSheet } from "./AppLock";
+import { CrisisHold } from "./CrisisHold";
 import { NumberFields } from "./NumberFields";
 import { textWidth } from "../utils/factLines";
 import { spot } from "../utils/tapGuard";
@@ -51,6 +52,7 @@ import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
 import { useSheetGuard } from "./useSheetGuard";
+import { useStillThere } from "./useStillThere";
 import { useJustLeft } from "./useJustLeft";
 import { moveReader } from "./moveReader";
 import { MoreBelow, Rising, SheetEdge, SheetFooter, SheetShown } from "./SheetFooter";
@@ -212,6 +214,8 @@ export function CaseEditorSheet({
   const [size, setSize] = useState({ width, height });
   const [confirm, setConfirm] = useState(false);
   const [left, leave] = useJustLeft();
+  const here = useStillThere();
+  const stands = useRef<(() => void) | null>(null);
   const [sheetHeight, setSheetHeight] = useState(0);
   const [barHeight, setBarHeight] = useState(0);
   const [footHeight, setFootHeight] = useState(0);
@@ -497,6 +501,14 @@ export function CaseEditorSheet({
         <View style={{ minWidth: side, alignItems: "flex-end" }}>
           {/* C3.1: static, so it never depends on the motion engine. */}
           <StaticScope>
+            <CrisisHold
+              page={nativeSheet}
+              slides={!reduced}
+              top={nativeSheet ? keyboardOffset : 0}
+              laid={[size.width, size.height, inset, barHeight].join(" ")}
+              here={here}
+              stands={stands}
+            >
             <Button
               capText
               title="Crisis"
@@ -513,6 +525,7 @@ export function CaseEditorSheet({
               // the native sheet it is the bar's only filled control (U2.2 fix, editor-layout.test.ts).
               subtle={!nativeSheet}
             />
+            </CrisisHold>
           </StaticScope>
         </View>
       </View>
@@ -630,7 +643,10 @@ export function CaseEditorSheet({
       accessibilityLabel={title}
       animationType={reduced ? "none" : "slide"}
       onRequestClose={escape}
-      onShow={onShown}
+      onShow={() => {
+        stands.current?.();
+        onShown?.();
+      }}
       supportedOrientations={["portrait", "landscape"]}
     >
       <NumberFields scroll={scrollRef}>

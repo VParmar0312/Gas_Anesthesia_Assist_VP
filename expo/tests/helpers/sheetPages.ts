@@ -20,6 +20,8 @@ export function pages(first: string[], home = LOG) {
   const did: string[] = [];
   const guards = new Map<string, { on: boolean; asked: () => void }>();
   const listeners = new Set<() => void>();
+  /** What a page asked its navigation to tell it: "<page> <event>". */
+  const heard = new Map<string, Set<(e: object) => void>>();
   const go = (to: string[]) => {
     const kept = stack.filter((x) => guards.get(x)?.on && !to.includes(x));
     if (kept.length) return kept.forEach((x) => guards.get(x)!.asked());
@@ -46,6 +48,8 @@ export function pages(first: string[], home = LOG) {
     slow: (ms: number) => void (after = ms),
     now: () => stack,
     pull: () => go(stack.slice(0, -1)),
+    /** As the router tells a page of its own slide. */
+    tell: (at: string, event: string, data: object) => heard.get(`${at} ${event}`)?.forEach((f) => f({ data })),
     /** Any other way back to the page that opens it, as a tap on its tab. */
     toHome: () => go([home]),
     module: {
@@ -56,6 +60,11 @@ export function pages(first: string[], home = LOG) {
         const at = React.useContext(Route);
         return React.useMemo(() => ({
           setOptions() {},
+          addListener: (event: string, f: (e: object) => void) => {
+            const of = heard.get(`${at} ${event}`) ?? new Set();
+            heard.set(`${at} ${event}`, of.add(f));
+            return () => void of.delete(f);
+          },
           getState: () => ({ key: "root" }),
           dispatch: ({ type, target }: { type: string; target: string }) => {
             assert.deepEqual([type, target], ["POP", "root"]);
@@ -109,7 +118,11 @@ export async function sheetPhone(
         useLock: () => lock,
         Private: ({ children, fallback = null }: any) => (lock.locked ? fallback : children),
         GuardedSheet: ({ children }: any) => (sheetCover(lock.locked || lock.hidden, lock.hidden) === "content" ? children : null),
-        GuardedModal: ({ children }: any) => (lock.locked || lock.hidden ? null : children),
+        // A drawn one goes as its page is no longer in front, too, while the component that holds it stays.
+        GuardedModal: ({ children }: any) => {
+          const focused = nav.module.useIsFocused();
+          return !focused || lock.locked || lock.hidden ? null : children;
+        },
       },
       "content/shell": { NATIVE_SHEET: sheet, nativeSheetOn: (os: string, on: boolean) => on && os === "ios" },
       "components/ui/Pressable": { Leaving: React.createContext(true) },

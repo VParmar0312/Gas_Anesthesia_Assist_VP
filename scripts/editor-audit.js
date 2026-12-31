@@ -342,6 +342,77 @@ async function totalsSheet(browser) {
 }
 
 /**
+ * T-C3.7a (S-899): a finger is down on Crisis as the save that was running closes the sheet. The list opens at once and stays as the
+ * finger is lifted. One that slid off opens nothing, nor does one that came down beside it and only passed onto it, nor a pointer
+ * that rests on it with nothing pressed. The save is stored each time.
+ */
+async function crisisHeld(browser) {
+  const { page, errors, go, tap } = await offlinePage(browser);
+  const dialog = page.getByRole("dialog");
+  const kept = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /"asOf":"2026-12-20"/.test(localStorage.getItem(k))).length);
+  // Where the finger comes down, in px from Crisis (null: not at all), and where it is as the sheet goes.
+  for (const [what, from, to] of [["held", 0, 0], ["slid off", 0, -150], ["passed onto it", -150, 0], ["resting on it", null, 0]]) {
+    const opens = what === "held";
+    await page.setViewportSize({ width: 375, height: 667 });
+    await go("/log");
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => /"asOf"/.test(localStorage.getItem(k))).forEach((k) => localStorage.removeItem(k)));
+    await go("/log");
+    await page.getByRole("tab", { name: "Progress", exact: true }).click();
+    await tap("Start from your ACGME totals");
+    await dialog.waitFor();
+    await dialog.getByRole("textbox").first().fill("2026-12-20");
+    await dialog.getByRole("textbox", { name: /^Spinal/ }).fill("31");
+    await page.waitForTimeout(700);
+    const at = await dialog.getByRole("button", { name: "Crisis", exact: true }).boundingBox();
+    const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
+    await page.mouse.move(x + (from ?? -150), y);
+    if (from !== null) await page.mouse.down();
+    if (to !== from) await page.mouse.move(x + to, y, { steps: 5 });
+    await dialog.getByRole("button", { name: "Save totals", exact: true }).evaluate((el) => el.click());
+    await dialog.waitFor({ state: "detached" });
+    await page.waitForTimeout(300);
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    assert.match(new URL(page.url()).pathname, opens ? /\/or\/crisis$/ : /\/log$/, `S-899, ${what}: ${page.url()} is in front`);
+    assert.equal(await page.getByText("Malignant hyperthermia", { exact: true }).first().isVisible().catch(() => false), opens, `S-899, ${what}: the crisis list`);
+    assert.equal(await kept(), 1, `S-899, ${what}: the totals are stored`);
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+/**
+ * T-C3.7a (S-899): the second finger of a double tap on a sheet's Crisis, or the third of three, is down as Crisis takes the sheet
+ * away. The list is there once, so one Back leaves it. A page of its own for each: Crisis takes the place of /log in the
+ * browser's history, so Back leads to what was there before it, which must not be a crisis list of an earlier try.
+ */
+async function crisisTwice(browser) {
+  for (const taps of [2, 2, 3]) {
+    const { page, errors, go, tap } = await offlinePage(browser);
+    await go("/log");
+    await page.getByRole("tab", { name: "Progress", exact: true }).click();
+    await tap("Start from your ACGME totals");
+    await page.waitForTimeout(700);
+    const at = await page.getByRole("dialog").getByRole("button", { name: "Crisis", exact: true }).boundingBox();
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    for (let i = 1; i < taps; i++) {
+      await page.mouse.down();
+      await page.mouse.up();
+    }
+    await page.mouse.down();
+    await page.waitForTimeout(500);
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    assert.match(page.url(), /\/or\/crisis$/, `S-899, ${taps} taps: ${page.url()} is in front`);
+    await page.goBack();
+    await page.waitForTimeout(400);
+    assert.doesNotMatch(page.url(), /\/or\/crisis/, `S-899, ${taps} taps: one Back leaves the list`);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+}
+
+/**
  * T-C3.6c, Wrap up as a browser draws it. K-23a: five cases over three days are logged in two taps and one for each question. An
  * answer and a check are there after Crisis and Back, and Close and opening it again starts anew. Its address leads to Log.
  */
@@ -816,6 +887,10 @@ async function shortcuts(browser) {
     console.log(`Log sheet (S-887, S-892): ${await logSheet(browser)}; typed words asked about, kept over Crisis, dropped by Discard`);
     console.log(`Starting totals (T-C3.6b): ${await totalsSheet(browser)}; its address leads to Log`);
     console.log(`A refused Save (S-897): ${await totalsRefused(browser)}`);
+    await crisisHeld(browser);
+    console.log("Crisis held as a save closes its sheet (S-899): the list opens and stays; slid off, passed onto it or resting on it, nothing opens; the totals are stored");
+    await crisisTwice(browser);
+    console.log("Crisis tapped two and three times in a sheet (S-899): the list is there once, one Back leaves it");
     console.log(`Wrap up (T-C3.6c, K-23a): ${await wrapUp(browser)}; answers kept over Crisis; its address leads to Log`);
     await firstRunSheet(browser);
     console.log("About your training (T-C3.6c): typed site kept over Crisis, Escape keeps the card, the site and the length, what Done refuses is said under its box, one Program length (S-888), Done keeps the site and the exact start; its address leads to Today");

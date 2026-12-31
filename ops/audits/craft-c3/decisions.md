@@ -226,3 +226,17 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - Simulator r16 at bf008e8d (what ships is the same at 219a302a): A to H passed, nothing blocks; S-888 items 121 to 123.
   Not run: VoiceOver, a phone, a development build with the newer engine or on the 17 Pro.
 
+## 31 Dec 2026, C3.7a (S-899, S-888 item 71: Crisis while a sheet slides)
+
+- Built: a press on a sheet's Crisis is kept outside the sheet (content/crisisPress.ts, features/CrisisHold.tsx), and while iOS slides the
+  sheet the press is taken at Crisis's place over the window (features/CrisisCatch.ios.tsx). A sheet that waits for the finger was weighed and
+  left out: it would hold up a save's close.
+- Why presses were lost: what slides out is a picture that react-native-screens (RNSScreen.mm) and React Native's Modal
+  (RCTModalHostViewComponentView.mm) lay over the sheet, and a touch on a view React has let go is dropped (UIManagerBinding.cpp).
+- Accepted: the place stands 500 ms after a sheet has gone, the slide ends sooner, so for up to about 190 ms a tap on what the page shows there
+  opens Crisis. The error is towards Crisis and one Back leaves it.
+- Accepted: with VoiceOver on nothing is laid over the window, so a finger's press during the slide is still lost there.
+- Added by the lead: Crisis's own press also drops a page that the closing sheet had asked for (Wrap up, Open case page), which came up over
+  the crisis list when the router was slow. Older than this unit; the test was red without it.
+- features/deadTouch.ios.ts listens on an emitter inside React Native. A React Native update must keep tests/crisis-press-c37a.test.ts green,
+  which reads the library's own files.
