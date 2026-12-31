@@ -82,6 +82,20 @@ Total always-on for all 22: about 3,700 tokens.
 | DeepEval (Confident AI) | 3 skills: evaluations, tracing, datasets | Gas LLM features (D-09 golden sets) |
 | context7 (Upstash) | MCP server: current, version-specific library docs | every code repository (Expo SDK 54, RN 0.81, Astro 5) |
 
+### Which skill for which row
+
+| Skill | Use it for |
+|---|---|
+| expo | Config, routing, native module and build rows |
+| react-native-best-practices, react-navigation, upgrading-react-native | Lists, motion, re-renders, navigation, SDK upgrades. Measure before and after |
+| app-intents, widgets, swift-concurrency-pro, swiftui-pro, uikit-expert | Any Swift: Siri (row B-29c), widgets, the Live Activity. Needs the Mac |
+| supabase | Rows of phase C. Never against a live project |
+| Security Guidance | Its hooks' warnings are findings: fix each or make it a row |
+| DeepEval | Ideas for golden sets (decision D-09). Gas keeps its own evaluation tools (ADR-006) |
+| typescript-lsp, context7 | Types while editing; current library docs |
+
+A skill is advice, not a source or a decision. Send only synthetic data to an MCP server. If a skill is missing, say so and go on.
+
 ### Considered and not installed
 
 | Candidate | Why not |

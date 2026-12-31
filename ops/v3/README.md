@@ -37,7 +37,7 @@ Read before writing: STATE-OF-2.0.md at commit <hash>, DECISIONS through D-<n>
 ## Themes (each one a candidate ledger phase)
 
 ### T1. <name>
-- Problem: who is stuck, on what, and how we know (a ledger row, feedback issue, PARITY.md line or source).
+- Problem: who is stuck, on what, and how we know (a ledger row, feedback issue, a competitor's page or another source).
 - Outcome: what is measurably true when it is done (a number with a unit, a flow in N taps, a test).
 - Items: 3–12 candidate rows, each "verb + object", with the evidence that would close it.
 - Depends on: other themes, owner items (GAS2-…), decisions (D-…).
@@ -55,3 +55,18 @@ Read before writing: STATE-OF-2.0.md at commit <hash>, DECISIONS through D-<n>
 | `STATE-OF-2.0.md` | Generated brief | `scripts/state_brief.py` only |
 | `PLAN-INBOX/` | Raw plans, one per model or topic | Planning models |
 | `ROADMAP.md` | The merged, ranked 3.0 roadmap | The intake session; the owner approves |
+
+## Competitors
+
+Read on 28 Nov 2026; monthly read in `PLAN-INBOX/2026-12-16-claude-monthly-read-december.md`. Open the page again before you state what a product does.
+
+| Product | Pages |
+|---|---|
+| Capnolog, the main benchmark | https://capnolog.com/features/, /help/, /pricing/, /programs/; https://apps.apple.com/us/app/capnolog/id6781694116. Its Chrome extension is retired |
+| Anesto | https://apps.apple.com/us/app/anesto-anesthesia-case-log/id6759203365 |
+| Follie | https://apps.apple.com/us/app/follie-all-in-one-anesthesia/id6760919266 |
+| ACGME Case Logs | https://apps.apple.com/us/app/acgme-case-logs/id1462667153 (1.2 of 5 from 88 ratings, 16 Dec 2026) |
+| ACGME Anesthesia Case Log Helper (Chrome) | https://chromewebstore.google.com/detail/acgme-anesthesia-case-log/chdbgmefimnnadeopbecgfjeghchojhk |
+| UNIRA (surgery) | https://apps.apple.com/us/app/unira-ai-for-surgeons/id1573054600 |
+
+Not looked at: MedHub, New Innovations, QGenda, Amion.
