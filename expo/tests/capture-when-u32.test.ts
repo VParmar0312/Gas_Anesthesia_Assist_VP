@@ -169,7 +169,8 @@ test("U3.2 fix: Paste is the field's borderless accessory, above the day; only t
   const native = sheet.indexOf("<Clipboard.ClipboardPasteButton");
   const drawn = sheet.indexOf('<PasteText\n            title="Paste"');
   const caption = sheet.indexOf('"On-device identifier check"');
-  const hint = sheet.indexOf('placeholder="Try “lap chole”."');
+  // K1, table procedure: was the words themselves; they are shorter at the accessibility sizes (k1-pull.test.ts).
+  const hint = sheet.indexOf("placeholder={example}");
   const day = sheet.indexOf('<Choice label="When" {...choice} display={whenTitle} />');
   const suggestions = sheet.search(/<Button\s+title="Suggestions"/);
   const more = sheet.indexOf('title="More options"');
@@ -297,7 +298,9 @@ test("U3.2 fix: the day chips read in time order, Yesterday | Today | the third 
 
 test("U3.2 fix: the example is the note box's placeholder; the kit's Field passes it to the input", () => {
   const sheet = fileText("features/capture/CaptureSheet.tsx");
-  assert.match(sheet, /<Field\s+label="Note or board"[^>]*placeholder="Try “lap chole”\."/);
+  // K1, table procedure: was the words themselves, in the placeholder.
+  assert.match(sheet, /<Field\s+label="Note or board"[^>]*placeholder=\{example\}/);
+  assert.match(sheet, /const example = fontScale >= AX1 \? "“lap chole”" : "Try “lap chole”\.";/);
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; re-aimed so it still guards after the sweep: the line must not come back as a size or as a role.
   assert.doesNotMatch(sheet, /<Txt muted (?:role="\w+"|size=\{15\})>\s*Try “lap chole”/);
   const field = fileText("components/ui/Field.tsx");

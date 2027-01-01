@@ -67,7 +67,7 @@ import type { Href } from "expo-router";
 import { AccessibilityInfo, Keyboard, Platform, Text, View, useWindowDimensions } from "react-native";
 import { PressableScale } from "../../components/ui/PressableScale";
 import { Refused, Revealed } from "../Refused";
-import { metrics, space, textRoles, typeScale } from "../../constants/theme";
+import { AX1, metrics, space, textRoles, typeScale } from "../../constants/theme";
 import { largeContent, roleProps } from "../../components/ui/Txt";
 import { useGlove, useTheme } from "../../components/ui/theme";
 import { Icon } from "../../components/ui/Icon";
@@ -183,6 +183,9 @@ function PasteText({
     </PressableScale>
   );
 }
+
+/** Under this window height (an iPhone SE is 667 pt) the note box starts at one line. */
+const TALL_WINDOW = 700;
 
 const setupName = (s: string) =>
   (caseSetups.find((x) => x.id === s)?.title ?? s).replace(/: case setup$/, "");
@@ -307,7 +310,11 @@ function CapturePage() {
   const [pasteError, setPasteError] = useState("");
   const [refused, setRefused] = useState({ why: "", n: 0 });
   const glove = useGlove();
-  const { width: windowWidth, fontScale } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
+  // K1: on an iPhone SE the box's empty lines put the day's chips against the keyboard, and behind it in glove mode.
+  const short = windowHeight < TALL_WINDOW;
+  // K1: at the largest text the example took two lines, and the box then pushed the first words of its own label out of view.
+  const example = fontScale >= AX1 ? "“lap chole”" : "Try “lap chole”.";
   // U3.2 fix: the iPhone paste button's box grows with the text size and never cuts its word (utils/pasteButton.ts).
   const pasteBox = pasteButtonBox(fontScale, glove ? metrics.gloveTarget : 44, windowWidth - 2 * space.lg);
   // U3.2 fix (D-60): the accent marks one control here, the field's Paste text button (both platforms' drawings).
@@ -808,10 +815,10 @@ function CapturePage() {
         label="Note or board"
         multiline
         autoFocus={!note}
-        placeholder="Try “lap chole”."
+        placeholder={example}
         value={text}
         onChange={change}
-        snug={sheet && !!near}
+        snug={sheet && (short || !!near)}
       />
       {/* S-723: on a small phone the keyboard and the pinned buttons left the offer out of sight. It comes up over them as it
           appears, in the place of the box's empty lines, so the words typed stay in view above it. */}

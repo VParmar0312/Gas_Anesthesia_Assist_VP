@@ -31,17 +31,21 @@ const boxesOf = (input: Node) => {
   return boxes;
 };
 
+const NO_STRIP: RefObject<number> = { current: 0 };
+
 /**
  * S-581: on iOS a field of the page's own that takes focus is scrolled between the bar (`top`) and the keyboard, with its
  * label, and again when what is in view changes (`show`) or the field grows as it is typed in. The page hears the focus
  * event of every field in its scroll view, so no field has to ask, and a field in the footer, a sheet or another page
  * never moves it. One too tall shows its first line, or only the line typed on where there is no room for both.
  * `band`: Screen's; `leave`: the page is being scrolled to something else. Nothing on the web or Android.
+ * `strip`: a sheet's, how far its scroll view goes on under the home bar, and so behind the keyboard.
  */
-export function useFieldInView({ scroll, top, band }: {
+export function useFieldInView({ scroll, top, band, strip = NO_STRIP }: {
   scroll: RefObject<ComponentRef<typeof ScrollView> | null>;
   top: number;
   band: RefObject<{ under: number; animated: boolean }>;
+  strip?: RefObject<number>;
 }) {
   const field = useRef<Typed | null>(null);
   /** `was`: the caret before the finger, which may be there to scroll. */
@@ -64,7 +68,7 @@ export function useFieldInView({ scroll, top, band }: {
       at.left = false;
       const frame = (view as unknown as Node).getBoundingClientRect();
       const head = Math.max(frame.top, top) + REVEAL_MARGIN;
-      const foot = frame.bottom - band.current.under - REVEAL_MARGIN;
+      const foot = frame.bottom - band.current.under - strip.current - REVEAL_MARGIN;
       const room = foot - head;
       if (grown) {
         // A tap in an empty or short field puts the typing at the end of its text, wherever the finger was. So one that
@@ -121,7 +125,7 @@ export function useFieldInView({ scroll, top, band }: {
         onContentSizeChange: () => soon(true),
       } : null,
     };
-  }, [scroll, top, band]);
+  }, [scroll, top, band, strip]);
 }
 
 /** How far down a scroll view is, and how far down it goes. */
@@ -135,9 +139,9 @@ export function scrolled(view: ComponentRef<typeof ScrollView> | null) {
 type Placed = { measureInWindow: (told: (x: number, y: number, width: number, height: number) => void) => void };
 /**
  * S-897: a drawn sheet's own way to bring a node into view (RevealContext), at once. Without one, what is in the sheet asked the page
- * under it, which scrolled in its place. One too tall shows its top.
+ * under it, which scrolled in its place. One too tall shows its top. `strip`: as useFieldInView's.
  */
-export function useShowIn(scroll: RefObject<ComponentRef<typeof ScrollView> | null>) {
+export function useShowIn(scroll: RefObject<ComponentRef<typeof ScrollView> | null>, strip = NO_STRIP) {
   return useCallback(
     (node: Placed | null) => {
       if (!node) return;
@@ -147,13 +151,13 @@ export function useShowIn(scroll: RefObject<ComponentRef<typeof ScrollView> | nu
         if (!view) return;
         const frame = (view as unknown as Node).getBoundingClientRect();
         node.measureInWindow((_x, y, _w, height) => {
-          let by = Math.max(0, y + height + REVEAL_MARGIN - frame.bottom);
+          let by = Math.max(0, y + height + REVEAL_MARGIN - (frame.bottom - strip.current));
           if (y - by < frame.top + REVEAL_MARGIN) by = y - frame.top - REVEAL_MARGIN;
           if (Math.abs(by) >= 1) view.scrollTo({ y: scrollY(scrolled(view).y + by, 0, frame.top), animated: false });
         });
       });
     },
-    [scroll],
+    [scroll, strip],
   );
 }
 
@@ -172,13 +176,14 @@ export function useTypedInView(
   top = 0,
   shows?: string,
   ask?: { on: boolean; from: RefObject<number> },
+  strip?: RefObject<number>,
 ) {
   const reduced = useReducedMotion();
   const band = useRef({ under: 0, animated: false });
   useLayoutEffect(() => {
     band.current.animated = !reduced;
   }, [reduced]);
-  const typed = useFieldInView({ scroll, top, band });
+  const typed = useFieldInView({ scroll, top, band, strip });
   const shown = useRef(shows);
   useLayoutEffect(() => {
     if (shown.current === shows) return;

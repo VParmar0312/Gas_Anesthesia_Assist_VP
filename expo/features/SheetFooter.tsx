@@ -1,5 +1,5 @@
-import React, { createContext, type PropsWithChildren, useContext, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { type ComponentRef, createContext, type PropsWithChildren, type RefObject, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ScrollView, StyleSheet, Text, View } from "react-native";
 import { metrics, radius, space, typeScale } from "../constants/theme";
 import { PressableScale, useGlove, useTheme } from "../components/ui";
 import { Icon } from "../components/ui/Icon";
@@ -99,6 +99,19 @@ export function MoreBelow({ words, color, onPress }: { words: string; color: str
 export function SheetShown({ tell }: { tell?: () => void }) {
   const first = useRef(tell);
   useEffect(() => first.current?.(), []);
+  return null;
+}
+
+/**
+ * K1 (S-834): what covers a drawn sheet (the app switcher, the lock, Crisis over it) takes away all it draws, and it came back at its
+ * top with the number typed out of view. It comes back where it was (`at`), unless it `asks`. It stands after the scroll view, never
+ * in it: what is inside one is told of first, before the view itself is there to be scrolled.
+ */
+export function SamePlace({ scroll, at, asks }: { scroll: RefObject<ComponentRef<typeof ScrollView> | null>; at: RefObject<number>; asks: boolean }) {
+  const [stays] = useState(asks);
+  useLayoutEffect(() => {
+    if (!stays && at.current > 0) scroll.current?.scrollTo({ y: at.current, animated: false });
+  }, [scroll, at, stays]);
   return null;
 }
 

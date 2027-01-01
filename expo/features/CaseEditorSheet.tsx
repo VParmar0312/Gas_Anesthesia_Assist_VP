@@ -59,7 +59,7 @@ import { useStillThere } from "./useStillThere";
 import { useJustLeft } from "./useJustLeft";
 import { useTypedOnScreen } from "./useTypedOnScreen";
 import { moveReader } from "./moveReader";
-import { MoreBelow, Rising, SheetEdge, SheetFooter, SheetGrabber, SheetShown } from "./SheetFooter";
+import { MoreBelow, Rising, SamePlace, SheetEdge, SheetFooter, SheetGrabber, SheetShown } from "./SheetFooter";
 import { useMoreBelow } from "./useMoreBelow";
 
 /**
@@ -243,8 +243,15 @@ export function CaseEditorSheet({
   // S-611: and the field being typed in stands above the keyboard, as on a page (the native sheet has `reveal`, below).
   // The discard question opens at its first line; Keep editing goes back to where the form was (`formAt`).
   const formAt = useRef(0);
-  const typed = useTypedInView(scrollRef, 0, shows, { on: confirm, from: formAt });
-  const showIn = useShowIn(scrollRef);
+  const stripRef = useRef(0);
+  const typed = useTypedInView(scrollRef, 0, shows, { on: confirm, from: formAt }, stripRef);
+  const showIn = useShowIn(scrollRef, stripRef);
+  /**
+   * S-940: with "interactive" and the keyboard up, iOS gives a finger's whole drag to the scroll view and none of it to the sheet, so
+   * the first pull in the content only put the keyboard away. With nothing typed the keyboard goes as the drag begins, as on a page,
+   * and one pull closes the sheet. With something typed the keyboard still goes first and the next pull closes or asks.
+   */
+  const keyboardGoes = holdsText ? "interactive" : "on-drag";
   // Its button is whole once no more than the space under it is out of sight.
   const under = useMoreBelow(scrollRef, 2 * space.md, typed);
   // S-888 (45): how far down the sheet is, told as it scrolls: as `shows` changes a browser has cut it to what is there now.
@@ -562,6 +569,12 @@ export function CaseEditorSheet({
     ) : null;
   /** The message where the footer is not pinned, or there is none. */
   const loose = !pinned && !confirm && toast ? <View style={{ paddingHorizontal: space.lg }}>{toast}</View> : null;
+  // S-940: where nothing stands under the scroll view, what it holds runs on to the edge of an iPhone's page sheet, and the home
+  // bar's strip is at the end of that; over a footer or a message it ends where they begin.
+  const strip = pulls && !loose && !(footer && (pinned || below)) ? safe.bottom : 0;
+  useLayoutEffect(() => {
+    stripRef.current = strip;
+  }, [strip]);
   // S-892: while it asks, and as Crisis opens, the form is on its way out: a field that loses the focus sends nothing
   // (components/flow/QuestionCard.tsx).
   const form = (
@@ -621,7 +634,7 @@ export function CaseEditorSheet({
                     follow(e);
                     reveal.onScroll?.(e);
                   }}
-                  keyboardDismissMode="interactive"
+                  keyboardDismissMode={Platform.OS === "ios" ? keyboardGoes : "on-drag"}
                   keyboardShouldPersistTaps="handled"
                   contentContainerStyle={{ paddingBottom: space.md }}
                 >
@@ -744,6 +757,7 @@ export function CaseEditorSheet({
                 maxWidth: metrics.contentWidth,
                 alignSelf: "center",
                 marginTop: banner ? 0 : inset,
+                marginBottom: -strip,
                 overflow: "hidden",
                 backgroundColor: theme.bg,
                 borderTopLeftRadius: inset ? radius.card : 0,
@@ -766,11 +780,11 @@ export function CaseEditorSheet({
                   Platform.OS === "web"
                     ? "none"
                     : Platform.OS === "ios"
-                      ? "interactive"
+                      ? keyboardGoes
                       : "on-drag"
                 }
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingBottom: space.md }}
+                contentContainerStyle={{ paddingBottom: space.md + strip }}
               >
                 {confirm && question}
                 <View
@@ -793,6 +807,7 @@ export function CaseEditorSheet({
               </ScrollView>
               {pinned && footer}
               {loose}
+              <SamePlace scroll={scrollRef} at={down} asks={confirm} />
               {below && footer && !pinned && !loose && seenTo != null && footHeight > 0 && under.more ? (
                 <MoreBelow words={below} color={link} onPress={under.down} />
               ) : null}

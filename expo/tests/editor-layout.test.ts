@@ -148,7 +148,9 @@ test("U2.2 (Y-11b): Start a case passes the sheet to all three of its pages and 
   assert.match(src, /\{text\.trim\(\) && !sheet \? primary : null\}/);
   assert.match(
     src,
-    /<Field\s+label="Note or board"\s+multiline\s+autoFocus=\{!note\}\s+placeholder="Try “lap chole”\."\s+value=\{text\}\s+onChange=\{change\}\s+snug=\{sheet && !!near\}\s*\/>/,
+    // K1, table procedure: was the placeholder's words and `!!near` alone; the words are shorter at the accessibility sizes, and the
+    // box has no empty lines on a short phone.
+    /<Field\s+label="Note or board"\s+multiline\s+autoFocus=\{!note\}\s+placeholder=\{example\}\s+value=\{text\}\s+onChange=\{change\}\s+snug=\{sheet && \(short \|\| !!near\)\}\s*\/>/,
   );
   assert.equal((src.match(/Try “lap chole”\./g) ?? []).length, 1);
   assert.doesNotMatch(src, /<Txt[^>]*>\s*Try “lap chole”/);

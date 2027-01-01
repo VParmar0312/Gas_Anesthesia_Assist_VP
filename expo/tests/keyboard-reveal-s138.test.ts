@@ -370,8 +370,8 @@ test("S-138 (7) native check, D-74: on the native sheet Keep editing, Discard an
   );
   assert.ok(native.indexOf("{bar}") < native.indexOf("<ScrollView"));
   assert.ok(native.indexOf("{confirm && question}") > native.indexOf("<ScrollView"));
-  // The drawn sheet: the same.
+  // The drawn sheet: the same. K1, table procedure: was space.md alone; the home bar's strip is at the end of it (k1-pull.test.ts).
   const drawn = editor.slice(editor.indexOf("<GuardedModal"));
   assert.ok(drawn.indexOf("{bar}") > 0 && drawn.indexOf("{bar}") < drawn.indexOf("<ScrollView"));
-  assert.match(drawn, /contentContainerStyle=\{\{ paddingBottom: space\.md \}\}\s*>\s*\{confirm && question\}/);
+  assert.match(drawn, /contentContainerStyle=\{\{ paddingBottom: space\.md \+ strip \}\}\s*>\s*\{confirm && question\}/);
 });

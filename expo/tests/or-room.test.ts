@@ -258,9 +258,10 @@ test("S-108 fix pass 3: no button of the case on the OR tab is a filled primary,
 
 test("U4.2 fix pass 3: the status bar and both tab bars follow OR-dim while a screen of the OR tab is in front", () => {
   const chrome = fileText("components/shell/orChrome.ts");
+  // K1, table procedure: was `dim !== t && orTabShown(pathname)`. Start a case over the OR tab is a sheet with a path of its own.
   assert.match(
     chrome,
-    /const t = useTheme\(\);\s*const dim = orPalette\(t, usePreference\("orDim"\), usePreference\("contrast"\)\);\s*const pathname = usePathname\(\);\s*const room = dim !== t && orTabShown\(pathname\);\s*return \{ chrome: room \? dim : t, room \};/,
+    /const t = useTheme\(\);\s*const dim = orPalette\(t, usePreference\("orDim"\), usePreference\("contrast"\)\);\s*const pathname = usePathname\(\);\s*const sheet = openedFromOr\(useRootNavigationState\(\) as NavStateLike, "capture"\) && pathname === "\/capture";\s*const room = dim !== t && \(orTabShown\(pathname\) \|\| sheet\);\s*return \{ chrome: room \? dim : t, room \};/,
   );
   // The status bar: drawn from the chrome palette, so OR-dim set on while Gas is light gives light status-bar text.
   const root = fileText("app/_layout.tsx");

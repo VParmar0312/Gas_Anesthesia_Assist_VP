@@ -2,7 +2,8 @@
  * S-216: was this screen opened from the OR tab? The v1.0.0 screens (app/appstore/*) are a root stack screen, drawn
  * outside the OR stack's OR-dim provider (app/(tabs)/or/_layout.tsx), so a resident who opened one from the OR tab in
  * a dim room got the app's bright palette. They take OR-dim when the screen they were opened over is the tab group with
- * OR in front (components/shell/OrOriginPalette.tsx). The tool page ("tool/[id]") does the same.
+ * OR in front (components/shell/OrOriginPalette.tsx). The tool page ("tool/[id]") does the same, and so does Start a case
+ * ("capture"), which was a bright sheet over the dimmed tab.
  *
  * Pure, and loads nothing but types, so tests/or-dim-origin.test.ts runs it under Node.
  */

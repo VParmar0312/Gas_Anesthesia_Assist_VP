@@ -230,6 +230,13 @@ function sheetGuardProblems(files: Map<string, string>): string[] {
         file = resolve(file, re[1]);
         continue;
       }
+      // K1: a route may draw its page inside the OR tab's palette, and that alone; the page is then looked at as through a re-export.
+      const page = src.match(/return \(\s*<OrOriginPalette screen="[^"]+">\s*<(\w+) \/>\s*<\/OrOriginPalette>\s*\);/);
+      const from = page && src.match(new RegExp(`^import ${page[1]} from "([^"]+)";$`, "m"));
+      if (from) {
+        file = resolve(file, from[1]);
+        continue;
+      }
       if (/<GuardedSheet\b/.test(src)) return null;
       const editors = [...src.matchAll(/<CaseEditorSheet\b/g)].map((m) =>
         openingTag(src, m.index!),
@@ -367,6 +374,15 @@ test("U2.2 (B-14b): the guard checker flags an unguarded sheet, page sheet or st
     ).length,
     0,
   );
+  // K1: and the same through a route that draws the page in the OR tab's palette.
+  const dimmed = (tags: string) =>
+    route(tags).set(
+      "app/capture.tsx",
+      'import CaptureSheet from "../features/capture/CaptureSheet";\nexport default function Capture() { return ( <OrOriginPalette screen="capture"> <CaptureSheet /> </OrOriginPalette> ); }',
+    );
+  assert.deepEqual(sheetGuardProblems(dimmed('<CaseEditorSheet title="A" nativeSheet={sheet}>')), []);
+  assert.equal(sheetGuardProblems(dimmed('<CaseEditorSheet title="A">')).length, 1);
+  assert.equal(sheetGuardProblems(dimmed("<View>")).length, 1);
   assert.equal(
     sheetGuardProblems(
       route(

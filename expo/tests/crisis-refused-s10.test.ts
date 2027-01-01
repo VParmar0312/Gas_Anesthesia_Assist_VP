@@ -275,7 +275,8 @@ test("S-733: a pinned Undo has its cross beside it, on one line, so the footer g
 
 test("S-723: the offer of a likely procedure takes the place of the note box's empty lines and comes up over the buttons", () => {
   const sheet = flatText("features/capture/CaptureSheet.tsx");
-  assert.match(sheet, /<Field label="Note or board" multiline [^>]*onChange=\{change\} snug=\{sheet && !!near\} \/> (\{\/\*[^]*?\*\/\} )?\{near \? \( <Revealed> <NearOffer /);
+  // K1, table procedure: was `!!near` alone. On a phone as short as an SE the box has no empty lines from the start.
+  assert.match(sheet, /<Field label="Note or board" multiline [^>]*onChange=\{change\} snug=\{sheet && \(short \|\| !!near\)\} \/> (\{\/\*[^]*?\*\/\} )?\{near \? \( <Revealed> <NearOffer /);
   assert.match(fileText("components/ui/Field.tsx"), /minHeight: multiline && !snug \? 110 :/);
   // iPhone SE: 193 pt between the sheet's bar and its two pinned buttons. The box starts at 84; a line of it is 24.
   const view = 193, box = 84;

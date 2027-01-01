@@ -150,7 +150,7 @@ export async function sheetPhone(
       "components/ui/Button": { FOOTER_TEXT_MAX_SCALE: 1.35, FooterTextScale: { Provider: "Provider" } },
       "components/ui/styles": { BAR_TEXT_MAX_SCALE: 1.35 },
       "components/ui/useReducedMotion": { useReducedMotion: () => true },
-      "features/SheetFooter": { SheetFooter: "SheetFooter", SheetEdge: "SheetEdge", SheetShown: "SheetShown", Rising: "Rising", MoreBelow: "MoreBelow" },
+      "features/SheetFooter": { SheetFooter: "SheetFooter", SheetEdge: "SheetEdge", SheetShown: "SheetShown", Rising: "Rising", MoreBelow: "MoreBelow", SamePlace: "SamePlace" },
       "features/useFieldInView": { useTypedInView: () => ({}), useShowIn: () => () => {}, scrolled: () => ({ y: 0 }) },
       "features/useKeyboardReveal": { useKeyboardReveal: () => ({}) },
       "features/useSettled": { useSettled: () => true },
