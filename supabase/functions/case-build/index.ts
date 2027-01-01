@@ -1,5 +1,5 @@
 /**
- * E-33c (D-53, ops/design/AI-CASE-BUILDER.md): the case-build Edge Function. Takes a de-identified plan, rechecks it,
+ * E-33c (D-53, ops/design/CASE-AI.md): the case-build Edge Function. Takes a de-identified plan, rechecks it,
  * calls Claude with the server's own prompt and schema, and returns the model's JSON, its stop reason and token use.
  * The app validates and merges the result (expo/content/ai/caseBuild.ts).
  *

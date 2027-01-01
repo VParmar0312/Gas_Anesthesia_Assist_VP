@@ -1,5 +1,5 @@
 /**
- * E-04 host, and the offline half of paste-to-plan (ops/design/PASTE-TO-PLAN.md): paste a plan (D-82), review the
+ * E-04 host, and the offline half of paste-to-plan (ops/design/CASE-AI.md): paste a plan (D-82), review the
  * de-identification (E-04), then see what Gas read on the device (E-06 rules, devicePlanOutput). The pasted text stays
  * in this screen's memory only; nothing is sent from here.
  *

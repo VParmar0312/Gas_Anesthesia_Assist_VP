@@ -284,6 +284,8 @@ let tab = "";
 export const updatePath = (now: string) => {
   path = now;
   if (isTab(now)) tab = now;
+  // Told after iOS said that Gas is out of sight, a case just opened holds all the same.
+  updateHold.settle();
 };
 
 export const updateHold = new UpdateHold(

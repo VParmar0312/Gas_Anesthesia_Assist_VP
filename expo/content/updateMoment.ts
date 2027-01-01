@@ -33,7 +33,8 @@ export const isTab = (path: string) => /^\/((today|plan|or|log)(\/|$)|library\/?
 const runs = (e: CrisisSession, now: number) => Math.abs(now - (e.resumedAt ?? e.startedAt)) < CRISIS_EVENT_LIMIT_MS;
 
 export function busyNow({ pages, filing, crisis, filingOpen, path, tab }: Moment, now: number): Busy | null {
-  if (/\/crisis(\/|$)/.test(path) || crisis.data.some((e) => runs(e, now))) return "crisis";
+  // A drug page or a tool opened from a crisis page lies over it.
+  if ([path, tab].some((p) => /\/crisis(\/|$)/.test(p)) || crisis.data.some((e) => runs(e, now))) return "crisis";
   if (pages.data.some((c) => isOpen(c) && inRoomLately(c, now))) return "room";
   // The OR tab shows the day's case as In room, though only work on it marks it so (S-241).
   if (/^\/or(\/|$)/.test(tab)) {

@@ -13,7 +13,7 @@ export const BUDGET = { targetUsd: 5, warnUsd: 10, ceilingUsd: 15 } as const;
 /**
  * L-25: a ceiling on the whole project's model spend per UTC day, across every account, so a run of new sign-ups cannot
  * spend without limit before any one of them reaches the monthly ceiling. The function reads GAS_DAILY_CEILING_USD;
- * this default applies when it is unset or not a positive number. Set the value on each project (OWNER-REVIEW, 110th run).
+ * this default applies when it is unset or not a positive number. Set the value on each project (row L-25a).
  */
 export const DAILY_CEILING_USD = 10;
 

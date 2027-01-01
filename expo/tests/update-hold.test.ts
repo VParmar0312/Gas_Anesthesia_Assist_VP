@@ -761,6 +761,22 @@ test("S-823: a tool, a drug page or a calculator over the OR tab keeps the updat
   assert.equal(await held("/or", "/library"), false, "the Library's own tab");
 });
 
+test("S-823: a drug page or a tool over an open crisis page holds as the page does, and a path told only after Gas was left holds at once", async () => {
+  const p = updatesPhone();
+  p.server.latest = ONE;
+  await p.open();
+  p.gas.gas.updatePath("/or/crisis/mh");
+  p.gas.gas.updatePath("/library/dantrolene");
+  p.gas.app("background");
+  assert.equal(p.side(), GIVEN, "a drug page over a crisis page with no step ticked");
+  p.gas.gas.updatePath("/today");
+  assert.equal(p.side(), NAMES[ONE.id], "let go");
+  p.gas.stores.pages.put([caseAt(0, { roomAt: undefined, draft: { date: localDate(new Date()) } })]);
+  assert.equal(p.side(), NAMES[ONE.id], "the day's case, Today in front");
+  p.gas.gas.updatePath("/or");
+  assert.equal(p.side(), GIVEN, "the tap that opened the OR tab is told late");
+});
+
 test("About this build says whether an update waits, and why", () => {
   assert.equal(updateLine(null, null), "No update is waiting.");
   assert.equal(updateLine(null, "room"), "No update is waiting. Gas does not look for one while a case is In room.");

@@ -34,6 +34,7 @@ async function open(disk: Disk, { at = NOW, can = true, raw = new IosStorage(dis
   return { disk, raw, storage, records, ...views, lists, shown, out, offered, ready };
 }
 const OWN = "gas:this-phone:v1";
+const byLetters = (i: number) => "CDFGHJKLM"[Math.floor(i / 9)] + "CDFGHJKLM"[i % 9];
 /** A phone set up from the backup made of this disk: the file left out is not there, its key still is. */
 function fromBackup(disk: Disk, out: Iterable<string> = [OWN]) {
   const d = disk.clone();
@@ -162,6 +163,32 @@ test("S-962: whose phone it is cannot be read as the unreadable cases are remove
   disk.bad.delete(mark);
   const c = await open(disk, { at: later(4) });
   assert.deepEqual([c.lists().log.length, c.ready()], [4, []]);
+});
+
+test("S-962: an Erase begun at any moment of the removal keeps its lock: nothing is written for it while it runs", async () => {
+  const phone = await open(new Disk());
+  await phone.log.update(() => Array.from({ length: 42 }, (_, i) => row(`G-${byLetters(i)}CDF`)));
+  let moments = 0;
+  for (let at = 0; ; at++) {
+    const disk = fromBackup(phone.disk);
+    for (const key of disk.keys().filter((k) => /^gas:case:v1:\d+$/.test(k)).slice(0, 41)) disk.files.set(key, "{");
+    const b = await open(disk);
+    assert.equal(b.storage.lock, "many");
+    let calls = 0, ended = false, lifted = 0;
+    let erase: Promise<unknown> | undefined;
+    b.raw.pause = async () => {
+      if (erase && !ended && b.storage.lock === "open") lifted++;
+      if (calls++ === at)
+        erase = eraseGas(b.storage, { stores: [b.log], links: null, linkKeys: [], notifications: null }).then(() => (ended = true));
+      await new Promise((r) => setImmediate(r));
+    };
+    await b.records.remove(b.records.problems().unread.map((u) => u.n)).catch(() => {});
+    if (!erase) break;
+    moments++;
+    await erase;
+    assert.equal(lifted, 0, `begun at call ${at}`);
+  }
+  assert.ok(moments > 5, String(moments));
 });
 
 test("S-962: this phone's own mark there and not readable: the cases are shown, held; only the mark in the backups leaves it open", async () => {
