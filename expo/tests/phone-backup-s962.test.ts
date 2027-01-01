@@ -25,9 +25,13 @@ async function open(disk: Disk, { at = NOW, can = true, raw = new IosStorage(dis
   /** What the screens are given, from the first time on. */
   const shown: CaseLists["filing"][] = [];
   views.filing.subscribe(() => shown.push(views.filing.snapshot().data));
-  await records.load();
   const lists = (): CaseLists => ({ pages: views.pages.snapshot().data, log: views.log.snapshot().data, trash: views.trash.snapshot().data, filing: views.filing.snapshot().data });
-  return { disk, raw, storage, records, ...views, lists, shown, out, ready: () => readyToFile(lists().log, lists().filing, new Map(), "2026-12-31").map((c) => c.caseId) };
+  /** What Ready to file held at each telling, of any of the lists. */
+  const ready = () => readyToFile(lists().log, lists().filing, new Map(), "2026-12-31").map((c) => c.caseId);
+  const offered: number[] = [];
+  for (const v of Object.values(views)) v.subscribe(() => offered.push(ready().length));
+  await records.load();
+  return { disk, raw, storage, records, ...views, lists, shown, out, offered, ready };
 }
 const OWN = "gas:this-phone:v1";
 /** A phone set up from the backup made of this disk: the file left out is not there, its key still is. */
@@ -134,9 +138,30 @@ test("S-962: with too many unreadable cases to open, the rest are held once thos
       assert.equal(b.records.problems().tooMany, false);
       assert.equal(b.lists().log.length, 4);
       assert.deepEqual(b.ready().length, fromOld ? 0 : 4);
-      assert.ok(!fromOld || b.shown.every((f) => b.lists().log.every((c) => !f[c.caseId!] || isHeld(f[c.caseId!]))));
+      assert.ok(!fromOld || (b.offered.length > 0 && b.offered.every((n) => n === 0)), "not for a moment");
       assert.equal((await open(disk, { at: later(4) })).ready().length, fromOld ? 0 : 4);
     }
+});
+
+test("S-962: whose phone it is cannot be read as the unreadable cases are removed: nothing is offered, and the next launch holds the rest", async () => {
+  const a = await open(new Disk());
+  await a.log.update(() => Array.from({ length: 45 }, (_, i) => row(`G-${"CDFGHJKLM"[Math.floor(i / 9)]}${"CDFGHJKLM"[i % 9]}CDF`)));
+  const disk = fromBackup(a.disk);
+  for (const key of disk.keys().filter((k) => /^gas:case:v1:\d+$/.test(k)).sort().slice(0, 41)) {
+    if (disk.files.has(key)) disk.files.set(key, "{");
+    else disk.manifest[key] = "{";
+  }
+  const mark = "gas:phone-mark:v1";
+  const text = disk.files.get(mark) ?? disk.manifest[mark]!;
+  disk.files.set(mark, text);
+  disk.manifest[mark] = null;
+  disk.bad.add(mark);
+  const b = await open(disk, { at: later(3) });
+  await b.records.remove(b.records.problems().unread.map((u) => u.n));
+  assert.deepEqual([b.lists().log.length, b.ready(), b.records.problems().closed], [0, [], true]);
+  disk.bad.delete(mark);
+  const c = await open(disk, { at: later(4) });
+  assert.deepEqual([c.lists().log.length, c.ready()], [4, []]);
 });
 
 test("S-962: this phone's own mark there and not readable: the cases are shown, held; only the mark in the backups leaves it open", async () => {

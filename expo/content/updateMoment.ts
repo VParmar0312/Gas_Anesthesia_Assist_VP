@@ -8,6 +8,7 @@ import type { Snapshot } from "../services/store";
 import { type FilingState, isBeingFiled } from "./acgme/filingStatus";
 import { roomCase } from "./caseNow";
 import type { GasCase } from "./caseWorkspace";
+import { isSample } from "./sample";
 import { localDate } from "./serviceDay";
 import { inRoomLately, isOpen } from "./todayCases";
 
@@ -21,16 +22,24 @@ export type Moment = {
   filingOpen: boolean;
   /** The page in front. The v1.0.0 crisis cards keep their ticks on the page only, so an open crisis page counts. */
   path: string;
+  /** The tab under it: a tool, a drug page or a calculator opened from the OR tab lies over the case. */
+  tab: string;
 };
+
+/** The five tabs. "/library" alone: a page of the Library ("/library/id") opens over any tab. */
+export const isTab = (path: string) => /^\/((today|plan|or|log)(\/|$)|library\/?$)/.test(path);
 
 /** Either way from now: a clock that was ahead as the event began is set back, and nothing waits for that day. */
 const runs = (e: CrisisSession, now: number) => Math.abs(now - (e.resumedAt ?? e.startedAt)) < CRISIS_EVENT_LIMIT_MS;
 
-export function busyNow({ pages, filing, crisis, filingOpen, path }: Moment, now: number): Busy | null {
+export function busyNow({ pages, filing, crisis, filingOpen, path, tab }: Moment, now: number): Busy | null {
   if (/\/crisis(\/|$)/.test(path) || crisis.data.some((e) => runs(e, now))) return "crisis";
   if (pages.data.some((c) => isOpen(c) && inRoomLately(c, now))) return "room";
   // The OR tab shows the day's case as In room, though only work on it marks it so (S-241).
-  if (/^\/or(\/|$)/.test(path) && roomCase(pages.data, localDate(new Date(now)))) return "room";
+  if (/^\/or(\/|$)/.test(tab)) {
+    const shown = roomCase(pages.data, localDate(new Date(now)));
+    if (shown && !isSample(shown.draft)) return "room";
+  }
   if (filingOpen || Object.values(filing.data).some((s) => isBeingFiled(s, now))) return "filing";
   const read = [pages, filing, crisis];
   return read.some((s) => !s.loaded) ? "unread" : read.some((s) => s.error) ? "damaged" : null;

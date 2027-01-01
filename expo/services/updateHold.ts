@@ -21,7 +21,7 @@
 import { requireOptionalNativeModule } from "expo";
 import { AppState, Platform } from "react-native";
 import { filingScreenOpen } from "../content/acgme/filingRun";
-import { BUILT_IN, busyNow, heldBy, PREVIOUS, type Busy, type Waiting } from "../content/updateMoment";
+import { BUILT_IN, busyNow, heldBy, isTab, PREVIOUS, type Busy, type Waiting } from "../content/updateMoment";
 import { crisisStore, filingStore, gasStorage, workspaceStore } from "./data";
 
 /** The channel of the builds that take updates (eas.json). */
@@ -279,15 +279,19 @@ function parseOwn(text: string | null): { id: string; at: number } | null {
 }
 
 let path = "";
-/** The root layout tells every path. */
-export const updatePath = (now: string) => void (path = now);
+let tab = "";
+/** The root layout tells every path. A page that is no tab lies over the tab told last. */
+export const updatePath = (now: string) => {
+  path = now;
+  if (isTab(now)) tab = now;
+};
 
 export const updateHold = new UpdateHold(
   Platform.OS === "ios" ? requireOptionalNativeModule<UpdatesNative>("ExpoUpdates") : null,
   {
     busy: () =>
       busyNow(
-        { pages: workspaceStore.snapshot(), filing: filingStore.snapshot(), crisis: crisisStore.snapshot(), filingOpen: filingScreenOpen(), path },
+        { pages: workspaceStore.snapshot(), filing: filingStore.snapshot(), crisis: crisisStore.snapshot(), filingOpen: filingScreenOpen(), path, tab },
         Date.now(),
       ),
     now: () => Date.now(),

@@ -572,7 +572,8 @@ export class CaseRecords implements Cases {
         this.error = null;
         // S-962: the load stopped before it asked whose phone this is. Before any case is shown as ready.
         await this.fromPhoneBackup().catch(() => void (this.error = UNREADABLE));
-        this.storage.lock = "open";
+        // An Erase that began meanwhile keeps its own lock.
+        if ((this.storage.lock as string) === "many") this.storage.lock = "open";
         void this.storage.saveHeld();
       }
       await this.settleCopies().catch(() => {});

@@ -713,7 +713,7 @@ test("how long each keeps an update waiting: a case 24 hours after it was last I
   const now = Date.now();
   const read = <T,>(data: T) => ({ data, loaded: true, error: null });
   const at = (more: Partial<Moment>) =>
-    busyNow({ pages: read([]), filing: read({}), crisis: read([]), filingOpen: false, path: "/today", ...more }, now);
+    busyNow({ pages: read([]), filing: read({}), crisis: read([]), filingOpen: false, path: "/today", tab: "/today", ...more }, now);
   const event = (ms: number, more = {}) => ({ crisis: read([{ protocol: "mh", startedAt: now - ms, checked: [], ...more }]) });
   assert.equal(at({}), null);
   assert.equal(at({ pages: read([caseAt(23 * HOUR)]) }), "room");
@@ -731,14 +731,34 @@ test("how long each keeps an update waiting: a case 24 hours after it was last I
   for (const path of ["/or/crisis", "/or/crisis/mh", "/appstore/crisis/mh"]) assert.equal(at({ path }), "crisis");
   // The OR tab shows the day's case as In room before anything is written on it.
   const unworked = { pages: read([{ ...(caseAt(0) as object), roomAt: undefined, draft: { date: localDate(new Date(now)) } } as never]) };
-  assert.equal(at({ ...unworked, path: "/or" }), "room");
-  for (const path of ["/today", "/plan", "/order"]) assert.equal(at({ ...unworked, path }), null, path);
-  assert.equal(at({ path: "/or" }), null, "no case");
+  assert.equal(at({ ...unworked, tab: "/or" }), "room");
+  for (const tab of ["/today", "/plan", "/order"]) assert.equal(at({ ...unworked, tab }), null, tab);
+  assert.equal(at({ tab: "/or" }), null, "no case");
+  const sample = { ...(caseAt(0) as object), roomAt: undefined, draft: { date: localDate(new Date(now)), sample: true } } as never;
+  assert.equal(at({ pages: read([sample]), tab: "/or" }), null, "the welcome sample is nobody's case");
   assert.equal(at({ filingOpen: true }), "filing");
   for (const part of ["pages", "filing", "crisis"]) {
     assert.equal(at({ [part]: { data: part === "filing" ? {} : [], loaded: false, error: null } }), "unread");
     assert.equal(at({ [part]: { data: part === "filing" ? {} : [], loaded: true, error: "x" } }), "damaged");
   }
+});
+
+test("S-823: a tool, a drug page or a calculator over the OR tab keeps the update waiting, as the tab itself does; over another tab it does not", async () => {
+  const held = async (...paths: string[]) => {
+    const p = updatesPhone();
+    p.server.latest = ONE;
+    await p.open();
+    p.gas.stores.pages.put([caseAt(0, { roomAt: undefined, draft: { date: localDate(new Date()) } })]);
+    for (const path of paths) p.gas.gas.updatePath(path);
+    p.gas.app("background");
+    return p.side() === GIVEN;
+  };
+  for (const over of ["/tool/map", "/appstore/calculators", "/library/esmolol", "/case/c1", "/capture"]) {
+    assert.equal(await held("/or", over), true, over);
+    assert.equal(await held("/or/tools", over), true, over);
+    assert.equal(await held("/or", "/today", over), false, over);
+  }
+  assert.equal(await held("/or", "/library"), false, "the Library's own tab");
 });
 
 test("About this build says whether an update waits, and why", () => {
