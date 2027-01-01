@@ -20,9 +20,9 @@ The test versions for your phone stand in **bold** under the session they come a
 | C1 Surface and type | One set of colours, surfaces and text sizes | finished | 6 of 6 | - | - | - |
 | C2 Kit and chrome | Shared buttons, icons, messages and bars | finished | 7 of 8 | 1 unit moved to C5 | - | - |
 | C3 Motion and sheets | Movement, sheets, swipes and menus | finished | 9 of 10 | 1 unit moved to K1 | - | - |
-| K1 Typed text and privacy | Ages, weights and names read correctly; private words stay private | in hand | 0 of 7; 2 more partly built, not passed | 7 units; 59 rows, 36 serious | - | Answer FOR-REVIEW 1, 4, 5, 7 |
+| K1 Typed text and privacy | Ages, weights and names read correctly; private words stay private | in hand | 0 of 7; 2 more partly built, not passed | 7 units; 57 rows, 34 serious | - | Answer FOR-REVIEW 1, 4, 5, 7 |
 | **Build A** | the first test version of Gas 2.0 with the new movement and sheets | - | - | - | K1 | Install it, look for 15 minutes; C4 to C10 then come as updates |
-| K2 Filing, storage and two tool rows | The right case is matched on ACGME; no case is lost or counted twice | built, not in main | 0 of 7; 4 more partly built, not passed | 7 units; 26 rows, 16 serious | K1 in main. One check on ACGME's real form, done in C7, does not hold it up; 1 row blocked (S-657) | - |
+| K2 Filing, storage and two tool rows | The right case is matched on ACGME; no case is lost or counted twice | built, not in main | 0 of 7; 4 more partly built, not passed | 7 units; 27 rows, 16 serious | K1 in main. One check on ACGME's real form, done in C7, does not hold it up; 1 row blocked (S-657) | - |
 | L1 The look | One visual direction; colour that carries meaning | not started | 0 of 1 | 1 unit; 7 rows, 1 serious | Build A and your look at it | Answer FOR-REVIEW 2, 3; pick one of three looks from pictures |
 | C4 Capture and Today | What Gas read in a note; a Today you can arrange; search on every tab | not started | 0 of 7 | 7 units; 15 rows, 1 serious | Your pick in L1 | Answer FOR-REVIEW 8; update and look, as after each session to C10 |
 | C5 Case, room, Plan | The case page, an operating-room mode, the plan, better AI plans | not started | 0 of 9 | 9 units; 40 rows, 4 serious | C4 | Answer FOR-REVIEW 9, 10; look |
@@ -64,4 +64,4 @@ Nothing here is approved to build yet. The rows are in `ops/LATER.md`.
 | 3.0-4 | The program director's side | 3.0-3 | 20 |
 | later | Ideas without a stage | A decision to place them | 8 |
 
-**Open for 2.0:** 469: 297 faults and wishes, 97 units, 75 waiting for a person (103 serious, 16 blocked). Since the start: 2,089 rows, 1,434 done, 14 cut, 172 for later.
+**Open for 2.0:** 468: 296 faults and wishes, 97 units, 75 waiting for a person (101 serious, 16 blocked). Since the start: 2,090 rows, 1,436 done, 14 cut, 172 for later.
