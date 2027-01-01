@@ -204,6 +204,7 @@ Small, safe and easy to change back. Each kept the default written beside the qu
 | 85 | Spell checking is off in Gas's own text fields, so misspelled words get no red line. With it on, the last typed word could be read in the keyboard's bar over the switcher cover | S-834 |
 | 86 | A word that may be a name is marked in a line under the saved case note, one switch for each word, until Capture and Today (C4) draws the mark inside the text | S-963, D-155 |
 | 87 | The phone's own backup holds such a word with the case, as it holds the rest of the case; Gas's backup file, CSV, message and AI request get [NAME] in its place | S-963, D-152, D-155 |
+| 88 | When two weights on a case page disagree, a third one typed plainly does not settle it. The page shows no weight until one is said to be today's, or a line is corrected so that the lines agree | S-760, S-811 |
 
 ## 3. Kept from the old papers
 

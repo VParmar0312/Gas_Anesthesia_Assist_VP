@@ -9,7 +9,7 @@ Written 31 December 2026. This is the only page you need after a session. What a
 apart, in [CLINICAL-REVIEW.md](CLINICAL-REVIEW.md), for the end. To start the next session, paste the prompt under
 "Running a session" in [MULTI-MODEL.md](guides/MULTI-MODEL.md) and put your answers below it.
 
-**Also decided for you: 87 small choices,** numbered in [part 2 of the feedback log](FEEDBACK-LOG.md#2-decided-for-you-say-if-you-disagree).
+**Also decided for you: 88 small choices,** numbered in [part 2 of the feedback log](FEEDBACK-LOG.md#2-decided-for-you-say-if-you-disagree).
 Write the number there, for example `log 1 no`, to change one. The five you are most likely to change:
 - log 1: at its first start Gas may ask for Face ID before there is any case.
 - log 16: in the room a ticked line leaves the list at once.
