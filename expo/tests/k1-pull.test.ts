@@ -82,6 +82,12 @@ test("K1: a sheet that was covered comes back where it was; a new one is at its 
   // Inside the scroll view it ran before there was a view to scroll, and did nothing (run sw2, iPhone 17 Pro).
   const scroll = s.draw().find((n) => n.type === "ScrollView")!;
   assert.ok(!nodes(scroll.props.children, (_part, props) => (props as Props).children).some((n) => n.type === "SamePlace"));
+  // A sheet that is a page of its own is covered too, and the keyboard's own reckoning goes on from where it was.
+  const page = sheet(t, { nativeSheet: true });
+  page.scroll().onScroll({ nativeEvent: { contentOffset: { y: 200 } } });
+  const same = page.draw().find((n) => n.type === "SamePlace")?.props;
+  assert.deepEqual([same?.at.current, same?.asks], [200, false]);
+  assert.equal(same!.scroll, page.draw().find((n) => n.type === "ScrollView")!.props.ref ?? same!.scroll);
   const { data } = appStores(t, new Disk());
   const went = (asks: boolean, y: number) => {
     const to: object[] = [];

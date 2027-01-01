@@ -53,9 +53,9 @@ evidence with file and line for each claim: `git show cabeb7f6:ops/release/SECUR
 - **Back up Gas** holds 17. Not in it: deleted cases, AI consent, app lock, reminder settings, ACGME site, ACGME spellings, preparation session, crisis
   progress, pediatric preparation, recent searches, open sections, calendar schedule; nor the half-typed note, the sign-in and the calendar links. The app names
   only the spellings, and any store it could not read.
-- **The phone's own backup** (iCloud, computer) leaves Gas's folder out today: the storage library marks it so. After Erase the folder is made again
-  without the mark until Gas next starts. **D-152 (31 December 2026) turns this round:** the resident's cases go into iPhone backups; keys and the ACGME
-  sign-in stay out. Row S-962 builds it, with the policy, the app's text and the threat rows; phone pack item 447 checks it.
+- **The phone's own backup** (iCloud, computer) holds Gas's folder from runtime `2.0.0-n3` on (S-962, D-152): cases, notes, attendings' preferences.
+  Not in it: the Start a case note and this phone's mark (marked to stay out, which Apple calls guidance), the Keychain items and the ACGME web
+  session. Builds before that leave the whole folder out. Phone pack item 447 checks it.
 
 ## What leaves the phone
 

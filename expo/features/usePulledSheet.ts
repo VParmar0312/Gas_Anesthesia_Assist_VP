@@ -5,6 +5,8 @@ import { spot } from "../utils/tapGuard";
 const BACK_MS = 100;
 /** Longer than iOS takes to slide a sheet away, some half a second. */
 const SLIDE_MS = 1_000;
+/** A finger that came down this lately may still drag the sheet, slowly, and the slide begins only as it is lifted. */
+const DRAG_MS = 2_000;
 
 /**
  * S-951: the drawn sheet of an iPhone under a finger. iOS asks `may` as the finger is lifted, and says half a second later that the
@@ -12,7 +14,7 @@ const SLIDE_MS = 1_000;
  * hold something in between (a save that began, a word a field sent as it lost the focus) was gone with nobody told, and its owner
  * held it open unseen.
  *
- * `may` therefore stays as it is for the length of a slide, or until the next finger comes down: that one begins another pull. A sheet
+ * `may` therefore stays as it is for the length of a slide, after a finger that may still drag, or until the next finger comes down: that one begins another pull. A sheet
  * that slides away meanwhile is told of, and one that `holds` something by then comes up again (`away` for a moment, so that it is
  * a new one to iOS), with its question or the reason in it; after a save only once that is over, and never when its owner closed it.
  * No longer than that: a flick may be over before the next finger is heard of here, and iOS must hold by then what was typed.
@@ -23,7 +25,9 @@ export function usePulledSheet({ on, holds, busy, close }: { on: boolean; holds:
   useLayoutEffect(() => {
     if (!on || !holds) return;
     const unwatch = spot.watch(() => setLets(false));
-    const timer = setTimeout(() => setLets(false), SLIDE_MS);
+    const finger = spot.last();
+    const drags = !!finger && performance.now() - finger.at < DRAG_MS;
+    const timer = setTimeout(() => setLets(false), SLIDE_MS + (drags ? DRAG_MS : 0));
     return () => {
       unwatch();
       clearTimeout(timer);

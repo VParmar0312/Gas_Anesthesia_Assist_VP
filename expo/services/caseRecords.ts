@@ -569,8 +569,10 @@ export class CaseRecords implements Cases {
         if (isEmptyCase(r)) this.cases.delete(n);
         else this.cases.set(n, r);
       if (this.storage.lock === "many" && unread.length <= UNREAD_LIMIT) {
-        this.storage.lock = "open";
         this.error = null;
+        // S-962: the load stopped before it asked whose phone this is. Before any case is shown as ready.
+        await this.fromPhoneBackup().catch(() => void (this.error = UNREADABLE));
+        this.storage.lock = "open";
         void this.storage.saveHeld();
       }
       await this.settleCopies().catch(() => {});

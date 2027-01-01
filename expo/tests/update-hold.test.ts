@@ -11,6 +11,7 @@ import { isBeingFiled } from "../content/acgme/filingStatus";
 import { filingScreen } from "../content/acgme/filingRun";
 import { isGasKey } from "../content/account";
 import { BUILT_IN, busyNow, PREVIOUS, updateLine, type Moment } from "../content/updateMoment";
+import { localDate } from "../content/serviceDay";
 import { CRISIS_EVENT_LIMIT_MS } from "../utils/crisisSteps";
 import { updatesPhone } from "./helpers/updatesPhone";
 import { fileText } from "./helpers/source";
@@ -724,7 +725,15 @@ test("how long each keeps an update waiting: a case 24 hours after it was last I
   assert.equal(at(event(CRISIS_EVENT_LIMIT_MS - 1000)), "crisis");
   assert.equal(at(event(CRISIS_EVENT_LIMIT_MS)), null);
   assert.equal(at(event(CRISIS_EVENT_LIMIT_MS, { resumedAt: now })), "crisis");
+  // The phone's clock was a month ahead as the event began: it does not wait for that day.
+  assert.equal(at(event(-30 * 24 * HOUR)), null);
+  assert.equal(at(event(-HOUR)), "crisis");
   for (const path of ["/or/crisis", "/or/crisis/mh", "/appstore/crisis/mh"]) assert.equal(at({ path }), "crisis");
+  // The OR tab shows the day's case as In room before anything is written on it.
+  const unworked = { pages: read([{ ...(caseAt(0) as object), roomAt: undefined, draft: { date: localDate(new Date(now)) } } as never]) };
+  assert.equal(at({ ...unworked, path: "/or" }), "room");
+  for (const path of ["/today", "/plan", "/order"]) assert.equal(at({ ...unworked, path }), null, path);
+  assert.equal(at({ path: "/or" }), null, "no case");
   assert.equal(at({ filingOpen: true }), "filing");
   for (const part of ["pages", "filing", "crisis"]) {
     assert.equal(at({ [part]: { data: part === "filing" ? {} : [], loaded: false, error: null } }), "unread");

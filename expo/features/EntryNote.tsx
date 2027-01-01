@@ -123,7 +123,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
         </Txt>
         <Txt>{note.text}</Txt>
         <Txt muted role="secondary">
-          {`Saved ${savedDay(note.updatedAt)} · on this phone only`}
+          {`Saved ${savedDay(note.updatedAt)} · kept on this phone`}
         </Txt>
         <Button title="Edit note" subtle onPress={() => setDraft(note.text)} />
       </Card>
@@ -139,7 +139,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
         autoFocus
       />
       <Txt muted role="secondary">
-        {`On this phone only, never a patient detail. ${draft.length} of ${MAX_NOTE} characters.`}
+        {`Kept on this phone. Never a patient detail. ${draft.length} of ${MAX_NOTE} characters.`}
       </Txt>
       {check.findings.length > 0 && (
         <Notice caution>{`Possible patient identifiers (${describeTaken(check.findings)}). Saving replaces them: ${check.text}`}</Notice>

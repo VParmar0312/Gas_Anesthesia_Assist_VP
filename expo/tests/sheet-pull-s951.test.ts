@@ -347,6 +347,22 @@ test("S-951: a sheet with words in it is held by iOS itself a moment after they 
   }
 });
 
+test("S-951: a word that lands while a finger still drags: however late it is lifted, iOS tells that the sheet went, and it asks", (t) => {
+  for (const lifted of [200, 500, 700, 980, 1_400, 2_000]) {
+    const s = late(t);
+    finger(200, 100);
+    s.set({ dirty: true });
+    s.wait(lifted);
+    assert.equal(s.may(), true, `still held out at ${lifted}`);
+    // The slide, half a second.
+    s.wait(540);
+    s.gone();
+    assert.equal(s.up(), false);
+    s.wait(150);
+    assert.deepEqual([s.up(), s.asks(), s.closed()], [true, true, 0], `lifted at ${lifted}`);
+  }
+});
+
 test("S-951: with the word taken back by the time it has gone nothing is lost, and it closes; the next finger finds a sheet that holds", (t) => {
   const s = late(t);
   finger(200, 100);

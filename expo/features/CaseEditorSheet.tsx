@@ -658,6 +658,7 @@ export function CaseEditorSheet({
                 </ScrollView>
                 {pinned && footer}
                 {loose}
+                <SamePlace scroll={reveal.ref ?? scrollRef} at={down} asks={confirm} />
               </View>
             </KeyboardAvoidingView>
             </NumberFields>

@@ -108,6 +108,35 @@ test("S-962: cut short at any step, the launch after the backup or the next one 
   assert.equal(refused.lists().log.length, 5);
   assert.deepEqual(refused.ready(), []);
   assert.deepEqual((await open(full, { at: later(3) })).ready(), []);
+  // Only the cases refused: this phone must not be marked as their own, or the next launch would offer them (D-13).
+  const some = start.clone();
+  const cases = new IosStorage(some, Infinity, (_step, _n, key) => key.startsWith("gas:case:v1:"));
+  assert.deepEqual((await open(some, { raw: cases, at: later(3) })).ready(), []);
+  assert.deepEqual((await open(some, { at: later(3) })).ready(), []);
+});
+
+test("S-962: with too many unreadable cases to open, the rest are held once those are removed, on a phone set up from a backup only", async () => {
+  const a = await open(new Disk());
+  const ids = Array.from({ length: 45 }, (_, i) => `G-${"CDFGHJKLM"[Math.floor(i / 9)]}${"CDFGHJKLM"[i % 9]}CDF`);
+  await a.log.update(() => ids.map((id) => row(id)));
+  for (const fromOld of [true, false])
+    for (const all of [true, false]) {
+      const disk = fromOld ? fromBackup(a.disk) : a.disk.clone();
+      const keys = disk.keys().filter((k) => /^gas:case:v1:\d+$/.test(k)).sort().slice(0, 41);
+      for (const key of keys) {
+        if (disk.files.has(key)) disk.files.set(key, "{");
+        else disk.manifest[key] = "{";
+      }
+      const b = await open(disk, { at: later(3) });
+      const { unread, tooMany } = b.records.problems();
+      assert.deepEqual([tooMany, unread.length, b.ready()], [true, 41, []]);
+      await b.records.remove(unread.slice(0, all ? 41 : 1).map((u) => u.n));
+      assert.equal(b.records.problems().tooMany, false);
+      assert.equal(b.lists().log.length, 4);
+      assert.deepEqual(b.ready().length, fromOld ? 0 : 4);
+      assert.ok(!fromOld || b.shown.every((f) => b.lists().log.every((c) => !f[c.caseId!] || isHeld(f[c.caseId!]))));
+      assert.equal((await open(disk, { at: later(4) })).ready().length, fromOld ? 0 : 4);
+    }
 });
 
 test("S-962: this phone's own mark there and not readable: the cases are shown, held; only the mark in the backups leaves it open", async () => {

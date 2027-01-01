@@ -2,11 +2,13 @@
  * S-823 (D-150): when Gas may take an update over the air: only when no case is In room, nothing is being filed and no
  * crisis event is running. Pure; services/updateHold.ts acts on it, About this build says it.
  */
-import { isEarlierEvent } from "../utils/crisisSteps";
+import { CRISIS_EVENT_LIMIT_MS } from "../utils/crisisSteps";
 import type { CrisisSession } from "../services/data";
 import type { Snapshot } from "../services/store";
 import { type FilingState, isBeingFiled } from "./acgme/filingStatus";
+import { roomCase } from "./caseNow";
 import type { GasCase } from "./caseWorkspace";
+import { localDate } from "./serviceDay";
 import { inRoomLately, isOpen } from "./todayCases";
 
 /** Why not now. "unread": Gas has not read its records yet; "damaged": it cannot. Either way it does not know. */
@@ -21,9 +23,14 @@ export type Moment = {
   path: string;
 };
 
+/** Either way from now: a clock that was ahead as the event began is set back, and nothing waits for that day. */
+const runs = (e: CrisisSession, now: number) => Math.abs(now - (e.resumedAt ?? e.startedAt)) < CRISIS_EVENT_LIMIT_MS;
+
 export function busyNow({ pages, filing, crisis, filingOpen, path }: Moment, now: number): Busy | null {
-  if (/\/crisis(\/|$)/.test(path) || crisis.data.some((e) => !isEarlierEvent(e, now))) return "crisis";
+  if (/\/crisis(\/|$)/.test(path) || crisis.data.some((e) => runs(e, now))) return "crisis";
   if (pages.data.some((c) => isOpen(c) && inRoomLately(c, now))) return "room";
+  // The OR tab shows the day's case as In room, though only work on it marks it so (S-241).
+  if (/^\/or(\/|$)/.test(path) && roomCase(pages.data, localDate(new Date(now)))) return "room";
   if (filingOpen || Object.values(filing.data).some((s) => isBeingFiled(s, now))) return "filing";
   const read = [pages, filing, crisis];
   return read.some((s) => !s.loaded) ? "unread" : read.some((s) => s.error) ? "damaged" : null;

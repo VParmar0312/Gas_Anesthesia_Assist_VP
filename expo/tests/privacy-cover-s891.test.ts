@@ -248,6 +248,8 @@ test("S-834: a sheet that says it is never dirty says whether it holds typed tex
     "components/ui/InfoSheet.tsx: {title}",
     'features/capture/CaptureSheet.tsx: "Case updated"',
   ]);
+  // And says it of what is held, not of nothing.
+  assert.deepEqual(["features/CaseTools.tsx", "features/case/CaseSuggestions.tsx", "features/welcome/FirstRunSheet.tsx"].map((f) => /\btyped=\{(.*)\}\n/.exec(fileText(f))?.[1]), ["!!held[0]", "!!held[0]", "hold.worth(draft)"]);
 });
 
 const swift = (name: string) => readFileSync(join(ROOT, "modules/gas-system/ios", name), "utf8");
