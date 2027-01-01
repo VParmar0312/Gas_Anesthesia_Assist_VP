@@ -1,5 +1,5 @@
 /**
- * E-01: the paste-to-plan output (ops/design/PASTE-TO-PLAN.md). `PlanOutput` is what the device rules and the model
+ * E-01: the paste-to-plan output (ops/design/CASE-AI.md). `PlanOutput` is what the device rules and the model
  * together produce for one plan; `planOutputSchema` is the same structure as JSON Schema for structured outputs, with
  * enumerations taken from Gas's own lists so a model cannot invent a category, setup or calculator. Every model value
  * carries the words of the de-identified plan it came from. There is no field for a patient identifier.

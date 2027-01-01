@@ -2,7 +2,7 @@
  * B-18: onboarding is two short, skippable cards on Today. The first, "How will you use Gas?" (W-13), sets what comes
  * first. The second, "About your training", asks the role, when the residency started and its length (for pace on
  * the Log tab and the weekly review), and offers the rotation screen. Nothing is required; Preferences and the Log tab
- * change every answer later (ops/design/CASE-WORKSPACE.md §2).
+ * change every answer later (ops/design/IA.md §7).
  */
 import type { Preferences } from "../services/data";
 import type { Depth } from "./caseSections";
@@ -59,7 +59,7 @@ export function residencyAnswer(
 }
 
 /**
- * B-18a (IA §6, CASE-WORKSPACE §2 Learner): what the Log tab shows for a role. A student has no ACGME account, so the
+ * B-18a (ops/design/IA.md §6, §7 Learner): what the Log tab shows for a role. A student has no ACGME account, so the
  * Log tab is a personal log: no ACGME filing buttons, no minimums, pace or forecast. The role changes in Preferences.
  */
 /**

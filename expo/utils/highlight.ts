@@ -250,7 +250,7 @@ const lineOf = (room: DoseRoom) => (room.scale >= AX1 && room.measured && !room.
 export type DigitFace = "system" | "rounded";
 export type DigitWeight = "400" | "600" | "700";
 /**
- * S-830 (spike S6, ops/spikes/c0b/S6.md, iOS 26.2 and 27.2): the advance of a tabular digit in ems, per face and
+ * S-830 (spike S6, tests/fixtures/digit-widths-s6.md, iOS 26.2 and 27.2): the advance of a tabular digit in ems, per face and
  * weight, as [Bold Text off, Bold Text on]. Each is the largest of the four sizes measured (17, 22, 34 and 61 pt; the
  * 17 pt value for the rounded face, the 34 pt one for the system face), so an estimate errs wide.
  */

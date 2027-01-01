@@ -1,5 +1,5 @@
 /**
- * W-14: the readability measure for Tool view (Quick view) on every library page (ops/design/CASE-WORKSPACE.md §5):
+ * W-14: the readability measure for Tool view (Quick view) on every library page (ops/design/FLOWLINE-2.md §15):
  * the blocks a resident reads first, with their word counts. A block over 40 words is flagged. Blocks are the page
  * summary, each Quick section (pages with an "At a glance" sheet show the sheet instead; pages with a checklist show
  * the checklist and keep their sections for In-depth), each sheet row, and each checklist item, as
@@ -180,7 +180,7 @@ export function gradeReport(
 }
 
 /**
- * S-008 (packet 008; ops/v3/fable/03-VISION-AND-IA.md §5): the three-tier word budgets, counted on every library page
+ * S-008 (ops/design/FLOWLINE-2.md §15): the three-tier word budgets, counted on every library page
  * as the content stands. Report only: it says how far each tier is from its budget, so presentation changes (glance
  * line, collapsed sections, chips) can be measured before and after. No content is changed here.
  *  - Tier 1, glance: the page summary, at most 12 words and 3 numbers (each number or range is one chip).

@@ -91,7 +91,7 @@ export function fluidsV1(weight: number, npoHours: number) {
  * 75 (v1 70, which Barash 9e ch 17 also uses as one blood volume), full-term neonates 85 and premature neonates 95
  * (v1 80 for every age under 1), and no band for children. M&M's allowable blood loss is 3 × the red cell volume lost
  * (EBV × (Hct i − Hct min) × 3) and Barash uses EBV × (Hct i − Hct min) / mean Hct; v1's form is the most conservative
- * of the three. Unchanged pending attending review (TESTFLIGHT-REVIEW 119; ledger V-calc-b).
+ * of the three. Unchanged pending attending review (ledger V-calc-b).
  */
 /**
  * V-calc-b (D-52, run 127): the v1 formula card said "Neonate: 80", but 80 mL/kg is Morgan & Mikhail 7e Table 51-5's
@@ -134,7 +134,7 @@ export function bloodV1(
  * barash9-ch22): lidocaine and mepivacaine match; v1 is lower than M&M for plain bupivacaine, plain prilocaine, plain
  * chloroprocaine and tetracaine; v1 is higher than M&M's single value for ropivacaine (3.5) and chloroprocaine (14)
  * with epinephrine, which at 70 kg equal Barash's caps (250 and 1000 mg). v1 applies no mg cap (D-14); the 2.0
- * calculator (utils/localAnesthetic.ts) shows the lower of mg/kg and the cap. Unchanged; TESTFLIGHT-REVIEW 120.
+ * calculator (utils/localAnesthetic.ts) shows the lower of mg/kg and the cap. Unchanged.
  */
 export function localAnestheticV1(
   la: LocalAnesthetic,
@@ -168,7 +168,7 @@ export function localVolumeV1(totalMax: number, concentration: string) {
  * 0.30, 0.40 and 0.35 MAC). MAC-BAR is not in that chapter; corrected 16 Dec 2026 from v1's about 1.1 MAC to
  * 1.5 MAC (Barash 9e ch 18, Miller's Basics 8e ch 7, Roizen 1981; Corrections, V-D52d). Sevoflurane MAC 2.0 is
  * kept: the FDA label gives 2.1% at age 40 (label-sevoflurane) and Miller's 2.05%, against 1.8% in Barash 9e
- * Table 18-1 and Mapleson's meta-analysis (V-D52o). TESTFLIGHT-REVIEW 120, 356.
+ * Table 18-1 and Mapleson's meta-analysis (V-D52o).
  */
 export function macV1(
   agentIndex: number,
@@ -241,7 +241,7 @@ export function ponvV1(factors: boolean[]) {
  * mm7-ch14, mm7-ch15, barash9-ch13, barash9-ch39): epinephrine 0.01–0.3 (M&M about 0.03–0.3), vasopressin 0.01–0.04
  * (Barash 0.01–0.05 units/min), dobutamine 2–20, milrinone 0.375–0.75 and nicardipine 5–15 mg/h match; norepinephrine
  * 0.01–0.5 (M&M about 0.03–0.3) and nitroglycerin 0.1–3 (M&M 0.5–5 mcg/kg/min) differ; no phenylephrine infusion range
- * in the books. Standard mixes are institutional. Unchanged; TESTFLIGHT-REVIEW 120.
+ * in the books. Standard mixes are institutional. Unchanged.
  */
 export function dripV1(drug: VasoactiveV1, dripDose: number, weight: number) {
   const units = drug.unit === "units/min";

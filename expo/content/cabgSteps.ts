@@ -3,7 +3,7 @@
  * from Morgan & Mikhail 7e ch 22 (adult cardiac surgery) and Barash 9e ch 39 (CABG: preparation, A–H separation
  * checklist, post-bypass). Each line names its book; where the books give different numbers, both are shown.
  * Not copied: Barash's list of post-bypass infusion ranges (its epinephrine 0.1–1 µg/kg/min as an inotrope range
- * looks misprinted); see ops/TESTFLIGHT-REVIEW.md item 106.
+ * looks misprinted).
  */
 import type { Entry } from "./catalog";
 

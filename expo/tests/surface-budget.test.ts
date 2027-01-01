@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
-// Packet 002: scripts/surface-budget.js (ops/v3/fable/03-VISION-AND-IA.md §4.4).
+// Packet 002: scripts/surface-budget.js (ops/design/FLOWLINE-2.md §14).
 const { BUDGETS, ENFORCED, check } = createRequire(__filename)(
   "../../scripts/surface-budget.js",
 ) as {

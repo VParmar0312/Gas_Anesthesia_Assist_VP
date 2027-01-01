@@ -1,5 +1,5 @@
 /**
- * W-13: how the resident uses Gas (ops/design/CASE-WORKSPACE.md §2). Asked once on Today and changed in Preferences.
+ * W-13: how the resident uses Gas (ops/design/IA.md §7). Asked once on Today and changed in Preferences.
  * A choice only changes what comes first and the default reading depth; nothing is hidden.
  */
 export type UseMode = "logger" | "planner" | "power" | "learner";
@@ -65,7 +65,7 @@ export function casesOrder(use: UseMode | undefined): CasesGroup[] {
 }
 
 /**
- * W-13a: the tab Gas opens on. A Planner starts on the Plan tab (CASE-WORKSPACE §2); everyone else on Today. Only the
+ * W-13a: the tab Gas opens on. A Planner starts on the Plan tab (ops/design/IA.md §7); everyone else on Today. Only the
  * app's own start ("/") follows this; a link or a notification still opens its own screen.
  */
 export function startRoute(

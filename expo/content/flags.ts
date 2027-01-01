@@ -1,5 +1,5 @@
 /**
- * Feature flags (ops/v3/fable/07-ARCHITECTURE.md A10; packet 002). Work beyond the approved scope, or a screen that
+ * Feature flags. Work beyond the approved scope, or a screen that
  * is mid-migration, ships behind a flag that defaults to off. A flag can be turned on only from the component
  * catalogue (/catalogue) on a development or TestFlight build; nothing reads a flag from the network.
  * Remove a flag in the commit that makes its behaviour the only one.

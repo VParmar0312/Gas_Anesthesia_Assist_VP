@@ -1,4 +1,4 @@
-// S-008 (packet 008): three-tier budgets from ops/v3/fable/03-VISION-AND-IA.md §5, counted on every library page.
+// S-008 (packet 008): three-tier budgets from ops/design/FLOWLINE-2.md §15, counted on every library page.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { catalog } from "../content/catalog";

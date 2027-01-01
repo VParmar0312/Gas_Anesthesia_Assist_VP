@@ -29,7 +29,7 @@ import {
 } from "../content/logQuestions";
 import { findIdentifiers } from "../utils/deidentify";
 
-// Synthetic cases only (D-07). Packet 005, ops/v3/fable/05-CASE-FLOW-SPEC.md §6.3.
+// Synthetic cases only (D-07).
 const now = new Date("2026-12-13T12:00:00Z");
 const complete: ProcedureCase = {
   kind: "procedure",

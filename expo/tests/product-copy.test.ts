@@ -1,6 +1,6 @@
 /**
  * Studio rules §5 and D-12: no review-status text in the product. Questions for the owner go to
- * ops/OWNER-REVIEW.md, never onto a screen. This scans every source file that renders copy.
+ * ops/FOR-REVIEW.md, never onto a screen. This scans every source file that renders copy.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";

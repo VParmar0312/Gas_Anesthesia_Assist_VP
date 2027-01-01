@@ -1,6 +1,6 @@
 /**
- * V-D52d and V-D52e (D-52): the adopted textbook views shown beside the v1 Calculators tabs (TESTFLIGHT-REVIEW items
- * 120 and 119: Local, MAC, Drip, Fluids, Blood).
+ * V-D52d and V-D52e (D-52): the adopted textbook views shown beside the v1 Calculators tabs (Local, MAC, Drip,
+ * Fluids, Blood).
  * The v1 numbers stay as they were (D-12); each view says what the textbooks and the literature support, with sources.
  * Read 16 Dec 2026: M&M 7e ch 14 (norepinephrine), ch 15 (nitroglycerin), ch 51 (fluids, blood), Barash 9e ch 17
  * (allowable blood loss) and the PubMed abstracts named in each
@@ -138,7 +138,7 @@ export const dripViews: Record<string, CalcView> = {
   },
 };
 
-/** V-D52e (D-52, TESTFLIGHT-REVIEW 119): the fasting deficit on the v1 Fluids tab. */
+/** V-D52e (D-52): the fasting deficit on the v1 Fluids tab. */
 export const fluidsView: CalcView = {
   title: "Fasting deficit",
   body:

@@ -24,7 +24,7 @@ for (const [k, v] of Object.entries(r.byKind))
 // Y-05: Flesch-Kincaid grade (pooled text, then the median block); clinical words read high, so watch the trend.
 for (const [k, v] of Object.entries(gradeReport(blocks)))
   console.log(`  grade level ${k}: ${v.grade} (median block ${v.median})`);
-// S-008: the three-tier budgets (ops/v3/fable/03-VISION-AND-IA.md §5), counted per page; report only.
+// S-008: the three-tier budgets (ops/design/FLOWLINE-2.md §15), counted per page; report only.
 const t = tierReport();
 const B = TIER_BUDGETS;
 console.log(

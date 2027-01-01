@@ -6,7 +6,7 @@
  * which also runs this file). Together they say: a locked phone that starts cold with no network shows Today with the
  * Crisis chip outside the lock; one tap opens the crisis list, one more a protocol (the 2-tap budget of
  * ops/design/IA.md §4). This file reads text: it draws no locked screen. A real locked iPhone in airplane mode is phone
- * check 461 (ops/TESTFLIGHT-REVIEW.md), never marked done by a session.
+ * check 461 (ops/guides/PHONE-PACK.md), never marked done by a session.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";

@@ -745,7 +745,7 @@ const H39 = "hadzic2-ch39";
  * M-08: total hip arthroplasty, from Jaffe 6e 10.4 (Arthroplasty of the Hip and Anesthetic Considerations for Hip
  * Procedures) with Hadzic 2e ch 33B (fascia iliaca) and ch 39 (lumbar plexus), read 8 Dec 2026. Jaffe's postoperative
  * epidural bupivacaine 0.0125% (ten times weaker than the knee section's 0.125%) is not copied into an item; V-D52g
- * (run 142) shows it as a difference with M&M ch 48's 0.0625–0.125% adopted (TESTFLIGHT-REVIEW 130).
+ * (run 142) shows it as a difference with M&M ch 48's 0.0625–0.125% adopted.
  */
 const tha: CaseChecklist = {
   setupId: "setup-total-hip-arthroplasty",
@@ -1281,7 +1281,7 @@ const MM27 = "mm7-ch27";
  * M-08: craniotomy for brain tumor, from Jaffe 6e 1.1 (Craniotomy for Tumor and its anesthetic considerations) and
  * M&M 7e ch 27 (craniotomy for mass lesions, posterior fossa, venous air embolism), read 8 Dec 2026. M&M ch 27's
  * esmolol dose for intubation ("0.5–1.0 mcg/kg") is not copied into an item; V-D52g (run 142) adds it as a difference
- * with M&M ch 14's mg/kg bolus adopted (TESTFLIGHT-REVIEW 134).
+ * with M&M ch 14's mg/kg bolus adopted.
  */
 const craniotomy: CaseChecklist = {
   setupId: "setup-craniotomy-tumor",

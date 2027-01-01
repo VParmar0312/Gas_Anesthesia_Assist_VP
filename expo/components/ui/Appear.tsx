@@ -106,7 +106,7 @@ export function Notice({
    * U2.3c (S-077, D-60): amber with the caution icon, only when the caller says the text is a caution (a limit of the
    * tool, identifiers removed before saving, a detail still needed, a step that clears saved work). Every other notice
    * (a confirmation such as "Saved." or "Signed in.", or information) is a note. The caller decides;
-   * tests/colour-meaning.test.ts lists every notice with its kind, ops/audits/craft-c2/notice-tones.md with its tone.
+   * tests/colour-meaning.test.ts lists every notice with its kind, ops/design/FLOWLINE-2.md section 13 the rule for its tone.
    */
   caution?: boolean;
   /** U2.3 (S-077, D-60): an icon before the text, hidden from screen readers; a standing caution passes the caution icon. */

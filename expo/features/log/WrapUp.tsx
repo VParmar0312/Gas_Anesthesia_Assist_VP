@@ -1,5 +1,5 @@
 /**
- * S-007 (06-FEATURES F09): the day wrap-up sheet. One card per open case, each with its open questions as chips; one
+ * S-007: the day wrap-up sheet. One card per open case, each with its open questions as chips; one
  * Log logs every case that then owes nothing. A case still owing a field is skipped and stays in the wrap-up (D-22).
  * Filing stays a separate tap on the ready list (D-13, D-49). S-244: each case also has "Not my case" (NotMine.tsx).
  * U3.6 (K-23a): one sheet (CaseEditorSheet, in a GuardedSheet or a GuardedModal, so the lock covers it, B-14b), a section per open

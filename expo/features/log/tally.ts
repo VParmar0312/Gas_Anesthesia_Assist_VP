@@ -6,7 +6,7 @@ import {
   mostRecent,
 } from "../../content/acgme/quickLog";
 
-/** S-007 (06-FEATURES F16): Repeat last × N, capped so a slip of the thumb cannot log a day's worth of cases. */
+/** S-007: Repeat last × N, capped so a slip of the thumb cannot log a day's worth of cases. */
 export const TALLY_CAP = 10;
 
 export const clampTally = (n: number) =>

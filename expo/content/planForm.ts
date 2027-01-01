@@ -1,5 +1,5 @@
 /**
- * W-07 (first part): the plan form inside a case, in the Capnolog section order (ops/design/CASE-WORKSPACE.md §4):
+ * W-07 (first part): the plan form inside a case, in the Capnolog section order:
  * intro, patient, history by system, induction, maintenance, emergence, pain, PONV, destination, notes. Each section
  * holds chips and a short note. Drug chips are the names in Gas's drug library (content/drugs.ts, label-sourced), grouped
  * by that library's own category; Gas adds no dose or advice here. The resident can add their own chips and save a

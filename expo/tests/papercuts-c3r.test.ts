@@ -1,5 +1,5 @@
 /**
- * C3.R (S-886, ops/audits/papercuts-c3r.md): one test for each papercut taken. The kit's own code is drawn as an iPhone draws
+ * C3.R (S-886): one test for each papercut taken. The kit's own code is drawn as an iPhone draws
  * it (tests/helpers/nativeBinary.ts) where the change is a kit part, with and without a crisis route's look; a screen's one
  * line is read in its file. Laid-out measures are the unit's own pictures. Synthetic data only.
  */

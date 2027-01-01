@@ -1,5 +1,5 @@
 /**
- * Ask-to-finish logging, the flow (S-005; ops/v3/fable/05-CASE-FLOW-SPEC.md §6.4, 04 §5.5–5.7). Pure helpers for
+ * Ask-to-finish logging, the flow (S-005; ops/v3/fable/04-DESIGN-SYSTEM.md §5.5–5.7). Pure helpers for
  * the sheet in features/LogFlow.tsx: which questions are in view, what the confirmation card lists, and what the
  * final button says. The questions themselves come from content/logQuestions.ts.
  */

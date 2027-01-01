@@ -1,4 +1,4 @@
-/** Y-08 microcopy pass (ops/design/MICROCOPY.md): the old wording stays out of the Gas 2.0 screens. */
+/** Y-08 microcopy pass: the old wording stays out of the Gas 2.0 screens. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";

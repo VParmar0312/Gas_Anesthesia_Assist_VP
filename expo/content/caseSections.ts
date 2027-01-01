@@ -1,5 +1,5 @@
 /**
- * S-004 (packet 004; ops/v3/fable/05-CASE-FLOW-SPEC.md §4.2–4.4): where a to-do item sits on the case page.
+ * S-004: where a to-do item sits on the case page.
  *
  * Checklists name their own phases (23 different names across the 34 curated lists), so two cases never have the
  * same headings. The case page instead groups every item into one fixed set of sections, in one fixed order, and an

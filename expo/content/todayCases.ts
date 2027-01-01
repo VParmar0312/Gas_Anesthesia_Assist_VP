@@ -1,5 +1,5 @@
 /**
- * W-09 (first part): what Today shows about the resident's cases, Capnolog-style (ops/design/CASE-WORKSPACE.md §4):
+ * W-09 (first part): what Today shows about the resident's cases, Capnolog-style:
  * the cases planned for today and tomorrow with checklist progress, "To finish" with the owed fields named in words,
  * and how many cases were logged this week. Pure functions over the stores; no clinical content.
  */

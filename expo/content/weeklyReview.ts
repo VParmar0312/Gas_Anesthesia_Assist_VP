@@ -1,5 +1,5 @@
 /**
- * W-15 (first part): the weekly review (ops/design/CASE-WORKSPACE.md §4, Capnolog's notices done better): cases logged
+ * W-15 (first part): the weekly review (Capnolog's notices done better): cases logged
  * this week against last week, day by day; what is still owed, named; how many complete cases wait to be filed; the
  * minimums behind pace and what each needs per month; and the cases planned for the next seven days.
  *

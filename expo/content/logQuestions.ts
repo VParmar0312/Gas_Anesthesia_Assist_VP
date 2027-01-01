@@ -1,5 +1,5 @@
 /**
- * Ask-to-finish logging (ops/v3/fable/05-CASE-FLOW-SPEC.md §6.3, packet 005): the questions Gas asks when a case is
+ * Ask-to-finish logging: the questions Gas asks when a case is
  * logged, one per ACGME field the draft still owes. Pure: no storage, no network, no model. It widens `CaseAsk`
  * (four fields) and `owed()` (which only names fields) into one ordered list a sheet can render.
  *

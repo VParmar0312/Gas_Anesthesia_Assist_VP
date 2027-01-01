@@ -1,5 +1,5 @@
 /**
- * W-02: the case record (ops/design/CASE-WORKSPACE.md §3). One on-device record per case that every input enriches:
+ * W-02: the case record. One on-device record per case that every input enriches:
  * the procedure and its setup checklists, the attending, non-identifying patient facts, the de-identified plan text,
  * the merged checklist, the ACGME draft, its status, and a history of which input added what.
  *

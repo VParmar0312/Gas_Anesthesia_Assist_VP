@@ -1,5 +1,5 @@
 /**
- * B-16: paths from before the 2.0 navigation shell (ops/design/IA.md §5) and where they now live. Applied to every
+ * B-16: paths from before the 2.0 navigation shell and where they now live. Applied to every
  * incoming link in app/+native-intent.tsx, so an old deep link or bookmark opens the same screen.
  * v1.0.0's flat paths (/new-case, /pediatric-setup, /preflight, /airway-assessment, /about) keep their redirect files.
  */

@@ -21,7 +21,7 @@ export { wrapUpShownValues, wrapUpSuggestedHint, wrapUpValues, wrapUpValueText, 
 export { wrapUpFooter, wrapUpHeader, wrapUpSaid, wrapUpSummary } from "./wrapUpWords";
 
 /**
- * S-007 (06-FEATURES F09): the day wrap-up. One sheet, one entry per open case (not yet logged or filed), each with its
+ * S-007: the day wrap-up. One sheet, one entry per open case (not yet logged or filed), each with its
  * open questions; one Log then logs every case that owes nothing. A case still owing a field after the resident's
  * answers is skipped and named, never guessed (D-22); filing stays the resident's tap (D-13, D-49).
  * U3.6 (K-23a): every open day in one scrolling list, a section per day ("Yesterday · 2"), newest day first; a day

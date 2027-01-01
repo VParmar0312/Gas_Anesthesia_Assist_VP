@@ -3,7 +3,7 @@
  *
  * The App Store data is kept verbatim in `drugs.v1.ts` and `crisisProtocols.v1.ts`. This module only reshapes it into
  * catalog entries so search, favorites and the library show every monograph. Textbook cross-checks add citations in
- * later ledger rows; any change to a value is logged in ops/LEDGER.md (Corrections).
+ * later ledger rows; any change to a value is logged in ops/CORRECTIONS.md.
  */
 import type { Entry } from "../catalog";
 import { localAnesthetics } from "./drugs.v1";

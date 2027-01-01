@@ -23,7 +23,7 @@ import {
   type LogField,
 } from "../content/logQuestions";
 
-// Synthetic cases only. S-005: ops/v3/fable/05-CASE-FLOW-SPEC.md §6.4.
+// Synthetic cases only. S-005.
 const now = new Date("2026-12-13T12:00:00Z");
 const complete: ProcedureCase = {
   kind: "procedure",

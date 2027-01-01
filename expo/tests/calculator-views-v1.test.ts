@@ -14,7 +14,7 @@ import { VASOACTIVE_DRUGS } from "../content/appstore/calculators.v1";
 import { sources } from "../content/sources";
 import { bloodV1, fluidsV1 } from "../utils/calculatorsV1";
 
-// V-D52d (D-52, TESTFLIGHT-REVIEW 120): textbook views beside the v1 Calculators tabs; v1 numbers unchanged (D-12).
+// V-D52d (D-52): textbook views beside the v1 Calculators tabs; v1 numbers unchanged (D-12).
 
 test("V-D52d local: lower of the M&M mg/kg limit and the Barash cap", () => {
   const lido70 = localAdoptedV1("Lidocaine", true, 70);
@@ -118,7 +118,7 @@ test("V-D52d: the v1 calculators screen renders the views with a Sources panel",
   assert.match(src, /dripViews\[drug\.name\]/);
 });
 
-// V-D52e (D-52, TESTFLIGHT-REVIEW 119): fasting deficit and allowable blood loss views; v1 arithmetic unchanged.
+// V-D52e (D-52): fasting deficit and allowable blood loss views; v1 arithmetic unchanged.
 
 test("V-D52e blood: M&M's worked example (85 kg woman, Hct 35 to 30) by all three methods", () => {
   const v1 = bloodV1(85, 40, "female", 35, 30);

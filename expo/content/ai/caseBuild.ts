@@ -1,5 +1,5 @@
 /**
- * E-33a (D-53, ops/design/AI-CASE-BUILDER.md): one Claude call turns a de-identified plan into a case build: ACGME
+ * E-33a (D-53, ops/design/CASE-AI.md): one Claude call turns a de-identified plan into a case build: ACGME
  * fields, the Gas case setups it names, the resident's plan as phased checklist items, the Gas calculators the case
  * needs with inputs from the plan, attending preferences the plan states, and questions for what is missing.
  *

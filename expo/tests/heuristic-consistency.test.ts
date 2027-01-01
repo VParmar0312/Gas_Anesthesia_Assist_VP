@@ -1,4 +1,4 @@
-/** Y-03 heuristic review: consistency findings that code can hold (ops/audits/2026-12-11-y03-heuristic-review.md). */
+/** Y-03 heuristic review: consistency findings that code can hold. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";

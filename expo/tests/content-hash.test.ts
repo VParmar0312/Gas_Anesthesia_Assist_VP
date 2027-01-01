@@ -1,7 +1,7 @@
 // S-008 (packet 008, D-12, D-44): Library presentation work must not change a clinical string. These hashes cover the
 // text of every catalog page, drug, drug detail, cheat sheet, case setup, case checklist, block and block detail.
 // If one fails after a presentation change, the change touched content: undo it. If clinical content was changed on
-// purpose, it needs a cited source and a row in ops/LEDGER.md's Corrections table first; then update the hash here
+// purpose, it needs a cited source and a row in ops/CORRECTIONS.md first; then update the hash here
 // in the same commit and name the row in the commit message.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -70,7 +70,7 @@ const EXPECTED: Record<string, string> = {
   // D-86 (run 143): label, AHA 2025 and GINA 2026 corrections on 15 v1 drug pages (rx-methadone, rx-meperidine-demerol,
   // rx-esmolol, rx-clevidipine, rx-sodium-nitroprusside, rx-amiodarone, rx-adenosine, rx-atropine, rx-metoclopramide,
   // rx-protamine, rx-ketorolac, rx-acetaminophen-iv-ofirmev, rx-gabapentin, rx-albuterol-salbutamol, rx-ipratropium);
-  // JSON diff of quick and learn showed only those pages (was de751c9ae6ae345a). Corrections rows in ops/LEDGER.md.
+  // JSON diff of quick and learn showed only those pages (was de751c9ae6ae345a). Corrections rows in ops/CORRECTIONS.md.
   // V-D52j (run 144): the Sodium Bicarbonate page gained one "Gas follows" section from the FDA label and the AHA 2025
   // Part 9 text; a JSON diff of every catalog page showed only that addition (was 6f7955b62ffa1ad2).
   // V-D52u (run 144): the Hydromorphone and Alfentanil pages each gained one "Gas follows" section from their FDA

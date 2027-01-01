@@ -207,7 +207,7 @@ test("M-08: total hip arthroplasty checklist reads Jaffe 10.4 with Hadzic's two 
   const epidural = c.differences.find((d) => d.topic === "Epidural bupivacaine strength")!;
   assert.match(epidural.adopted!.text, /0\.0625–0\.125%/);
   for (const id of ["lit-berti1998", "lit-murdoch2002"]) assert.ok(epidural.adopted!.sources.includes(id), id);
-  // The postoperative table's 0.0125% epidural bupivacaine looks misprinted (TESTFLIGHT-REVIEW 130): not copied into an item.
+  // The postoperative table's 0.0125% epidural bupivacaine looks misprinted: not copied into an item.
   assert.ok(!/0\.0125/.test(all));
 });
 
@@ -272,7 +272,7 @@ test("M-08: craniotomy for tumor checklist reads Jaffe 1.1 with M&M ch 27 and sh
   const esmolol = c.differences.find((d) => d.topic === "Esmolol at intubation")!;
   assert.match(esmolol.adopted!.text, /0\.2–0\.5 mg\/kg IV/);
   assert.ok(esmolol.adopted!.sources.includes("lit-figueredo2001"));
-  // M&M prints the esmolol intubation dose as 0.5–1.0 mcg/kg (TESTFLIGHT-REVIEW 134): not copied into an item.
+  // M&M prints the esmolol intubation dose as 0.5–1.0 mcg/kg: not copied into an item.
   assert.ok(!/mcg\/kg[^.;]*esmolol|esmolol[^.;]*mcg\/kg/.test(all));
   for (const it of items) assert.ok(it.text.split(/\s+/).length <= 40, it.text);
 });
