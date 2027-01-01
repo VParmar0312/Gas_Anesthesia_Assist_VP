@@ -49,6 +49,8 @@ The test versions for the owner's phone; the roadmap puts each under the session
 |---|---|---|---|---|---|
 | S-987 A pasted board whose cells are broken over several lines gives ghost rows and loses ages | todo | 3 | C1 | 16 of 17 invented layouts. Blanks and extra rows, no wrong number seen. Lines up to the next clock time or room should join the row above; a note with times of its own must not. | 15 layouts that open with a time or a room give 2 right rows; 11 layouts that are right stay so. |
 | S-988 A short block name ("ISB", "ACB") is lost by voice, Siri and the case build, not on the typed line | todo | 3 | C1 | "shoulder scope GETA ISB" keeps the block only when typed: addBoardWords is called only in readCapture.ts. Seen beside it: "emergent airway GETA" sets no emergency. | The same line gives the same block on every door. |
+| S-990 A dictated case that names no anesthetic loses a line 'in place' when a chart heading follows | todo | 3 | C1 | 'whipple 38F, arterial line in place, NKDA': the dictated text is cut at the heading, so 'in place' ends it and reads as there before. 150 of 400 invented dictated lines of that kind, 0 typed. New with S-433; beside any named anesthetic the line stays. Mend in readCapture.ts or preChart: say that the text was cut. | The same line gives the same arterial or central line dictated and typed; 'ex lap CVL in place' alone stays blank. |
+| S-991 A board never reads 'monitored anesthesia care' or 'sedated' written out | todo | 2 | C1 | Older. 'TAVR 58yo F monitored anesthesia care' gives no technique on a board; the typed line gives MAC. board.ts. | The board gives the technique that the typed line gives for these wordings. |
 
 ## K1. Typed text and privacy
 

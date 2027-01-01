@@ -17,7 +17,7 @@ The test versions for your phone stand in **bold** under the session they come a
 |---|---|---|---|---|---|---|
 | C0a Ground | The plan, the decisions, safe updates | finished | 7 of 7 | - | - | - |
 | C0b Spikes | Thirteen small trials of iPhone parts | finished | 16 of 16 | - | - | - |
-| C1 Surface and type | One set of colours, surfaces and text sizes | finished | 6 of 6 | 2 rows, 2 serious | - | - |
+| C1 Surface and type | One set of colours, surfaces and text sizes | finished | 6 of 6 | 4 rows, 3 serious | - | - |
 | C2 Kit and chrome | Shared buttons, icons, messages and bars | finished | 7 of 8 | 1 unit moved to C5 | - | - |
 | C3 Motion and sheets | Movement, sheets, swipes and menus | finished | 9 of 10 | 1 unit moved to K1 | - | - |
 | K1 Typed text and privacy | Ages, weights and names read correctly; private words stay private | in hand | 0 of 7; 2 more partly built, not passed | 7 units; 60 rows, 37 serious | - | Answer FOR-REVIEW 1, 4, 5, 7 |
@@ -56,7 +56,7 @@ Nothing here is approved to build yet. The rows are in `ops/LATER.md`.
 
 | Stage | What it gives | Waits for | Rows |
 |---|---|---|---|
-| 2.1 | Small finishes | Gas 2.0 in the App Store | 25 |
+| 2.1 | Small finishes | Gas 2.0 in the App Store | 26 |
 | 2.x | One identity for a case; an attending card; accounts and sync | Gas 2.0 in the App Store | 29 |
 | 3.0-1 | More of Gas outside the app; the atlas inside a case | One identity for a case (2.x) | 30 |
 | 3.0-2 | Learning from logged cases | 3.0-1 | 31 |
@@ -64,4 +64,4 @@ Nothing here is approved to build yet. The rows are in `ops/LATER.md`.
 | 3.0-4 | The program director's side | 3.0-3 | 20 |
 | later | Ideas without a stage | A decision to place them | 8 |
 
-**Open for 2.0:** 472: 301 faults and wishes, 97 units, 74 waiting for a person (106 serious, 16 blocked). Since the start: 2,096 rows, 1,437 done, 15 cut, 172 for later.
+**Open for 2.0:** 474: 303 faults and wishes, 97 units, 74 waiting for a person (107 serious, 16 blocked). Since the start: 2,099 rows, 1,437 done, 15 cut, 173 for later.
