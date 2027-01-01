@@ -2,8 +2,8 @@ import Darwin
 import ExpoModulesCore
 import UIKit
 
-// The local Expo module of Gas (craft program section 4). Build A holds the launch readout (spike S12,
-// ops/spikes/c0b/S12.md): two numbers JavaScript cannot see, never stored or sent by this file; unit C3.1 shows them
+// The local Expo module of Gas (craft program section 4). Build A holds the launch readout (spike S12):
+// two numbers JavaScript cannot see, never stored or sent by this file; unit C3.1 shows them
 // on About this build for testers (D-60 FR3). It also holds the privacy cover (S-891, PrivacyCover.swift) and what
 // stays out of the phone's own backups (S-962, PhoneBackup.swift). Unit C11.0 extends this module for Build B.
 public final class GasSystemModule: Module {

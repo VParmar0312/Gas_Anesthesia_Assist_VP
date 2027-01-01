@@ -54,6 +54,12 @@ export const RUNTIMES: { runtime: string; inputs: string; since: string }[] = [
     since:
       "craft K1, 31 Dec 2026: Build A's native set. The local module gas-system gains the app switcher cover and the marks for what stays out of phone backups (S-891, S-834, S-962); in app.json, cases are in the phone's own backup and automatic update checks are off (D-150, D-152)",
   },
+  {
+    runtime: "2.0.0-n4",
+    inputs: "9e55bf5d053dfdd7e95c8170d35172685c27d6572ca5b6e4e74475c7890a4040",
+    since:
+      "craft K1, 31 Dec 2026: the local module gas-system keeps the window of its app switcher cover ready ahead of time, so that iOS draws the cover in its next frame (S-891, S-834)",
+  },
 ];
 
 /** app.json keys that never reach the native project or the update protocol. Everything else is fingerprinted. */

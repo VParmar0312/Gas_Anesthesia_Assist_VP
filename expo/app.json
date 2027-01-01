@@ -74,7 +74,7 @@
       }
     },
     "owner": "gas-studio",
-    "runtimeVersion": "2.0.0-n3",
+    "runtimeVersion": "2.0.0-n4",
     "updates": {
       "url": "https://u.expo.dev/46d77957-8900-4291-847b-b4d720cdf963",
       "fallbackToCacheTimeout": 0,

@@ -289,18 +289,143 @@ r.pageReady(); say("answered again")
   ]);
 });
 
+/** What of UIKit the cover uses, for a Mac: every window that is made, and what is on the glass when the cover tells iOS to draw. */
+const UIKIT = `
+@_exported import CoreGraphics
+@_exported import Foundation
+public class UIColor: NSObject { public let name: String; public init(_ name: String) { self.name = name }; public static let systemBackground = UIColor("system") }
+@MainActor open class UIView: NSObject {
+  public var frame = CGRect.zero, isHidden = false, isUserInteractionEnabled = true, accessibilityElementsHidden = false
+  public var backgroundColor: UIColor?, subviews: [UIView] = []
+  public var bounds: CGRect { CGRect(origin: .zero, size: frame.size) }
+  public override init() {}
+  public init(frame: CGRect) { self.frame = frame }
+  public required init?(coder: NSCoder) { nil }
+  public func addSubview(_ view: UIView) { subviews.append(view) }
+}
+@MainActor open class UIViewController: NSObject { public var view: UIView! = UIView() }
+@MainActor open class UIWindow: UIView {
+  public struct Level: Equatable { public var rawValue: Double; public init(rawValue: Double) { self.rawValue = rawValue } }
+  public static var made: [UIWindow] = []
+  public var windowLevel = Level(rawValue: 0), windowScene: UIWindowScene?, rootViewController: UIViewController?
+  open var canBecomeKey: Bool { true }
+  public init(windowScene: UIWindowScene) { super.init(frame: windowScene.coordinateSpace.bounds); self.windowScene = windowScene; isHidden = true; Self.made.append(self) }
+  public required init?(coder: NSCoder) { nil }
+}
+public struct Space { public var bounds: CGRect }
+public class UISceneSession: NSObject { public enum Role { case windowApplication, other }; public let role: Role; init(_ role: Role) { self.role = role } }
+@MainActor public class UIScene: NSObject { nonisolated public static let willDeactivateNotification = Notification.Name("scene leaves") }
+@MainActor public final class UIWindowScene: UIScene {
+  public let session: UISceneSession
+  public var coordinateSpace: Space
+  public init(_ width: Double, _ role: UISceneSession.Role = .windowApplication) { session = UISceneSession(role); coordinateSpace = Space(bounds: CGRect(x: 0, y: 0, width: width, height: 667)) }
+}
+@MainActor public final class UIApplication: NSObject {
+  nonisolated public static let willResignActiveNotification = Notification.Name("app leaves"), didEnterBackgroundNotification = Notification.Name("away"), didBecomeActiveNotification = Notification.Name("in front")
+  public static let shared = UIApplication()
+  public var connectedScenes: Set<UIScene> = []
+}
+@MainActor public enum CATransaction { public static var drawn: () -> Void = {}; public static func flush() { drawn() } }
+`;
+
+test("S-891: the cover's window stands ready before Gas leaves, so that leaving makes none and only shows what is in it", { skip: NO_SWIFT || (process.platform !== "darwin" && "selectors are Apple's") }, (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "gas-window-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, "UIKit.swift"), UIKIT);
+  writeFileSync(join(dir, "main.swift"), `
+import UIKit
+MainActor.assumeIsolated {
+let app = UIApplication.shared, cover = PrivacyCover()
+func tell(_ name: Notification.Name) { NotificationCenter.default.post(name: name, object: nil) }
+func leave() { tell(UIScene.willDeactivateNotification); tell(UIApplication.willResignActiveNotification); tell(UIApplication.didEnterBackgroundNotification) }
+/// The windows iOS draws, the colour of the page each shows, and how many were made since the last time.
+var before = 0
+@discardableResult @MainActor func glass() -> String {
+  let on = UIWindow.made.filter { !$0.isHidden }.map { w -> String in
+    let page = w.rootViewController?.view ?? w.subviews.first!
+    let all = page.frame.contains((app.connectedScenes.first { ($0 as! UIWindowScene).session.role == .windowApplication } as! UIWindowScene).coordinateSpace.bounds)
+    return page.isHidden ? "ready" : "\\(page.backgroundColor!.name) \\(all ? "over all" : "not over all")"
+  }
+  defer { before = UIWindow.made.count }
+  return "\\(on.isEmpty ? "no window" : on.joined(separator: " and ")), made \\(UIWindow.made.count - before)"
+}
+@MainActor func say(_ what: String) { print("\\(what): \\(glass())") }
+CATransaction.drawn = { say("  drawn at once") }
+app.connectedScenes = [UIWindowScene(500, .other), UIWindowScene(375)]
+cover.start(); say("nothing asked")
+leave(); say("left a plain page"); tell(UIApplication.didBecomeActiveNotification)
+cover.want(true, UIColor("light")); say("asked")
+leave(); say("left")
+tell(UIApplication.didBecomeActiveNotification); say("in front")
+cover.pageReady(); say("page drawn")
+cover.want(true, UIColor("dark")); say("theme changed")
+leave(); say("left")
+tell(UIApplication.didBecomeActiveNotification); cover.want(false, UIColor("dark")); say("not asked any more, page not drawn yet")
+cover.pageReady(); say("page drawn")
+cover.want(true, UIColor("dark")); say("asked")
+app.connectedScenes = [UIWindowScene(375)]; say("iOS made the scene again")
+leave(); say("left"); tell(UIApplication.didBecomeActiveNotification); cover.pageReady(); glass()
+(app.connectedScenes.first as! UIWindowScene).coordinateSpace.bounds.size.width = 700
+leave(); say("left, with a wider scene"); tell(UIApplication.didBecomeActiveNotification); cover.pageReady()
+for width in 1...9 { app.connectedScenes.insert(UIWindowScene(Double(width))) }
+leave(); say("left, with more scenes"); tell(UIApplication.didBecomeActiveNotification); cover.pageReady()
+app.connectedScenes = []; cover.want(false, UIColor("dark")); cover.want(true, UIColor("dark")); say("asked with no scene yet")
+app.connectedScenes = [UIWindowScene(375)]; leave(); tell(UIApplication.didBecomeActiveNotification); cover.pageReady(); glass()
+cover.want(false, UIColor("dark")); app.connectedScenes = []; cover.want(true, UIColor("dark")); app.connectedScenes = [UIWindowScene(375)]
+tell(UIApplication.didBecomeActiveNotification); say("in front, the scene is there")
+leave(); cover.stop(); cover.want(false, UIColor("dark")); say("stopped")
+print("takes the keyboard:", UIWindow.made.contains { $0.canBecomeKey }, "takes touches:", UIWindow.made.contains { $0.isUserInteractionEnabled }, "read aloud:", UIWindow.made.contains { !$0.accessibilityElementsHidden }, "says how the status bar looks:", UIWindow.made.contains { $0.rootViewController != nil })
+}
+`);
+  const swiftc = (...args: string[]) => {
+    const made = spawnSync("swiftc", ["-module-cache-path", join(dir, "cache"), ...args], { cwd: dir, encoding: "utf8" });
+    assert.equal(made.status, 0, made.stderr);
+  };
+  swiftc("-emit-library", "-emit-module", "-module-name", "UIKit", "-o", "libUIKit.dylib", "UIKit.swift");
+  swiftc("-I", dir, "-L", dir, "-lUIKit", ...["CoverRule.swift", "PrivacyCover.swift"].map((f) => join(ROOT, "modules/gas-system/ios", f)), "main.swift", "-o", "cover");
+  const ran = spawnSync(join(dir, "cover"), { cwd: dir, encoding: "utf8" });
+  assert.deepEqual(ran.stdout.trim().split("\n"), [
+    "nothing asked: no window, made 0",
+    "left a plain page: no window, made 0",
+    "asked: ready, made 1",
+    "  drawn at once: light over all, made 0",
+    "left: light over all, made 0",
+    "in front: light over all, made 0",
+    "page drawn: ready, made 0",
+    "theme changed: ready, made 0",
+    "  drawn at once: dark over all, made 0",
+    "left: dark over all, made 0",
+    "not asked any more, page not drawn yet: dark over all, made 0",
+    "page drawn: no window, made 0",
+    "asked: ready, made 1",
+    "iOS made the scene again: ready, made 0",
+    "  drawn at once: dark over all, made 1",
+    "left: dark over all, made 0",
+    "  drawn at once: dark over all, made 0",
+    "left, with a wider scene: dark over all, made 0",
+    "  drawn at once: dark over all, made 0",
+    "left, with more scenes: dark over all, made 0",
+    "asked with no scene yet: no window, made 0",
+    "  drawn at once: dark over all, made 1",
+    "in front, the scene is there: ready, made 1",
+    "  drawn at once: dark over all, made 0",
+    "stopped: no window, made 0",
+    "takes the keyboard: false takes touches: false read aloud: false says how the status bar looks: false",
+  ], ran.stderr);
+});
+
 test("S-891: the native cover takes no touch, is never the key window, stands as high as UIKit lets a window, and answers iOS in the same turn", () => {
   const cover = swift("PrivacyCover.swift");
   assert.match(cover, /isUserInteractionEnabled = false/);
   assert.doesNotMatch(cover, /makeKey/);
   assert.match(cover, /rawValue: 10_000_000/);
-  // The keyboard stays drawn over it, so it may hold no typed word: no suggestions in the field every case is typed in.
-  // And in no other field that takes words, the search fields too; one for figures has no suggestions.
+  // The keyboard stays drawn over it, and the bar on it offers the word just typed (S-834) until both autocorrection and spell
+  // checking are off. So both are, in every field that takes words, the search fields too; one for figures has no such bar.
   const fields = ["app", "components", "features"].flatMap((d) =>
     readdirSync(join(ROOT, d), { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx")).map((f) => `${d}/${f}`)
       .flatMap((f) => [...fileText(f).matchAll(/<TextInput\s[\s\S]*?\n\s*\/?>\n/g)].map((m) => [f, m[0]])));
   assert.ok(fields.length >= 5 && fields.some(([f]) => f === "app/appstore/references.tsx"), fields.map(([f]) => f).join());
-  for (const [f, tag] of fields) assert.match(tag, /autoCorrect=\{false\}|keyboardType="(decimal|number)-pad"/, f);
+  for (const [f, tag] of fields) if (!/keyboardType="(decimal|number)-pad"/.test(tag)) for (const off of ["autoCorrect={false}", "spellCheck={false}"]) assert.ok(tag.includes(off), `${f}: ${off}`);
   assert.match(cover, /static let limit: TimeInterval = 1\n/);
   assert.match(cover, /\[UIScene\.willDeactivateNotification, UIApplication\.willResignActiveNotification, UIApplication\.didEnterBackgroundNotification\]/);
   assert.match(cover, /@objc private func left\(\) \{\s*rule\.left\(\)\s*draw\(\)\s*\}/, "nothing is put off to a later turn");

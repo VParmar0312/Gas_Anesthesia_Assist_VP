@@ -506,6 +506,7 @@ export function SearchField({
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         autoCorrect={false}
+        spellCheck={false}
         autoCapitalize="none"
         style={well.input}
       />

@@ -103,7 +103,10 @@ export function Field({
       keyboardType={keyboard}
       inputAccessoryViewID={doneId}
       autoCapitalize="none"
+      // S-834: the keyboard stays over the privacy cover, and its suggestion bar offers the word just typed unless both of
+      // these are off.
       autoCorrect={false}
+      spellCheck={false}
       autoFocus={autoFocus}
       multiline={multiline}
       placeholder={placeholder}
