@@ -202,6 +202,8 @@ Small, safe and easy to change back. Each kept the default written beside the qu
 | 83 | Four long titles still break inside a word on an iPhone SE | S-857 |
 | 84 | The older airway page can say LOW RISK beside a high STOP-BANG, because its headline counts the airway exam only. A physician decides at the end (CR-44 of the clinical review) | OL-19, GAS2-S2-10, S-142 |
 | 85 | Spell checking is off in Gas's own text fields, so misspelled words get no red line. With it on, the last typed word could be read in the keyboard's bar over the switcher cover | S-834 |
+| 86 | A word that may be a name is marked in a line under the saved case note, one switch for each word, until Capture and Today (C4) draws the mark inside the text | S-963, D-155 |
+| 87 | The phone's own backup holds such a word with the case, as it holds the rest of the case; Gas's backup file, CSV, message and AI request get [NAME] in its place | S-963, D-152, D-155 |
 
 ## 3. Kept from the old papers
 
