@@ -8,7 +8,7 @@ type Props = ComponentProps<typeof ScrollView>;
 /**
  * S-887: whether more than `margin` of what a scroll view holds is under what can be seen of it, and the way there. The view's
  * own events tell, so it follows a finger, another text size and a page that grows. One drawn anew, after Crisis or the lock, tells
- * its size but no scroll: it stands at its top, so then the place is read and not remembered. `on`: the scroll view's other props.
+ * its size but no scroll: its place (SheetFooter's SamePlace) is read and not remembered. `on`: the scroll view's other props.
  */
 export function useMoreBelow(scroll: RefObject<ComponentRef<typeof ScrollView> | null>, margin: number, on: Pick<Props, "onLayout" | "onContentSizeChange" | "onScroll"> | null) {
   const reduced = useReducedMotion();

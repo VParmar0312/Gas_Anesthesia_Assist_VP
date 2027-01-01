@@ -19,9 +19,9 @@ row.
 | 31 Dec 2026 | "folder restricted: yes; the list of Drive IDs: b" (the list moves to a private file in that folder, the repository stays public) | D-149, S-103 (OL-1, GAS2-HQ-2) | Built. Single files: open, FOR-REVIEW 6 |
 | 31 Dec 2026 | "Crisis tab is accessible in all these permutations on my phone" | S-895 (OL-2, check 1) | Done. Checks 2 to 4: open, FOR-REVIEW 2 |
 | 31 Dec 2026 | "updates during a case: a" (Gas waits until no case is in the room, nothing is being filed and no crisis is running) | D-150, S-823 (OL-3, OL-3a) | Planned, before Build A |
-| 31 Dec 2026 | "cover in the iPhone part: a" (iOS itself draws the cover in the app switcher) | D-151, S-891 (OL-3b) | Planned, K1 |
-| 31 Dec 2026 | "phone backups: b" (iPhone backups hold your cases, so a new phone has them) | D-152, S-962 (OL-3c, GAS2-S8-4) | Planned, K1 |
-| 31 Dec 2026 | "hide typed sheets in the switcher: a" (a sheet with typed text is hidden there even with the app lock off) | D-153, S-834 (OL-4, OL-4a, GAS2-C0B-4) | Planned, K1 |
+| 31 Dec 2026 | "cover in the iPhone part: a" (iOS itself draws the cover in the app switcher) | D-151, S-891 (OL-3b) | Built, K1: the card is always blank; on a slow swipe the page can show for 1 or 2 frames (under 0.02 s), which iOS causes. Look on Build A |
+| 31 Dec 2026 | "phone backups: b" (iPhone backups hold your cases, so a new phone has them) | D-152, S-962 (OL-3c, GAS2-S8-4) | Done, K1. A restored phone asks you to check your ACGME list before it files those cases |
+| 31 Dec 2026 | "hide typed sheets in the switcher: a" (a sheet with typed text is hidden there even with the app lock off) | D-153, S-834 (OL-4, OL-4a, GAS2-C0B-4) | Done, K1. The word in the keyboard's suggestion bar is hidden too |
 | 31 Dec 2026 | "board line ending in a full name: b" (Gas leaves the attending empty and asks, as the last person may be the patient) | D-154 (OL-4b, GAS2-S9-8) | Planned, K1 (row S-966) |
 | 31 Dec 2026 | "a word that may be a name: b" (hidden in all that leaves the phone; kept with a mark on your own screens, one tap hides or keeps it) | D-155, S-963 (OL-4c, GAS2-K1-1) | Planned, K1 and C4 |
 | 31 Dec 2026 | Let K1 go on (OL-5) | D-123 | In hand |
@@ -38,14 +38,14 @@ row.
 | 31 Dec 2026 | "Excessive use of green" on Today | D-161, S-935 | Planned, L1 and C4 |
 | 31 Dec 2026 | A color code so that key values stand out | S-955 | Planned, L1 and C8 |
 | 31 Dec 2026 | "text-heavy"; "Clicking buttons frequently opens new text." | D-161, S-961 | Planned, L1, then C4 to C8 |
-| 31 Dec 2026 | "the Crisis tab is not centered ... several elements misaligned" | S-934 | Planned, K1 |
+| 31 Dec 2026 | "the Crisis tab is not centered ... several elements misaligned" | S-934 | Done, K1 (the rest of Today: L1 and C4) |
 | 31 Dec 2026 | Favorites as well-made buttons with icons, saved cases within reach | S-936 | Planned, C4 |
 | 31 Dec 2026 | "For all tools and components, please add the ability to favorite them in the Today section." | S-938 | Planned, C4 |
 | 31 Dec 2026 | A Today page I arrange myself, with a preview | D-162, S-937 | Planned, C4 |
 | 31 Dec 2026 | Folding sections on Plan, and all cases in one view | S-939 | Planned, C5 |
-| 31 Dec 2026 | The Start a case sheet does not close when dragged down | S-940 | Planned, K1 |
-| 31 Dec 2026 | A tool opened in a case (STOP-BANG, and others) does not close on a swipe down | S-951 | Planned, K1 |
-| 31 Dec 2026 | "Today's plan" should open the case on the OR tab | S-948 | Planned, K1 and C5 |
+| 31 Dec 2026 | The Start a case sheet does not close when dragged down | S-940 | Built, K1. One pull closes it; a last look on the SE simulator is left |
+| 31 Dec 2026 | A tool opened in a case (STOP-BANG, and others) does not close on a swipe down | S-951 | Built, K1, for every tool sheet; a last look on the SE simulator is left |
+| 31 Dec 2026 | "Today's plan" should open the case on the OR tab | S-948 | Done, K1 |
 | 31 Dec 2026 | "rewrite the system prompt for the model and switch it to Opus"; "change the model here to maybe Sonnet or Opus"; wanted: a short, evidence-based plan from Gas's own pages, current guidelines and the reference library, each point in its place in the checklist | D-160, S-941, S-942 | Planned, C5. Price: FOR-REVIEW 9 |
 | 31 Dec 2026 | Open one checklist line (press and hold, or a small mark) for its reason, source, details and my own words | S-943 | Planned, C5 |
 | 31 Dec 2026 | Accepting, changing or deleting a suggestion looks choppy | S-944 | Planned, C5 |
@@ -201,6 +201,7 @@ Small, safe and easy to change back. Each kept the default written beside the qu
 | 82 | Crisis pressed together with Back can be lost; a second tap works. C5 tries a cure | GAS2-C2-4, S-873 |
 | 83 | Four long titles still break inside a word on an iPhone SE | S-857 |
 | 84 | The older airway page can say LOW RISK beside a high STOP-BANG, because its headline counts the airway exam only. A physician decides at the end (CR-44 of the clinical review) | OL-19, GAS2-S2-10, S-142 |
+| 85 | Spell checking is off in Gas's own text fields, so misspelled words get no red line. With it on, the last typed word could be read in the keyboard's bar over the switcher cover | S-834 |
 
 ## 3. Kept from the old papers
 

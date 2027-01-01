@@ -29,8 +29,8 @@ design session (C3). If you used an older one, say so.
 **2. When Build A is ready: install it and look for 15 minutes.** Build A is the next test version for your phone.
 It is made when the present session (K1) ends; you then get the exact commands, and a reminder to save a backup
 first.
-- Look at: Crisis pressed just after Save; Face ID (cancel once, then pass); the app switcher; sheets with the
-  keyboard up; one case and one crisis page with VoiceOver; the page colors in light and dark; whether the thin bar
+- Look at: Crisis pressed just after Save; Face ID (cancel once, then pass); the app switcher (is anything
+  readable as Gas shrinks away?); sheets with the keyboard up; one case and one crisis page with VoiceOver; the page colors in light and dark; whether the thin bar
   at the foot of the screen shows on Today; and whether the page jumps when you tick the last line of a checklist
   section (a known fault).
 - One choice while you look. While a sheet slides, iOS ignores touches for about half a second, so a press on Crisis

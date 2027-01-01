@@ -15,8 +15,8 @@ After a switch of model run `python3 scripts/pickup.py` (`ops/guides/MULTI-MODEL
 | Last pushed commit | the parent of the commit that holds this line, on claude/craft-k1-lead. origin/main is at e7eed67e |
 | Last reviewed commit | c05be962. Each unit of C3 was read by one or two who did not build it (the rulings: `ops/design/FLOWLINE-2.md` section 13) |
 | Starting checks | `ops/HANDOFF.md` section 3 has the numbers of e7eed67e. No gate has run on the lead branch yet; the review fixes alone passed 5,037 of 5,037 unit and 208 of 208 browser tests |
-| Row in hand | T-K1.1 (ages and weights), then T-K1.2 to T-K1.6 and S-903. What stops them: `numbers-open.md` and `names-open.md` in `ops/audits/craft-k1`; the measuring kit is in `kit/` there. S-951, S-940, S-891, S-834 wait for a second simulator look |
-| Next step | (1) Mend the two lists, one unit at a time; somebody who did not build it reads each, with lines of their own. (2) The simulator run of 71504ea0 found two things, in hand in worktrees k1-pull (S-940: Start a case needs two pulls while the keyboard is up; then look again at S-951) and k1-cover (S-891, S-834: the switcher cover a few frames late; runtime n4); a last simulator look follows. (3) S-903, a long paste that freezes. (4) Gates on both engines, the whole diff read, `main`. (5) The tag `build-a` (T-C3.P); the owner makes Build A. Then K2: it starts by merging `main` into claude/craft-k2 and goes on there |
+| Row in hand | T-K1.1 (ages and weights), then T-K1.2 to T-K1.6 and S-903. What stops them: `numbers-open.md` and `names-open.md` in `ops/audits/craft-k1`; the measuring kit is in `kit/` there. S-951 and S-940 wait for a last look on the SE |
+| Next step | (1) Mend the two lists, one unit at a time; somebody who did not build it reads each, with lines of their own. (2) A last simulator look at the SE (S-940, S-951, Start a case in glove mode and at the largest text) on the final build. (3) S-903, a long paste that freezes. (4) Gates on both engines, the whole diff read, `main`. (5) The tag `build-a` (T-C3.P); the owner makes Build A. Then K2: it starts by merging `main` into claude/craft-k2 and goes on there |
 | Uncommitted intentions | Typed text, in this Mac's worktree `scratch/ultracode/wt/k1-join` (ages, with an earlier names draft). k1-n and k1-w also hold uncommitted files: look before you remove one. k1-old is the frozen old code for comparisons: never edit it |
 | Owner items waiting | `ops/FOR-REVIEW.md` |
 | Do not touch | gas-prod; the live ACGME site; the bundle ID; v1 content without a cited line in `ops/CORRECTIONS.md`; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
@@ -28,6 +28,7 @@ An update reaches only a build with the same string. The strings live in `expo/t
 - `2.0.0-n0`: Build 0 (C0a, 24 Dec 2026). `expo-updates` added. Nothing is ever published for it. No record says that it was made.
 - `2.0.0-n1`: C1.0, 25 Dec 2026. Build A's native modules. No record says that a build was made with it.
 - `2.0.0-n2`: C3.1, 29 Dec 2026. The same modules, the engine no longer counted. Build 1.1.16 (commit e7eed67e, 31 Dec 2026) has it.
-- `2.0.0-n3`: K1, 31 Dec 2026. Native cover, phone backups, the update rule. In the code now, for Build A.
+- `2.0.0-n3`: K1, 31 Dec 2026. Native cover, phone backups, the update rule. Never built.
+- `2.0.0-n4`: K1, 31 Dec 2026. The cover stands ready beforehand. In the code now, for Build A.
 
 A session prepares an update with `python3 scripts/testflight.py update` on `main`; only the owner publishes it (`ops/guides/TESTFLIGHT-LOOP.md`).
