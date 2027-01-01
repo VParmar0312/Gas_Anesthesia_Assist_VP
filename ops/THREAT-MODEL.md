@@ -59,14 +59,15 @@ Read from the installed code of `expo-updates` 58.0.25 and `eas-cli` 28.5.0 on 2
 - **EAS writes the channel** into the build, not this repository, so no test here sees it; item 463 reads it from the built archive.
 - **An update can start mid-case.** iOS can end Gas during a case; the next opening is a cold start and runs an update downloaded earlier (S-823). D-150
   decides the cure: an update is taken only when no case is In room, nothing is being filed and no crisis event is running. For that one place it relaxes rule
-  25, for the lead: app code may check for, fetch and hold an update, and never reloads Gas by itself. Not built yet; until then the owner publishes when
-  no case is in the room.
+  25, for the lead: app code may check for, fetch and hold an update, and never reloads Gas by itself. Built for runtime `2.0.0-n3` and later
+  (S-823; held on a simulator with a case In room, a crisis event or a filing). On older builds the owner publishes when no case is in the room.
 - **After a fatal error near start-up** the module waits up to 5 s for a newer update and restarts the JavaScript in place. Once an update has drawn its first
   screen the module never rolls it back. A downloaded update with a file missing is fetched again before the launch finishes (gives up after 60 s).
 - **If the built-in bundle cannot be loaded,** a launch waits for the update check to fail (up to 60 s). Read in the code, not measured.
-- **What a check sends** (each cold start of a tester build, each download): the runtime string, platform, channel, a random installation id kept on the
+- **What a check sends** (when Gas opens or comes back with nothing under way, at most every 30 min; each download): the runtime string, platform, channel, a random installation id kept on the
   phone and in its backup, the ids of the bundles held and of any that failed to start, headers the server asked for, the phone's IP address, iOS version and
-  language, and after a fatal error near start-up up to 1,024 characters of its text (S-821, open: that text could quote a case).
+  language, and by the module's design up to 1,024 characters of a fatal error's text. A Release build keeps an error's words on the phone
+  (`services/crashGate`, S-821): on a simulator an invented name in a fatal error was in none of 57 checks, and the module's error file was not written.
 - **The runtime rule is kept by a test and a habit.** A lead who edits the test defeats it. A changed entry in a diff is a severity 4 review finding.
 - **`npm audit` is run by hand** at session ends (`ops/HANDOFF.md` §3), not in CI.
 

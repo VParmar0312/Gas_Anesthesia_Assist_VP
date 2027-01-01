@@ -109,9 +109,9 @@ Decisions D-128, D-142 and D-150.
   command. Once, before the first update, run `eas env:list production` in `expo/`: it must show no `APP_VARIANT`, `EAS_BUILD_PROFILE`,
   `EAS_BUILD_GIT_COMMIT_HASH` or `EXPO_PUBLIC_` name.
 - **What a tester build sends when it checks,** when Gas opens or comes back and nothing is under way, at most every 30 minutes, to Expo's server: runtime string, platform, channel, a random
-  installation id (kept on the phone and in its backup), the ids of its bundles and of any that failed, headers the server asked for, and after a
-  fatal error near start-up up to 1,024 characters of its text. Expo sees the IP address, iOS version and language, as with any
-  request. No case field is sent on purpose; an error's text could quote one (row S-821, session K1).
+  installation id (kept on the phone and in its backup), the ids of its bundles and of any that failed, headers the server asked for, and nothing of
+  a fatal error's words (S-821, checked on a simulator). Expo sees the IP address, iOS version and language, as with any
+  request. No case field is sent.
 
 ## Web preview and dev build
 
