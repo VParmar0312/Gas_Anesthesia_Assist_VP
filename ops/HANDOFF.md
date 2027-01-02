@@ -39,7 +39,8 @@ The de-identifier misses a name (K1). Nobody has filed on the live form with Gas
 
 ## 3. Starting checks
 
-K1 lead at 578a029f on 1 January 2027. Node here and on EAS is 22.23.5. See `ops/audits/craft-k1/recovery.md` for interrupted work.
+K1 lead on 2 January 2027. App and scripts unchanged since 578a029f. Node here and on EAS is 22.23.5.
+The private T-K1.1 trial passed 5,141 tests and failed independent review. Never apply v23. Start at S-1021 in `ops/audits/craft-k1/recovery.md`.
 
 | Command | Expected |
 |---|---|
@@ -55,6 +56,7 @@ K1 lead at 578a029f on 1 January 2027. Node here and on EAS is 22.23.5. See `ops
 | `bash scripts/gate.sh . <out dir> [legacy or reanimated]` | GREEN 13 of 13, journeys 20 OK, 0 stopped; about 14 minutes alone on the Mac |
 | `python3 scripts/pg-migration-check.py` | needs PostgreSQL 16, which this Mac lacks; last run 45 ok lines, 10 migrations |
 | GitHub "Verify app" | K1 green at 578a029f (53244850524). Main green since 31 Dec 2026 (S-826). |
+| `node ops/audits/craft-k1/kit/case-replay.cjs` | Known exit 1. On the lead 17 of 230 checks fail. In private v23, 45 fail. See S-996, S-1018 and S-1020 to S-1025. |
 
 Inside the gate: accessibility 0 on 28 routes, swipes 48 of 48, 278 doses in the unit-wrap check with 0 misses, surface budget 0 enforced failures.
 Beside another server give the gate `GATE_PORT_BASE=8411`. `npm run release:check` exits 1 by design (665 entries lack approval and matching fixtures, D-12).

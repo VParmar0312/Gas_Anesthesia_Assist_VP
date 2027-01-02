@@ -354,3 +354,69 @@ The replays are in `grade-v23.log`, `full-v23.log`, `gap-v23.log`, `compare-21-2
 Before resuming on this Mac, run `python3 -B "$R/resume/verify-recovery.py"` with R set to the directory
 above. It reads the 92 backup files, compares the 76 preview files to the ZIP and checks the patch against
 the saved copy, including untracked files. It writes nothing. Preserve any difference before proceeding.
+
+## Second review, 2 January. Do not apply v23
+
+The reader's verdict was **Block T-K1.1 v23**. The patch is still private. The five files with
+changed assertions match the earlier table. The reader generated new examples and left the blind set
+unopened. The app and local server agreed on all 24 focused probes, including the failures.
+The full check of v23 passed all 5,141 tests with no skips, type or lint errors. Its run is in
+`R/resume/check-v23.log`. Passing that suite did not catch the following faults.
+
+| Row | Reproduction and effect | Start here in the private copy |
+|---|---|---|
+| S-1021, S-1005 | A record label with parentheses or punctuation ends the previous line. The next line looks like a time, age and sex. Seven label variations gave 84 newly unsafe results. The typed preview kept both groups. The saved typed case kept the second and filled age 72 in the calculator. Notes, Siri and the first outgoing detail kept both. A room prefix after a label caused six more exposures. | `expo/utils/deidentify.ts:338,1521–1528` and its generated twin. The check of a line prefix loses the label above it. |
+| S-1024 | Two spaces or a tab before the unit left a relative's exact age of 97 in the outgoing draft on 12 examples. The previous draft masked it. | `expo/content/acgme/board.ts:208` and `expo/content/firstDetail.ts:50–51`. The spacing changes after masking. |
+| S-1023, S-1025, S-816 | A nurse's weight reached a tool. A stepbrother's 34 kg reached pediatric preparation and the local maximum calculator. The brother control stayed blank. Wrong weights on staff examples went from 0 to 24 on initial notes, board and voice, and 0 to 36 on later entries. | `expo/content/acgme/parsePlan.ts:53,1138–1156,1335`. The patient can have an age and no weight. |
+| S-1022, S-996 | 95 days gave zero months on the board and in pediatric preparation. Wrong ages on day abbreviations rose from 0 to 25 of 28 paths. A medication duration of 11 years alone supplied a child's band to Siri and the outgoing detail. | `expo/content/acgme/board.ts:175`, `parsePlan.ts:860–868` and `compactAge.ts:13–15` in the same directory. |
+
+Across 3,401 synthetic paths in this review, the reader counted 369 → 146 wrong filled ages,
+714 → 521 wrong filled weights and 508 → 165 wrong bands. Blanks went from 546 → 43, 58 → 7 and
+665 → 8 respectively. Unclear ownership called for a blank. Even where totals fell, 102 paths newly
+exposed text. These counts overlap across fields and paths. The reader's generator and proof are in
+`scratch/ultracode/nx.noindex/rev/k1reader.PtFg06/`, especially `report.txt`, `verified.txt` and the two
+`checked-*.jsonl` files. Use these locally. There was no transmission of a case.
+
+**Start at S-1021** in a separate repair of the split-label rule. Establish the failing case and the
+ordinary schedule control on the lead before reusing any private code. A label above the group must
+win, with no identifier fragment kept and no age put into any field. Recheck ages over 89, staff and
+sibling weights, days and durations, then the earlier examples. Keep the review limit in the craft
+program. The second rejection blocks this patch (`ops/prompts/ULTRACODE-PROGRAM.md` section 4.5).
+The ledger summary prints S-460 because it lists the first active row. It belongs with names, after ages.
+
+### The same case from entry through restore
+
+Run `node ops/audits/craft-k1/kit/case-replay.cjs` from the root. An optional last argument points to
+another checkout with its own installed packages. The script never reads a real case or sends a request.
+
+| Check | Lead 91e5eff6 | Private v23 |
+|---|---:|---:|
+| S-1020, failures in 168 checks | 7 | 7 |
+| Second reader's examples, failures in 62 checks | 10 | 38 |
+| Total failures in 230 checks | 17 | 45 |
+
+S-1020. In each of three versions of one synthetic case, the age and weight survived capture, serialization,
+a personal checklist edit and a plans backup and restore through four entry routes. The ambiguous word in
+the third version was still in all four backup strings, both prepared plan messages and one first detail
+prepared for sending. No message was generated on the two routes without a written plan. Check the word
+on the resident's screen, the one-tap choice and retention after reopening when S-963 is built (D-155).
+This script checks the data in memory. It cannot verify the phone screen, device storage or the keyboard.
+
+The initial draft of the audit counted the default band behind an unanswered question as a reading on
+four examples. The saved case had a question, no measured age and no tool age. The audit now follows
+`numbers/score.ts` and separately checks for empty tool inputs while an age is owed. Both runs exit 1.
+See `R/resume/end/case2-lead.log` and `case2-v23.log` for the failing assertions. No suite was changed.
+
+### Timing and lead checks
+
+- S-903, S-986. Running `numbers/hang.ts` in sequence on the lead and v23, `readCapture` took
+  426 → 836 ms for the 10,000-character note, 2,459 → 2,517 ms for repeated “no spinal” and
+  456 → 459 ms for 2,000 spaces. The limit is under 100 ms. These are single runs, not averages.
+  See `R/resume/hang-lead.tsv` and `hang-v23.tsv`. Retest the combined case with the long-paste fixes.
+- Only files in `ops/` changed after 578a029f. Both saved gates and the native screen review still refer
+  to that product code. The lead passed 5,057 tests again in `R/k1-restart-check.log`. On clean 91e5eff6
+  all 28 TestFlight and eight ledger tests passed, as did the local TestFlight preflight (105 files)
+  and de-identification (252/252, no false positives). The first wrapper stopped at
+  `zsh:1: read-only variable: status` after those checks. The separate retry returned the expected
+  `Clinical release blocked: 665 entries lack current authorized approval and matching acceptance fixtures.`
+  See `R/resume/end/`. No clinical wording changed.
