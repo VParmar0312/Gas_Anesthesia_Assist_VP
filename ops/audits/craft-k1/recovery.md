@@ -1,7 +1,10 @@
-# K1 recovery on 1 January 2027
+# K1 recovery, 1 and 2 January 2027
 
 The coding service stopped. GitHub still had bda6a443 on claude/craft-k1-lead and e7eed67e on main. The lead contains local main
 (8863ec63). The other two branches are unfinished. Review K1 here before moving main. Keep the K2 filing work separate until then.
+
+For the current step see `ops/BATON.md` and the last entry here. The numbered trials below are local experiments.
+Each later patch includes the earlier changes it keeps. Never stack the patches or send the backup to a service.
 
 ## Where the work survived
 
@@ -142,14 +145,14 @@ each result. Four failed. The reruns below keep the original thresholds. The pho
 | S-1012, editor | “after Crisis Log case is at 591, \"Log case is below\" drawn 0 times”. K1 restores scroll position (S-834). The first two-return test hit “locator.waitFor: Timeout 12000ms exceeded” on its second Back. Wait for the Crisis list to appear first. R/checked-ui/editor.log shows y 719 and one cue before scrolling, y 591 and none after scrolling. Fresh questions still start at the top. |
 | S-1013, standard and increased contrast | On the dark catalogue, two transparent sizing copies inherited black (1.31:1). They now share the visible text colours. Each run still measured 3,650 texts across 28 light and 28 dark pages, 2 failures → 0. Catalogue minima 1.31 → 6.52 and 1.31 → 7.09. The four comparisons in R/check-copies.py found the visible labels identical in colour, position and size. The contrast check is unchanged. |
 
-## T-K1.1 trial and next fix
+## T-K1.1. First review of v4
 
-Start with **S-1005**. In R/ages, test a synthetic identifier label on one line and a time-shaped group followed by
+The first blocker was **S-1005**. In R/ages, the reader tested a synthetic identifier label on one line and a time-shaped group followed by
 an age-shaped group on the next line. In two of two examples `readCapture` retained the digits in cleaned text and set
 an age band. A label on the same line now works. Keep the original privacy tests, add the split-label cases and
 check cleaned text, stored fields and outgoing copies. Regenerate case-build locally. Do not deploy.
 
-Then S-1004, weights belonging to companions, and S-996, short intervals, infants and other people's ages. Recheck
+The review also found S-1004, weights belonging to companions, and S-996, short intervals, infants and other people's ages. Recheck
 S-1001 across all paths. The broad procedure match can mistake a symptom for an operation. A prior note changes
 the result for a newly appended line. Test both. Do not promote a patch on the strength of a green focused suite.
 
@@ -269,3 +272,85 @@ Use `bash "$K/replay.sh" next` for the public examples and six sets, then
 `bash "$K/earlier.sh" next s1 s2` and `python3 -B "$K/review-lines.py" next` for the 81,000.
 First save the exact diff with `git -C "$A" diff HEAD --binary --full-index > "$K/ages-next.patch"`.
 Replace next throughout with an unused name. Keep these private. No server was changed.
+
+### The seven failures beyond the replays
+
+Both sets of earlier readers had zero wrong nonempty ages, weights and bands in v18. The v18 full
+suite still failed 7 of 5,138, all in `expo/tests/age-numbers-k1.test.ts`. The failure details are
+in `R/resume/check-v18.log`. Keep the tests as written.
+
+| Group | Actual and expected |
+|---|---|
+| readers, test 127 | After “mom at bedside”, an illness duration gave 24 months instead of 48. The same mistake affected two adult lines and another child. |
+| Who is only there and ruling 4, tests 136 and 148 | A child with a parent at bedside lost 17 kg. |
+| Two patients, test 141 | Two different procedures and ages were treated as one case, with 5y, instead of stopping the read. |
+| Ruling 2, test 144 | An age over 89 written in short years gave no band. The expected band is ≥65 years. |
+| Last readers, tests 167 and 168 | Two adults acquired a companion's 72 or 85 kg instead of a blank. Four children lost the weight after a visitor's age. |
+
+In v21, a visitor's age before the person's role is left for the existing family logic. Keep both
+ages if the following words indicate another procedure. Preserve the distinction between a full
+stop and a comma, even when an initial and its full stop have become a name tag. The targeted
+27 tests passed in v20. In v21 the last saved-note case also passed after a masked initial.
+
+The exact `R/resume/ages-v21.patch` against 98cdfd7d has SHA-256
+`74c7d0e764e483b0b0798814ba844879ab9f0219608227b5d3023034643bc88e`.
+The patch and its reverse passed a dry run. The six sets had zero wrong nonempty ages, weights or
+bands, with 983 ages, 704 weights and 90 bands blank. Against v4, 30 correct weights became blank.
+Of those, 29 follow a companion or staff description with no explicit owner for the weight.
+The last involves a word removed in a personal note (S-1019). Against the interrupted draft, the
+losses were 13 ages, 32 weights and four bands. Two schedules stated the time after the operation,
+outside the header rule. Two lines included an illness duration.
+
+| Nine paths each on 9,000 earlier notes | Wrong ages | Wrong weights | Wrong bands |
+|---|---:|---:|---:|
+| Interrupted | 1,398 | 297 | 445 |
+| v12 | 371 | 286 | 107 |
+| v16 | 3 | 0 | 0 |
+| v21 | 0 | 0 | 0 |
+
+The last line still had 6,702 blank ages and 5,106 blank weights across 63,000 paths. The band
+check counted 30,555 blanks on 81,000 paths, including paths that do not return a band.
+Against the interrupted reader, 446 correct ages, 579 weights and 404 bands became blank.
+See `gap-v21.log` and `detail-new-v21.json` for each change. Among them are 18 compact room
+headings (S-1018), clinical words masked near a duration (S-1019) and dictation that may give a
+visitor's weight. These are repeated synthetic examples. The numbers say nothing about prevalence.
+
+S-1005 in v21. On 1,656 split labels, 0 fragments, 0 ages assigned, 1,656 operations kept.
+On 9,800 variations, 0 differences between the app and local server copy and 0 failures.
+S-1004 had 0 of 2,800 companion weights taken and 400 of 400 patient controls retained.
+The first `eval:deid` could not open its local pipe (`listen EPERM`). With the pipe allowed,
+252 of 252 passed with 0 false positives. See `labels-v21.log`, `compact-v21.log`,
+`weight-v21.log` and `eval-v21.log`.
+
+### T-K1.1. The room and start time in v23
+
+All 5,138 tests passed in v21, including the seven failures above. The two new S-1018 checks then failed.
+The first got `RM [ID] YO M ankle ORIF`, losing the age, and the second got `OR 7 0730 68 F ankle ORIF`,
+keeping the room and time in the text prepared for sending. See `R/resume/room-red.log`.
+
+In v23 only a room label at the start, followed by a possible clock time and an age with a unit or sex,
+qualifies. A record label takes priority. The outgoing text drops the room and time. No network call was made.
+All 29 focused tests passed, including invalid times, labels, older ages and the check of the regenerated
+server files. In 640 further examples varying room, clock, separator and age, no age band was lost or wrong.
+All retained the procedure, masked the older ages and omitted room and time from the outgoing text.
+The app and local server gave the same cleaned text. See `room-v23.log` and `header-v23.log` under R/resume.
+
+| Synthetic set | v23 result |
+|---|---|
+| Six earlier sets, 26,221 paths | All outputs identical to v21, including the blanks. |
+| 9,000 notes, 81,000 paths | Zero wrong nonempty ages, weights or bands. 6,612 ages and 5,106 weights blank on 63,000 paths. 30,447 bands blank, including paths without a band. |
+| Difference from v21 | 90 ages and 108 bands recovered on 18 headings. No correct value lost. On 276 paths the cleaned text changed, including 50 title changes. The differences were room, time, masking tags and age or sex prefixes. No empty titles. |
+| Difference from the interrupted reader on 81,000 paths | 356 correct ages, 579 weights and 296 bands became blank. The missing readings include ambiguous companion weights and lost words (S-1019). |
+| 4,200 open lines | 4,200 ages and bands correct. 4,179 weights correct, 21 blank. Check names and techniques separately (S-1017). |
+| Separate ledger examples | Six wrong weights in the case editing paths still need K1.6. See `rows-v23-report.log`. |
+| Privacy and companion controls | 1,656 split labels masked with no age set. No failures in 9,800 variations or 2,800 companion cases. All 400 patient controls retained. De-identification 252/252, zero false positives. |
+
+The private `R/resume/ages-v23.patch` against 98cdfd7d has SHA-256
+`fe8135be9f373084dc993b3833fdeecb3aa4d20f78f28af6eccfa0fdfa30a622`.
+It matches the 21-file diff in R/resume/ages and passed a dry run forward on the lead and backward on that copy.
+The replays are in `grade-v23.log`, `full-v23.log`, `gap-v23.log`, `compare-21-23.log` and
+`output-diffs-v21-v23.jsonl`. Only use the private inputs for local comparisons.
+
+Before resuming on this Mac, run `python3 -B "$R/resume/verify-recovery.py"` with R set to the directory
+above. It reads the 92 backup files, compares the 76 preview files to the ZIP and checks the patch against
+the saved copy, including untracked files. It writes nothing. Preserve any difference before proceeding.
