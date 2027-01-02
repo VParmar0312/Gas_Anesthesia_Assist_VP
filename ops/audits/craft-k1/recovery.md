@@ -166,3 +166,16 @@ They pass in the private trial. R/old-pin.log and R/age-4-tests.log hold the res
 | whose-s807.test.ts 136, 171 | Unresolved ages | 96, 540, 792 and 9 months | Retain the age across a duration and an explicit month unit. Keep the unresolved controls. |
 
 The trial restored the original 100 ms elapsed-time check, best of three. Keep it and the long-paste timing check.
+
+### Split labels on the restarted branch
+
+R/resume/ages is a separate copy of 98cdfd7d. Its index is v4 and the work on top is private.
+R/resume/ages-v5.patch holds the first change including v4, SHA-256
+`095f0a1f113222e1ba50663204e5e161b67b5b46773ebeaa8032c95c54b941cb`. Keep the original copies unchanged.
+
+S-1005. In 1,656 invented lines (23 labels, six separators and 12 pairs of numbers), v4 left digits on
+1,242 lines and assigned ages on 1,548. In v5 both counts were zero. All 1,656 kept the operation.
+See R/resume/idscan.cjs, labels-v4.jsonl, labels-v5.jsonl and labelstats.py. The test beginning
+“across lines a record label” failed in v4 and passed in v5 including the local server copy. The focused
+suite passed 62 of 62 and eval:deid 252 of 252, no false positives. This is a first sample. Check what
+the case stores and replay the other age and weight sets before considering the change for the lead.
