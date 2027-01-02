@@ -365,10 +365,10 @@ The full check of v23 passed all 5,141 tests with no skips, type or lint errors.
 
 | Row | Reproduction and effect | Start here in the private copy |
 |---|---|---|
-| S-1021, S-1005 | A record label with parentheses or punctuation ends the previous line. The next line looks like a time, age and sex. Seven label variations gave 84 newly unsafe results. The typed preview kept both groups. The saved typed case kept the second and filled age 72 in the calculator. Notes, Siri and the first outgoing detail kept both. A room prefix after a label caused six more exposures. | `expo/utils/deidentify.ts:338,1521–1528` and its generated twin. The check of a line prefix loses the label above it. |
-| S-1024 | Two spaces or a tab before the unit left a relative's exact age of 97 in the outgoing draft on 12 examples. The previous draft masked it. | `expo/content/acgme/board.ts:208` and `expo/content/firstDetail.ts:50–51`. The spacing changes after masking. |
+| S-1021, S-1005 | A record label with parentheses or punctuation ends the previous line. The next line looks like a time, age and sex. Seven label variations gave 84 newly unsafe results. The typed preview kept both groups. The saved typed case kept the second and filled age 72 in the calculator. Notes, Siri and the raw first-detail helper kept both. A room prefix after a label caused six more exposures. | `expo/utils/deidentify.ts:338,1521–1528` and its generated twin. The check of a line prefix loses the label above it. |
+| S-1024 | Two spaces or a tab before the unit left a relative's exact age of 97 in the raw first-detail helper on 12 examples. The lead masked it in that helper. | `expo/content/acgme/board.ts:208` and `expo/content/firstDetail.ts:50–51`. The spacing changes after masking. |
 | S-1023, S-1025, S-816 | A nurse's weight reached a tool. A stepbrother's 34 kg reached pediatric preparation and the local maximum calculator. The brother control stayed blank. Wrong weights on staff examples went from 0 to 24 on initial notes, board and voice, and 0 to 36 on later entries. | `expo/content/acgme/parsePlan.ts:53,1138–1156,1335`. The patient can have an age and no weight. |
-| S-1022, S-996 | 95 days gave zero months on the board and in pediatric preparation. Wrong ages on day abbreviations rose from 0 to 25 of 28 paths. A medication duration of 11 years alone supplied a child's band to Siri and the outgoing detail. | `expo/content/acgme/board.ts:175`, `parsePlan.ts:860–868` and `compactAge.ts:13–15` in the same directory. |
+| S-1022, S-996 | 95 days gave zero months on the board and in pediatric preparation. Wrong ages on day abbreviations rose from 0 to 25 of 28 paths. A medication duration of 11 years alone supplied a child's band to Siri and the raw first-detail helper. | `expo/content/acgme/board.ts:175`, `parsePlan.ts:860–868` and `compactAge.ts:13–15` in the same directory. |
 
 Across 3,401 synthetic paths in this review, the reader counted 369 → 146 wrong filled ages,
 714 → 521 wrong filled weights and 508 → 165 wrong bands. Blanks went from 546 → 43, 58 → 7 and
@@ -389,23 +389,54 @@ The ledger summary prints S-460 because it lists the first active row. It belong
 Run `node ops/audits/craft-k1/kit/case-replay.cjs` from the root. An optional last argument points to
 another checkout with its own installed packages. The script never reads a real case or sends a request.
 
-| Check | Lead 91e5eff6 | Private v23 |
+| Check | Unchanged lead app | Private v23 |
 |---|---:|---:|
 | S-1020, failures in 168 checks | 7 | 7 |
-| Second reader's examples, failures in 62 checks | 10 | 38 |
-| Total failures in 230 checks | 17 | 45 |
+| Second reader's examples, failures in 63 checks | 10 | 38 |
+| Capture with a local substitute for the service, failures in 66 checks | 20 | 36 |
+| Total failures in 297 checks | 37 | 81 |
 
 S-1020. In each of three versions of one synthetic case, the age and weight survived capture, serialization,
 a personal checklist edit and a plans backup and restore through four entry routes. The ambiguous word in
-the third version was still in all four backup strings, both prepared plan messages and one first detail
-prepared for sending. No message was generated on the two routes without a written plan. Check the word
+the third version was still in all four backup strings, both prepared plan messages and the raw first-detail
+helper result. No message was generated on the two routes without a written plan. Check the word
 on the resident's screen, the one-tap choice and retention after reopening when S-963 is built (D-155).
 This script checks the data in memory. It cannot verify the phone screen, device storage or the keyboard.
 
 The initial draft of the audit counted the default band behind an unanswered question as a reading on
 four examples. The saved case had a question, no measured age and no tool age. The audit now follows
 `numbers/score.ts` and separately checks for empty tool inputs while an age is owed. Both runs exit 1.
-See `R/resume/end/case2-lead.log` and `case2-v23.log` for the failing assertions. No suite was changed.
+The first 230 checks returned 17 and 45 failures. See `R/resume/end/case2-lead.log` and `case2-v23.log`.
+The current replay adds a schedule check and the 66 Capture checks. The full failure lists are in
+`R/resume/end/case4-lead.log` and `case4-v23.log`. The audit is separate from the standard app suite.
+
+### Which text Capture prepares (S-1026, S-1027)
+
+The early raw probe passed the original line straight to `firstDetailBuildText`. It could not prove
+what Capture would prepare. For a single new case, `expo/features/capture/CaptureSheet.tsx:501,564–575,604`
+uses the cleaned note directly for a note. For eligible short details it runs the helper on the cleaned
+line. An unforced 41-character example defaults to a note. The shorter one defaults to a detail.
+
+The separate Capture checks call `readCapture` and mirror that selection after review. The test passes
+the result to `runCaseBuild` with an in-memory substitute for the network call. It examines only the
+prepared text. No consent or sign-in is assumed on a device. No service is started by the audit.
+
+| Prepared text that still contains the test token | Lead | v23 |
+|---|---:|---:|
+| S-1020, ambiguous word in two notes | 6 of 6 | 6 of 6 |
+| S-1021, split record label | 3 of 12 | 9 of 12 |
+| S-1024, older age with a tab or two spaces | 2 of 6 | 6 of 6 |
+| Total | 11 of 24 | 21 of 24 |
+
+Each input ran through automatic selection, Few words and Paste. The lead failed the plain record label,
+v23 the parenthesized, dotted and room forms. The lead kept the exact older age on the two paste paths.
+Nine of 18 local preview checks on the lead and 15 of 18 on v23 also failed. The six ambiguous-word
+previews need a separate on-device choice test. Counts overlap across paths and fields.
+
+The early audit missed fused numbers, numbers touching a sex letter, years touching their unit, and
+a lone fragment after an escaped newline in a JSON string. See `R/resume/end/matching-red.log`.
+The revised checks decode stored fields, ignore generated case IDs, catch all four examples and check
+that the unlabelled schedule keeps its procedure and age band without the room or start time.
 
 ### Timing and lead checks
 
@@ -413,8 +444,8 @@ See `R/resume/end/case2-lead.log` and `case2-v23.log` for the failing assertions
   426 → 836 ms for the 10,000-character note, 2,459 → 2,517 ms for repeated “no spinal” and
   456 → 459 ms for 2,000 spaces. The limit is under 100 ms. These are single runs, not averages.
   See `R/resume/hang-lead.tsv` and `hang-v23.tsv`. Retest the combined case with the long-paste fixes.
-- Only files in `ops/` changed after 578a029f. Both saved gates and the native screen review still refer
-  to that product code. The lead passed 5,057 tests again in `R/k1-restart-check.log`. On clean 91e5eff6
+- Both gates tested 578a029f. The original 51 simulator captures tested 9dbbf855, before S-1013.
+  The app has stayed at the 578a029f code. It passed 5,057 tests again at 5077dd98 in `R/resume/end/lead-check.log`. On clean 91e5eff6
   all 28 TestFlight and eight ledger tests passed, as did the local TestFlight preflight (105 files)
   and de-identification (252/252, no false positives). The first wrapper stopped at
   `zsh:1: read-only variable: status` after those checks. The separate retry returned the expected
