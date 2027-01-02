@@ -212,3 +212,34 @@ R/resume/ages-v10.patch holds the trial against 98cdfd7d. SHA-256
 To repeat the six sets, export O as the full path to R, K as `$O/resume` and A as `$K/ages`.
 From the lead root run `bash "$K/score.sh" next 1 2 3 4 5 6` through the heavy queue, then
 `python3 -B "$K/grade.py" next`. Choose an unused name for next. Keep the held-out set separate.
+
+### 2 January. Ages on a saved note
+
+The v10 full check passed 5,129 of 5,132. Three tests failed. Keep all three expectations.
+
+| Test in expo/tests | Failure | Change in the private trial |
+|---|---|---|
+| identifiers-s498.test.ts, S-500 | `MRN [ID] female TKA` where `[ID] [AGE>89] TKA` was expected | Limit the split-label rule to a possible time, and test both copies. |
+| weights-s669.test.ts, S-669 | `Grandma 70 kg raising infant 6 kg, hernia repair: 6, not null` | Do not let deleting one number make an ambiguous line look certain. |
+| whose-s807.test.ts, S-808 | `scoliosis PSF 14F + w/ mom + dad, 48 kg` gave `undefined !== 48` | Distinguish being with someone from a statement of that person's weight. |
+
+The focused reruns passed. On the six sets, v12 left 983 ages, 685 weights and 90 bands blank with
+no wrong readings. A separate 4,200 open lines showed three wrong weights. In o98, o584 and o1745 a
+sibling's age ended a line and their weight began the next. In v16 all three weights were omitted and
+o2612 got the patient's weight back. The 4,200 ages and bands were right, with 4,179 right weights and
+21 blanks. Six wrong weights in the 459 row examples are still with case edits (S-760 and S-812).
+S-1017 records differences from the interrupted combined branch to check when the units meet.
+
+The earlier independent reader's two other sets in `R/../k1num7r.IMDU` cover 9,000 invented notes,
+each read nine ways. In v12, 709 of those 81,000 paths gave 764 wrong fields, from 225 notes.
+There were 371 ages, 286 weights and 107 bands. Among them were comparisons, staff and relatives
+separated from their age or weight by a name or an action. The targeted replay of those paths went
+from 764 wrong fields to 30, then nine, then zero in v16. This replay accepts a blank separately
+from a wrong answer. The full comparison and a new independent read still matter.
+
+`R/resume/ages-v16.patch` against 98cdfd7d has SHA-256
+`e142890884a841ca3c4c81b00e339909c7ba8d233b2857fd47fbb8ecc2181339`.
+Use `bash "$K/replay.sh" next` for the public examples and six sets, then
+`bash "$K/earlier.sh" next s1 s2` and `python3 -B "$K/review-lines.py" next` for the 81,000.
+First save the exact diff with `git -C "$A" diff HEAD --binary --full-index > "$K/ages-next.patch"`.
+Replace next throughout with an unused name. Keep these private. No server was changed.
