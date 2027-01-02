@@ -38,3 +38,65 @@ js-yaml 4.3.2 under Expo tooling and ESLint, node-forge 1.4.5 under Expo CLI and
 React Native, Metro and developer tooling. The first versions outside the individual reported ranges are 4.3.3,
 1.5.0 and 7.5.16 respectively. These are candidates only. Test a compatible lockfile, check the export for reachable
 code, and follow the native runtime rule before changing dependencies (S-999). No dependency was changed.
+
+## Restart checkpoint on the K1 lead
+
+- f3ca217d fixes the midnight test S-1002. At 00:50 UTC, GitHub sent `prep: '1'` because the fixture had tried to
+  mark a case before its service day. Reproduced locally in UTC. The clock now crosses midnight by an hour, the current
+  case is asserted and all four navigation tests pass in UTC, New York and Honolulu.
+- 735f7d73 and 30ae6ee8 fix S-654 and S-1003. Importing 103 synthetic rows, saving 100 and changing the answer to No
+  used to name no lines. The notice now identifies lines 2 through 101 and clears them for a fresh list. It also
+  reflects partial marks on existing cases. The first local check failed S-456 on statement order. The next failed
+  S-821 on an unrecognized promise rethrow. The final code restores the order and uses try/catch. No guard changed.
+- The age trial below is separate. It is **unsafe to merge**. Its tests and rules do not run on the K1 lead.
+
+## T-K1.1 trial and next fix
+
+Start with **S-1005**. In R/ages, test a synthetic identifier label on one line and a time-shaped group followed by
+an age-shaped group on the next line. In two of two examples `readCapture` retained the digits in cleaned text and set
+an age band. A label on the same line now works. Keep the original privacy tests, add the split-label cases and
+check cleaned text, stored fields and outgoing copies. Regenerate case-build locally. Do not deploy.
+
+Then S-1004, weights belonging to companions, and S-996, short intervals, infants and other people's ages. Recheck
+S-1001 across all paths. The broad procedure match can mistake a symptom for an operation. A prior note changes
+the result for a newly appended line. Test both. Do not promote a patch on the strength of a green focused suite.
+
+R/ages is a private clone at bda6a443. Its index has the recovered ages and its working tree the trial. Take the
+whole diff against HEAD, including the new test. R/ages-v4.patch holds all 21 files, SHA-256
+`48c1ac75095f8c6cf00d0b66841acb27ca2b4386c283b1144475e8e4caf30aca`. It already contains two rules from the
+names draft and the regenerated server counterpart. Reconcile those when joining names. Leave the other drafts intact.
+For a replay at the root, export O as the absolute path to R. Use the heavy queue for
+`bash "$O/score.sh" next 5 4 6 1 2 3` with a fresh output name in place of next. Each original input is synthetic.
+R/wrong.py compares exact ages and weights against the interrupted draft. Evaluate Siri and build bands separately.
+
+| Set | Graded age and weight inputs | Wrong ages, interrupted to v4 | Blank ages in v4 | Wrong weights in v4 |
+|---|---:|---:|---:|---:|
+| s1 | 6,860 | 4 → 3 | 94 | 0 |
+| s2 | 3,780 | 8 → 8 | 256 | 63 |
+| s3 | 4,704 | 3 → 2 | 96 | 0 |
+| s4 | 3,210 | 27 → 2 | 391 | 0 |
+| s5 | 3,311 | 85 → 0 | 131 | 0 |
+| s6 | 1,540 | 61 → 0 | 49 | 0 |
+
+Across 26,221 paths, 23,405 graded exact values, 2,816 graded bands only. Some paths repeat a line. No new wrong
+nonempty exact age or weight against that draft. Fourteen correct ages and two correct weights became blank.
+The independent band read found 0 wrong bands and 92 blanks. The script uses the earlier review's tolerances,
+0.6 kg and 0.5 months (1.01 months under two years). Keep blanks separate from wrong answers.
+Trial tsc passed, 155 of 155 focused tests passed including E-33c, de-identification 252 of 252 with no false
+positives. These checks missed the split-label error. The complete names draft has yet to pass E-33c.
+
+### Trial assertions to review before integration
+
+Paths are under expo/tests. On bda6a443 the revised expectations failed nine tests in the five files below.
+They pass in the private trial. R/old-pin.log and R/age-4-tests.log hold the results. No assertion in the lead was relaxed.
+
+| File and line in v4 | Earlier | Trial | What remains guarded |
+|---|---|---|---|
+| capture-note-s5-1.test.ts 270 | 10, 7, 8, 35 known misses | 9, 7, 8, 35 | All three list separators still keep zero complete lists. |
+| measures-s690.test.ts 188, 200, 245 | Unresolved ages | 72, 456 and 924 months | A relative's numbers stay out. The middle case gets its own 61 kg. |
+| measures-s690.test.ts 257, 264 | Unresolved ages | 18 months in both | Neither borrows the mother's weight. |
+| weights-s485.test.ts 38 | Unresolved weight | 21 kg | Reject the father's value. |
+| weights-s669.test.ts 17 | Unresolved weight | 8 kg | Use the infant's value and exclude the parent's. |
+| whose-s807.test.ts 136, 171 | Unresolved ages | 96, 540, 792 and 9 months | Retain the age across a duration and an explicit month unit. Keep the unresolved controls. |
+
+The trial restored the original 100 ms elapsed-time check, best of three. Keep it and the long-paste timing check.
