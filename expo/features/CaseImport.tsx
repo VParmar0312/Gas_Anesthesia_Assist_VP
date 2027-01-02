@@ -105,9 +105,10 @@ export default function CaseImport() {
     [read, cases, trash, others],
   );
   const likeNow = useMemo(() => likeCases(now, others), [now, others]);
-  const readList = (text: string, order?: DateOrder, again = "") => {
+  const readList = (text: string, order?: DateOrder, again = "", earlier?: Map<string, number>) => {
     const list = readNow(text, order);
-    setRead({ ...list, log: cases, trash, text, order, again });
+    // Only a second review of the open list keeps previously saved line numbers (S-1003).
+    setRead({ ...list, log: cases, trash, text, order, again, earlier });
     setPasted("");
     tell(null);
     setAnyway([]);
@@ -281,7 +282,7 @@ export default function CaseImport() {
             {read.because ? <WholeTxt less={CARD} muted role="secondary">{`Read as ${read.because.order} first, because of ${read.because.written}.`}</WholeTxt> : null}
           </Card>
           </AtTop>
-          {read.question ? <DatesQuestion {...read.question} answer={read.order} onAnswer={(order) => (order === read.order ? undefined : readList(read.text, order))} /> : null}
+          {read.question ? <DatesQuestion {...read.question} answer={read.order} onAnswer={(order) => (order === read.order ? undefined : readList(read.text, order, "", read.earlier))} /> : null}
           {asks && !open && adding.length + can.length ? (
             <OnAcgmeQuestion n={adding.length + can.length} here={can.length} doubt={doubtLine(adding.map(asListed))} answer={answer} onAnswer={say} />
           ) : null}
@@ -400,7 +401,7 @@ export default function CaseImport() {
                 if (asked.length) {
                   // What was said of the other rows still holds, while the case it was said of is as it was. A row that a try before
                   // this one saved is in the log now: left ticked it would be added a second time.
-                  const rows = readList(read.text, read.order, notYet(asked));
+                  const rows = readList(read.text, read.order, notYet(asked), read.earlier);
                   const again = (r: ImportRow) => rows[read.rows.indexOf(r)];
                   const another = anyway.filter((r) => !asked.includes(r) && !inLogNow.has(r.draft.caseId)).map(again).filter((r) => r.skip === "duplicate");
                   const next = similarCases(rows, cases, another);

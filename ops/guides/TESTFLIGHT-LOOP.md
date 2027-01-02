@@ -11,7 +11,8 @@ Each session's last message says which of these is worth it and which screens to
 
 ## TestFlight, from any Terminal window
 
-Needs access to the GitHub repository, Python 3, Node 22.23.5, the Supabase CLI and the EAS CLI. Sign in once with `supabase login` and `eas login`.
+Needs access to the GitHub repository, Python 3, Node 22.23.5 and the EAS CLI. Use `eas login` for each build or update and
+`eas logout` when finished, including after an error (D-165). Only step 2 needs the Supabase CLI and `supabase login`.
 
 **1. Get a clean copy of main and check it.** It uses its own folder and refuses to overwrite changes. Stop if it fails.
 
@@ -51,7 +52,8 @@ case-build. A Docker warning alone is no failure. A missing entrypoint or HTTP 4
 python3 "$HOME/Developer/Gas-TestFlight/scripts/testflight.py" build
 ```
 
-It installs the locked packages, runs the checks and starts the build in the cloud (15 to 30 min); Apple needs 10 to 30 min
+The script installs the locked packages, runs the checks and starts the cloud build (15 to 30 min). Sign out with
+`eas logout` when the command finishes. Apple needs 10 to 30 min
 more and sends you an email. Anything native, and any new surface outside the app, needs this step.
 Testflight-profile builds are never submitted for App Store review: they use gas-dev, and Preferences → About Gas shows
 "testflight build · gas-dev" on them. Only a production-profile build, which uses gas-prod (D-68), goes to App Store review;
@@ -70,7 +72,7 @@ python3 "$HOME/Developer/Gas-TestFlight/scripts/testflight.py" update
 It works from a clean `main` only, runs the whole gate and the offline crisis check, exports the bundle, checks that export (no
 mock ACGME address; the motion engine is `legacy`, or the one named with `--engine`) and prints one command. **It publishes
 nothing.** The printed command publishes exactly that export to the `testflight` channel, and refuses if the commit, the folder or the
-bundle changed since. On the phone: force-quit Gas, open it, leave it open a minute on Wi-Fi, force-quit, open again. About Gas then
+bundle changed since. Run `eas logout` after the update. On the phone, force-quit Gas, open it, leave it open a minute on Wi-Fi, force-quit, open again. About Gas then
 shows the update's commit (never tried on a phone yet: item 462 of the phone pack).
 
 ## Updates: the rule

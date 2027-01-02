@@ -522,3 +522,30 @@ test("S-826: 500 rows with 500 operations, no two alike, are read in time on a m
   const took = yardsticks(() => { const { rows } = read(text, log); similarCases(rows, log, [], likeCases(rows, log)); }, 12);
   assert.ok(took < 12, `${took.toFixed(1)} yardsticks`);
 });
+
+test("S-1003: when another case is logged during a retry the same list keeps earlier mark line numbers", async (t) => {
+  const data = await open(t, []);
+  const s = importer(data);
+  await s.read(list(...Array.from({ length: 100 }, (_, i) => line(`Synthetic case ${i}`)), line("Knee scope"), line("TKA")));
+  s.question()!.onAnswer("Yes, all");
+  const save = AsyncStorage.multiSet;
+  let writes = 0;
+  const refused = t.mock.method(AsyncStorage, "multiSet", async (pairs: [string, string][]) => {
+    if (writes++ === 1) throw new Error("full");
+    return save(pairs);
+  });
+  await assert.rejects(() => s.go()!.action(), /100 of 102 cases saved/);
+  refused.mock.restore();
+  await addRows(data.caseRecords, [handLogged("G-44444", "Knee scope")]);
+  s.question()!.onAnswer("No");
+  await s.go()!.action();
+  assert.match(s.note(), /^Not added yet: Knee scope/);
+  s.question()!.onAnswer("No");
+  await s.go()!.action();
+  assert.equal(logOf(data).length, 102);
+  assert.match(s.note(), /Lines 2–101 remain marked on ACGME by your word\./);
+  await s.read(list(line("Mastectomy")));
+  s.question()!.onAnswer("No");
+  await s.go()!.action();
+  assert.doesNotMatch(s.note(), /remain marked/);
+});
