@@ -212,14 +212,18 @@ const rows = {
       for (const gap of PAGE) { await u.fresh(from); await u.twice(u.el(name), gap); if (u.path() !== to) wrong.push(`${gap} ms: ${u.path()}`); }
       ok &&= !wrong.length; said.push(`${from} to ${to}: ${wrong.join(", ") || `all ${PAGE.length}`}`);
     });
-    await open({}, async (u) => {
-      // Where the row is drawn, read on a first visit, so the tap can come exactly 300 ms after the chip's.
+    // S-1011: the row's centre now lands almost on top of the chip. Check both sides of
+    // the 44 pt guard on that same row, each from a fresh page. Measure before starting the clock.
+    for (const near of [true, false]) await open({}, async (u) => {
       await u.go("/today"); await u.el("Crisis scenarios").click(); await u.wait(900);
-      const b = await u.el(/^Local anesthetic systemic/).boundingBox(), q = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      const row = u.el(/^Local anesthetic systemic/), b = await row.boundingBox();
+      const q = { x: b.x + b.width * (near ? 0.5 : 0.25), y: b.y + b.height / 2 };
+      const onRow = await row.evaluate((el, point) => el.contains(document.elementFromPoint(point.x, point.y)), q);
       await u.el(/^Back$/).click(); await u.wait(900);
-      const p = await u.at(u.el("Crisis scenarios")), away = Math.round(Math.hypot(q.x - p.x, q.y - p.y));
+      const p = await u.at(u.el("Crisis scenarios")), away = Math.hypot(q.x - p.x, q.y - p.y);
       await u.tap(p); await u.wait(300); await u.tap(q); await u.wait(900);
-      ok &&= u.path() === "/or/crisis/last" && away > 44; said.push(`a row ${away} pt away, 300 ms after the chip: ${u.path()}`);
+      ok &&= onRow && (near ? away <= 44 && u.path() === "/or/crisis" : away > 44 && u.path() === "/or/crisis/last");
+      said.push(`${onRow ? "row" : "missed row"} ${away.toFixed(1)} pt away, 300 ms after the chip: ${u.path()}`);
     });
     return [ok, said.join("; ")];
   }],
