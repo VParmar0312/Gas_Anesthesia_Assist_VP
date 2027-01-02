@@ -64,4 +64,4 @@ Nothing here is approved to build yet. The rows are in `ops/LATER.md`.
 | 3.0-4 | The program director's side | 3.0-3 | 20 |
 | later | Ideas without a stage | A decision to place them | 8 |
 
-**Open for 2.0:** 496: 322 faults and wishes, 97 units, 77 waiting for a person (123 serious, 22 blocked). Since the start: 2,136 rows, 1,452 done, 15 cut, 173 for later.
+**Open for 2.0:** 496: 322 faults and wishes, 97 units, 77 waiting for a person (123 serious, 22 blocked). Since the start: 2,137 rows, 1,453 done, 15 cut, 173 for later.

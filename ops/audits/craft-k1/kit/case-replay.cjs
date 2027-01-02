@@ -97,7 +97,7 @@ for (const [kind, text] of Object.entries(cases)) {
     check(reopened.checklist.some((item) => item.text === "Check equipment"), label + " restored edit");
     verifyMeasurements(reopened, label + " after restore");
     const message = attendingMessage(reopened).text;
-    // Only the pasted and dictated entries supply a written plan for this short example.
+    // Only the Note and dictated entries supply a written plan for this short example.
     if (entry === "note" || entry === "voice" || message) checkCopy(message, label + " prepared message");
   }
   const inbox = inboxOf(text);
@@ -234,7 +234,7 @@ async function captureChecks() {
     ["S-1024 double", "21M, ERCP. mom died at 97  yrs", exactOlderAge],
     ["S-1024 tab", "21M, ERCP. mom died at 97\tyrs", exactOlderAge],
   ]) {
-    for (const [label, options] of [["default", {}], ["few words", { kind: "detail" }], ["paste", { kind: "note" }]]) {
+    for (const [label, options] of [["default", {}], ["Read as Few words", { kind: "detail" }], ["Read as Note", { kind: "note" }]]) {
       const { preview, route, body } = await prepared(text, options);
       const at = id + " / " + label + " → " + route;
       // D-155 permits a doubtful word on a local screen. The choice needs its own UI test.

@@ -428,8 +428,11 @@ prepared text. No consent or sign-in is assumed on a device. No service is start
 | S-1024, older age with a tab or two spaces | 2 of 6 | 6 of 6 |
 | Total | 11 of 24 | 21 of 24 |
 
-Each input ran through automatic selection, Few words and Paste. The lead failed the plain record label,
-v23 the parenthesized, dotted and room forms. The lead kept the exact older age on the two paste paths.
+Each input ran through automatic selection, Read as → Few words and Read as → Note. Paste fills the
+field without selecting a mode (`CaptureSheet.tsx:391–399,889–900`). The lead failed the plain record
+label, v23 the parenthesized, dotted and room forms. On the lead only Read as → Note kept the exact
+older age in the two request bodies. Automatic selection and Few words masked the age in the body.
+The corrected logs for S-1030 are `R/resume/end/case5-lead.log` and `case5-v23.log`.
 Nine of 18 local preview checks on the lead and 15 of 18 on v23 also failed. The six ambiguous-word
 previews need a separate on-device choice test. Counts overlap across paths and fields.
 
