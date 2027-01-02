@@ -24,7 +24,7 @@ The test versions for your phone stand in **bold** under the session they come a
 | **Build A** | new sheets, native privacy cover, backups and typed text fixes | - | - | - | K1 | Install it, look for 15 minutes; C4 to C10 then come as updates |
 | K2 Filing, storage and two tool rows | The right case is matched on ACGME; no case is lost or counted twice | built, not in main | 0 of 7; 4 more partly built, not passed | 7 units; 27 rows, 15 serious | K1 in main. The resident checks the real form after C7 | - |
 | L1 The look | One visual direction; colour that carries meaning | not started | 0 of 1 | 1 unit; 5 rows, 1 serious | Build A and your look at it | Answer FOR-REVIEW 1, 2; pick one of three looks from pictures |
-| C4 Capture and Today | What Gas read in a note; a Today you can arrange; search on every tab | not started | 0 of 7 | 7 units; 17 rows, 1 serious | Your pick in L1 | Answer FOR-REVIEW 4; update and look, as after each session to C10 |
+| C4 Capture and Today | What Gas read in a note; a Today you can arrange; search on every tab | not started | 0 of 7 | 7 units; 18 rows, 1 serious | Your pick in L1 | Answer FOR-REVIEW 4; update and look, as after each session to C10 |
 | C5 Case, room, Plan | Case, room and Plan in two sessions, including native bars and the AI evaluation | not started | 0 of 9 | 9 units; 40 rows, 4 serious | C4. Paid checks on hold (D-166) | Answer FOR-REVIEW 5, 6, 8 and look |
 | C6 Log and Progress | The logbook, quick logging, a progress board, a weekly close-out | not started | 0 of 8 | 8 units; 20 rows | C5 | Answer FOR-REVIEW 7; look |
 | C7 Filing and proof 1 | Filing to ACGME step by step; the first full test round | not started | 0 of 4 | 4 units; 11 rows, 1 serious | C6 | Answer FOR-REVIEW 8, 14; arrange a resident's supervised live filing; you may stop features here |
@@ -34,7 +34,7 @@ The test versions for your phone stand in **bold** under the session they come a
 | C11 System surfaces | Widgets, a Live Activity (lock screen), shortcuts, iPhone search | not started | 0 of 7 | 7 units; 7 rows | C10 | - |
 | C12 Capture inputs | Scan a board, dictate a case, open a file in Gas; a security pass | not started | 0 of 5 | 5 units; 5 rows, 1 serious | C11 | - |
 | **Build B** | the same with widgets, the lock screen, the scanner and dictation | - | - | - | C12 | Install it; a sitting on an iPhone 14 Pro or later |
-| C13 Proof 2a | Largest text, shutdowns, upgrades, speed and reviews | not started | 0 of 6 | 6 units; 34 rows, 2 serious | Build B phone results if C12 runs | - |
+| C13 Proof 2a | Largest text, shutdowns, upgrades, speed and reviews | not started | 0 of 6 | 6 units; 35 rows, 2 serious | Build B phone results if C12 runs | - |
 | C14 Proof 2b | A bug hunt until two rounds find nothing serious | not started | 0 of 3 | 3 units; 2 rows | C13 | Answer FOR-REVIEW 11, 13 |
 | **Build C** | TestFlight candidate, separate from the production build | - | - | - | C14 | Install it; a second sitting; invite residents |
 | C15 Launch prep | Listing, pictures and handoff | not started | 0 of 6 | 6 units; 7 rows, 5 serious | Build C trials and supervised filing before submission; 1 row blocked (L-13) | Answer FOR-REVIEW 12, 16, 17, 18, 19 and verify the production build |
@@ -64,4 +64,4 @@ Nothing here is approved to build yet. The rows are in `ops/LATER.md`.
 | 3.0-4 | The program director's side | 3.0-3 | 20 |
 | later | Ideas without a stage | A decision to place them | 8 |
 
-**Open for 2.0:** 496: 322 faults and wishes, 97 units, 77 waiting for a person (123 serious, 22 blocked). Since the start: 2,137 rows, 1,453 done, 15 cut, 173 for later.
+**Open for 2.0:** 498: 324 faults and wishes, 97 units, 77 waiting for a person (123 serious, 22 blocked). Since the start: 2,145 rows, 1,459 done, 15 cut, 173 for later.

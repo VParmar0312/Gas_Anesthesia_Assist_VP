@@ -55,7 +55,7 @@ The private T-K1.1 trial passed 5,141 tests and failed independent review. Never
 | `python3 scripts/testflight.py check` | exit 0 on the clean lead. No mock origin in 105 files. No update or build sent. |
 | `bash scripts/gate.sh . <out dir> [legacy or reanimated]` | GREEN 13 of 13, journeys 20 OK, 0 stopped; about 14 minutes alone on the Mac |
 | `python3 scripts/pg-migration-check.py` | needs PostgreSQL 16, which this Mac lacks; last run 45 ok lines, 10 migrations |
-| GitHub "Verify app" | K1 green at 578a029f (53244850524). Main green since 31 Dec 2026 (S-826). |
+| GitHub "Verify app" | K1 green at 51ace723 (53260294357). Main green since 31 Dec 2026 (S-826). |
 | `node ops/audits/craft-k1/kit/case-replay.cjs` | Known exit 1. On the lead 37 of 297 checks fail. In private v23, 81 fail. See S-996, S-1018 and S-1020 to S-1025. |
 
 Inside the gate: accessibility 0 on 28 routes, swipes 48 of 48, 278 doses in the unit-wrap check with 0 misses, surface budget 0 enforced failures.
@@ -122,7 +122,9 @@ on
 - A headless simulator hides the software keyboard until `AutomaticMinimizationEnabled` is false and Gas is started again.
 - Launch the development client before `simctl openurl`, or it times out. It leaves "Page not found" under the first page. Only a Release build shows how a link or a
   share opens a killed app.
-- Look at every picture of a matrix; one run shot a stuck sheet 51 times. States a unit adds (an answered score, an open sheet) are on no route: open them by hand.
+- S-1029. The 51 K1 frames at 5077dd98 match 42 unlocked routes in `scratch/ultracode/c0b/native/baseline`.
+  Compare against that folder. The two iOS 26.2 simulators ran the 578a029f app code. See the recovery audit.
+- Look at every picture of a matrix. One run shot a stuck sheet 51 times. States a unit adds (an answered score, an open sheet) are on no route: open them by hand.
 - Let a driver's resting finger tremble by 1 to 3 pt, and let two fingers land in one frame. `tests/random-fingers-s895.test.ts` found in seconds what four hand-written
   lists had missed.
 - Test a bar after a change of light and dark, by hand drags, on the SE, the 17 Pro and iOS 27, beside a build of `main`.

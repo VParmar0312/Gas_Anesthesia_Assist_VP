@@ -3,7 +3,8 @@
 The coding service stopped. GitHub still had bda6a443 on claude/craft-k1-lead and e7eed67e on main. The lead contains local main
 (8863ec63). The other two branches are unfinished. Review K1 here before moving main. Keep the K2 filing work separate until then.
 
-For the current step see `ops/BATON.md` and the last entry here. The numbered trials below are local experiments.
+Start at **S-1021** on the lead. See `ops/BATON.md` and the last entry here for the current checks and preview.
+The numbered trials below are local experiments.
 Each later patch includes the earlier changes it keeps. Never stack the patches or send the backup to a service.
 
 ## Where the work survived
@@ -65,11 +66,11 @@ R/pods.log and R/native-signed.log record 138 installed pods and the successful 
 at the largest size. Both opened Log → More → Import a case list. Only the local mock was used for filing.
 The phone check on iOS 27.4 is still open.
 
-### What the screens showed
+### Earlier review of the 9dbbf855 screens
 
-The independent reviewer read all 51 frames. Eighteen filenames matched C0b. Nine Pro pairs could be compared and showed
-no confirmed regression. The nine matching SE baseline pictures stop at the system passcode prompt. The date of
-the SE faults is unknown. Neither device shows the result of an interrupted import. Verify that on the final build.
+That review used a subset with 18 matching names, including nine SE system prompts. The complete C0b
+baseline has 42 matching route images, all unlocked. See the later comparison under S-1029. Neither set
+shows the result of an interrupted import. Verify that on the final build.
 
 | In R/verified | What to check next |
 |---|---|
@@ -78,7 +79,7 @@ the SE faults is unknown. Neither device shows the result of an interrupted impo
 | se_dark_largest_library-drug-1.png | No dose in view (S-153). |
 | se_import.png | The pinned title reads “Resident case l…” (Z-02d). |
 | pro_filing.png | The mock sign-in button is about 21 by 7 pt (S-1008). This says nothing about the live site. |
-| pro_light_default_case-case-demo-lap-chole.png | The Prep footer now says “Case done · log it”. This is intentional at every stage (`expo/tests/case-view.test.ts`, U2.7). |
+| pro_light_default_case-case-demo-lap-chole.png | The Prep footer already said “Case done · log it” at C0b. This is intentional at every stage (`expo/tests/case-view.test.ts`, U2.7). |
 
 ## Build A preparation, T-C3.P
 
@@ -108,9 +109,9 @@ and mock exclusion, then tag `build-a` on main. Include `ops/guides/MEASURE-ENGI
 in `ops/guides/PHONE-PACK.md` step 1a. Only the owner builds or publishes. Sign out after each command (D-165).
 No server changes or paid evaluations (D-166). The supervised live filing still waits for C7.
 
-### Local preview, 2 January (T-C3.P)
+### First preview from 9dbbf855, kept for comparison (T-C3.P)
 
-Open `R/resume/preview/index.html` on this Mac. The copy in `R/resume/Gas-Build-A-Preview.zip` contains
+The earlier version is `R/resume/preview/index.html`. Use the S-1029 preview below for review. The copy in `R/resume/Gas-Build-A-Preview.zip` contains
 only the viewer and its media. SHA-256 `c33d12e21c54d866a04f5d03f7f45865dda6d1523e4acfd089b32ff3a52957eb`.
 The first tab has all 51 screenshots from R/verified. The six pairs show the earlier C2 and C3 builds on
 the 17 Pro. The clips come from C3 alone. The phone checks still wait for Build A.
@@ -352,7 +353,7 @@ The replays are in `grade-v23.log`, `full-v23.log`, `gap-v23.log`, `compare-21-2
 `output-diffs-v21-v23.jsonl`. Only use the private inputs for local comparisons.
 
 Before resuming on this Mac, run `python3 -B "$R/resume/verify-recovery.py"` with R set to the directory
-above. It reads the 92 backup files, compares the 76 preview files to the ZIP and checks the patch against
+above. It reads the 92 backup files, compares both 76-file previews to their ZIPs and checks the patch against
 the saved copy, including untracked files. It writes nothing. Preserve any difference before proceeding.
 
 ## Second review, 2 January. Do not apply v23
@@ -382,7 +383,7 @@ ordinary schedule control on the lead before reusing any private code. A label a
 win, with no identifier fragment kept and no age put into any field. Recheck ages over 89, staff and
 sibling weights, days and durations, then the earlier examples. Keep the review limit in the craft
 program. The second rejection blocks this patch (`ops/prompts/ULTRACODE-PROGRAM.md` section 4.5).
-The ledger summary prints S-460 because it lists the first active row. It belongs with names, after ages.
+S-1038 puts the split-label replay first in the ledger summary. S-460 stays with names, after ages.
 
 ### The same case from entry through restore
 
@@ -454,3 +455,58 @@ that the unlabelled schedule keeps its procedure and age band without the room o
   `zsh:1: read-only variable: status` after those checks. The separate retry returned the expected
   `Clinical release blocked: 665 entries lack current authorized approval and matching acceptance fixtures.`
   See `R/resume/end/`. No clinical wording changed.
+
+## Current simulator comparison and handoff, 2 January (S-1029, S-1031 to S-1038)
+
+On this Mac set F to `$R/resume/screens-5077dd98`. Open `$F/preview/index.html`. For the offline copy,
+extract `$F/Gas-Build-A-Preview.zip` first. Its SHA-256 is
+`fc1363480d05b35710c0af1e654eb8fbdf5fb6649f1a2cb294b78366253ba0d2`. The archive contains only
+the viewer and its media. Use synthetic cases. Keep the recovery files on this Mac.
+
+### Which version ran
+
+- The first 51 native pictures at 9dbbf855 are still in R/verified. Both engine checks ran at 578a029f.
+  F/rev records 5077dd98 for the new native matrix. The Expo tree is `aab13ac32b29aa6d66cf9f65af8a1f0b3f8f5a44`
+  at 578a029f, 5077dd98 and 51ace723. Confirm with `git rev-parse 578a029f:expo 5077dd98:expo 51ace723:expo`.
+  GitHub Verify app passed at 5077dd98 (53258231022), 4a4c7d84 (53258836400), 3b434e32
+  (53259778091) and 51ace723 (53260294357).
+- The signed simulator Debug build took 152 seconds with the iOS 27.2 SDK (F/native.log and F/duration).
+  The new 51 captures are in F/verified. On iOS 26.2, 21 routes each ran on the iPhone 17 Pro in light
+  mode at default size and the SE in dark mode at the largest size. Seven Pro and two SE captures
+  show additional states. Only the mock ran. No live site, paid service or owner device was used.
+- F/compare-frames.cjs compared the two **K1** sets. All 51 dimensions matched. Below the status strips
+  (54 pt on Pro, 20 pt on SE), 29 were pixel-identical. F/comparison.json records every difference.
+  The remaining 22 include date, seed, scroll and rendering differences. A pixel difference alone
+  does not establish a regression.
+- For **C0b**, use `scratch/ultracode/c0b/native/baseline/INDEX.md` (7c557530). The reviewer read all
+  51 new frames and all 42 matching originals. All 42 route pairs showed app content. The other nine
+  have no same-name comparison. No blank page, error screen or sheet stuck across routes was seen.
+  Both C0b devices already offered “Case done · log it” in Prep. On the SE the first Crisis scenario,
+  initial action on both crisis pages and first drug dose were already out of view. Keep S-192, S-1007
+  and S-153. The interrupted import retry has an automated failure test (`expo/tests/import-on-acgme.test.ts:501`).
+  The capture shows the entry screen only. The retry still needs a phone check.
+
+### Follow-up on 51ace723
+
+Files below are in F/extra/verified. Use the unlocked frames. On cold restart `se_wrap-initial.png` and
+the first SE footer attempts show a biometric prompt. Simulated enrollment and a match restored access.
+
+| Row | Evidence and result |
+|---|---|
+| S-1031 | F/footer.log and F/measure-footer.cjs measure visible lettering on the SE, in points at 2×. On Case and OR the two C0b lines (41.5 and 51 pt of ink) became one at 19.5 pt. Log went from 50 to 19 pt. All three complete labels fit the 1.35× docked cap (`expo/components/ui/Button.tsx:24–29,232`). F/extra/control-se.out reports 335 × 52 pt buttons. The three `se_*-unlocked.png` and `se_*-button-open.png` pairs show Case and OR opening Ready to log and Log opening entry. Nothing was saved. |
+| S-1032 | `pro_today-ready.png` shows the initial overlap. A center tap opened Library. After one upward swipe the lower edge cleared the bar and a tap near that edge opened Library and its keyboard (`pro_search-open.png`, `pro_today-after-scroll.png`, `pro_search-edge-open.png`). Check the initial overlap in C4. |
+| S-1033 | `pro_setup-scroll.png` and `se_setup-7.png` show all four labels together after one and seven swipes respectively. Watch for is a label in the section key (`expo/features/CaseChecklist.tsx:141–178`). |
+| S-1034 | One upward swipe revealed the last word of Wrap up. See `se_wrap-restored.png` and `se_wrap-after-scroll.png`. |
+| S-1035 | The shorter example is deliberate at large sizes (`expo/features/capture/CaptureSheet.tsx:317,818`). See `se_capture-*.png` with and without the keyboard. Two swipes after synthetic entry exposed both actions. |
+| S-1036, S-1037 | The distinct warning lines in R/metro.log and F/metro.log match. Eleven circular imports remain. The two deep imports are in `expo/services/crashGate.native.ts:5` and `expo/features/deadTouch.ios.ts:1`. `expo/features/KeyboardDone.tsx:24` uses InputAccessoryView. Check initialization in K1.6 and compatibility in C13.1. |
+
+F/verified includes two collapsed views of Preferences. In the viewer, `pro_preferences.png` comes from
+`F/extra/verified/pro_about-open.png` at 51ace723, showing the expanded About section. The other 50 are
+unchanged from the new matrix. The six C2/C3 comparisons and 12 C3 clips are historical. F/preview-final.log
+records 49 choices at each of 1,420, 390 and 320 px offline. All 147 views, 63 images, 12 clips and controls
+passed. F/pack.log and F/preview-check.log cover the 76 files. The two temporary simulators and their
+generated build folders were removed after the tests. Both local servers stopped.
+
+S-1038. The replay covers the split-label failure, so S-1021 is the first active row. S-460 stays open
+with names. T-K1.1 remains blocked after two reviews. Stop at the review boundary after compaction (craft
+section 4.7). Leave the lead, main and the interrupted worktrees separate. No Build A tag, update or submission.

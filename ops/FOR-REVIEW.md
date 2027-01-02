@@ -17,8 +17,10 @@ Write the number there, for example `log 1 no`, to change one. The five you are 
 - log 43: you can erase everything only while you delete an account; without one you delete the app.
 - log 67: feature work does not stop after C7 or C10 unless you say so.
 
-**Available now on your Mac.** Open `scratch/ultracode/nx.noindex/rev/restart.SUIG6nhy/resume/preview/index.html`
-from the project folder. It has the recovered K1 simulator screens, C3 comparisons and short recordings.
+**Available now on your Mac.** From the project folder open
+`scratch/ultracode/nx.noindex/rev/restart.SUIG6nhy/resume/screens-5077dd98/preview/index.html`.
+Start with Import a case list, Start a case and Crisis. The comparison pictures and clips predate K1.
+The same folder as `preview` has `Gas-Build-A-Preview.zip` for offline use. Unzip it before opening `index.html`.
 For a working web preview see “During K1 recovery” in [the build guide](guides/TESTFLIGHT-LOOP.md).
 Use invented cases only. No decision is due now.
 
