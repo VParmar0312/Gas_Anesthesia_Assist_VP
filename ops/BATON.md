@@ -9,12 +9,12 @@ After a switch of model run `python3 scripts/pickup.py` (`ops/guides/MULTI-MODEL
 
 | Field | Value |
 |---|---|
-| Held by | Codex on the Mac, K1 typed text and privacy, recovery in progress |
+| Held by | Codex on the Mac, K1 typed text and privacy. Recovery checkpoint saved. |
 | Updated | 1 January 2027, evening |
 | Branch | claude/craft-k1-lead: papers, sheets, native cover, phone backups, update rule and their review fixes. Not in it: origin/claude/craft-k1 (4b750f4b: K1 units 1 and 2 joined, not passed) and origin/claude/craft-k2 (522560f6: K2, mostly built; its `ops/audits/craft-k2/README.md` is newer than the copy here) |
 | Last pushed commit | the parent of the commit that holds this line, on claude/craft-k1-lead. origin/main is at e7eed67e |
-| Last reviewed commit | 4a5e0590. Independent readers checked the recovery commits, native matrix and Build A inventory. |
-| Starting checks | 836d03cf passed GitHub and both engines, 13 of 13 each, 5,057 unit and 208 browser tests. S-1006 restored local iOS Debug. All four failed extra checks now pass (S-1011 to S-1013). Repeat both gates after the inline field change. |
+| Last reviewed commit | 578a029f. Independent readers checked the recovery commits, matrix, Build A inventory and S-1011 to S-1013. |
+| Starting checks | 578a029f passed GitHub, both engines (13/13 each, 5,057 unit and 208 browser tests), 252/252 de-identification and the local TestFlight preflight. The 48 extra commands passed across the first run and targeted reruns. See HANDOFF section 3. |
 | Row in hand | T-K1.1 held after review. Import retry and second review (S-654 and S-1003) are on the lead, as is S-1002. The private age trial v4 is unsafe to merge. Read the replay and assertion table in `ops/audits/craft-k1/recovery.md`. |
 | Next step | S-1005. A label on the previous line lets an identifier through and sets an age band. Then repair S-1004, S-996 and retest S-1001. Independently review each unit before applying it. Continue ages, names, techniques with the long paste, case edits, two patients, S-815, S-984, S-986, S-963 and the remaining K1 rows. Verify the final case on simulators and both engines. Only after the combined review move main and prepare build-a (T-C3.P). The owner makes Build A. Bring main into K2 after K1. |
 | Uncommitted intentions | Preserve all 24 original worktrees in backup/worktrees, 14 dirty in backup/index.json. Private backup, ages/ and ages-v4.patch under `scratch/ultracode/nx.noindex/rev/restart.SUIG6nhy/`. Never upload the backup. See the list below and the Build A inventory in recovery.md. |

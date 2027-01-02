@@ -39,27 +39,28 @@ The de-identifier misses a name (K1). Nobody has filed on the live form with Gas
 
 ## 3. Starting checks
 
-K1 lead on 1 January 2027 after S-1003. Node here and on EAS is 22.23.5. See `ops/audits/craft-k1/recovery.md` for interrupted work.
+K1 lead at 578a029f on 1 January 2027. Node here and on EAS is 22.23.5. See `ops/audits/craft-k1/recovery.md` for interrupted work.
 
 | Command | Expected |
 |---|---|
 | `cd expo && npm ci` | exit 0; prints "S-900 put right" or "already put right" |
 | `npm run check` | types and lint 0 problems; 5,057 of 5,057 tests; content valid |
-| `npm run test:e2e` | 208 of 208 at 735f7d73 before S-1003 |
+| `npm run test:e2e` | 208 of 208 on both engines |
 | `npx expo export --platform web` | exit 0 |
 | `npm run eval:deid` | 252 of 252, 0 missed, 0 false positives |
 | `npm audit` | exit 1, 10 moderate, 6 high, 0 critical (S-848, S-999) |
 | from the root: `python3 scripts/ledger.py check` | exit 0 |
-| `python3 -B scripts/test_testflight.py` | 28 OK; not part of `npm run check` |
+| `python3 -B scripts/test_testflight.py` and `python3 -B scripts/test_ledger.py` | 28 and 8 OK |
+| `python3 scripts/testflight.py check` | exit 0 on the clean lead. No mock origin in 105 files. No update or build sent. |
 | `bash scripts/gate.sh . <out dir> [legacy or reanimated]` | GREEN 13 of 13, journeys 20 OK, 0 stopped; about 14 minutes alone on the Mac |
 | `python3 scripts/pg-migration-check.py` | needs PostgreSQL 16, which this Mac lacks; last run 45 ok lines, 10 migrations |
-| GitHub "Verify app" on `main` | green since 31 Dec 2026 (S-826) |
+| GitHub "Verify app" | K1 green at 578a029f (53244850524). Main green since 31 Dec 2026 (S-826). |
 
 Inside the gate: accessibility 0 on 28 routes, swipes 48 of 48, 278 doses in the unit-wrap check with 0 misses, surface budget 0 enforced failures.
-Beside another server give the gate `GATE_PORT_BASE=8411`. `npm run release:check` exits 1 by design (D-12).
+Beside another server give the gate `GATE_PORT_BASE=8411`. `npm run release:check` exits 1 by design (665 entries lack approval and matching fixtures, D-12).
 
-**Browser scripts that are not in the gate.** Run them all at a session's end, on the export just made. Last full run: C2, at febc7f05; not all were run again at the end
-of C3.
+**Browser scripts outside the gate.** Run all at session end. The first K1 run at 836d03cf passed 44/48.
+All four failures passed on targeted reruns (S-1011 to S-1013). Both engines then passed at 578a029f.
 From the root, with `export NODE_PATH="$PWD/expo/node_modules"`, `D=expo/dist`, `O=<scratch folder>`:
 
 ```sh
@@ -74,8 +75,8 @@ node scripts/dynamic-type-check.js $D --port 0 --route /log --text "Resident cas
 node scripts/crisis-large-text-check.js $D --port 0 --check sources
 (cd expo && npm run readability -- --json $O/blocks.json); node scripts/line-audit.js $D $O/blocks.json $O/lines.json   # 10 minutes
 node scripts/quick-lines-check.js $D $O/blocks.json; node scripts/notice-count.js $D --out $O/notices.json
-(cd expo && EXPO_PUBLIC_GAS_CRASH_PROBE=1 npx expo export --platform web --output-dir $O/probe); node scripts/safety-net-check.js $O/probe --port 0   # 28 of 28
-node scripts/perf-check.js $D --port 0 --cases 0,300,1000   # alone; last: Log with 1,000 cases 1,146 ms, Plan 569
+(cd expo && EXPO_PUBLIC_GAS_CRASH_PROBE=1 npx expo export --platform web --output-dir $O/probe); node scripts/safety-net-check.js $O/probe --port 0   # 34 of 34
+node scripts/perf-check.js $D --port 0 --cases 0,300,1000   # alone. Log with 1,000 cases 1,173 ms, Plan 595 ms
 ```
 
 All exit 0. **Known exit 1:** `crisis-large-text-check.js` with no `--check` and with `--check fold` (S-192, C9.3), and `dynamic-type-check.js --words all --scale 3.571`

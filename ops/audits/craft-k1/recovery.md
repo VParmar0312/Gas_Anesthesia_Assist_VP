@@ -80,9 +80,14 @@ the SE faults is unknown. Neither device shows the result of an interrupted impo
 ## Build A preparation, T-C3.P
 
 For a local look at the recovered app follow `ops/guides/TESTFLIGHT-LOOP.md`, “During K1 recovery”.
-The two exports at 836d03cf passed 13 checks each. Legacy measured 13,581,595 bytes and Reanimated 14,670,724
-bytes (+1,089,129). Both passed 48 swipe checks, 20 journeys, 208 browser and 5,057 unit tests.
+The two exports at 578a029f passed 13 checks each. Legacy measured 13,581,570 bytes and Reanimated 14,670,697
+bytes (+1,089,127). Both passed 48 swipe checks, 20 journeys, 208 browser and 5,057 unit tests.
 Repeat on the final commit. Launch and memory on the phone are unknown. Keep legacy embedded.
+
+The 578a029f results are in R/release-legacy and R/release-reanimated. R/lead-preflight.log confirms the local
+release export excluded the mock. R/lead-review.log records the expected separate clinical block on 665 entries.
+R/lead-deid.log covers the lead only (252/252, no false positives). GitHub Verify app passed in run 53244850524.
+No one moved main, tagged Build A or sent an update.
 
 The following are **earlier C3 evidence** on this Mac, relative to `scratch/ultracode/c3/native/`.
 Check the final K1 screens against them before packaging.
