@@ -22,7 +22,7 @@ const day = (n: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const TODAY = day(0);
-const mk = (id: string, date = TODAY): GasCase => newCase(id, row(`G-7K3Q${id}`, date, { procedure: `Synthetic ${id}` }), "name", "synthetic", now);
+const mk = (id: string, date = TODAY, at = now): GasCase => newCase(id, row(`G-7K3Q${id}`, date, { procedure: `Synthetic ${id}` }), "name", "synthetic", at);
 const plan = (cases: GasCase[]) => planSections(cases, TODAY).flatMap((s) => s.cards).filter((c) => c.inRoom).map((c) => c.id);
 const onToday = (cases: GasCase[]) => {
   const v = todayView({ work: cases, log: [], today: TODAY, acgme: true });
@@ -44,9 +44,13 @@ test("S-948: the case in the room is the one the OR tab shows, today's or one fr
 });
 
 test("S-948: its card opens the OR tab and keeps the case the current one; Back leads to the card's tab, once", async (t) => {
+  // S-1002: the case starts before midnight on its own service day and is still current one hour later.
+  const lastNight = new Date(2027, 0, 1, 23, 30);
+  const now = new Date(2027, 0, 2, 0, 30);
+  t.mock.timers.enable({ apis: ["Date"], now });
   const { data } = appStores(t, new Disk());
   await Promise.all(data.allStores.map(({ store }) => store.load()));
-  await data.workspaceStore.update(() => [mk("1"), mk("2")]);
+  await data.workspaceStore.update(() => [mk("1", "2027-01-01", lastNight), mk("2", "2027-01-02", now)]);
   const went: unknown[] = [];
   let params: { from?: string; prep?: string } = {};
   let tapped = () => {};
@@ -62,8 +66,11 @@ test("S-948: its card opens the OR tab and keeps the case the current one; Back 
       },
       "features/case/saveCase": { markRoom: (id: string) => data.workspaceStore.update((v) => markInRoom(v, id, now)) },
     }, true);
-  await data.workspaceStore.update((v) => markInRoom(v, "1", new Date(now.getTime() - 3_600_000)));
+  await data.workspaceStore.update((v) => markInRoom(v, "1", lastNight));
   const roomAt = (id: string) => data.workspaceStore.snapshot().data.find((c) => c.id === id)!.roomAt;
+  assert.equal(roomAt("1"), lastNight.toISOString());
+  assert.equal(roomAt("2"), undefined);
+  assert.equal(roomCase(data.workspaceStore.snapshot().data, "2027-01-02")?.id, "1");
   for (const from of ["/today", "/plan"] as const) {
     went.length = 0;
     made().module.useRoomPage(from)("1");
