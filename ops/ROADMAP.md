@@ -2,7 +2,7 @@
 
 **Now:** K1 Typed text and privacy. **Next:** K2 Filing, storage and two tool rows (built, not in the main version), then L1 The look.\
 **Held up by:** K2 waits for: K1 in main. The resident checks the real form after C7. L1 waits for: Build A and your look at it.\
-**Yours now:** `ops/FOR-REVIEW.md`, questions 1, 2; any time: 3, 12, 20.
+**Yours now:** `ops/FOR-REVIEW.md`, questions 1, 2; any time: 3, 20.
 
 Made by `python3 scripts/ledger.py`; never edited by hand. Sessions run from top to bottom. A unit is one part of the
 app, done once it has passed its readers and is in the main version. A row is one fault or wish in `ops/LEDGER.md`; a
@@ -37,7 +37,7 @@ The test versions for your phone stand in **bold** under the session they come a
 | C13 Proof 2a | Largest text, shutdowns, upgrades, speed and reviews | not started | 0 of 6 | 6 units; 34 rows, 2 serious | Build B phone results if C12 runs | - |
 | C14 Proof 2b | A bug hunt until two rounds find nothing serious | not started | 0 of 3 | 3 units; 2 rows | C13 | Answer FOR-REVIEW 11, 13 |
 | **Build C** | TestFlight candidate, separate from the production build | - | - | - | C14 | Install it; a second sitting; invite residents |
-| C15 Launch prep | Listing, pictures and handoff | not started | 0 of 6 | 6 units; 7 rows, 5 serious | Build C trials and supervised filing before submission; 1 row blocked (L-13) | Answer FOR-REVIEW 16, 17, 18, 19 and verify the production build |
+| C15 Launch prep | Listing, pictures and handoff | not started | 0 of 6 | 6 units; 7 rows, 5 serious | Build C trials and supervised filing before submission; 1 row blocked (L-13) | Answer FOR-REVIEW 12, 16, 17, 18, 19 and verify the production build |
 
 ## Rows that wait for a person
 
@@ -64,4 +64,4 @@ Nothing here is approved to build yet. The rows are in `ops/LATER.md`.
 | 3.0-4 | The program director's side | 3.0-3 | 20 |
 | later | Ideas without a stage | A decision to place them | 8 |
 
-**Open for 2.0:** 479: 305 faults and wishes, 97 units, 77 waiting for a person (109 serious, 20 blocked). Since the start: 2,108 rows, 1,441 done, 15 cut, 173 for later.
+**Open for 2.0:** 479: 305 faults and wishes, 97 units, 77 waiting for a person (109 serious, 21 blocked). Since the start: 2,109 rows, 1,442 done, 15 cut, 173 for later.

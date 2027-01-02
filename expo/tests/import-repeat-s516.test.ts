@@ -777,3 +777,48 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
   }
   for (const what of ["marked", "left out", "added after the notice", "another patient", "logged while the list was open", "asked again", "spelled", "forgotten", "restored", "asa", "ageBand", "anesthesia", "category"]) assert.ok(seen[what] >= 5, `${what}: ${seen[what]}`);
 });
+
+test("S-654: a mark already saved for a repeated case is still named after the addition fails and the answer changes", async (t) => {
+  const data = await open(t);
+  await logOf(data, [here("G-22222", 1, "Hernia repair")]);
+  const s = importer(data);
+  await s.read(list(line(1, "Hernia repair"), line(3, "Knee scope")));
+  s.question()!.onAnswer("Yes, all");
+  const save = AsyncStorage.multiSet;
+  let writes = 0;
+  const refused = t.mock.method(AsyncStorage, "multiSet", async (pairs: [string, string][]) => {
+    if (writes++ === 1) throw new Error("full");
+    return save(pairs);
+  });
+  await assert.rejects(() => s.go()!.action(), /did not save/);
+  refused.mock.restore();
+  assert.equal(now(data).filing["G-22222"].status, "byWord");
+  s.question()!.onAnswer("No");
+  await s.go()!.action();
+  assert.equal(now(data).log.length, 2);
+  assert.match(s.note(), /Line 2 remains marked on ACGME by your word\./);
+  await data.filingStore.update(() => ({}));
+  assert.doesNotMatch(s.note(), /remains marked/);
+});
+
+test("S-654: a refusal between two marks names only the saved one on retry", async (t) => {
+  const data = await open(t);
+  await logOf(data, [here("G-22222", 1, "Hernia repair"), here("G-33333", 2, "Lap chole")]);
+  const s = importer(data);
+  await s.read(list(line(1, "Hernia repair"), line(2, "Lap chole"), line(3, "Knee scope")));
+  s.question()!.onAnswer("Yes, all");
+  const save = AsyncStorage.setItem;
+  let writes = 0;
+  const refused = t.mock.method(AsyncStorage, "setItem", async (key: string, value: string) => {
+    if (writes++ === 1) throw new Error("full");
+    return save(key, value);
+  });
+  await assert.rejects(() => s.go()!.action(), /did not save|saved/);
+  refused.mock.restore();
+  assert.deepEqual(now(data).ready, ["G-33333"]);
+  s.question()!.onAnswer("No");
+  await s.go()!.action();
+  assert.equal(now(data).log.length, 3);
+  assert.match(s.note(), /Line 2 remains marked on ACGME by your word\./);
+  assert.doesNotMatch(s.note(), /Line 3|Lines 2/);
+});

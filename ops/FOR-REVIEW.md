@@ -133,9 +133,9 @@ account. Nobody has recorded doing this from start to end, and Apple requires de
 
 <sub>OL-11, OL-20, OL-26, GAS2-34, GAS2-C06A-1, GAS-02, C-22c, S-924</sub>
 
-**12. Two minutes in Supabase, test server only.** Open the project gas-dev, Authentication, Audit Logs, and turn off
+**12. Test server settings are on hold (D-166).** Once you lift the hold, open gas-dev, Authentication, Audit Logs, and turn off
 "write audit logs to the database". Otherwise email addresses may stay after an account is deleted.
-- **Default:** it stays on, and we do not know what is kept. **By:** any time.
+- **Default:** it stays on, and we do not know what is kept. **By:** before launch (C15).
 
 <sub>GAS2-S8-2, S-550</sub>
 

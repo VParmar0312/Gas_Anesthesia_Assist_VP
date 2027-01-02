@@ -39,13 +39,13 @@ The de-identifier misses a name (K1). Nobody has filed on the live form with Gas
 
 ## 3. Starting checks
 
-Lead bda6a443 on 1 January 2027, legacy engine. Node here and on EAS is 22.23.5. See `ops/audits/craft-k1/recovery.md` for interrupted work.
+K1 lead on 1 January 2027 after S-654. Node here and on EAS is 22.23.5. See `ops/audits/craft-k1/recovery.md` for interrupted work.
 
 | Command | Expected |
 |---|---|
 | `cd expo && npm ci` | exit 0; prints "S-900 put right" or "already put right" |
-| `npm run check` | types and lint 0 problems; 5,052 of 5,052 tests; content valid |
-| `npm run test:e2e` | 208 of 208 |
+| `npm run check` | types and lint 0 problems; 5,056 of 5,056 tests; content valid |
+| `npm run test:e2e` | 208 of 208 before S-654 |
 | `npx expo export --platform web` | exit 0 |
 | `npm run eval:deid` | 252 of 252, 0 missed, 0 false positives |
 | `npm audit` | exit 1, 10 moderate, 6 high, 0 critical (S-848, S-999) |

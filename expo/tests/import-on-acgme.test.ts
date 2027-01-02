@@ -497,3 +497,34 @@ test("S-353: the note after bringing cases in or adding a list is what is true n
     t.mock.reset();
   }
 });
+
+test("S-654: Yes, all, a partial save, then No identifies the lines that kept their ACGME mark", async (t) => {
+  const { data, disk } = await open(t);
+  const s = importer(data);
+  const rows = Array.from({ length: 103 }, (_, i) => line(1 + (i % 9), `Synthetic case ${i}`));
+  await s.read([HEAD, ...rows].join("\n"));
+  s.question()!.onAnswer("Yes, all");
+  const save = AsyncStorage.multiSet;
+  let writes = 0;
+  const refused = t.mock.method(AsyncStorage, "multiSet", async (pairs: [string, string][]) => {
+    if (writes++ === 1) throw new Error("full");
+    return save(pairs);
+  });
+  await assert.rejects(() => s.add()!.action(), /100 of 103 cases saved/);
+  refused.mock.restore();
+  assert.equal(counts(data).byWord, 100);
+  s.question()!.onAnswer("No");
+  await s.add()!.action();
+  const after = counts(data);
+  assert.deepEqual([after.log, after.byWord, after.states], [103, 100, 100]);
+  assert.match(s.note(), /Lines 2–101 remain marked on ACGME by your word\./);
+  assert.doesNotMatch(s.note(), /Synthetic case|Placeholder|00987/);
+  t.mock.reset();
+  assert.deepEqual(counts((await open(t, disk)).data), after);
+});
+
+test("S-654: retry line numbers are unique and skip gaps in the original list", async () => {
+  const { earlierMarks } = await import("../content/acgme/onAcgme");
+  assert.equal(earlierMarks([]), "");
+  assert.equal(earlierMarks([10, 2, 4, 5, 4]), "Lines 2, 4–5, 10 remain marked on ACGME by your word.");
+});

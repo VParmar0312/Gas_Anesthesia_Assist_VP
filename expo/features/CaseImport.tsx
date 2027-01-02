@@ -37,6 +37,7 @@ import {
   cleanPrivateFields,
   staffNames,
 } from "../content/acgme/quickLog";
+import { isByWord } from "../content/acgme/filingStatus";
 import { readyToFile } from "../content/acgme/batch";
 import { asGiven, type AcgmeCase } from "../content/acgme/caseModel";
 import { describeRemoved } from "../content/acgme/listCells";
@@ -75,7 +76,7 @@ export default function CaseImport() {
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   const paste = useRef<ComponentRef<typeof View>>(null);
   // With the log it was read against, so that the rows and the cases named on them change only by a tap here.
-  const [read, setRead] = useState<(CaseList & { log: AcgmeCase[]; trash: typeof trash; text: string; order?: DateOrder; again?: string; tried?: string[] }) | null>(null);
+  const [read, setRead] = useState<(CaseList & { log: AcgmeCase[]; trash: typeof trash; text: string; order?: DateOrder; again?: string; tried?: string[]; earlier?: Map<string, number> }) | null>(null);
   const [added, tell] = useAddedNote("added");
   const note = read?.again || added;
   /** S-582: the taps on Add that were answered: each answer is brought into view. */
@@ -407,16 +408,35 @@ export default function CaseImport() {
                   setSame(same.filter((r) => { const is = similar.get(r)?.is; return !!is && !since(is) && next.get(again(r))?.is === is; }).map(again));
                   return setTaps((n) => n + 1);
                 }
-                // The cases already here first: if one write fails, none is in Gas twice.
-                const marked = mark.length ? await sayListedOnAcgme(caseRecords, mark.map((r) => caseOfRow(r)!.is), new Date(), today) : [];
+                // S-654: either write can stop part way. Only keep line numbers for marks the store saved.
+                const before = filingStore.snapshot().data;
                 const clean = adding.map((r) => cleanPrivateFields(caseOf(r), staffNames(cases, r.draft)).case);
-                setRead({ ...read, tried: [...(read.tried ?? []), ...clean.map((c) => c.caseId)] });
-                await filingStore.load();
-                const said = on.map((r) => r.draft.caseId);
-                await addRows(caseRecords, clean, maybeSent, said);
+                let saved: { marked: string[]; said: string[] };
+                try {
+                  // The cases already here first: if one write fails, none is in Gas twice.
+                  const marked = mark.length ? await sayListedOnAcgme(caseRecords, mark.map((r) => caseOfRow(r)!.is), new Date(), today) : [];
+                  await filingStore.load();
+                  const said = on.map((r) => r.draft.caseId);
+                  await addRows(caseRecords, clean, maybeSent, said);
+                  saved = { marked, said };
+                } catch (error) {
+                  const after = filingStore.snapshot().data;
+                  const earlier = new Map(read.earlier);
+                  const remember = (id: string, line: number) => {
+                    if (!isByWord(before[id]) && isByWord(after[id])) earlier.set(id, line);
+                  };
+                  for (const r of mark) remember(caseOfRow(r)!.is, r.line);
+                  for (const r of on) remember(r.draft.caseId, r.line);
+                  const tried = [...(read.tried ?? []), ...clean.map((c) => c.caseId)];
+                  setRead((current) => current === read ? { ...read, earlier, tried } : current);
+                  throw error;
+                }
+                const { marked, said } = saved;
                 feel("caseImported");
                 setRead(null);
-                tell({ ids: clean.map((c) => c.caseId), said, also: [markedNote(marked.length), answer === "No" ? "" : left].filter(Boolean).join(" ") });
+                const kept = new Map(read.earlier);
+                for (const id of [...said, ...marked]) kept.delete(id);
+                tell({ ids: clean.map((c) => c.caseId), said, earlier: kept, also: [markedNote(marked.length), answer === "No" ? "" : left].filter(Boolean).join(" ") });
                 setTaps((n) => n + 1);
               }}
             />

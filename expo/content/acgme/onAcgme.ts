@@ -80,6 +80,20 @@ export function leftLine(why: readonly string[]): string {
 export const markedNote = (n: number): string =>
   n ? `${n} in Gas ${n === 1 ? "is" : "are"} on ACGME by your word now. To undo, open the case under Logged.` : "";
 
+/** S-654: identify earlier marks by the source lines the resident saw, without retaining the pasted text. */
+export function earlierMarks(lines: number[]): string {
+  const sorted = [...new Set(lines)].sort((a, b) => a - b);
+  if (!sorted.length) return "";
+  if (sorted.length === 1) return `Line ${sorted[0]} remains marked on ACGME by your word.`;
+  const ranges: string[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const first = sorted[i];
+    while (sorted[i + 1] === sorted[i] + 1) i++;
+    ranges.push(first === sorted[i] ? String(first) : `${first}–${sorted[i]}`);
+  }
+  return `Lines ${ranges.join(", ")} remain marked on ACGME by your word.`;
+}
+
 /** S-518: what an added case still has to have confirmed, whatever the answer: "ASA class", "date after today". */
 export const doubts = (c: AcgmeCase): string[] => [
   ...inSentence(notedFields(c.reconcile, UNSURE)),
