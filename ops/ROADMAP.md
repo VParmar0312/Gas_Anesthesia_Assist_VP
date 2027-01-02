@@ -20,7 +20,7 @@ The test versions for your phone stand in **bold** under the session they come a
 | C1 Surface and type | One set of colours, surfaces and text sizes | finished | 6 of 6 | - | - | - |
 | C2 Kit and chrome | Shared buttons, icons, messages and bars | finished | 7 of 8 | 1 unit moved to C5 | - | - |
 | C3 Motion and sheets | Movement, sheets, swipes and menus | finished | 9 of 10 | 1 unit moved to K1 | - | - |
-| K1 Typed text and privacy | Ages, weights and names read correctly; private words stay private | in hand | 0 of 7; 2 more partly built, not passed | 7 units; 72 rows, 45 serious | 2 rows blocked (S-996, S-1005) | Test server changes on hold (D-166) |
+| K1 Typed text and privacy | Ages, weights and names read correctly; private words stay private | in hand | 0 of 7; 2 more partly built, not passed | 7 units; 71 rows, 45 serious | 2 rows blocked (S-996, S-1005) | Test server changes on hold (D-166) |
 | **Build A** | new sheets, native privacy cover, backups and typed text fixes | - | - | - | K1 | Install it, look for 15 minutes; C4 to C10 then come as updates |
 | K2 Filing, storage and two tool rows | The right case is matched on ACGME; no case is lost or counted twice | built, not in main | 0 of 7; 4 more partly built, not passed | 7 units; 27 rows, 15 serious | K1 in main. The resident checks the real form after C7 | - |
 | L1 The look | One visual direction; colour that carries meaning | not started | 0 of 1 | 1 unit; 5 rows, 1 serious | Build A and your look at it | Answer FOR-REVIEW 1, 2; pick one of three looks from pictures |
@@ -64,4 +64,4 @@ Nothing here is approved to build yet. The rows are in `ops/LATER.md`.
 | 3.0-4 | The program director's side | 3.0-3 | 20 |
 | later | Ideas without a stage | A decision to place them | 8 |
 
-**Open for 2.0:** 485: 311 faults and wishes, 97 units, 77 waiting for a person (111 serious, 24 blocked). Since the start: 2,120 rows, 1,447 done, 15 cut, 173 for later.
+**Open for 2.0:** 484: 310 faults and wishes, 97 units, 77 waiting for a person (111 serious, 24 blocked). Since the start: 2,120 rows, 1,448 done, 15 cut, 173 for later.

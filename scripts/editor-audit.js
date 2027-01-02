@@ -610,7 +610,7 @@ async function logSheet(browser) {
   });
   const at = [];
   for (const [size, pinned] of [[{ width: 375, height: 667 }, false], [{ width: 402, height: 874 }, true]]) {
-    const { page, errors, dialog } = await open(size, suggested);
+    const { page, errors, dialog, button } = await open(size, suggested);
     const row = dialog.getByRole("button", { name: /^Change Attending/ });
     const log = dialog.getByRole("button", { name: "Log case", exact: true });
     const cue = dialog.getByRole("button", { name: "Log case is below", exact: true });
@@ -637,6 +637,20 @@ async function logSheet(browser) {
     // Out of sight, it is said to be there, on top of all; a press goes to it, and a second press there logs nothing.
     assert.equal(await cue.count(), pinned ? 0 : 1, `S-887 at ${size.width}: "Log case is below" only while it is`);
     if (!pinned) {
+      // K1 (S-834): Crisis covers an existing sheet. It returns in place, unlike a new question.
+      const returnFromCrisis = async (before) => {
+        await dialog.getByRole("button", { name: "Crisis", exact: true }).click();
+        await button(/Malignant hyperthermia/).waitFor();
+        await dialog.waitFor({ state: "hidden" });
+        await page.goBack();
+        await log.waitFor();
+        await page.waitForTimeout(600);
+        const back = await log.boundingBox();
+        assert.ok(Math.abs(back.y - before.y) <= 1, `S-834: Log case moved from ${before.y} to ${back.y} after Crisis`);
+        return back;
+      };
+      const top = await returnFromCrisis(b);
+      assert.ok(top.y + top.height > size.height && (await cue.count()) === 1, `after Crisis Log case is at ${top.y}, "Log case is below" drawn ${await cue.count()} times`);
       const { x, y, width, height } = await cue.boundingBox();
       assert.ok(Math.abs(y + height - size.height) <= 1 && height >= 48, `the cue from ${y}, ${height} tall`);
       const press = () => page.mouse.click(x + width / 4, y + height / 2);
@@ -648,14 +662,10 @@ async function logSheet(browser) {
       assert.equal(await cue.count(), 0, "the cue is gone once the button is in view");
       const now = await log.boundingBox();
       assert.ok(now.y + now.height <= size.height, `Log case ends at ${now.y + now.height}`);
-      // Crisis and back: the entry stands at its top again, and says so again.
-      await dialog.getByRole("button", { name: "Crisis", exact: true }).click();
-      await dialog.waitFor({ state: "hidden" });
-      await page.goBack();
-      await log.waitFor();
-      await page.waitForTimeout(600);
-      const back = await log.boundingBox();
-      assert.ok(back.y + back.height > size.height && (await cue.count()) === 1, `after Crisis Log case is at ${back.y}, "Log case is below" drawn ${await cue.count()} times`);
+      const back = await returnFromCrisis(now);
+      assert.ok(back.y >= 0 && back.y + back.height <= size.height, "S-834: Log case left the screen after Crisis");
+      assert.equal(await cue.count(), 0, "S-887: the cue returned over a visible Log case");
+      at.push(`after Crisis at the top and scrolled: ${top.y}, ${back.y}`);
     }
     assert.deepEqual(errors, []);
     await page.close();
