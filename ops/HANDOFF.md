@@ -39,7 +39,7 @@ The de-identifier misses a name (K1). Nobody has filed on the live form with Gas
 
 ## 3. Starting checks
 
-K1 lead on 2 January 2027. App and scripts unchanged since 578a029f. Node here and on EAS is 22.23.5.
+K1 lead on 2 January 2027. App unchanged since 578a029f. Node here and on EAS is 22.23.5.
 The private T-K1.1 trial passed 5,141 tests and failed independent review. Never apply v23. Start at S-1021 in `ops/audits/craft-k1/recovery.md`.
 
 | Command | Expected |
@@ -51,7 +51,7 @@ The private T-K1.1 trial passed 5,141 tests and failed independent review. Never
 | `npm run eval:deid` | 252 of 252, 0 missed, 0 false positives |
 | `npm audit` | exit 1, 10 moderate, 6 high, 0 critical (S-848, S-999) |
 | from the root: `python3 scripts/ledger.py check` | exit 0 |
-| `python3 -B scripts/test_testflight.py` and `python3 -B scripts/test_ledger.py` | 28 and 8 OK |
+| `python3 -B scripts/test_testflight.py` and `python3 -B scripts/test_ledger.py` | 28 and 9 OK |
 | `python3 scripts/testflight.py check` | exit 0 on the clean lead. No mock origin in 105 files. No update or build sent. |
 | `bash scripts/gate.sh . <out dir> [legacy or reanimated]` | GREEN 13 of 13, journeys 20 OK, 0 stopped; about 14 minutes alone on the Mac |
 | `python3 scripts/pg-migration-check.py` | needs PostgreSQL 16, which this Mac lacks; last run 45 ok lines, 10 migrations |

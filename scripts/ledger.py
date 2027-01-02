@@ -571,15 +571,23 @@ class Ledger:
         coming = [s for s in going if s not in now][:2]
         full = lambda s: f"{s['Id']} {s['Name']}" + (" (built, not in the main version)" if s["State"].startswith("built") else "")
         out = [f"**Now:** {'; '.join(map(full, now)) or 'no session is in hand'}. **Next:** {', then '.join(map(full, coming))}."]
-        held = [f"{s['Id']} waits for: {s['Waits for']}" for s in coming if s["Waits for"] not in ("", "-")]
+        held = [f"{s['Id']} — {s['Waits for'].rstrip('.')}" for s in now + coming if s["Waits for"] not in ("", "-")]
         if held:
             out.append(f"**Held up by:** {'. '.join(held)}.")
-        soon = {s["Id"] for s in now + coming}
-        mine = [str(k) for k, by in self.questions() if soon & set(by or [])]
-        free = [str(k) for k, by in self.questions() if by == []]
-        if mine:
-            out.append(f"**Yours now:** `{QUESTIONS}`, {'question' if len(mine) == 1 else 'questions'} {', '.join(mine)}"
-                       + (f"; any time: {', '.join(free)}." if free else "."))
+        # A question due in the next session is not due in this one. Show its earliest due session once.
+        questions = self.questions()
+        shown = set()
+        for session in now + coming:
+            mine = [k for k, by in questions if session["Id"] in (by or []) and k not in shown]
+            if not mine:
+                continue
+            shown.update(mine)
+            label = "Yours now" if session in now else f"For {session['Id']}"
+            noun = "question" if len(mine) == 1 else "questions"
+            out.append(f"**{label}** in `{QUESTIONS}`, {noun} {', '.join(map(str, mine))}.")
+        free = [str(k) for k, by in questions if by == []]
+        if shown and free:
+            out[-1] = out[-1][:-1] + f"; any time: {', '.join(free)}."
         return [line + "\\" for line in out[:-1]] + out[-1:]
 
     def roadmap(self):

@@ -20,12 +20,13 @@ Write the number there, for example `log 1 no`, to change one. The five you are 
 **Available now on your Mac.** Open `scratch/ultracode/nx.noindex/rev/restart.SUIG6nhy/resume/preview/index.html`
 from the project folder. It has the recovered K1 simulator screens, C3 comparisons and short recordings.
 For a working web preview see “During K1 recovery” in [the build guide](guides/TESTFLIGHT-LOOP.md).
-Use synthetic cases. No decision is due now.
+Use invented cases only. No decision is due now.
 
 ## Part 1. When Build A is ready
 
 **1. Install Build A and try it for 15 minutes on your iPhone 17 Pro with iOS 27.4.**
-Build A waits for K1 review. Before replacing a build with cases, save the log backup and the separate plans
+Build A is on hold. A split record number can fill the age field, and another person's weight can reach a
+calculator. The fixes need to pass together before you test. Before replacing a build with cases, save the log backup and the separate plans
 and checklists export. See [the phone guide, step 1a](guides/PHONE-PACK.md).
 - Look at: Crisis pressed just after Save; Face ID (cancel once, then pass); the app switcher (is anything
   readable as Gas shrinks away?); sheets with the keyboard up; one case and one crisis page with VoiceOver; the page colors in light and dark; whether the thin bar

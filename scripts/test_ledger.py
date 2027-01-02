@@ -130,6 +130,18 @@ class Ledger(unittest.TestCase):
         self.assertIn("**Build A**", text)
         self.assertIn("question 1; any time: 2.", text)
 
+    def test_roadmap_keeps_current_blocker_and_future_owner_dates_separate(self):
+        sessions = SESSIONS.replace("Names | - | {owner}", "Names | Fix split labels | -").replace(
+            "\n\n| Build |", "\n| 3 | L1 | Look | not started | Colours | Build A | {owner} |\n\n| Build |")
+        self.write("ops/LEDGER.md", "# Ledger\n\n" + sessions.format(owner="Answer FOR-REVIEW 1") + OPEN + ROWS)
+        self.write("ops/FOR-REVIEW.md", QUESTIONS.replace("present session (K1)", "look session (L1)"))
+        self.run_it("roadmap")
+        headline = self.read("ops/ROADMAP.md").split("Made by")[0]
+        self.assertIn("Fix split labels", headline)
+        self.assertNotIn("Yours now", headline)
+        self.assertIn("For L1", headline)
+        self.assertIn("question 1; any time: 2.", headline)
+
 
 if __name__ == "__main__":
     unittest.main()
