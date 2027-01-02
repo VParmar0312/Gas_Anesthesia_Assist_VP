@@ -179,3 +179,36 @@ See R/resume/idscan.cjs, labels-v4.jsonl, labels-v5.jsonl and labelstats.py. The
 “across lines a record label” failed in v4 and passed in v5 including the local server copy. The focused
 suite passed 62 of 62 and eval:deid 252 of 252, no false positives. This is a first sample. Check what
 the case stores and replay the other age and weight sets before considering the change for the lead.
+
+### What the wider checks caught
+
+S-1005. In v5 the new saved-case test failed. When the next characters were joined to a sex letter, one
+case still supplied 816 months to a calculator. The second set had 2,535 failures in 9,800 app and local
+server comparisons. The copy on each side gave the same result. In v6 all 9,800 and the earlier 1,656
+passed, as did 111 focused tests and 252 of 252 de-identification examples, with no false positives.
+The saved-case test checks typed text, a pasted note, dictation, a board, a later note, a personal item
+and the plan form. See R/resume/compact.cjs, save-v5.log, suite-v6.log and the two S-1005 test files.
+
+S-1004, S-996 and S-1014. In v8, the six sets still had one wrong age. Another 188 previously correct
+ages became blank. An early rule removed the duration and left the words “of pain” against the actual age.
+Count the duration before deciding which age to keep. With a name between two ages, use the original
+words to disambiguate only an age that survived removal. A saved item that has lost the context may have
+to leave both ages out.
+
+| Six sets | Wrong ages | Blank ages | Wrong weights | Blank weights | Wrong bands | Blank bands |
+|---|---:|---:|---:|---:|---:|---:|
+| Interrupted | 188 | 1,040 | 63 | 755 | 17 | 90 |
+| v4 | 15 | 1,017 | 63 | 689 | 0 | 92 |
+| v8 | 1 | 1,166 | 0 | 685 | 0 | 106 |
+| v9 | 0 | 987 | 0 | 684 | 0 | 90 |
+
+Even v9 lost two correct infant ages from v4. Both came after a duration in days. R/resume/weight.cjs
+also found 602 wrong readings in 2,800 variations of a companion label right before a weight. In v10
+those two ages came back and none of the 2,800 weights was taken. All 400 controls kept the patient's
+weight. These are invented lines for finding faults, not a measure of accuracy in use.
+
+R/resume/ages-v10.patch holds the trial against 98cdfd7d. SHA-256
+`f213c15884d4e8c53d52ff42a5b80ab0469ba13481b204233df3a97ba8a91433`.
+To repeat the six sets, export O as the full path to R, K as `$O/resume` and A as `$K/ages`.
+From the lead root run `bash "$K/score.sh" next 1 2 3 4 5 6` through the heavy queue, then
+`python3 -B "$K/grade.py" next`. Choose an unused name for next. Keep the held-out set separate.
