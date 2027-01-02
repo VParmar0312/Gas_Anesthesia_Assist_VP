@@ -62,6 +62,44 @@ R/pods.log and R/native-signed.log record 138 installed pods and the successful 
 at the largest size. Both opened Log → More → Import a case list. Only the local mock was used for filing.
 The phone check on iOS 27.4 is still open.
 
+### What the screens showed
+
+The independent reviewer compared all 51 frames with the C0b set. Nine Pro pairs could be compared and showed
+no confirmed regression. The nine matching SE baseline pictures stop at the system passcode prompt. The date of
+the SE faults is unknown. Neither device shows the result of an interrupted import. Verify that on the final build.
+
+| In R/verified | What to check next |
+|---|---|
+| se_dark_largest_or-crisis.png | No scenario before scrolling. Keep S-192. |
+| se_dark_largest_or-crisis-mh.png and se_dark_largest_appstore-crisis-high-spinal.png | A jump to step 3 and a repeated title respectively. Neither shows the first step (S-1007). |
+| se_dark_largest_library-drug-1.png | No dose in view (S-153). |
+| se_import.png | The pinned title reads “Resident case l…” (Z-02d). |
+| pro_filing.png | The mock sign-in button is about 21 by 7 pt (S-1008). This says nothing about the live site. |
+| pro_light_default_case-case-demo-lap-chole.png | The Prep footer now says “Case done · log it”. This is intentional at every stage (`expo/tests/case-view.test.ts`, U2.7). |
+
+## Build A preparation, T-C3.P
+
+For a local look at the recovered app follow `ops/guides/TESTFLIGHT-LOOP.md`, “During K1 recovery”.
+The two exports at 836d03cf passed 13 checks each. Legacy measured 13,581,595 bytes and Reanimated 14,670,724
+bytes (+1,089,129). Both passed 48 swipe checks, 20 journeys, 208 browser and 5,057 unit tests.
+Repeat on the final commit. Launch and memory on the phone are unknown. Keep legacy embedded.
+
+The following are **earlier C3 evidence** on this Mac, relative to `scratch/ultracode/c3/native/`.
+Check the final K1 screens against them before packaging.
+
+| Item | Material to reuse or verify |
+|---|---|
+| Today, case, drug, Log and sheet | First five columns of `r18/pack/before-and-after.png`. The sixth shows the receipt. |
+| Undo toast | `before/motion/3_message.png` at 4.620 s and `r18/pack/PRO_light_message_undo.png` show the same action. |
+| Tick, fold, swipe and sheet | The four MP4 files in `r18/pack/`. |
+| Remaining motions | `r2/rec/PRO_R/` and `PRO_L/` group motions in cat_top, cat and hands. Also see `r3/rec/PRO_R_page_leave.mov`, `PRO_R_rec_leave.mov` and `r5/rec/PRO_R_{tabs,thumb,q3}.mov`. Check each motion against `ops/design/MOTION-HAPTICS.md`. Seal's full movement is unverified. Record missing clips. |
+
+After combined review, repeat the native matrix and both engines on the commit that will ship. Verify the runtime
+and mock exclusion, then tag `build-a` on main. Include `ops/guides/MEASURE-ENGINES.md` and the current
+`ops/FOR-REVIEW.md` question 1. Before replacing a TestFlight build containing cases, save **both** JSON exports
+in `ops/guides/PHONE-PACK.md` step 1a. Only the owner builds or publishes. Sign out after each command (D-165).
+No server changes or paid evaluations (D-166). The supervised live filing still waits for C7.
+
 ## T-K1.1 trial and next fix
 
 Start with **S-1005**. In R/ages, test a synthetic identifier label on one line and a time-shaped group followed by

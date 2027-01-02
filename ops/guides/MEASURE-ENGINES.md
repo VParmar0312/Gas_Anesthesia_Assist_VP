@@ -32,7 +32,9 @@ update, and simulators swing too much (row T-C3.1: +131 ms in one set of ten, th
 
 ## Before you start
 
-- Mac: `eas login`, and the one-time `eas env:list production` check in `ops/guides/TESTFLIGHT-LOOP.md`, "Updates: the rule". `eas logout` at the end.
+- On the Mac, follow the one-time environment check in `ops/guides/TESTFLIGHT-LOOP.md`, "Updates: the rule".
+  Run `eas login` before each update command and `eas logout` immediately afterward, even on error.
+  This applies to L, R and any return to L (D-165).
 - Phone: a full backup saved; no case in the room; nobody else on Build A without knowing. On Wi-Fi, Low Power Mode off, phone not hot.
 - Gas opens on Today (a Planner opens on Plan, and those launches do not count). App lock on, the same for both engines. Change no setting between.
 - The numbers: Today → Preferences → About Gas. "motion" names the engine that runs.

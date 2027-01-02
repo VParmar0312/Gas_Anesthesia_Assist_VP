@@ -13,13 +13,21 @@ After a switch of model run `python3 scripts/pickup.py` (`ops/guides/MULTI-MODEL
 | Updated | 1 January 2027, evening |
 | Branch | claude/craft-k1-lead: papers, sheets, native cover, phone backups, update rule and their review fixes. Not in it: origin/claude/craft-k1 (4b750f4b: K1 units 1 and 2 joined, not passed) and origin/claude/craft-k2 (522560f6: K2, mostly built; its `ops/audits/craft-k2/README.md` is newer than the copy here) |
 | Last pushed commit | the parent of the commit that holds this line, on claude/craft-k1-lead. origin/main is at e7eed67e |
-| Last reviewed commit | 9dbbf855. Independent review confirmed S-1002, S-1003 and the age trial hold. |
-| Starting checks | 735f7d73 passed both engines, 13 of 13 each, 5,056 unit and 208 browser tests. S-1003 passed 5,057 unit tests. S-1006 restored local iOS Debug. Repeat both gates. See `ops/HANDOFF.md` section 3. |
+| Last reviewed commit | 836d03cf. Independent readers checked the six recovery commits and the native matrix. |
+| Starting checks | 836d03cf passed GitHub and both engines, 13 of 13 each, 5,057 unit and 208 browser tests. S-1006 restored local iOS Debug. The extra browser scripts are running. See `ops/HANDOFF.md` section 3. |
 | Row in hand | T-K1.1 held after review. Import retry and second review (S-654 and S-1003) are on the lead, as is S-1002. The private age trial v4 is unsafe to merge. Read the replay and assertion table in `ops/audits/craft-k1/recovery.md`. |
 | Next step | S-1005. A label on the previous line lets an identifier through and sets an age band. Then repair S-1004, S-996 and retest S-1001. Independently review each unit before applying it. Continue ages, names, techniques with the long paste, case edits, two patients, S-815, S-984, S-986, S-963 and the remaining K1 rows. Verify the final case on simulators and both engines. Only after the combined review move main and prepare build-a (T-C3.P). The owner makes Build A. Bring main into K2 after K1. |
-| Uncommitted intentions | The original worktrees and k1-old are untouched. Private backup, ages/ and ages-v4.patch under `scratch/ultracode/nx.noindex/rev/restart.SUIG6nhy/`. The backup inventory names every dirty worktree. Never upload the backup. |
+| Uncommitted intentions | Preserve all 24 original worktrees in backup/worktrees, 14 dirty in backup/index.json. Private backup, ages/ and ages-v4.patch under `scratch/ultracode/nx.noindex/rev/restart.SUIG6nhy/`. Never upload the backup. See the list below and the Build A inventory in recovery.md. |
 | Owner items waiting | Phone is iPhone 17 Pro, iOS 27.4. Sign out of Expo after builds and updates. Test server updates and paid checks on hold (D-165, D-166). Build A phone review is item 1 in `ops/FOR-REVIEW.md`. |
 | Do not touch | gas-prod; the live ACGME site; the bundle ID; v1 content without a cited line in `ops/CORRECTIONS.md`; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
+
+## Interrupted work to preserve
+
+The root holds the lead. In `scratch/ultracode/wt/`, keep k1-join (ages), k1-names (names),
+k1-words (techniques), k1-speed (long pastes), k1-page (case edits), k1-two (two patients).
+Earlier trials are k1-n, k1-n2, k1-w, k1-last. Never touch k1-old. Keep k1-cover, k1-native, k1-mend
+(privacy), k1-sheet, k1-pull (navigation), k1-update (updates), k1-sim (mock), c3-6c, c3-7a (sheets and C3),
+k2-b (filing) and papers (review). The timing baseline is in `scratch/ultracode/nx.noindex/rev/speed2-base`.
 
 ## Builds and their runtime strings
 

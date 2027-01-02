@@ -117,7 +117,18 @@ Decisions D-128, D-142 and D-150.
 
 ## Web preview and dev build
 
-Newest code first; the printed commit should be the one in the session's last message.
+**During K1 recovery**, the unfinished work is on the lead branch. To preview it on this Mac with the installed
+dependencies, run the block below. It checks the branch and prints the commit before starting the local preview.
+Use synthetic cases. Leave filing to the local mock tests.
+
+```bash
+cd "$HOME/Developer/Gas-TestFlight" &&
+  test "$(git branch --show-current)" = claude/craft-k1-lead &&
+  git log -1 --format=%h &&
+  cd expo && npx expo start --web --localhost
+```
+
+**After the session reaches main**, start from the newest main. Check the printed commit against the handoff.
 
 ```bash
 cd "$HOME/Developer/Gas-TestFlight" && git checkout main && git pull && cd expo && npm ci && git log -1 --format=%h
