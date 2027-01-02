@@ -12,12 +12,25 @@ row.
 
 ## 1. What was said and what it became
 
+### 1 January 2027, recovery
+
+The coding service stopped. Resume K1 on the lead branch, preserve the Mac drafts and prepare Build A after verification. The owner approved the schedule corrections in D-164.
+
+| Item on the 31 December page | What the owner said | What became of it |
+|---|---|---|
+| 1 | “iPhone 17 Pro on iOS 27.4” | Recorded for Build A (D-165). The phone checks still wait for the build. |
+| 4 | “Sign out after each build or update” | Adopted in the TestFlight guide (D-165, S-825). |
+| 5 | “Yes, both are disconnected” | Rork no longer has GitHub or Apple access, by owner report (D-165). |
+| 7 | “Keep these on hold” | No test server update or paid AI checks (D-166). The deployed version and the local rules may differ. |
+
+The open questions have new numbers. Old 2, 3 and 6 are now 1, 2 and 3. Old 8 through 24 are now 4 through 20.
+
 ### 31 December 2026, replies to the ranked list
 
 | Date | What the owner said | What it became | State |
 |---|---|---|---|
-| 31 Dec 2026 | "folder restricted: yes; the list of Drive IDs: b" (the list moves to a private file in that folder, the repository stays public) | D-149, S-103 (OL-1, GAS2-HQ-2) | Built. Single files: open, FOR-REVIEW 6 |
-| 31 Dec 2026 | "Crisis tab is accessible in all these permutations on my phone" | S-895 (OL-2, check 1) | Done. Checks 2 to 4: open, FOR-REVIEW 2 |
+| 31 Dec 2026 | "folder restricted: yes; the list of Drive IDs: b" (the list moves to a private file in that folder, the repository stays public) | D-149, S-103 (OL-1, GAS2-HQ-2) | Built. Single files: open, FOR-REVIEW 3 |
+| 31 Dec 2026 | "Crisis tab is accessible in all these permutations on my phone" | S-895 (OL-2, check 1) | Done. Checks 2 to 4: open, FOR-REVIEW 1 |
 | 31 Dec 2026 | "updates during a case: a" (Gas waits until no case is in the room, nothing is being filed and no crisis is running) | D-150, S-823 (OL-3, OL-3a) | Planned, before Build A |
 | 31 Dec 2026 | "cover in the iPhone part: a" (iOS itself draws the cover in the app switcher) | D-151, S-891 (OL-3b) | Built, K1: the card is always blank; on a slow swipe the page can show for 1 or 2 frames (under 0.02 s), which iOS causes. Look on Build A |
 | 31 Dec 2026 | "phone backups: b" (iPhone backups hold your cases, so a new phone has them) | D-152, S-962 (OL-3c, GAS2-S8-4) | Done, K1. A restored phone asks you to check your ACGME list before it files those cases |
@@ -25,7 +38,7 @@ row.
 | 31 Dec 2026 | "board line ending in a full name: b" (Gas leaves the attending empty and asks, as the last person may be the patient) | D-154 (OL-4b, GAS2-S9-8) | Planned, K1 (row S-966) |
 | 31 Dec 2026 | "a word that may be a name: b" (hidden in all that leaves the phone; kept with a mark on your own screens, one tap hides or keeps it) | D-155, S-963 (OL-4c, GAS2-K1-1) | Planned, K1 and C4 |
 | 31 Dec 2026 | Let K1 go on (OL-5) | D-123 | In hand |
-| 31 Dec 2026 | "Keep pages with citations, I have emailed and will update prior to launch of the application." | D-156, S-362 (OL-6) | Letters sent; answers open, FOR-REVIEW 23 |
+| 31 Dec 2026 | "Keep pages with citations, I have emailed and will update prior to launch of the application." | D-156, S-362 (OL-6) | Letters sent; answers open, FOR-REVIEW 19 |
 | 31 Dec 2026 | "b (encourages case completion)": an unfinished older case adds 0 | D-157, S-519 (OL-7, GAS2-S6-7 part 1) | Planned, K2 |
 | 31 Dec 2026 | "side-by-side chats under the drafted rule: yes" (one lead, at most two side chats) | D-158, S-965 (OL-8) | Built (AGENTS.md) |
 | 31 Dec 2026 | "old C2 copies and test apps: delete" | D-159 (OL-18, first half) | Done |
@@ -34,7 +47,7 @@ row.
 
 | Date | What the owner said (in quotes: the owner's words; the rest is shortened) | What it became | State |
 |---|---|---|---|
-| 31 Dec 2026 | "the colors feel a bit bland"; "a strong color scheme"; "It still needs significant work to look like a modern, high-quality application" | D-161, S-960 | Planned, L1. Examples wanted: FOR-REVIEW 3 |
+| 31 Dec 2026 | "the colors feel a bit bland"; "a strong color scheme"; "It still needs significant work to look like a modern, high-quality application" | D-161, S-960 | Planned, L1. Examples wanted: FOR-REVIEW 2 |
 | 31 Dec 2026 | "Excessive use of green" on Today | D-161, S-935 | Planned, L1 and C4 |
 | 31 Dec 2026 | A color code so that key values stand out | S-955 | Planned, L1 and C8 |
 | 31 Dec 2026 | "text-heavy"; "Clicking buttons frequently opens new text." | D-161, S-961 | Planned, L1, then C4 to C8 |
@@ -46,7 +59,7 @@ row.
 | 31 Dec 2026 | The Start a case sheet does not close when dragged down | S-940 | Built, K1. One pull closes it; a last look on the SE simulator is left |
 | 31 Dec 2026 | A tool opened in a case (STOP-BANG, and others) does not close on a swipe down | S-951 | Built, K1, for every tool sheet; a last look on the SE simulator is left |
 | 31 Dec 2026 | "Today's plan" should open the case on the OR tab | S-948 | Done, K1 |
-| 31 Dec 2026 | "rewrite the system prompt for the model and switch it to Opus"; "change the model here to maybe Sonnet or Opus"; wanted: a short, evidence-based plan from Gas's own pages, current guidelines and the reference library, each point in its place in the checklist | D-160, S-941, S-942 | Planned, C5. Price: FOR-REVIEW 9 |
+| 31 Dec 2026 | "rewrite the system prompt for the model and switch it to Opus"; "change the model here to maybe Sonnet or Opus"; wanted: a short, evidence-based plan from Gas's own pages, current guidelines and the reference library, each point in its place in the checklist | D-160, S-941, S-942 | Planned, C5. Price: FOR-REVIEW 5 |
 | 31 Dec 2026 | Open one checklist line (press and hold, or a small mark) for its reason, source, details and my own words | S-943 | Planned, C5 |
 | 31 Dec 2026 | Accepting, changing or deleting a suggestion looks choppy | S-944 | Planned, C5 |
 | 31 Dec 2026 | Undo: "You have to scroll all the way to the bottom, where there is a lot of text and movement." | S-945 | Planned, C5 |
@@ -57,7 +70,7 @@ row.
 | 31 Dec 2026 | "Ensure the lists are concise." | S-952 | Planned, C5 and C8 |
 | 31 Dec 2026 | Library: separate tiles, no preview text, no page of words; today the cards run together in one long list | S-953 | Planned, C8 |
 | 31 Dec 2026 | An icon of its own for each procedure and nerve block | S-954 | Planned, C8 |
-| 31 Dec 2026 | Nerve block pages: scans, positions, clear pictures, and a list of what to find | S-956 | Planned, C8. The list: FOR-REVIEW 13 and its last part |
+| 31 Dec 2026 | Nerve block pages: scans, positions, clear pictures, and a list of what to find | S-956 | Planned, C8. The list: FOR-REVIEW 9 and its last part |
 | 31 Dec 2026 | A slide control between labeled and plain, or scan and drawing; I supply the labeled scans | S-957 | Planned, C8 |
 | 31 Dec 2026 | Learn from Regional Anesthesia Reference and Anso | S-958 | Planned, C8 |
 | 31 Dec 2026 | Text on block and procedure pages is dense | S-959 | Planned, C8 |
@@ -116,7 +129,7 @@ Small, safe and easy to change back. Each kept the default written beside the qu
 | 22 | A plan line with the weight, once removed, still gives the calculators that weight | GAS2-S9-18 |
 | 23 | A drug page opened from the top bar offers the current case by name. Closes part 3 of S-654 | GAS2-S9-7 |
 | 24 | Airway answers for an open case stay unsaved | audit-today-capture, question 3 |
-| 25 | The card that asks before a plan goes to the AI is corrected (the plan form has no review screen, though the card says so) and everyone is asked once more, before the App Store. A review screen stays possible later | OL-15, P17, GAS2-S8-1, S-549 |
+| 25 | The card that asks before a plan goes to the AI is corrected (the plan form has no review screen, though the card says so) and consent stays at version 2 for this clarification (D-70). Recheck if sharing changes | OL-15, P17, GAS2-S8-1, S-549 |
 | 26 | Emergency steps in "Watch for" lists stay whole; other lines open with one tap | GAS2-Y05B-1, S-943 |
 | 27 | Checklist and Quick lines aim at three lines or fewer; dose and caution lines on drug pages stay whole | GAS2-32, GAS2-D91-1; D-91, S-943 |
 

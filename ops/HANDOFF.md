@@ -30,7 +30,7 @@ The branch in hand and what is not merged are in the baton. What the code does n
 - **Built and switched off:** the system's own bar items (`NATIVE_BAR_ITEMS`, S-878: after a change of light and dark Crisis stood at 1.4 to 2.3:1); a dose for the typed
   weight (S-098); dictation (D-82).
 - **Deployed.** App Store: v1.0.0. gas-dev: `case-build` v13 (22 Dec 2026). Its de-identifier is older than the repository's, so it can refuse text that Gas now allows
-  (HTTP 422). A redeploy is the owner's step. gas-prod must be set up before a store build (L-27).
+  (HTTP 422). D-166 holds test server changes and paid checks. gas-prod must be set up before a store build (L-27).
 - **Not tried yet:** iOS 18 (no runtime on this Mac, S-840); what `ops/guides/PHONE-PACK.md` lists; the live ACGME form (row D-31, with a resident, after C7).
 
 **Risks still open:** ACGME changes its form (structure check, then copy the fields by hand: ADR-001 sections 5 and 7). App Review 1.4.2 on dose features
@@ -39,16 +39,16 @@ The de-identifier misses a name (K1). Nobody has filed on the live form with Gas
 
 ## 3. Starting checks
 
-Expected on 31 December 2026 at e7eed67e. Node 22 here is 22.18.0; EAS pins 22.23.5.
+Lead bda6a443 on 1 January 2027, legacy engine. Node here and on EAS is 22.23.5. See `ops/audits/craft-k1/recovery.md` for interrupted work.
 
 | Command | Expected |
 |---|---|
 | `cd expo && npm ci` | exit 0; prints "S-900 put right" or "already put right" |
-| `npm run check` | types and lint 0 problems; 4,925 of 4,925 tests; content valid |
+| `npm run check` | types and lint 0 problems; 5,052 of 5,052 tests; content valid |
 | `npm run test:e2e` | 208 of 208 |
 | `npx expo export --platform web` | exit 0 |
 | `npm run eval:deid` | 252 of 252, 0 missed, 0 false positives |
-| `npm audit` | not in CI; last recorded 18 Dec 2026: 9 moderate, 0 high, 0 critical |
+| `npm audit` | exit 1, 10 moderate, 6 high, 0 critical (S-848, S-999) |
 | from the root: `python3 scripts/ledger.py check` | exit 0 |
 | `python3 -B scripts/test_testflight.py` | 28 OK; not part of `npm run check` |
 | `bash scripts/gate.sh . <out dir> [legacy or reanimated]` | GREEN 13 of 13, journeys 20 OK, 0 stopped; about 14 minutes alone on the Mac |
@@ -85,12 +85,11 @@ on
 ## 4. Builds, updates and the backend
 
 - `ops/guides/TESTFLIGHT-LOOP.md` holds the rule for builds and over-the-air updates. The runtime strings are in `expo/tests/runtime-version.test.ts`: append an entry,
-  never edit one.
+  never edit one. The owner signs out of Expo after every build or update (D-165).
 - Updates are on only in a build EAS makes with the `testflight` or `development` profile. A build or export made on the Mac has them off.
-- `expo/utils/deidentify.ts` is copied to `supabase/functions/_shared/` by `npm run gen:case-build`. After a change run it, and tell the owner that gas-dev wants a
-  redeploy.
+- `expo/utils/deidentify.ts` is copied to `supabase/functions/_shared/` by `npm run gen:case-build`. Regenerate locally. Keep gas-dev unchanged (D-166).
 - Supabase commands run from the repository root. A deploy by an agent needs the owner's yes for that function and that project; only then `--yes`.
-- In a cloud session every request to gas-dev carries the evaluation token: a 200 costs money. Test a refusal with text the rules refuse (422, free).
+- In a cloud session every request to gas-dev carries the evaluation token: a 200 costs money. Stay local during the hold.
 - Save every paid answer (`npm run eval:ai -- --save <file>`); `--replay <file>` scores it again for nothing.
 
 ## 5. Reading sources

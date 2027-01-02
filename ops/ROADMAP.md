@@ -1,8 +1,8 @@
 # Roadmap of Gas
 
 **Now:** K1 Typed text and privacy. **Next:** K2 Filing, storage and two tool rows (built, not in the main version), then L1 The look.\
-**Held up by:** K2 waits for: K1 in main. One check on ACGME's real form, done in C7, does not hold it up. L1 waits for: Build A and your look at it.\
-**Yours now:** `ops/FOR-REVIEW.md`, questions 1, 2, 3, 4, 5, 7; any time: 6, 16, 24.
+**Held up by:** K2 waits for: K1 in main. The resident checks the real form after C7. L1 waits for: Build A and your look at it.\
+**Yours now:** `ops/FOR-REVIEW.md`, questions 1, 2; any time: 3, 12, 20.
 
 Made by `python3 scripts/ledger.py`; never edited by hand. Sessions run from top to bottom. A unit is one part of the
 app, done once it has passed its readers and is in the main version. A row is one fault or wish in `ops/LEDGER.md`; a
@@ -17,36 +17,36 @@ The test versions for your phone stand in **bold** under the session they come a
 |---|---|---|---|---|---|---|
 | C0a Ground | The plan, the decisions, safe updates | finished | 7 of 7 | - | - | - |
 | C0b Spikes | Thirteen small trials of iPhone parts | finished | 16 of 16 | - | - | - |
-| C1 Surface and type | One set of colours, surfaces and text sizes | finished | 6 of 6 | 4 rows, 3 serious | - | - |
+| C1 Surface and type | One set of colours, surfaces and text sizes | finished | 6 of 6 | - | - | - |
 | C2 Kit and chrome | Shared buttons, icons, messages and bars | finished | 7 of 8 | 1 unit moved to C5 | - | - |
 | C3 Motion and sheets | Movement, sheets, swipes and menus | finished | 9 of 10 | 1 unit moved to K1 | - | - |
-| K1 Typed text and privacy | Ages, weights and names read correctly; private words stay private | in hand | 0 of 7; 2 more partly built, not passed | 7 units; 60 rows, 37 serious | - | Answer FOR-REVIEW 1, 4, 5, 7 |
-| **Build A** | the first test version of Gas 2.0 with the new movement and sheets | - | - | - | K1 | Install it, look for 15 minutes; C4 to C10 then come as updates |
-| K2 Filing, storage and two tool rows | The right case is matched on ACGME; no case is lost or counted twice | built, not in main | 0 of 7; 4 more partly built, not passed | 7 units; 27 rows, 16 serious | K1 in main. One check on ACGME's real form, done in C7, does not hold it up; 1 row blocked (S-657) | - |
-| L1 The look | One visual direction; colour that carries meaning | not started | 0 of 1 | 1 unit; 7 rows, 1 serious | Build A and your look at it | Answer FOR-REVIEW 2, 3; pick one of three looks from pictures |
-| C4 Capture and Today | What Gas read in a note; a Today you can arrange; search on every tab | not started | 0 of 7 | 7 units; 15 rows, 1 serious | Your pick in L1 | Answer FOR-REVIEW 8; update and look, as after each session to C10 |
-| C5 Case, room, Plan | The case page, an operating-room mode, the plan, better AI plans | not started | 0 of 9 | 9 units; 40 rows, 4 serious | C4 | Answer FOR-REVIEW 9, 10; look |
-| C6 Log and Progress | The logbook, quick logging, a progress board, a weekly close-out | not started | 0 of 8 | 8 units; 20 rows | C5 | Answer FOR-REVIEW 11; look |
-| C7 Filing and proof 1 | Filing to ACGME step by step; the first full test round | not started | 0 of 4 | 4 units; 10 rows, 1 serious | C6 | Answer FOR-REVIEW 12, 18; arrange a resident's supervised live filing; you may stop features here |
-| C8 Library | Answers inside search, dose tables, the nerve-block atlas | not started | 0 of 8 | 8 units; 19 rows, 4 serious | C7 | Answer FOR-REVIEW 13 (nerve block pictures); look |
-| C9 Tools and crisis | Better calculators; crisis pages that work under stress | not started | 0 of 9 | 9 units; 25 rows, 1 serious | C8; your answer on calculator digits, for one unit; 1 row blocked (S-194) | Answer FOR-REVIEW 14, 17; show an attending the crisis pages; look |
-| C10 Settings, identity, export | Settings, backup, the app icon, a recap, PDF export | not started | 0 of 8 | 8 units; 19 rows | C9 | Answer FOR-REVIEW 19 (icon art); you may stop features here |
+| K1 Typed text and privacy | Ages, weights and names read correctly; private words stay private | in hand | 0 of 7; 3 more partly built, not passed | 7 units; 68 rows, 43 serious | - | Test server changes on hold (D-166) |
+| **Build A** | new sheets, native privacy cover, backups and typed text fixes | - | - | - | K1 | Install it, look for 15 minutes; C4 to C10 then come as updates |
+| K2 Filing, storage and two tool rows | The right case is matched on ACGME; no case is lost or counted twice | built, not in main | 0 of 7; 4 more partly built, not passed | 7 units; 27 rows, 15 serious | K1 in main. The resident checks the real form after C7 | - |
+| L1 The look | One visual direction; colour that carries meaning | not started | 0 of 1 | 1 unit; 5 rows, 1 serious | Build A and your look at it | Answer FOR-REVIEW 1, 2; pick one of three looks from pictures |
+| C4 Capture and Today | What Gas read in a note; a Today you can arrange; search on every tab | not started | 0 of 7 | 7 units; 17 rows, 1 serious | Your pick in L1 | Answer FOR-REVIEW 4; update and look, as after each session to C10 |
+| C5 Case, room, Plan | Case, room and Plan in two sessions, including native bars and the AI evaluation | not started | 0 of 9 | 9 units; 40 rows, 4 serious | C4. Paid checks on hold (D-166) | Answer FOR-REVIEW 5, 6, 8 and look |
+| C6 Log and Progress | The logbook, quick logging, a progress board, a weekly close-out | not started | 0 of 8 | 8 units; 20 rows | C5 | Answer FOR-REVIEW 7; look |
+| C7 Filing and proof 1 | Filing to ACGME step by step; the first full test round | not started | 0 of 4 | 4 units; 10 rows, 1 serious | C6 | Answer FOR-REVIEW 8, 14; arrange a resident's supervised live filing; you may stop features here |
+| C8 Library | Answers inside search, dose tables, the nerve-block atlas | not started | 0 of 8 | 8 units; 19 rows, 4 serious | C7 | Answer FOR-REVIEW 9 (nerve block pictures); look |
+| C9 Tools and crisis | Better calculators; crisis pages that work under stress | not started | 0 of 9 | 9 units; 25 rows, 1 serious | C8. Separate digits session only if you change them; 1 row blocked (S-194) | Answer FOR-REVIEW 10, 13; show an attending the crisis pages; look |
+| C10 Settings, identity, export | Settings, backup, the app icon, a recap, PDF export | not started | 0 of 8 | 8 units; 19 rows | C9 | Answer FOR-REVIEW 15 (icon art); you may stop features here |
 | C11 System surfaces | Widgets, a Live Activity (lock screen), shortcuts, iPhone search | not started | 0 of 7 | 7 units; 7 rows | C10 | - |
-| C12 Capture inputs | Scan a board, dictate a case, open a file in Gas; a security pass | not started | 0 of 5 | 5 units; 6 rows, 1 serious | C11 | - |
+| C12 Capture inputs | Scan a board, dictate a case, open a file in Gas; a security pass | not started | 0 of 5 | 5 units; 5 rows, 1 serious | C11 | - |
 | **Build B** | the same with widgets, the lock screen, the scanner and dictation | - | - | - | C12 | Install it; a sitting on an iPhone 14 Pro or later |
-| C13 Proof 2a | Tests: largest text, sudden stops, upgrades, speed, reviews | not started | 0 of 6 | 6 units; 34 rows, 2 serious | C12 | - |
-| C14 Proof 2b | A bug hunt until two rounds find nothing serious | not started | 0 of 3 | 3 units; 3 rows | C13 | Answer FOR-REVIEW 15, 17 |
-| **Build C** | the version meant for the App Store | - | - | - | C14 | Install it; a second sitting; invite residents |
-| C15 Launch prep | Store pictures, the listing, the final hand-over | not started | 0 of 6 | 6 units; 7 rows, 5 serious | C14; 1 row blocked (L-13) | Answer FOR-REVIEW 20, 21, 22, 23; a final test build, then the release |
+| C13 Proof 2a | Largest text, shutdowns, upgrades, speed and reviews | not started | 0 of 6 | 6 units; 34 rows, 2 serious | Build B phone results if C12 runs | - |
+| C14 Proof 2b | A bug hunt until two rounds find nothing serious | not started | 0 of 3 | 3 units; 2 rows | C13 | Answer FOR-REVIEW 11, 13 |
+| **Build C** | TestFlight candidate, separate from the production build | - | - | - | C14 | Install it; a second sitting; invite residents |
+| C15 Launch prep | Listing, pictures and handoff | not started | 0 of 6 | 6 units; 7 rows, 5 serious | Build C trials and supervised filing before submission; 1 row blocked (L-13) | Answer FOR-REVIEW 16, 17, 18, 19 and verify the production build |
 
 ## Rows that wait for a person
 
 | Who, and for what | Rows | Where to read them |
 |---|---|---|
-| You: a decision, an account or a letter | 32 | `ops/FOR-REVIEW.md` |
+| You: a decision, an account or a letter | 31 | `ops/FOR-REVIEW.md` |
 | Your iPhone: built, a try is left | 27 | `ops/guides/PHONE-PACK.md` |
 | An attending: the clinical read | 11 | `ops/CLINICAL-REVIEW.md` |
-| A resident: the live filing after C7 | 4 | `ops/FOR-REVIEW.md` |
+| A resident: the live filing after C7 | 8 | `ops/FOR-REVIEW.md` |
 
 Several rows can share one question, so the first number is larger than the number of questions.
 
@@ -64,4 +64,4 @@ Nothing here is approved to build yet. The rows are in `ops/LATER.md`.
 | 3.0-4 | The program director's side | 3.0-3 | 20 |
 | later | Ideas without a stage | A decision to place them | 8 |
 
-**Open for 2.0:** 474: 303 faults and wishes, 97 units, 74 waiting for a person (107 serious, 16 blocked). Since the start: 2,099 rows, 1,437 done, 15 cut, 173 for later.
+**Open for 2.0:** 479: 305 faults and wishes, 97 units, 77 waiting for a person (109 serious, 20 blocked). Since the start: 2,107 rows, 1,440 done, 15 cut, 173 for later.

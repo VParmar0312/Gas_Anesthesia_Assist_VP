@@ -36,7 +36,7 @@ Needs access to the GitHub repository, Python 3, Node 22.23.5, the Supabase CLI 
 )
 ```
 
-**2. Put case-build on the test server, gas-dev,** only when the session says it changed.
+**2. Skip the test server update while D-166 is in effect.** Once the owner lifts the hold, deploy to gas-dev only if case-build changed.
 
 ```bash
 python3 "$HOME/Developer/Gas-TestFlight/scripts/testflight.py" deploy
@@ -100,7 +100,7 @@ Decisions D-128, D-142 and D-150.
   your own phone before testers get it.
 - **Unsigned.** Signing needs a paid Expo plan. Until then these can change the code on testers' phones: whoever can sign in to the
   Expo account, any program on this Mac while `eas login` holds, an access token of the account, and a network whose certificate the phone trusts.
-  Keep two-factor sign-in on; `eas logout` after a build or a publish closes the second door (row S-825).
+  Keep two-factor sign-in on. Run `eas logout` after every build or update (D-165, S-825).
 - **An update that adds a stored field is never rolled back,** only fixed forward: an older bundle may not read the newer data. Fix it on `main`
   and publish again. Once an update has drawn its first screen, only a reinstall brings the built-in bundle back.
 - **The store channel is closed.** If a later decision opens it: fixes, copy, layout and sourced corrections only (App Review Guideline
