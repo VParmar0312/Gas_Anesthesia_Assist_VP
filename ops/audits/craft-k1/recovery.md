@@ -95,15 +95,41 @@ Check the final K1 screens against them before packaging.
 | Item | Material to reuse or verify |
 |---|---|
 | Today, case, drug, Log and sheet | First five columns of `r18/pack/before-and-after.png`. The sixth shows the receipt. |
-| Undo toast | `before/motion/3_message.png` at 4.620 s and `r18/pack/PRO_light_message_undo.png` show the same action. |
+| Undo toast | The frame at 4.620 s of `before/motion/3_message.mov` and `r18/pack/PRO_light_message_undo.png` show the same action. The earlier PNG is a strip of frames. |
 | Tick, fold, swipe and sheet | The four MP4 files in `r18/pack/`. |
-| Remaining motions | `r2/rec/PRO_R/` and `PRO_L/` group motions in cat_top, cat and hands. Also see `r3/rec/PRO_R_page_leave.mov`, `PRO_R_rec_leave.mov` and `r5/rec/PRO_R_{tabs,thumb,q3}.mov`. Check each motion against `ops/design/MOTION-HAPTICS.md`. Seal's full movement is unverified. Record missing clips. |
+| Remaining motions | The C3 samples are indexed below. Also see `r3/rec/PRO_R_page_leave.mov` and `r5/rec/PRO_R_{tabs,thumb,q3}.mov`. Compare with `ops/design/MOTION-HAPTICS.md` on the final version. |
 
 After combined review, repeat the native matrix and both engines on the commit that will ship. Verify the runtime
 and mock exclusion, then tag `build-a` on main. Include `ops/guides/MEASURE-ENGINES.md` and the current
 `ops/FOR-REVIEW.md` question 1. Before replacing a TestFlight build containing cases, save **both** JSON exports
 in `ops/guides/PHONE-PACK.md` step 1a. Only the owner builds or publishes. Sign out after each command (D-165).
 No server changes or paid evaluations (D-166). The supervised live filing still waits for C7.
+
+### Local preview, 2 January (T-C3.P)
+
+Open `R/resume/preview/index.html` on this Mac. The copy in `R/resume/Gas-Build-A-Preview.zip` contains
+only the viewer and its media. SHA-256 `c33d12e21c54d866a04f5d03f7f45865dda6d1523e4acfd089b32ff3a52957eb`.
+The first tab has all 51 screenshots from R/verified. The six pairs show the earlier C2 and C3 builds on
+the 17 Pro. The clips come from C3 alone. The phone checks still wait for Build A.
+
+| Clips | Source in scratch/ultracode/c3/native | Start and length in seconds |
+|---|---|---|
+| Tick, section, swipe and sheet | r18/pack, four MP4 files | Whole clips |
+| Press, Hold | r2/rec/PRO_L/hands.mov | 14.4 for 3.4 and 18.1 for 5.4 |
+| Appear, Highlight, Tick, Complete, Advance, Swap, Slide, Fill, Level and Roll | r2/rec/PRO_L/cat.mov | 19.6 for 2.9 |
+| Seal | r2/rec/PRO_L/cat.mov | 25.8 for 2.5. The second press brings Seal into view. The first takes it offscreen. |
+| Ink and Fold | r2/rec/PRO_R/cat.mov | 20.0 for 2.9 |
+| Receipt, Pop and close | r3/rec/PRO_L_rec_leave.mov | 15.3 for 6.1 |
+| Leave, sliding rows | r4/rec/PRO_L_cat.mov and PRO_R_cat.mov | 14.3 for 4.0 and 14.2 for 4.4 |
+
+The first browser run timed out on the left arrow after two quick clicks. The viewer now reads the active
+item from the address on each press and places the controls outside the video. The Undo comparison used
+the strip at first. The single frame is now 1,206 by 2,622 pixels, the same as the other 11 pictures in
+the pairs. `R/resume/preview-test.cjs` tested 49 views at 1,420, 390 and 320 px offline. The 63 images
+decoded, all 12 clips loaded and the controls passed (`preview-c.log`). `pack.py` compared each of 76 ZIP
+entries to the original file. Keep these materials local. Repeat on the combined K1 version before tagging.
+Include S-461.25 and S-461.26 in S-1017. In the age draft a possible block becomes a performed block on
+both a typed line and a board when the qualifier disappears.
 
 ## Browser checks after recovery
 
