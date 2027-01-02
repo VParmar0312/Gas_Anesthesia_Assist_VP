@@ -123,7 +123,9 @@ on
 - Let a driver's resting finger tremble by 1 to 3 pt, and let two fingers land in one frame. `tests/random-fingers-s895.test.ts` found in seconds what four hand-written
   lists had missed.
 - Test a bar after a change of light and dark, by hand drags, on the SE, the 17 Pro and iOS 27, beside a build of `main`.
-- Native build: `npm ci`, then `LANG=en_US.UTF-8 pod install` in `expo/ios`. `npx expo install` exits 1 here though it installs; read `package.json`.
+- After `npm ci`, run `LANG=en_US.UTF-8 APP_VARIANT=development EAS_BUILD_PROFILE=development pod install` in `expo/ios`.
+  S-1006 traced missing PrivacyCover and PhoneBackup types to stale Pods (0 → 4 references each). For simulator Debug use
+  `CODE_SIGN_IDENTITY=-`. Disabling signing broke Keychain access. `npx expo install` exits 1 here though it installs. Read `package.json`.
 - iPhone Duo: `simctl io <id> screenshot --display=1` is the closed screen, `--display=3` the open one.
 
 **React Native and iOS**

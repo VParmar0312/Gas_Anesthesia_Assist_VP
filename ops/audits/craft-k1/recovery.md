@@ -50,6 +50,18 @@ code, and follow the native runtime rule before changing dependencies (S-999). N
   S-821 on an unrecognized promise rethrow. The final code restores the order and uses try/catch. No guard changed.
 - The age trial below is separate. It is **unsafe to merge**. Its tests and rules do not run on the K1 lead.
 
+## Local simulator build at 9dbbf855
+
+S-1006. Xcode stopped with exit 65, `cannot find type 'PrivacyCover' in scope` and `cannot find 'PhoneBackup' in scope`.
+Refreshing Pods as in `ops/HANDOFF.md` section 6 restored both. With signing disabled the launch hit
+`Keychain access failed: A required entitlement isn't present`. Signing locally with `CODE_SIGN_IDENTITY=-`
+fixed the simulator launch. No native source, bundle ID or runtime changed.
+
+R/pods.log and R/native-signed.log record 138 installed pods and the successful Debug build. R/verified contains
+51 synthetic screenshots including 21 routes each on iOS 26.2, iPhone 17 Pro light at default text and SE dark
+at the largest size. Both opened Log → More → Import a case list. Only the local mock was used for filing.
+The phone check on iOS 27.4 is still open.
+
 ## T-K1.1 trial and next fix
 
 Start with **S-1005**. In R/ages, test a synthetic identifier label on one line and a time-shaped group followed by
