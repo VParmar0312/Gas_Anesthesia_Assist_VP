@@ -64,7 +64,7 @@ The phone check on iOS 27.4 is still open.
 
 ### What the screens showed
 
-The independent reviewer compared all 51 frames with the C0b set. Nine Pro pairs could be compared and showed
+The independent reviewer read all 51 frames. Eighteen filenames matched C0b. Nine Pro pairs could be compared and showed
 no confirmed regression. The nine matching SE baseline pictures stop at the system passcode prompt. The date of
 the SE faults is unknown. Neither device shows the result of an interrupted import. Verify that on the final build.
 
@@ -99,6 +99,17 @@ and mock exclusion, then tag `build-a` on main. Include `ops/guides/MEASURE-ENGI
 `ops/FOR-REVIEW.md` question 1. Before replacing a TestFlight build containing cases, save **both** JSON exports
 in `ops/guides/PHONE-PACK.md` step 1a. Only the owner builds or publishes. Sign out after each command (D-165).
 No server changes or paid evaluations (D-166). The supervised live filing still waits for C7.
+
+## Browser checks after recovery
+
+The first run on the Reanimated export from 836d03cf passed 44 of 48 commands. R/browser/summary.txt lists
+each result. Four failed. The reruns below keep the original thresholds. The phone behaviour is still unverified.
+
+| Check | What failed and what passed |
+|---|---|
+| S-1011, second-tap | S-416 required more than 44 pt but measured “a row 4 pt away, 300 ms after the chip: /or/crisis”. The guard correctly ignored it. On the same export the test now verifies both taps on the row. At 4.0 pt the list stayed open and at 82.6 pt the row opened. With reduced motion 11/12 → 12/12, with motion 5/6 → 6/6. See R/retest/second-tap.log. |
+| S-1012, editor | “after Crisis Log case is at 591, \"Log case is below\" drawn 0 times”. K1 restores scroll position (S-834). The first two-return test hit “locator.waitFor: Timeout 12000ms exceeded” on its second Back. Wait for the Crisis list to appear first. R/checked-ui/editor.log shows y 719 and one cue before scrolling, y 591 and none after scrolling. Fresh questions still start at the top. |
+| S-1013, standard and increased contrast | On the dark catalogue, two transparent sizing copies inherited black (1.31:1). They now share the visible text colours. Each run still measured 3,650 texts across 28 light and 28 dark pages, 2 failures → 0. Catalogue minima 1.31 → 6.52 and 1.31 → 7.09. The four comparisons in R/check-copies.py found the visible labels identical in colour, position and size. The contrast check is unchanged. |
 
 ## T-K1.1 trial and next fix
 

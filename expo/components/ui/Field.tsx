@@ -78,8 +78,8 @@ export function Field({
   const [width, setWidth] = useState(0);
   const cap = labelCap?.(width || Math.max(0, windowWidth - 40), LABEL_SIZE);
   const row = inline && fontScale < ACCESSIBILITY_SCALE ? inline : undefined;
-  const rowTitle = { fontSize: typeScale.callout.size, lineHeight: leading(typeScale.callout.size, fontScale) };
-  const rowNote = { fontSize: typeScale.footnote.size, lineHeight: leading(typeScale.footnote.size, fontScale) };
+  const rowTitle = { color: t.text, fontSize: typeScale.callout.size, lineHeight: leading(typeScale.callout.size, fontScale) };
+  const rowNote = { color: t.muted, fontSize: typeScale.footnote.size, lineHeight: leading(typeScale.footnote.size, fontScale) };
   const typed = (
     <TextInput
       {...caret(t)}
@@ -155,8 +155,8 @@ export function Field({
             <Text style={{ ...rowTitle, fontWeight: "600", opacity: 0 }}>{row.title}</Text>
             <Text style={{ ...rowNote, opacity: 0 }}>{row.note}</Text>
             <View style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, justifyContent: "center" }}>
-              <Text style={{ ...rowTitle, color: t.text, fontWeight: focused ? "600" : "400" }}>{row.title}</Text>
-              <Text style={{ ...rowNote, color: t.muted }}>{row.note}</Text>
+              <Text style={{ ...rowTitle, fontWeight: focused ? "600" : "400" }}>{row.title}</Text>
+              <Text style={rowNote}>{row.note}</Text>
             </View>
           </View>
           {typed}
